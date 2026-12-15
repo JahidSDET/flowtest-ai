@@ -16956,7 +16956,8 @@ export interface operations {
                             description: string | null;
                             testCount: number;
                             suiteCount: number;
-                            lastRunStatus: string | null;
+                            /** @enum {string|null} */
+                            lastRunStatus: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT" | null;
                             lastActivityAt: string;
                         }[];
                         recentChanges: {

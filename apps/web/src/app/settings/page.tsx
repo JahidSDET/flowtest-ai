@@ -7,6 +7,7 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ApiTokens } from '@/components/api-tokens';
 import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
+import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
 import { t } from '@/lib/i18n';
 import { errorMessage, useMe } from '@/lib/session';
 
@@ -15,6 +16,8 @@ export default function Page() {
   const qc = useQueryClient();
   const [orgName, setOrgName] = useState<string>();
   const [name, setName] = useState<string>();
+  const [accent, setAccent] = useState<string>();
+  const [logo, setLogo] = useState<string>();
   const [note, setNote] = useState<string>();
   const [error, setError] = useState<string>();
   if (!me) return null;
@@ -29,6 +32,25 @@ export default function Page() {
       body: { name: orgName },
     });
     if (res.error) return setError(errorMessage(res.error));
+    setNote(t('settings.saved'));
+    await qc.invalidateQueries({ queryKey: ['me'] });
+  }
+  async function saveBranding(e: FormEvent, reset = false) {
+    e.preventDefault();
+    if (!me?.organization) return;
+    setError(undefined);
+    const color = reset ? null : (accent ?? me.organization.accentColor ?? null);
+    if (color && !isSafeAccent(color)) return setError(t('brand.unsafe'));
+    const logoValue = reset ? null : (logo ?? me.organization.logo ?? '').trim() || null;
+    const res = await api.PATCH('/api/v1/organizations/{orgId}', {
+      params: { path: { orgId: me.organization.id } },
+      body: { accentColor: color, logo: logoValue },
+    });
+    if (res.error) return setError(errorMessage(res.error));
+    if (reset) {
+      setAccent(undefined);
+      setLogo(undefined);
+    }
     setNote(t('settings.saved'));
     await qc.invalidateQueries({ queryKey: ['me'] });
   }
@@ -71,6 +93,58 @@ export default function Page() {
           <Button type="submit">{t('common.save')}</Button>
         </form>
       </Card>
+      {me.organization && canEditOrg && (
+        <Card>
+          <h2 className="mb-1 font-medium">{t('brand.title')}</h2>
+          <p className="mb-3 text-sm text-muted">{t('brand.intro')}</p>
+          <form onSubmit={saveBranding} className="space-y-3">
+            <div className="space-y-1">
+              <label htmlFor="brand-color" className="block text-sm font-medium">
+                {t('brand.color')}
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  id="brand-color"
+                  type="color"
+                  value={accent ?? me.organization.accentColor ?? '#1d4ed8'}
+                  onChange={(e) => setAccent(e.target.value)}
+                  className="h-9 w-14 rounded-md border border-border bg-surface"
+                />
+                <span
+                  className="rounded-md px-3 py-1.5 text-sm font-medium"
+                  style={{
+                    background: accent ?? me.organization.accentColor ?? '#1d4ed8',
+                    color: readableOn(accent ?? me.organization.accentColor ?? '#1d4ed8').text,
+                  }}
+                >
+                  {t('brand.preview')}
+                </span>
+              </div>
+              <p className="text-xs text-muted">
+                {t('brand.contrast', {
+                  ratio: contrastRatio(
+                    accent ?? me.organization.accentColor ?? '#1d4ed8',
+                    readableOn(accent ?? me.organization.accentColor ?? '#1d4ed8').text,
+                  ).toFixed(1),
+                })}
+              </p>
+            </div>
+            <Field
+              label={t('brand.logo')}
+              hint={t('brand.logoHint')}
+              type="url"
+              value={logo ?? me.organization.logo ?? ''}
+              onChange={(e) => setLogo(e.target.value)}
+            />
+            <div className="flex gap-2">
+              <Button type="submit">{t('common.save')}</Button>
+              <Button variant="plain" onClick={(e) => void saveBranding(e, true)}>
+                {t('brand.reset')}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
       {me.organization && (
         <Card>
           <h2 className="mb-3 font-medium">{t('settings.org')}</h2>

@@ -1,4 +1,5 @@
 import { z } from './zod.js';
+import { RunStatusSchema } from './runs.js';
 
 /** Dashboard: project cards with counts, plus the latest saved changes. */
 export const DashboardSchema = z.object({
@@ -15,7 +16,7 @@ export const DashboardSchema = z.object({
       description: z.string().nullable(),
       testCount: z.number(),
       suiteCount: z.number(),
-      lastRunStatus: z.string().nullable(),
+      lastRunStatus: RunStatusSchema.nullable(),
       lastActivityAt: z.string(),
     }),
   ),
