@@ -209,6 +209,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@flowtest/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@flowtest/db':
         specifier: workspace:*
         version: link:../../packages/db

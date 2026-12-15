@@ -8,6 +8,7 @@ import { createPrisma, type PrismaClient } from '@flowtest/db';
 import { LocalDiskStorage, SecretBox } from '@flowtest/server-kit';
 import { createDemoServer } from '../../../packages/playwright-adapter/demo/server.mjs';
 import { loadEnv } from '../src/config.js';
+import { runSchedule } from '../src/scheduled.js';
 import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from '../src/execute.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
@@ -200,5 +201,31 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(run.results[0]!.steps.every((s) => s.screenshotId === null)).toBe(true);
     expect(await prisma.artifact.count({ where: { runId: id } })).toBe(0);
     expect(await purgeOldArtifacts(deps, 0)).toBe(0);
+  });
+
+  it('turns a schedule into queued runs for each runnable test', async () => {
+    const id = await queueRun('demo-pass');
+    const run = await prisma.run.findUniqueOrThrow({ where: { id } });
+    const sent: unknown[] = [];
+    const boss = { send: async (_q: string, d: unknown) => void sent.push(d) } as never;
+    const sch = await prisma.schedule.create({
+      data: {
+        projectId: run.projectId,
+        name: 'Nightly',
+        testCaseId: run.testCaseId,
+        cron: '0 2 * * *',
+        browser: 'firefox',
+        viewport: 'mobile',
+      },
+    });
+    expect(await runSchedule(deps, boss, sch.id)).toBe(1);
+    expect(sent).toHaveLength(1);
+    const created = await prisma.run.findMany({ where: { scheduleId: sch.id } });
+    expect(created[0]).toMatchObject({ browser: 'firefox', viewport: 'mobile', status: 'QUEUED' });
+    expect(
+      (await prisma.schedule.findUniqueOrThrow({ where: { id: sch.id } })).lastRunAt,
+    ).toBeTruthy();
+    await prisma.schedule.update({ where: { id: sch.id }, data: { enabled: false } });
+    expect(await runSchedule(deps, boss, sch.id)).toBe(0);
   });
 });

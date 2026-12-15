@@ -4483,6 +4483,23 @@
                           "environmentCount": {
                             "type": "integer"
                           },
+                          "defaultBrowser": {
+                            "type": "string",
+                            "enum": [
+                              "chromium",
+                              "firefox",
+                              "webkit"
+                            ]
+                          },
+                          "defaultViewport": {
+                            "type": "string",
+                            "enum": [
+                              "desktop",
+                              "laptop",
+                              "tablet",
+                              "mobile"
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           },
@@ -4497,6 +4514,8 @@
                           "archived",
                           "testCount",
                           "environmentCount",
+                          "defaultBrowser",
+                          "defaultViewport",
                           "createdAt",
                           "updatedAt"
                         ]
@@ -4754,6 +4773,23 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "defaultBrowser": {
+                      "type": "string",
+                      "enum": [
+                        "chromium",
+                        "firefox",
+                        "webkit"
+                      ]
+                    },
+                    "defaultViewport": {
+                      "type": "string",
+                      "enum": [
+                        "desktop",
+                        "laptop",
+                        "tablet",
+                        "mobile"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -4768,6 +4804,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "defaultBrowser",
+                    "defaultViewport",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5004,6 +5042,23 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "defaultBrowser": {
+                      "type": "string",
+                      "enum": [
+                        "chromium",
+                        "firefox",
+                        "webkit"
+                      ]
+                    },
+                    "defaultViewport": {
+                      "type": "string",
+                      "enum": [
+                        "desktop",
+                        "laptop",
+                        "tablet",
+                        "mobile"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5018,6 +5073,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "defaultBrowser",
+                    "defaultViewport",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5230,6 +5287,23 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "defaultBrowser": {
+                    "type": "string",
+                    "enum": [
+                      "chromium",
+                      "firefox",
+                      "webkit"
+                    ]
+                  },
+                  "defaultViewport": {
+                    "type": "string",
+                    "enum": [
+                      "desktop",
+                      "laptop",
+                      "tablet",
+                      "mobile"
+                    ]
+                  },
                   "name": {
                     "type": "string",
                     "minLength": 1,
@@ -5276,6 +5350,23 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "defaultBrowser": {
+                      "type": "string",
+                      "enum": [
+                        "chromium",
+                        "firefox",
+                        "webkit"
+                      ]
+                    },
+                    "defaultViewport": {
+                      "type": "string",
+                      "enum": [
+                        "desktop",
+                        "laptop",
+                        "tablet",
+                        "mobile"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5290,6 +5381,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "defaultBrowser",
+                    "defaultViewport",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5526,6 +5619,23 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "defaultBrowser": {
+                      "type": "string",
+                      "enum": [
+                        "chromium",
+                        "firefox",
+                        "webkit"
+                      ]
+                    },
+                    "defaultViewport": {
+                      "type": "string",
+                      "enum": [
+                        "desktop",
+                        "laptop",
+                        "tablet",
+                        "mobile"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5540,6 +5650,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "defaultBrowser",
+                    "defaultViewport",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5776,6 +5888,23 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "defaultBrowser": {
+                      "type": "string",
+                      "enum": [
+                        "chromium",
+                        "firefox",
+                        "webkit"
+                      ]
+                    },
+                    "defaultViewport": {
+                      "type": "string",
+                      "enum": [
+                        "desktop",
+                        "laptop",
+                        "tablet",
+                        "mobile"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5790,6 +5919,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "defaultBrowser",
+                    "defaultViewport",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -10146,6 +10277,15 @@
                       "webkit"
                     ]
                   },
+                  "viewport": {
+                    "type": "string",
+                    "enum": [
+                      "desktop",
+                      "laptop",
+                      "tablet",
+                      "mobile"
+                    ]
+                  },
                   "retries": {
                     "type": "integer",
                     "minimum": 0,
@@ -10221,6 +10361,9 @@
                     "browser": {
                       "type": "string"
                     },
+                    "viewport": {
+                      "type": "string"
+                    },
                     "retries": {
                       "type": "integer"
                     },
@@ -10271,6 +10414,7 @@
                     "environmentName",
                     "status",
                     "browser",
+                    "viewport",
                     "retries",
                     "attempts",
                     "error",
@@ -10537,6 +10681,9 @@
                           "browser": {
                             "type": "string"
                           },
+                          "viewport": {
+                            "type": "string"
+                          },
                           "retries": {
                             "type": "integer"
                           },
@@ -10587,6 +10734,7 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "viewport",
                           "retries",
                           "attempts",
                           "error",
@@ -10856,6 +11004,9 @@
                     "browser": {
                       "type": "string"
                     },
+                    "viewport": {
+                      "type": "string"
+                    },
                     "retries": {
                       "type": "integer"
                     },
@@ -11069,6 +11220,7 @@
                     "environmentName",
                     "status",
                     "browser",
+                    "viewport",
                     "retries",
                     "attempts",
                     "error",
@@ -11389,6 +11541,9 @@
                           "browser": {
                             "type": "string"
                           },
+                          "viewport": {
+                            "type": "string"
+                          },
                           "retries": {
                             "type": "integer"
                           },
@@ -11439,6 +11594,7 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "viewport",
                           "retries",
                           "attempts",
                           "error",
@@ -12120,6 +12276,1193 @@
         }
       }
     },
+    "/api/v1/projects/{projectId}/schedules": {
+      "get": {
+        "operationId": "listSchedules",
+        "summary": "Scheduled runs of a project",
+        "tags": [
+          "schedules"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "testId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "suiteId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "targetName": {
+                            "type": "string"
+                          },
+                          "environmentId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "browser": {
+                            "type": "string"
+                          },
+                          "viewport": {
+                            "type": "string"
+                          },
+                          "cron": {
+                            "type": "string"
+                          },
+                          "timezone": {
+                            "type": "string"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "lastRunAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "nextRuns": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "projectId",
+                          "name",
+                          "testId",
+                          "suiteId",
+                          "targetName",
+                          "environmentId",
+                          "browser",
+                          "viewport",
+                          "cron",
+                          "timezone",
+                          "enabled",
+                          "lastRunAt",
+                          "nextRuns"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSchedule",
+        "summary": "Run a test or suite on a timer",
+        "tags": [
+          "schedules"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "testId": {
+                    "type": "string"
+                  },
+                  "suiteId": {
+                    "type": "string"
+                  },
+                  "environmentId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "browser": {
+                    "type": "string",
+                    "enum": [
+                      "chromium",
+                      "firefox",
+                      "webkit"
+                    ]
+                  },
+                  "viewport": {
+                    "type": "string",
+                    "enum": [
+                      "desktop",
+                      "laptop",
+                      "tablet",
+                      "mobile"
+                    ]
+                  },
+                  "cron": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "default": "UTC"
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "cron"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "testId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "suiteId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "targetName": {
+                      "type": "string"
+                    },
+                    "environmentId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "browser": {
+                      "type": "string"
+                    },
+                    "viewport": {
+                      "type": "string"
+                    },
+                    "cron": {
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "lastRunAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "nextRuns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "name",
+                    "testId",
+                    "suiteId",
+                    "targetName",
+                    "environmentId",
+                    "browser",
+                    "viewport",
+                    "cron",
+                    "timezone",
+                    "enabled",
+                    "lastRunAt",
+                    "nextRuns"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/{scheduleId}": {
+      "patch": {
+        "operationId": "updateSchedule",
+        "summary": "Change or pause a schedule",
+        "tags": [
+          "schedules"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "scheduleId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "environmentId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "browser": {
+                    "type": "string",
+                    "enum": [
+                      "chromium",
+                      "firefox",
+                      "webkit"
+                    ]
+                  },
+                  "viewport": {
+                    "type": "string",
+                    "enum": [
+                      "desktop",
+                      "laptop",
+                      "tablet",
+                      "mobile"
+                    ]
+                  },
+                  "cron": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "testId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "suiteId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "targetName": {
+                      "type": "string"
+                    },
+                    "environmentId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "browser": {
+                      "type": "string"
+                    },
+                    "viewport": {
+                      "type": "string"
+                    },
+                    "cron": {
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "lastRunAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "nextRuns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "name",
+                    "testId",
+                    "suiteId",
+                    "targetName",
+                    "environmentId",
+                    "browser",
+                    "viewport",
+                    "cron",
+                    "timezone",
+                    "enabled",
+                    "lastRunAt",
+                    "nextRuns"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSchedule",
+        "summary": "Remove a schedule",
+        "tags": [
+          "schedules"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "scheduleId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/suites/{suiteId}/runs": {
       "post": {
         "operationId": "startSuiteRun",
@@ -12156,6 +13499,15 @@
                       "chromium",
                       "firefox",
                       "webkit"
+                    ]
+                  },
+                  "viewport": {
+                    "type": "string",
+                    "enum": [
+                      "desktop",
+                      "laptop",
+                      "tablet",
+                      "mobile"
                     ]
                   },
                   "retries": {
@@ -12295,6 +13647,9 @@
                           "browser": {
                             "type": "string"
                           },
+                          "viewport": {
+                            "type": "string"
+                          },
                           "retries": {
                             "type": "integer"
                           },
@@ -12345,6 +13700,7 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "viewport",
                           "retries",
                           "attempts",
                           "error",
@@ -12683,6 +14039,9 @@
                           "browser": {
                             "type": "string"
                           },
+                          "viewport": {
+                            "type": "string"
+                          },
                           "retries": {
                             "type": "integer"
                           },
@@ -12733,6 +14092,7 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "viewport",
                           "retries",
                           "attempts",
                           "error",
@@ -13071,6 +14431,9 @@
                           "browser": {
                             "type": "string"
                           },
+                          "viewport": {
+                            "type": "string"
+                          },
                           "retries": {
                             "type": "integer"
                           },
@@ -13121,6 +14484,7 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "viewport",
                           "retries",
                           "attempts",
                           "error",
@@ -13397,6 +14761,9 @@
                     "browser": {
                       "type": "string"
                     },
+                    "viewport": {
+                      "type": "string"
+                    },
                     "retries": {
                       "type": "integer"
                     },
@@ -13447,6 +14814,7 @@
                     "environmentName",
                     "status",
                     "browser",
+                    "viewport",
                     "retries",
                     "attempts",
                     "error",

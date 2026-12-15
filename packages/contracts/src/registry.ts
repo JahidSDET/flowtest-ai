@@ -455,6 +455,41 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'orgId', ok: U.RunStatsSchema },
   );
   route(
+    'get',
+    '/api/v1/projects/{projectId}/schedules',
+    'listSchedules',
+    'Scheduled runs of a project',
+    'schedules',
+    { params: 'projectId', ok: U.ScheduleListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/schedules',
+    'createSchedule',
+    'Run a test or suite on a timer',
+    'schedules',
+    { params: 'projectId', body: U.CreateScheduleSchema, ok: U.ScheduleSchema, status: 201 },
+  );
+  route(
+    'patch',
+    '/api/v1/schedules/{scheduleId}',
+    'updateSchedule',
+    'Change or pause a schedule',
+    'schedules',
+    { params: 'scheduleId', body: U.UpdateScheduleSchema, ok: U.ScheduleSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/schedules/{scheduleId}',
+    'deleteSchedule',
+    'Remove a schedule',
+    'schedules',
+    {
+      params: 'scheduleId',
+      status: 204,
+    },
+  );
+  route(
     'post',
     '/api/v1/suites/{suiteId}/runs',
     'startSuiteRun',

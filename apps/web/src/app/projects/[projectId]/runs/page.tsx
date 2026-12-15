@@ -68,7 +68,9 @@ export default function Page() {
         >
           {t('runs.compare')}
         </Button>
-        {picked.length !== 2 && <span className="text-xs text-muted">{t('runs.compareNeedTwo')}</span>}
+        {picked.length !== 2 && (
+          <span className="text-xs text-muted">{t('runs.compareNeedTwo')}</span>
+        )}
       </div>
       <Card>
         {!q.isLoading && runs.length === 0 && (
@@ -83,7 +85,9 @@ export default function Page() {
                 checked={picked.includes(r.id)}
                 onChange={(e) =>
                   setPicked(
-                    e.target.checked ? [...picked, r.id].slice(-2) : picked.filter((x) => x !== r.id),
+                    e.target.checked
+                      ? [...picked, r.id].slice(-2)
+                      : picked.filter((x) => x !== r.id),
                   )
                 }
               />

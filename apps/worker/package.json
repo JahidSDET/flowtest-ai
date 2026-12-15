@@ -13,6 +13,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@flowtest/contracts": "workspace:*",
     "@flowtest/db": "workspace:*",
     "@flowtest/playwright-adapter": "workspace:*",
     "@flowtest/server-kit": "workspace:*",

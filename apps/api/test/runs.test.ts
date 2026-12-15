@@ -229,4 +229,60 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect(stats.last24h.total).toBe(1);
     await viewer.get(`/api/v1/organizations/${orgId}/run-stats`).expect(403);
   });
+
+  it('creates, validates, pauses and deletes schedules; project defaults reach new runs', async () => {
+    const { owner, viewer, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test' })
+      .expect(201);
+    const test = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name: 'Login', definition: def([goto]) })
+        .expect(201)
+    ).body;
+    await owner
+      .patch(`/api/v1/projects/${projectId}`)
+      .send({ defaultBrowser: 'firefox', defaultViewport: 'tablet' })
+      .expect(200);
+    const run = (await owner.post(`/api/v1/tests/${test.id}/runs`).send({}).expect(201)).body;
+    expect(run).toMatchObject({ browser: 'firefox', viewport: 'tablet' });
+    const chosen = (
+      await owner
+        .post(`/api/v1/tests/${test.id}/runs`)
+        .send({ browser: 'webkit', viewport: 'mobile' })
+        .expect(201)
+    ).body;
+    expect(chosen).toMatchObject({ browser: 'webkit', viewport: 'mobile' });
+
+    const url = `/api/v1/projects/${projectId}/schedules`;
+    const bad = await owner
+      .post(url)
+      .send({ name: 'x', testId: test.id, cron: 'not a cron' })
+      .expect(422);
+    expect(bad.body.error.message).toContain('timing');
+    await owner.post(url).send({ name: 'x', cron: '0 7 * * *' }).expect(422);
+    const sch = (
+      await owner
+        .post(url)
+        .send({
+          name: 'Weekday mornings',
+          testId: test.id,
+          cron: '0 7 * * 1-5',
+          timezone: 'Europe/London',
+        })
+        .expect(201)
+    ).body;
+    expect(sch).toMatchObject({ targetName: 'Login', enabled: true, browser: 'firefox' });
+    expect(sch.nextRuns).toHaveLength(3);
+    await viewer.post(url).send({ name: 'v', testId: test.id, cron: '0 7 * * *' }).expect(403);
+    expect((await viewer.get(url).expect(200)).body.items).toHaveLength(1);
+    const paused = (
+      await owner.patch(`/api/v1/schedules/${sch.id}`).send({ enabled: false }).expect(200)
+    ).body;
+    expect(paused).toMatchObject({ enabled: false, nextRuns: [] });
+    await owner.delete(`/api/v1/schedules/${sch.id}`).expect(204);
+    expect((await owner.get(url).expect(200)).body.items).toEqual([]);
+  });
 });

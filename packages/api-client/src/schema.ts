@@ -612,6 +612,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scheduled runs of a project */
+        get: operations["listSchedules"];
+        put?: never;
+        /** Run a test or suite on a timer */
+        post: operations["createSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{scheduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a schedule */
+        delete: operations["deleteSchedule"];
+        options?: never;
+        head?: never;
+        /** Change or pause a schedule */
+        patch: operations["updateSchedule"];
+        trace?: never;
+    };
     "/api/v1/suites/{suiteId}/runs": {
         parameters: {
             query?: never;
@@ -3376,6 +3412,10 @@ export interface operations {
                             archived: boolean;
                             testCount: number;
                             environmentCount: number;
+                            /** @enum {string} */
+                            defaultBrowser: "chromium" | "firefox" | "webkit";
+                            /** @enum {string} */
+                            defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                             createdAt: string;
                             updatedAt: string;
                         }[];
@@ -3503,6 +3543,10 @@ export interface operations {
                         archived: boolean;
                         testCount: number;
                         environmentCount: number;
+                        /** @enum {string} */
+                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        /** @enum {string} */
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -3624,6 +3668,10 @@ export interface operations {
                         archived: boolean;
                         testCount: number;
                         environmentCount: number;
+                        /** @enum {string} */
+                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        /** @enum {string} */
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -3733,6 +3781,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @enum {string} */
+                    defaultBrowser?: "chromium" | "firefox" | "webkit";
+                    /** @enum {string} */
+                    defaultViewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     name?: string;
                     description?: string | null;
                 };
@@ -3752,6 +3804,10 @@ export interface operations {
                         archived: boolean;
                         testCount: number;
                         environmentCount: number;
+                        /** @enum {string} */
+                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        /** @enum {string} */
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -3873,6 +3929,10 @@ export interface operations {
                         archived: boolean;
                         testCount: number;
                         environmentCount: number;
+                        /** @enum {string} */
+                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        /** @enum {string} */
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -3994,6 +4054,10 @@ export interface operations {
                         archived: boolean;
                         testCount: number;
                         environmentCount: number;
+                        /** @enum {string} */
+                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        /** @enum {string} */
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -6160,6 +6224,7 @@ export interface operations {
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                             browser: string;
+                            viewport: string;
                             retries: number;
                             attempts: number;
                             error: string | null;
@@ -6279,6 +6344,8 @@ export interface operations {
                     environmentId?: string | null;
                     /** @enum {string} */
                     browser?: "chromium" | "firefox" | "webkit";
+                    /** @enum {string} */
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     retries?: number;
                     stepTimeoutSeconds?: number;
                     timeoutMinutes?: number;
@@ -6304,6 +6371,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                         browser: string;
+                        viewport: string;
                         retries: number;
                         attempts: number;
                         error: string | null;
@@ -6435,6 +6503,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                         browser: string;
+                        viewport: string;
                         retries: number;
                         attempts: number;
                         error: string | null;
@@ -6603,6 +6672,7 @@ export interface operations {
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                             browser: string;
+                            viewport: string;
                             retries: number;
                             attempts: number;
                             error: string | null;
@@ -6943,6 +7013,531 @@ export interface operations {
             };
         };
     };
+    listSchedules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            projectId: string;
+                            name: string;
+                            testId: string | null;
+                            suiteId: string | null;
+                            targetName: string;
+                            environmentId: string | null;
+                            browser: string;
+                            viewport: string;
+                            cron: string;
+                            timezone: string;
+                            enabled: boolean;
+                            lastRunAt: string | null;
+                            nextRuns: string[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    createSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    testId?: string;
+                    suiteId?: string;
+                    environmentId?: string | null;
+                    /** @enum {string} */
+                    browser?: "chromium" | "firefox" | "webkit";
+                    /** @enum {string} */
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    cron: string;
+                    /** @default UTC */
+                    timezone?: string;
+                    /** @default true */
+                    enabled?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        name: string;
+                        testId: string | null;
+                        suiteId: string | null;
+                        targetName: string;
+                        environmentId: string | null;
+                        browser: string;
+                        viewport: string;
+                        cron: string;
+                        timezone: string;
+                        enabled: boolean;
+                        lastRunAt: string | null;
+                        nextRuns: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deleteSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    updateSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    environmentId?: string | null;
+                    /** @enum {string} */
+                    browser?: "chromium" | "firefox" | "webkit";
+                    /** @enum {string} */
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    cron?: string;
+                    timezone?: string;
+                    enabled?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        name: string;
+                        testId: string | null;
+                        suiteId: string | null;
+                        targetName: string;
+                        environmentId: string | null;
+                        browser: string;
+                        viewport: string;
+                        cron: string;
+                        timezone: string;
+                        enabled: boolean;
+                        lastRunAt: string | null;
+                        nextRuns: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     startSuiteRun: {
         parameters: {
             query?: never;
@@ -6958,6 +7553,8 @@ export interface operations {
                     environmentId?: string | null;
                     /** @enum {string} */
                     browser?: "chromium" | "firefox" | "webkit";
+                    /** @enum {string} */
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     retries?: number;
                     stepTimeoutSeconds?: number;
                     timeoutMinutes?: number;
@@ -6998,6 +7595,7 @@ export interface operations {
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                             browser: string;
+                            viewport: string;
                             retries: number;
                             attempts: number;
                             error: string | null;
@@ -7145,6 +7743,7 @@ export interface operations {
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                             browser: string;
+                            viewport: string;
                             retries: number;
                             attempts: number;
                             error: string | null;
@@ -7292,6 +7891,7 @@ export interface operations {
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                             browser: string;
+                            viewport: string;
                             retries: number;
                             attempts: number;
                             error: string | null;
@@ -7424,6 +8024,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                         browser: string;
+                        viewport: string;
                         retries: number;
                         attempts: number;
                         error: string | null;

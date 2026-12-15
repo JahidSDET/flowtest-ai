@@ -29,6 +29,8 @@ export interface RunTestInput {
   secretValues: string[];
   stepGroups: ExportStepGroup[];
   browser: BrowserName;
+  /** Screen size of the page. Default 1280 x 720. */
+  viewport?: { width: number; height: number };
   /** How long one step may wait for its element. Default 15 seconds. */
   stepTimeoutMs?: number;
   /** The whole run must end by this time (epoch milliseconds). */
@@ -294,7 +296,10 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   try {
     for (const [rowIndex, row] of rows.entries()) {
       const started = Date.now();
-      const context = await browser.newContext({ baseURL: input.baseUrl });
+      const context = await browser.newContext({
+        baseURL: input.baseUrl,
+        ...(input.viewport ? { viewport: input.viewport } : {}),
+      });
       const traceMode = input.trace ?? 'failed';
       if (traceMode !== 'off')
         await context.tracing.start({ screenshots: true, snapshots: true }).catch(() => undefined);

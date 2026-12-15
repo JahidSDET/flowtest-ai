@@ -81,7 +81,9 @@ export default function Page() {
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <h3 className="font-medium">
               {[
-                data.attempts > 1 || r.attempt > 1 ? t('runs.attempt', { n: String(r.attempt) }) : '',
+                data.attempts > 1 || r.attempt > 1
+                  ? t('runs.attempt', { n: String(r.attempt) })
+                  : '',
                 r.rowLabel ?? '',
               ]
                 .filter(Boolean)

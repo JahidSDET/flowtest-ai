@@ -7,6 +7,7 @@ import {
   type RunHooks,
   type RunOutcome,
 } from '@flowtest/playwright-adapter';
+import { VIEWPORT_SIZES } from '@flowtest/contracts';
 import type { SecretBox, StorageDriver } from '@flowtest/server-kit';
 import { migrateDefinition, stepGroupsUsed } from '@flowtest/test-format';
 import type { WorkerEnv } from './config.js';
@@ -207,6 +208,8 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           secretValues: p.secretValues,
           stepGroups: p.stepGroups,
           browser: p.run.browser as BrowserName,
+          viewport:
+            VIEWPORT_SIZES[p.run.viewport as keyof typeof VIEWPORT_SIZES] ?? VIEWPORT_SIZES.desktop,
           stepTimeoutMs: p.run.stepTimeoutMs ?? deps.env.STEP_TIMEOUT_MS,
           deadline,
           trace: deps.env.TRACE_MODE,

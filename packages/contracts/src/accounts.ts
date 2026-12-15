@@ -144,5 +144,8 @@ export const AUDIT_ACTIONS = [
   'run.started',
   'run.cancelled',
   'suite_run.started',
+  'schedule.created',
+  'schedule.updated',
+  'schedule.deleted',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

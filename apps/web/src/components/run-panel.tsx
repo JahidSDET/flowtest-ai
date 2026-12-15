@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BROWSER_NAMES, isFinishedRun } from '@flowtest/contracts';
+import { BROWSER_NAMES, VIEWPORTS, isFinishedRun } from '@flowtest/contracts';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
-import { t } from '@/lib/i18n';
+import { t, type MessageKey } from '@/lib/i18n';
+import { useEnvironments, useProject } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
 const selectClass = 'rounded-md border border-border bg-surface px-3 py-2 text-sm';
@@ -29,7 +30,13 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
   const router = useRouter();
   const qc = useQueryClient();
   const canRun = useCan('runs.start');
-  const [browser, setBrowser] = useState<(typeof BROWSER_NAMES)[number]>('chromium');
+  const project = useProject(projectId).data;
+  const environments = useEnvironments(projectId).data ?? [];
+  const [browserChoice, setBrowser] = useState<(typeof BROWSER_NAMES)[number]>();
+  const [viewportChoice, setViewport] = useState<(typeof VIEWPORTS)[number]>();
+  const [environmentId, setEnvironmentId] = useState('');
+  const browser = browserChoice ?? project?.defaultBrowser ?? 'chromium';
+  const viewport = viewportChoice ?? project?.defaultViewport ?? 'desktop';
   const [busy, setBusy] = useState(false);
   const [retries, setRetries] = useState(0);
   const [stepSeconds, setStepSeconds] = useState('');
@@ -43,6 +50,8 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
       params: { path: { testId } },
       body: {
         browser,
+        viewport,
+        ...(environmentId && { environmentId }),
         retries,
         ...(stepSeconds && { stepTimeoutSeconds: Number(stepSeconds) }),
         ...(minutes && { timeoutMinutes: Number(minutes) }),
@@ -78,6 +87,35 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
       <details className="text-sm">
         <summary className="cursor-pointer text-muted">{t('runs.options')}</summary>
         <div className="mt-2 flex flex-wrap items-end gap-3">
+          <label className="block">
+            {t('runs.environment')}
+            <select
+              className={`${selectClass} mt-1 block`}
+              value={environmentId}
+              onChange={(e) => setEnvironmentId(e.target.value)}
+            >
+              <option value="">{t('runs.defaultEnv')}</option>
+              {environments.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            {t('runs.viewport')}
+            <select
+              className={`${selectClass} mt-1 block`}
+              value={viewport}
+              onChange={(e) => setViewport(e.target.value as typeof viewport)}
+            >
+              {VIEWPORTS.map((v) => (
+                <option key={v} value={v}>
+                  {t(`runs.viewport.${v}` as MessageKey)}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="block">
             {t('runs.retries')}
             <select

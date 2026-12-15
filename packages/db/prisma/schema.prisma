@@ -162,26 +162,30 @@ enum TestStatus {
 
 /// Archived, never deleted: archivedAt is set instead.
 model Project {
-  id             String        @id @default(uuid())
-  organizationId String
-  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  name           String
-  description    String?
-  archivedAt     DateTime?
-  createdById    String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  environments   Environment[]
-  variables      Variable[]
-  suites         TestSuite[]
-  tests          TestCase[]
-  tags           Tag[]
-  recordings     Recording[]
-  artifacts      Artifact[]
-  stepGroups     StepGroup[]
-  dataTables     DataTable[]
-  runs           Run[]
-  suiteRuns      SuiteRun[]
+  id              String        @id @default(uuid())
+  organizationId  String
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name            String
+  description     String?
+  archivedAt      DateTime?
+  createdById     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  environments    Environment[]
+  variables       Variable[]
+  suites          TestSuite[]
+  tests           TestCase[]
+  tags            Tag[]
+  recordings      Recording[]
+  artifacts       Artifact[]
+  stepGroups      StepGroup[]
+  dataTables      DataTable[]
+  /// Browser and screen size used when a run does not choose.
+  defaultBrowser  String        @default("chromium")
+  defaultViewport String        @default("desktop")
+  schedules       Schedule[]
+  runs            Run[]
+  suiteRuns       SuiteRun[]
 
   @@unique([organizationId, name])
   @@index([organizationId, archivedAt])
@@ -230,6 +234,7 @@ model TestSuite {
   position  Int         @default(0)
   createdAt DateTime    @default(now())
   tests     TestCase[]
+  schedules Schedule[]
   suiteRuns SuiteRun[]
 
   @@index([projectId, parentId, position])
@@ -253,6 +258,7 @@ model TestCase {
   versions       TestVersion[]
   tags           TestCaseTag[]
   artifacts      Artifact[]
+  schedules      Schedule[]
   runs           Run[]
 
   @@index([projectId, status])
@@ -446,6 +452,8 @@ model Run {
   startedById     String?
   cancelRequested Boolean      @default(false)
   /// Extra attempts after a failed one (0 = run once).
+  viewport        String       @default("desktop")
+  scheduleId      String?
   retries         Int          @default(0)
   /// How many attempts have started.
   attempts        Int          @default(0)
@@ -523,9 +531,36 @@ model SuiteRun {
   name          String
   environmentId String?
   browser       String     @default("chromium")
+  viewport      String     @default("desktop")
   startedById   String?
   createdAt     DateTime   @default(now())
   runs          Run[]
 
   @@index([projectId, createdAt])
+}
+
+/// Runs a test or a suite on a timer. pg-boss keeps the clock; this row says what to run.
+model Schedule {
+  id            String     @id @default(uuid())
+  projectId     String
+  project       Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name          String
+  /// Either testCaseId or suiteId is set.
+  testCaseId    String?
+  testCase      TestCase?  @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  suiteId       String?
+  suite         TestSuite? @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+  environmentId String?
+  browser       String     @default("chromium")
+  viewport      String     @default("desktop")
+  /// Five-field cron expression, evaluated in `timezone`.
+  cron          String
+  timezone      String     @default("UTC")
+  enabled       Boolean    @default(true)
+  lastRunAt     DateTime?
+  createdById   String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([projectId])
 }
