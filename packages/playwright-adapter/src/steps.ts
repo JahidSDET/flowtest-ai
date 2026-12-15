@@ -4,8 +4,16 @@ import { comment, expr, lit } from './text.js';
 /** The exporter picks the most stable locator; the recorder already ranks them, this keeps hand-edited tests in order too. */
 const RANK = ['testId', 'role', 'label', 'text', 'css'] as const;
 
+/** Pinned locators first (a person chose them), then by stability. */
+export function rankLocators(t: Target): Locator[] {
+  return [...t.locators].sort(
+    (a, b) =>
+      Number(!!b.pinned) - Number(!!a.pinned) || RANK.indexOf(a.kind) - RANK.indexOf(b.kind),
+  );
+}
+
 export function bestLocator(t: Target): Locator {
-  return [...t.locators].sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind))[0]!;
+  return rankLocators(t)[0]!;
 }
 
 export function locatorCode(t: Target): string {

@@ -11,8 +11,13 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import { describeStep, type Step, type Target } from '@flowtest/test-format';
-import { bestLocator } from './steps.js';
+import {
+  describeStep,
+  type Locator as FlowLocator,
+  type Step,
+  type Target,
+} from '@flowtest/test-format';
+import { bestLocator, rankLocators } from './steps.js';
 import type { ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
 
 export const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
@@ -33,6 +38,13 @@ export interface RunTestInput {
   viewport?: { width: number; height: number };
   /** How long one step may wait for its element. Default 15 seconds. */
   stepTimeoutMs?: number;
+  /**
+   * What to do when a step's best locator finds nothing or too many: `heal` (default) uses the next
+   * locator that finds exactly one element and reports it, `suggest` only reports it, `off` does neither.
+   */
+  healing?: 'off' | 'suggest' | 'heal';
+  /** How long the best locator gets before the others are tried. Default 4 seconds. */
+  healAfterMs?: number;
   /** The whole run must end by this time (epoch milliseconds). */
   deadline: number;
   /** Keep a Playwright trace: never, only when the pass failed, or always. Default failed. */
@@ -59,6 +71,18 @@ export interface StepEvent {
   pageUrl?: string;
   /** The locator used, in plain words, for steps that find an element. */
   locator?: string;
+  /** Locators that were replaced while this step ran (self-healing). */
+  heals?: HealEvent[];
+}
+
+export interface HealEvent {
+  /** The step that found nothing with its best locator (inside a step group, the inner step). */
+  stepId: string;
+  stepGroupId?: string;
+  from: FlowLocator;
+  to: FlowLocator;
+  /** True when the run carried on with `to`; false when it only suggested it. */
+  applied: boolean;
 }
 
 export interface LogEntry {
@@ -104,8 +128,7 @@ const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 const interpolate = (s: string, vars: Record<string, string>) =>
   s.replace(VAR, (whole, name: string) => vars[name] ?? whole);
 
-function locate(page: Page, t: Target, vars: Record<string, string>): Locator {
-  const l = bestLocator(t);
+function toLocator(page: Page, l: FlowLocator, vars: Record<string, string>): Locator {
   const v = interpolate(l.value, vars);
   switch (l.kind) {
     case 'testId':
@@ -123,6 +146,55 @@ function locate(page: Page, t: Target, vars: Record<string, string>): Locator {
     case 'css':
       return page.locator(v);
   }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Waits up to `ms` for the locator to match exactly one element. Returns how many it matched last. */
+async function settle(loc: Locator, ms: number): Promise<number> {
+  const end = Date.now() + ms;
+  let n = 0;
+  for (;;) {
+    n = await loc.count().catch(() => 0);
+    if (n === 1) return 1;
+    if (n > 1) return n;
+    if (Date.now() >= end) return n;
+    await sleep(100);
+  }
+}
+
+/**
+ * Finds the element for a step. The best locator gets a short head start; if it matches nothing or
+ * several elements, the next locators are tried and the first that matches exactly one element is used.
+ * Every replacement is reported, so a healed run never hides that the page changed.
+ */
+async function resolve(
+  page: Page,
+  step: Step,
+  t: Target,
+  vars: Record<string, string>,
+  ctx: Ctx,
+  timeout: number,
+  groupId: string | undefined,
+): Promise<Locator> {
+  const ranked = rankLocators(t);
+  const primary = toLocator(page, ranked[0]!, vars);
+  if (ctx.healing === 'off' || ranked.length < 2) return primary;
+  if ((await settle(primary, Math.min(timeout, ctx.healAfterMs))) === 1) return primary;
+  for (const fallback of ranked.slice(1)) {
+    const loc = toLocator(page, fallback, vars);
+    if ((await loc.count().catch(() => 0)) !== 1) continue;
+    const applied = ctx.healing === 'heal';
+    ctx.heals.push({
+      stepId: step.id,
+      ...(groupId ? { stepGroupId: groupId } : {}),
+      from: ranked[0]!,
+      to: fallback,
+      applied,
+    });
+    return applied ? loc : primary;
+  }
+  return primary;
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -176,43 +248,45 @@ async function perform(
   ctx: Ctx,
   timeout: number,
   depth: number,
+  groupId?: string,
 ): Promise<void> {
   const v = (s: string) => interpolate(s, vars);
+  const loc = (t: Target) => resolve(page, step, t, vars, ctx, timeout, groupId);
   const url = (u: string) => new URL(v(u), ctx.baseUrl).toString();
   switch (step.type) {
     case 'navigate':
       await page.goto(url(step.url), { timeout });
       return;
     case 'click':
-      await locate(page, step.target, vars).click({ timeout });
+      await (await loc(step.target)).click({ timeout });
       return;
     case 'fill':
-      await locate(page, step.target, vars).fill(v(step.value), { timeout });
+      await (await loc(step.target)).fill(v(step.value), { timeout });
       return;
     case 'select':
-      await locate(page, step.target, vars).selectOption({ label: v(step.option) }, { timeout });
+      await (await loc(step.target)).selectOption({ label: v(step.option) }, { timeout });
       return;
     case 'check':
-      await locate(page, step.target, vars).setChecked(step.checked, { timeout });
+      await (await loc(step.target)).setChecked(step.checked, { timeout });
       return;
     case 'hover':
-      await locate(page, step.target, vars).hover({ timeout });
+      await (await loc(step.target)).hover({ timeout });
       return;
     case 'pressKey':
-      if (step.target) await locate(page, step.target, vars).press(step.key, { timeout });
+      if (step.target) await (await loc(step.target)).press(step.key, { timeout });
       else await page.keyboard.press(step.key);
       return;
     case 'waitFor':
-      if (step.target) await locate(page, step.target, vars).waitFor({ timeout });
+      if (step.target) await (await loc(step.target)).waitFor({ timeout });
       else await page.waitForTimeout(Math.min(step.milliseconds ?? 1000, Math.max(0, timeout)));
       return;
     case 'assertVisible':
-      await expect(locate(page, step.target, vars)).toBeVisible({ timeout });
+      await expect(await loc(step.target)).toBeVisible({ timeout });
       return;
     case 'assertText': {
-      const loc = locate(page, step.target, vars);
-      if (step.match === 'equals') await expect(loc).toHaveText(v(step.text), { timeout });
-      else await expect(loc).toContainText(v(step.text), { timeout });
+      const el = await loc(step.target);
+      if (step.match === 'equals') await expect(el).toHaveText(v(step.text), { timeout });
+      else await expect(el).toContainText(v(step.text), { timeout });
       return;
     }
     case 'assertUrl':
@@ -220,7 +294,7 @@ async function perform(
       else await expect(page).toHaveURL(new RegExp(escapeRegExp(v(step.url))), { timeout });
       return;
     case 'assertValue':
-      await expect(locate(page, step.target, vars)).toHaveValue(v(step.value), { timeout });
+      await expect(await loc(step.target)).toHaveValue(v(step.value), { timeout });
       return;
     case 'setVariable':
       vars[step.name] = v(step.value);
@@ -233,7 +307,15 @@ async function perform(
       for (const inner of group.steps) {
         await ctx.checkStop();
         try {
-          await perform(page, inner, vars, ctx, ctx.remaining(timeout), depth + 1);
+          await perform(
+            page,
+            inner,
+            vars,
+            ctx,
+            ctx.remaining(timeout),
+            depth + 1,
+            step.stepGroupId,
+          );
         } catch (e) {
           if (e instanceof Stop) throw e;
           throw new Error(`In step group "${group.name}": ${explainError(e, inner, timeout)}`, {
@@ -248,6 +330,10 @@ async function perform(
 
 interface Ctx {
   baseUrl: string;
+  healing: 'off' | 'suggest' | 'heal';
+  healAfterMs: number;
+  /** Locators replaced since the current step started. */
+  heals: HealEvent[];
   groups: Map<string, ExportStepGroup>;
   checkStop(): Promise<void>;
   remaining(timeout: number): number;
@@ -261,6 +347,9 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   const stepGroupName = (id: string) => groups.get(id)?.name;
   const ctx: Ctx = {
     baseUrl: input.baseUrl,
+    healing: input.healing ?? 'heal',
+    healAfterMs: input.healAfterMs ?? 4000,
+    heals: [],
     groups,
     async checkStop() {
       if (Date.now() >= input.deadline) throw new Stop('TIMED_OUT');
@@ -352,6 +441,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
             continue;
           }
           const t0 = Date.now();
+          ctx.heals.length = 0;
           try {
             await ctx.checkStop();
             await perform(page, step, vars, ctx, ctx.remaining(stepTimeout), 0);
@@ -363,6 +453,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               status: 'PASSED',
               durationMs: Date.now() - t0,
               atMs: Date.now() - started,
+              ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
             });
           } catch (e) {
             if (e instanceof Stop) {
@@ -400,6 +491,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               pageUrl: page.url(),
               ...(describeLocatorUsed(step) ? { locator: describeLocatorUsed(step)! } : {}),
               error: rowError,
+              ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
               ...(screenshot ? { screenshot } : {}),
             });
           }

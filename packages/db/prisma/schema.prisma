@@ -200,6 +200,8 @@ model Project {
   captureScreenshots   Boolean               @default(true)
   /// AI help is allowed in this project (also needs AI turned on for the install).
   aiEnabled            Boolean               @default(false)
+  /// What a run does when a step's best locator finds nothing: "off", "suggest" or "heal".
+  selfHealing          String                @default("heal")
   defaultBrowser       String                @default("chromium")
   defaultViewport      String                @default("desktop")
   notificationChannels NotificationChannel[]
@@ -539,8 +541,13 @@ model StepResult {
   pageUrl      String?
   /// The locator FlowTest used, in plain words.
   locator      String?
+  /// True when a different locator than the best one was used or found (self-healing).
+  healed       Boolean    @default(false)
+  /// [{ stepId, stepGroupId?, from, to, applied }] for each locator that was replaced.
+  heals        Json       @default("[]")
 
   @@unique([runResultId, position])
+  @@index([healed])
 }
 
 /// "Run this suite": one Run per test. Its status is worked out from those runs.
