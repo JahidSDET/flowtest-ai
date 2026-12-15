@@ -15,7 +15,10 @@ const EnvSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v?.trim() ? v.trim() : undefined)),
-  ENCRYPTION_KEY_PREVIOUS_VERSION: z.coerce.number().int().min(1).optional(),
+  ENCRYPTION_KEY_PREVIOUS_VERSION: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.coerce.number().int().min(1).optional(),
+    ),
   /** How many runs one worker process runs at the same time. */
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
   /** How long one step waits for its element, in milliseconds. */

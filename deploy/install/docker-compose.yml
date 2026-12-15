@@ -1,0 +1,142 @@
+# The install bundle: the same stack runs the demo server and every client install.
+# Only the .env file differs. install.sh writes it; upgrade.sh changes FLOWTEST_VERSION in it.
+name: flowtest
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  db:
+    <<: *restart
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-flowtest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run install.sh first: it creates .env with the database password}
+      POSTGRES_DB: ${POSTGRES_DB:-flowtest}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    # No ports: the database is only reachable from the other services on this stack's network.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER:-flowtest} -d $${POSTGRES_DB:-flowtest}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: ghcr.io/jahidsdet/flowtest-api:${FLOWTEST_VERSION:?Run install.sh first}
+    working_dir: /app/packages/db
+    command: ['pnpm', 'exec', 'prisma', 'migrate', 'deploy']
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-flowtest}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-flowtest}
+    depends_on: { db: { condition: service_healthy } }
+    restart: 'no'
+
+  api:
+    <<: *restart
+    image: ghcr.io/jahidsdet/flowtest-api:${FLOWTEST_VERSION}
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      APP_VERSION: ${FLOWTEST_VERSION}
+      APP_URL: ${APP_URL:?Run install.sh first}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-flowtest}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-flowtest}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Run install.sh first}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Run install.sh first}
+      ENCRYPTION_KEY_VERSION: ${ENCRYPTION_KEY_VERSION:-1}
+      ENCRYPTION_KEY_PREVIOUS: ${ENCRYPTION_KEY_PREVIOUS:-}
+      ENCRYPTION_KEY_PREVIOUS_VERSION: ${ENCRYPTION_KEY_PREVIOUS_VERSION:-}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      STORAGE_PATH: /data/storage
+      WORKER_URL: http://worker:4100
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LICENSE_KEY: ${LICENSE_KEY:-}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: [storage:/data/storage]
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:4000/api/v1/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    <<: *restart
+    # Runs queued tests and the in-app recorder in a real browser. The only service that runs test steps.
+    image: ghcr.io/jahidsdet/flowtest-worker:${FLOWTEST_VERSION}
+    init: true
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: 1gb
+    environment:
+      NODE_ENV: production
+      APP_URL: ${APP_URL}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-flowtest}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-flowtest}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      ENCRYPTION_KEY_VERSION: ${ENCRYPTION_KEY_VERSION:-1}
+      ENCRYPTION_KEY_PREVIOUS: ${ENCRYPTION_KEY_PREVIOUS:-}
+      ENCRYPTION_KEY_PREVIOUS_VERSION: ${ENCRYPTION_KEY_PREVIOUS_VERSION:-}
+      STORAGE_PATH: /data/storage
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: [storage:/data/storage]
+    # Any answer from the private port means the worker is up (it answers 401 without the shared token).
+    healthcheck:
+      test:
+        ['CMD', 'node', '-e', "fetch('http://localhost:4100').then(()=>process.exit(0)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  web:
+    <<: *restart
+    image: ghcr.io/jahidsdet/flowtest-web:${FLOWTEST_VERSION}
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        ['CMD', 'node', '-e', "fetch('http://localhost:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  caddy:
+    <<: *restart
+    image: caddy:2-alpine
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Run install.sh first}
+      CADDY_TLS: ${CADDY_TLS:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Put your own certificate files here to use them instead of automatic HTTPS (see docs/INSTALL.md).
+      - ./certs:/certs:ro
+      - caddydata:/data
+    depends_on:
+      web: { condition: service_healthy }
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://localhost:2019/config/']
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  dbdata:
+  storage:
+  caddydata:

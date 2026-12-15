@@ -3,7 +3,9 @@ import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
-import { AUTH, PRISMA } from '../common/tokens.js';
+import { AUTH, PRISMA, SECRET_BOX } from '../common/tokens.js';
+import type { SecretBox } from '@flowtest/server-kit';
+import { createSampleProject } from './sample-project.js';
 import { AuditService } from '../common/audit.service.js';
 import type { Auth } from '../auth/auth.factory.js';
 import type { AuthUser } from '../auth/session.guard.js';
@@ -29,6 +31,7 @@ export class AccountsService {
     @Inject(AUTH) private readonly auth: Auth,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(AccessService) private readonly access: AccessService,
+    @Inject(SECRET_BOX) private readonly box: SecretBox,
   ) {}
 
   async setupStatus() {
@@ -38,10 +41,10 @@ export class AccountsService {
 
   /** Runs once. The conditional update makes two simultaneous requests safe: only one can win. */
   async runSetup(input: z.output<typeof C.SetupRequestSchema>) {
-    await this.prisma.installSettings.upsert({
-      where: { id: 'install' },
-      update: {},
-      create: { id: 'install' },
+    // INSERT ... ON CONFLICT DO NOTHING: two simultaneous first requests must not trip over each other.
+    await this.prisma.installSettings.createMany({
+      data: [{ id: 'install' }],
+      skipDuplicates: true,
     });
     const ctx = await this.auth.$context;
     const passwordHash = await ctx.password.hash(input.adminPassword);
@@ -80,13 +83,7 @@ export class AccountsService {
         },
       });
       if (input.createSampleProject) {
-        await tx.project.create({
-          data: {
-            organizationId: org.id,
-            name: 'Sample project',
-            description: 'A place to try FlowTest. Rename or archive it any time.',
-          },
-        });
+        await createSampleProject(tx, this.box, org.id, userId);
       }
       await this.audit.record(
         {
