@@ -7,6 +7,8 @@ const items: { href: string; label: MessageKey }[] = [
   { href: '/', label: 'nav.dashboard' },
   { href: '/tests', label: 'nav.tests' },
   { href: '/settings', label: 'nav.settings' },
+  { href: '/settings/members', label: 'nav.members' },
+  { href: '/settings/audit', label: 'nav.audit' },
 ];
 
 export function Sidebar() {

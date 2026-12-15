@@ -13,7 +13,7 @@ One reusable platform for every client install. Ask of every change: can the nex
 
 - Strict TypeScript. No `any` without a comment explaining why.
 - Packages depend inward only: apps use packages, packages never import apps.
-- New endpoint: add it to `packages/contracts/src/registry.ts`, run `pnpm gen`, then implement it in the API. Generated `openapi.json` and `schema.d.ts` are committed; CI fails if they are stale.
+- New endpoint: add it to `packages/contracts/src/registry.ts`, run `pnpm gen`, then implement it in the API. Generated `openapi.json` and `schema.ts` are committed; CI fails if they are stale.
 - All UI strings go through `t()` in `apps/web/src/lib/i18n.ts`. Plain language; errors say how to fix the problem.
 - The browser only talks to its own origin; Caddy (or the Next.js rewrite in dev) routes `/api/*` to the API.
 - Never commit `.env`, secrets or client data.

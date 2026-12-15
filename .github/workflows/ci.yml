@@ -38,6 +38,8 @@ jobs:
         run: git diff --exit-code
       - run: pnpm lint
       - run: pnpm typecheck
+      - name: Apply migrations (integration tests need the tables)
+        run: pnpm --filter @flowtest/db migrate:deploy
       - run: pnpm test
       - run: pnpm build
       - name: Migrations apply and seed is repeatable
@@ -57,6 +59,7 @@ jobs:
         run: docker build -f deploy/Dockerfile.web -t flowtest-web:ci .
       - name: Stack starts and routes /api through Caddy
         run: |
+          cp .env.example .env
           docker compose up -d --build
           for i in $(seq 1 30); do curl -fs http://localhost:8080/api/v1/health/ready && break; sleep 3; done
           curl -fs http://localhost:8080/api/v1/health/ready

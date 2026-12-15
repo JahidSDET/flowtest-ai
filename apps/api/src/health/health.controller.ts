@@ -1,11 +1,13 @@
-import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Res, Inject } from '@nestjs/common';
 import type { Response } from 'express';
 import type { HealthResponse, ReadyResponse } from '@flowtest/contracts';
+import { Public } from '../auth/session.guard.js';
 import { HealthService } from './health.service.js';
 
+@Public()
 @Controller('health')
 export class HealthController {
-  constructor(private readonly health: HealthService) {}
+  constructor(@Inject(HealthService) private readonly health: HealthService) {}
 
   @Get()
   live(): HealthResponse {

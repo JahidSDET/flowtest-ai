@@ -1,13 +1,28 @@
 import type { INestApplication } from '@nestjs/common';
+import { toNodeHandler } from 'better-auth/node';
 import { Logger } from 'nestjs-pino';
 import { buildOpenApiDocument } from '@flowtest/contracts';
 import { HttpExceptionFilter } from './common/http-exception.filter.js';
+import { AUTH } from './common/tokens.js';
+import type { Auth } from './auth/auth.factory.js';
 
-/** Shared by main.ts and tests so both run the same app. */
-export function configureApp(app: INestApplication): void {
+/** Shared by main.ts and tests so both run the same app. Create the app with `bodyParser: false`. */
+export async function configureApp(app: INestApplication): Promise<void> {
   app.setGlobalPrefix('api/v1', { exclude: [] });
   app.useGlobalFilters(new HttpExceptionFilter());
   const http = app.getHttpAdapter();
+  const express = http.getInstance() as import('express').Express;
+  express.set('trust proxy', 1); // Caddy sits in front; use the real client address for rate limits
+  // Better Auth reads the raw request itself, so it is mounted before the JSON body parser.
+  let auth: Auth | undefined;
+  try {
+    auth = app.get<Auth>(AUTH, { strict: false });
+  } catch {
+    /* auth is not part of some small test modules */
+  }
+  if (auth) express.all('/api/v1/auth/*splat', toNodeHandler(auth));
+  const { default: expressLib } = await import('express');
+  app.use(expressLib.json({ limit: '1mb' }));
   const doc = buildOpenApiDocument(process.env.APP_VERSION ?? '0.1.0');
   http.get('/api/v1/openapi.json', (_req: unknown, res: { json: (b: unknown) => void }) =>
     res.json(doc),
