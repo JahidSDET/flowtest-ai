@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TEST_STATUSES } from '@flowtest/contracts';
@@ -17,8 +18,21 @@ import { StepEditor } from '@/components/step-editor';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
-import { suiteOptions, useProject, useSuites, useTags } from '@/lib/library';
+import {
+  suiteOptions,
+  useDataTables,
+  useProject,
+  useStepGroups,
+  useSuites,
+  useTags,
+  useVariableKeys,
+} from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
+
+// The code viewer is only needed on its own tab, so it loads when first opened.
+const CodeView = dynamic(() => import('@/components/code-view'), {
+  loading: () => <p className="text-sm text-muted">{t('code.loading')}</p>,
+});
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 
@@ -29,7 +43,10 @@ export default function Page() {
   const suites = useSuites(projectId).data ?? [];
   const tags = useTags(projectId).data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
-  const [tab, setTab] = useState<'steps' | 'history'>('steps');
+  const [tab, setTab] = useState<'steps' | 'code' | 'history'>('steps');
+  const groups = useStepGroups(projectId).data ?? [];
+  const tables = useDataTables(projectId).data ?? [];
+  const variableKeys = useVariableKeys(projectId).data ?? [];
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
 
@@ -58,6 +75,7 @@ export default function Page() {
 
   // Local, unsaved edits. They reset whenever a different version is loaded.
   const [steps, setSteps] = useState<Step[]>([]);
+  const [dataTableId, setDataTableId] = useState('');
   const [versionNote, setVersionNote] = useState('');
   const [details, setDetails] = useState<{
     name: string;
@@ -69,6 +87,7 @@ export default function Page() {
   useEffect(() => {
     if (!data) return;
     setSteps(data.definition.steps as Step[]);
+    setDataTableId(data.definition.dataTableId ?? '');
     setDetails({
       name: data.name,
       description: data.description ?? '',
@@ -80,10 +99,33 @@ export default function Page() {
   }, [data?.currentVersion, data?.updatedAt]);
 
   const dirty = useMemo(
-    () => !!data && canonicalJson(steps) !== canonicalJson(data.definition.steps),
-    [steps, data],
+    () =>
+      !!data &&
+      (canonicalJson(steps) !== canonicalJson(data.definition.steps) ||
+        dataTableId !== (data.definition.dataTableId ?? '')),
+    [steps, dataTableId, data],
   );
   const used = useMemo(() => variablesUsed(steps), [steps]);
+  // Variables the steps use that nothing defines. Step groups can bring their own, so they are not flagged.
+  const undefinedVars = useMemo(() => {
+    const columns = tables.find((x) => x.id === dataTableId)?.columns ?? [];
+    const set = steps.flatMap((s) => (s.type === 'setVariable' ? [s.name] : []));
+    const known = new Set(['baseUrl', ...variableKeys, ...columns, ...set]);
+    const usesGroup = steps.some((s) => s.type === 'useStepGroup');
+    return usesGroup ? [] : used.filter((v) => !known.has(v));
+  }, [used, steps, tables, dataTableId, variableKeys]);
+
+  // Ctrl+S (or Cmd+S) saves, like in any editor.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && tab === 'steps') {
+        e.preventDefault();
+        if (dirty && canWrite && !data?.archived) void saveSteps();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   const refresh = () =>
     Promise.all([
@@ -116,7 +158,11 @@ export default function Page() {
     if (!data) return;
     setError(undefined);
     setNote(undefined);
-    const definition: TestDefinition = { schemaVersion: data.definition.schemaVersion, steps };
+    const definition: TestDefinition = {
+      schemaVersion: data.definition.schemaVersion,
+      steps,
+      ...(dataTableId && { dataTableId }),
+    };
     const res = await api.POST('/api/v1/tests/{testId}/versions', {
       params: { path: { testId } },
       body: { definition, note: versionNote || undefined, baseVersion: data.currentVersion },
@@ -247,7 +293,7 @@ export default function Page() {
       </Card>
 
       <div role="tablist" className="flex gap-1 border-b border-border">
-        {(['steps', 'history'] as const).map((k) => (
+        {(['steps', 'code', 'history'] as const).map((k) => (
           <button
             key={k}
             type="button"
@@ -256,7 +302,7 @@ export default function Page() {
             onClick={() => setTab(k)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
           >
-            {t(k === 'steps' ? 'test.steps' : 'test.history')}
+            {t(k === 'steps' ? 'test.steps' : k === 'code' ? 'test.code' : 'test.history')}
           </button>
         ))}
       </div>
@@ -264,15 +310,47 @@ export default function Page() {
       {tab === 'steps' && (
         <Card>
           <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
+          <label className="mb-4 block max-w-md text-sm font-medium">
+            {t('test.dataTable')}
+            <select
+              className={selectClass}
+              value={dataTableId}
+              disabled={!editable}
+              onChange={(e) => setDataTableId(e.target.value)}
+            >
+              <option value="">{t('test.noDataTable')}</option>
+              {tables.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name} ({t('tables.rowCount', { n: String(x.rowCount) })})
+                </option>
+              ))}
+            </select>
+            <span className="mt-1 block text-xs font-normal text-muted">
+              {t('test.dataTableHint')}
+            </span>
+          </label>
           <StepEditor
             steps={steps}
             onChange={setSteps}
             readOnly={!editable}
             screenshots={shots.data}
+            stepGroups={groups.filter(
+              (g) =>
+                !g.archived ||
+                steps.some((s) => s.type === 'useStepGroup' && s.stepGroupId === g.id),
+            )}
+            groupHref={(id) => `/projects/${projectId}/step-groups/${id}`}
           />
           {used.length > 0 && (
             <p className="mt-3 text-xs text-muted">
               {t('test.usesVariables', { names: used.join(', ') })}
+            </p>
+          )}
+          {undefinedVars.length > 0 && (
+            <p role="status" className="mt-1 text-xs text-red-700 dark:text-red-400">
+              {t('test.variablesMissing', {
+                names: undefinedVars.map((v) => `{{${v}}}`).join(', '),
+              })}
             </p>
           )}
           {editable && (
@@ -289,8 +367,14 @@ export default function Page() {
                 {t('test.saveSteps')}
               </Button>
               {dirty && <span className="pb-2 text-sm text-muted">{t('test.unsaved')}</span>}
+              {!dirty && <span className="pb-2 text-xs text-muted">{t('test.stepsKeys')}</span>}
             </div>
           )}
+        </Card>
+      )}
+      {tab === 'code' && (
+        <Card>
+          <CodeView target={{ kind: 'test', id: testId }} projectId={projectId} unsaved={dirty} />
         </Card>
       )}
       {tab === 'history' && (

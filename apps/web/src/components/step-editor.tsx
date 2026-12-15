@@ -13,8 +13,8 @@ import { Button, Field } from '@/components/form';
 import { t, type MessageKey } from '@/lib/i18n';
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
-/** Step groups arrive with the visual editor in a later milestone; the format already supports them. */
-const OFFERED = STEP_TYPES.filter((s) => s !== 'useStepGroup');
+const CHECKS = STEP_TYPES.filter((s) => s.startsWith('assert'));
+const ACTIONS = STEP_TYPES.filter((s) => !s.startsWith('assert') && s !== 'useStepGroup');
 
 const newId = () => `s_${Math.random().toString(36).slice(2, 10)}`;
 const blankTarget = (): Target => ({ locators: [{ kind: 'role', value: 'button' }] });
@@ -104,14 +104,20 @@ function TargetFields({
   );
 }
 
+export type GroupChoice = { id: string; name: string; archived?: boolean };
+
 function StepFields({
   step,
   onChange,
   disabled,
+  groups,
+  groupHref,
 }: {
   step: Step;
   onChange: (s: Step) => void;
   disabled?: boolean;
+  groups: GroupChoice[];
+  groupHref?: (id: string) => string;
 }) {
   const set = (patch: object) => onChange({ ...step, ...patch } as Step);
   const target = 'target' in step ? step.target : undefined;
@@ -125,6 +131,36 @@ function StepFields({
           onChange={(e) => set({ url: e.target.value })}
           disabled={disabled}
         />
+      )}
+      {step.type === 'useStepGroup' && (
+        <div className="space-y-1">
+          <label className="block text-sm font-medium">
+            {t('step.stepGroup')}
+            <select
+              className={selectClass}
+              value={step.stepGroupId}
+              disabled={disabled}
+              onChange={(e) => set({ stepGroupId: e.target.value })}
+            >
+              <option value="">{t('step.pickGroup')}</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {step.stepGroupId && !groups.some((g) => g.id === step.stepGroupId) && (
+            <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+              {t('step.groupMissing')}
+            </p>
+          )}
+          {step.stepGroupId && groupHref && groups.some((g) => g.id === step.stepGroupId) && (
+            <a className="text-sm underline" href={groupHref(step.stepGroupId)}>
+              {t('step.openGroup')}
+            </a>
+          )}
+        </div>
       )}
       {target && (
         <TargetFields target={target} onChange={(tg) => set({ target: tg })} disabled={disabled} />
@@ -227,36 +263,90 @@ function StepFields({
   );
 }
 
-/** A plain-language list of steps with add, edit, remove and reorder. */
+/** A plain-language list of steps with add, insert, duplicate, drag-and-drop and arrow-button reorder. */
 export function StepEditor({
   steps,
   onChange,
   readOnly,
   screenshots,
+  stepGroups = [],
+  groupHref,
 }: {
   steps: Step[];
   onChange: (steps: Step[]) => void;
   readOnly?: boolean;
   /** File ids of the screenshots taken while recording, by step id. */
   screenshots?: Record<string, string>;
+  /** Step groups a step can run. Without any, the "Run a step group" choice is hidden. */
+  stepGroups?: GroupChoice[];
+  groupHref?: (id: string) => string;
 }) {
   const [open, setOpen] = useState<string>();
   const [adding, setAdding] = useState<StepType>('click');
-  const move = (i: number, d: -1 | 1) => {
+  const [dragging, setDragging] = useState<number>();
+  const [over, setOver] = useState<number>();
+  const groupNames = new Map(stepGroups.map((g) => [g.id, g.name]));
+  const describe = (s: Step) => describeStep(s, { stepGroup: (id) => groupNames.get(id) });
+
+  const reorder = (from: number, to: number) => {
+    if (from === to || to < 0 || to >= steps.length) return;
     const next = [...steps];
-    const j = i + d;
-    if (j < 0 || j >= next.length) return;
-    [next[i], next[j]] = [next[j]!, next[i]!];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved!);
     onChange(next);
   };
+  const insertAt = (index: number, step: Step) => {
+    const next = [...steps];
+    next.splice(index, 0, step);
+    onChange(next);
+    setOpen(step.id);
+  };
+  const duplicate = (i: number) => {
+    const copy = { ...steps[i]!, id: newId() } as Step;
+    insertAt(i + 1, copy);
+  };
+  const choices = [...(stepGroups.length ? (['useStepGroup'] as StepType[]) : []), ...ACTIONS];
+
   return (
     <div className="space-y-3">
       {steps.length === 0 && <p className="text-sm text-muted">{t('test.noSteps')}</p>}
       <ol className="space-y-2">
         {steps.map((s, i) => (
-          <li key={s.id} className="rounded-md border border-border bg-background p-3">
+          <li
+            key={s.id}
+            draggable={!readOnly}
+            onDragStart={(e) => {
+              setDragging(i);
+              e.dataTransfer.effectAllowed = 'move';
+            }}
+            onDragOver={(e) => {
+              if (dragging === undefined) return;
+              e.preventDefault();
+              setOver(i);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (dragging !== undefined) reorder(dragging, i);
+              setDragging(undefined);
+              setOver(undefined);
+            }}
+            onDragEnd={() => {
+              setDragging(undefined);
+              setOver(undefined);
+            }}
+            className={`rounded-md border bg-background p-3 ${over === i && dragging !== i ? 'border-primary' : 'border-border'} ${dragging === i ? 'opacity-50' : ''}`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-3 text-sm">
+                {!readOnly && (
+                  <span
+                    aria-hidden="true"
+                    title={t('test.dragHandle')}
+                    className="cursor-grab select-none text-muted"
+                  >
+                    ⠿
+                  </span>
+                )}
                 <span className="text-muted">{i + 1}.</span>
                 {screenshots?.[s.id] && (
                   <a
@@ -273,7 +363,7 @@ export function StepEditor({
                     />
                   </a>
                 )}
-                <span>{describeStep(s)}</span>
+                <span>{describe(s)}</span>
               </span>
               <span className="space-x-1">
                 {!readOnly && (
@@ -282,7 +372,7 @@ export function StepEditor({
                       variant="plain"
                       aria-label={t('test.moveStepUp')}
                       disabled={i === 0}
-                      onClick={() => move(i, -1)}
+                      onClick={() => reorder(i, i - 1)}
                     >
                       ↑
                     </Button>
@@ -290,7 +380,7 @@ export function StepEditor({
                       variant="plain"
                       aria-label={t('test.moveStepDown')}
                       disabled={i === steps.length - 1}
-                      onClick={() => move(i, 1)}
+                      onClick={() => reorder(i, i + 1)}
                     >
                       ↓
                     </Button>
@@ -308,12 +398,20 @@ export function StepEditor({
                       : t('test.editStep')}
                 </Button>
                 {!readOnly && (
-                  <Button
-                    variant="danger"
-                    onClick={() => onChange(steps.filter((x) => x.id !== s.id))}
-                  >
-                    {t('test.removeStep')}
-                  </Button>
+                  <>
+                    <Button variant="plain" onClick={() => insertAt(i + 1, newStep(adding))}>
+                      {t('test.insertBelow')}
+                    </Button>
+                    <Button variant="plain" onClick={() => duplicate(i)}>
+                      {t('test.duplicate')}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      onClick={() => onChange(steps.filter((x) => x.id !== s.id))}
+                    >
+                      {t('test.removeStep')}
+                    </Button>
+                  </>
                 )}
               </span>
             </div>
@@ -322,6 +420,8 @@ export function StepEditor({
                 <StepFields
                   step={s}
                   disabled={readOnly}
+                  groups={stepGroups}
+                  groupHref={groupHref}
                   onChange={(next) => onChange(steps.map((x) => (x.id === s.id ? next : x)))}
                 />
               </div>
@@ -338,20 +438,23 @@ export function StepEditor({
               value={adding}
               onChange={(e) => setAdding(e.target.value as StepType)}
             >
-              {OFFERED.map((type) => (
-                <option key={type} value={type}>
-                  {t(`step.type.${type}` as MessageKey)}
-                </option>
-              ))}
+              <optgroup label={t('step.group.actions')}>
+                {choices.map((type) => (
+                  <option key={type} value={type}>
+                    {t(`step.type.${type}` as MessageKey)}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t('step.group.checks')}>
+                {CHECKS.map((type) => (
+                  <option key={type} value={type}>
+                    {t(`step.type.${type}` as MessageKey)}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </label>
-          <Button
-            onClick={() => {
-              const s = newStep(adding);
-              onChange([...steps, s]);
-              setOpen(s.id);
-            }}
-          >
+          <Button onClick={() => insertAt(steps.length, newStep(adding))}>
             {t('test.addStepButton')}
           </Button>
         </div>

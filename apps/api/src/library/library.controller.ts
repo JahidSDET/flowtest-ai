@@ -10,12 +10,17 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
+import { DataTablesService } from './data-tables.service.js';
 import { EnvironmentsService } from './environments.service.js';
 import { ProjectsService } from './projects.service.js';
+import { ExportService } from './export.service.js';
+import { StepGroupsService } from './step-groups.service.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
 
@@ -34,6 +39,9 @@ export class LibraryController {
     @Inject(EnvironmentsService) private readonly envs: EnvironmentsService,
     @Inject(SuitesService) private readonly suites: SuitesService,
     @Inject(TestsService) private readonly tests: TestsService,
+    @Inject(StepGroupsService) private readonly groups: StepGroupsService,
+    @Inject(DataTablesService) private readonly tables: DataTablesService,
+    @Inject(ExportService) private readonly exports: ExportService,
   ) {}
 
   // ---- projects ----
@@ -275,4 +283,163 @@ export class LibraryController {
   ) {
     return this.tests.restoreVersion(u.id, id, versionNumber(version));
   }
+
+  // ---- step groups ----
+  @Get('projects/:projectId/step-groups')
+  listStepGroups(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Query(new ZodPipe(C.StepGroupListQuerySchema)) q: Out<typeof C.StepGroupListQuerySchema>,
+  ) {
+    return this.groups.list(u.id, id, q);
+  }
+  @Post('projects/:projectId/step-groups')
+  createStepGroup(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Body(new ZodPipe(C.CreateStepGroupSchema)) b: Out<typeof C.CreateStepGroupSchema>,
+  ) {
+    return this.groups.create(u.id, id, b);
+  }
+  @Get('step-groups/:stepGroupId')
+  getStepGroup(@CurrentUser() u: AuthUser, @Param('stepGroupId') id: string) {
+    return this.groups.get(u.id, id);
+  }
+  @Patch('step-groups/:stepGroupId')
+  updateStepGroup(
+    @CurrentUser() u: AuthUser,
+    @Param('stepGroupId') id: string,
+    @Body(new ZodPipe(C.UpdateStepGroupSchema)) b: Out<typeof C.UpdateStepGroupSchema>,
+  ) {
+    return this.groups.update(u.id, id, b);
+  }
+  @Post('step-groups/:stepGroupId/archive')
+  @HttpCode(200)
+  archiveStepGroup(@CurrentUser() u: AuthUser, @Param('stepGroupId') id: string) {
+    return this.groups.setArchived(u.id, id, true);
+  }
+  @Post('step-groups/:stepGroupId/unarchive')
+  @HttpCode(200)
+  unarchiveStepGroup(@CurrentUser() u: AuthUser, @Param('stepGroupId') id: string) {
+    return this.groups.setArchived(u.id, id, false);
+  }
+  @Get('step-groups/:stepGroupId/versions')
+  listStepGroupVersions(@CurrentUser() u: AuthUser, @Param('stepGroupId') id: string) {
+    return this.groups.listVersions(u.id, id);
+  }
+  @Post('step-groups/:stepGroupId/versions')
+  saveStepGroupVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('stepGroupId') id: string,
+    @Body(new ZodPipe(C.SaveStepGroupVersionSchema)) b: Out<typeof C.SaveStepGroupVersionSchema>,
+  ) {
+    return this.groups.saveVersion(u.id, id, b);
+  }
+  @Get('step-groups/:stepGroupId/versions/:version')
+  getStepGroupVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('stepGroupId') id: string,
+    @Param('version') v: string,
+  ) {
+    return this.groups.getVersion(u.id, id, versionNumber(v));
+  }
+  @Post('step-groups/:stepGroupId/versions/:version/restore')
+  restoreStepGroupVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('stepGroupId') id: string,
+    @Param('version') v: string,
+  ) {
+    return this.groups.restoreVersion(u.id, id, versionNumber(v));
+  }
+
+  // ---- data tables ----
+  @Get('projects/:projectId/data-tables')
+  listDataTables(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {
+    return this.tables.list(u.id, id);
+  }
+  @Post('projects/:projectId/data-tables')
+  createDataTable(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Body(new ZodPipe(C.CreateDataTableSchema)) b: Out<typeof C.CreateDataTableSchema>,
+  ) {
+    return this.tables.create(u.id, id, b);
+  }
+  @Get('data-tables/:dataTableId')
+  getDataTable(@CurrentUser() u: AuthUser, @Param('dataTableId') id: string) {
+    return this.tables.get(u.id, id);
+  }
+  @Patch('data-tables/:dataTableId')
+  updateDataTable(
+    @CurrentUser() u: AuthUser,
+    @Param('dataTableId') id: string,
+    @Body(new ZodPipe(C.UpdateDataTableSchema)) b: Out<typeof C.UpdateDataTableSchema>,
+  ) {
+    return this.tables.update(u.id, id, b);
+  }
+  @Delete('data-tables/:dataTableId')
+  @HttpCode(204)
+  async deleteDataTable(@CurrentUser() u: AuthUser, @Param('dataTableId') id: string) {
+    await this.tables.delete(u.id, id);
+  }
+
+  // ---- export ----
+  @Post('tests/:testId/export/preview')
+  @HttpCode(200)
+  previewTestExport(
+    @CurrentUser() u: AuthUser,
+    @Param('testId') id: string,
+    @Body(new ZodPipe(C.ExportRequestSchema)) b: Out<typeof C.ExportRequestSchema>,
+  ) {
+    return this.exports.previewTest(u.id, id, b);
+  }
+  @Post('tests/:testId/export')
+  @HttpCode(200)
+  async exportTest(
+    @CurrentUser() u: AuthUser,
+    @Param('testId') id: string,
+    @Body(new ZodPipe(C.ExportRequestSchema)) b: Out<typeof C.ExportRequestSchema>,
+    @Res() res: Response,
+  ) {
+    sendZip(res, await this.exports.zipTest(u.id, id, b));
+  }
+  @Post('suites/:suiteId/export/preview')
+  @HttpCode(200)
+  previewSuiteExport(
+    @CurrentUser() u: AuthUser,
+    @Param('suiteId') id: string,
+    @Body(new ZodPipe(C.ExportRequestSchema)) b: Out<typeof C.ExportRequestSchema>,
+  ) {
+    return this.exports.previewSuite(u.id, id, b);
+  }
+  @Post('suites/:suiteId/export')
+  @HttpCode(200)
+  async exportSuite(
+    @CurrentUser() u: AuthUser,
+    @Param('suiteId') id: string,
+    @Body(new ZodPipe(C.ExportRequestSchema)) b: Out<typeof C.ExportRequestSchema>,
+    @Res() res: Response,
+  ) {
+    sendZip(res, await this.exports.zipSuite(u.id, id, b));
+  }
+}
+
+function sendZip(res: Response, z: { name: string; bytes: Uint8Array }) {
+  const file =
+    z.name
+      .normalize('NFKD')
+      .replace(/[^A-Za-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .toLowerCase()
+      .slice(0, 60) || 'flowtest-export';
+  res
+    .status(200)
+    .set({
+      'Content-Type': 'application/zip',
+      'Content-Length': String(z.bytes.length),
+      'Content-Disposition': `attachment; filename="${file}.zip"`,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    })
+    .end(Buffer.from(z.bytes));
 }

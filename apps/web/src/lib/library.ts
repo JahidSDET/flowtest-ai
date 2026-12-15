@@ -51,3 +51,58 @@ export function suiteOptions(suites: SuiteItem[]): { id: string; label: string }
   walk(null, 0);
   return out;
 }
+
+export function useStepGroups(
+  projectId: string,
+  archived: 'exclude' | 'include' | 'only' = 'include',
+) {
+  return useQuery({
+    queryKey: ['step-groups', projectId, archived],
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/projects/{projectId}/step-groups', {
+          params: { path: { projectId }, query: { archived } },
+        })
+      ).data?.items ?? [],
+  });
+}
+
+export function useDataTables(projectId: string) {
+  return useQuery({
+    queryKey: ['data-tables', projectId],
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/projects/{projectId}/data-tables', {
+          params: { path: { projectId } },
+        })
+      ).data?.items ?? [],
+  });
+}
+
+export function useEnvironments(projectId: string) {
+  return useQuery({
+    queryKey: ['environments', projectId],
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/projects/{projectId}/environments', {
+          params: { path: { projectId } },
+        })
+      ).data?.items ?? [],
+  });
+}
+
+/** Names of the project's variables (never their values), for the "not defined anywhere" warning. */
+export function useVariableKeys(projectId: string) {
+  return useQuery({
+    queryKey: ['variable-keys', projectId],
+    queryFn: async () => {
+      const items =
+        (
+          await api.GET('/api/v1/projects/{projectId}/variables', {
+            params: { path: { projectId }, query: {} },
+          })
+        ).data?.items ?? [];
+      return [...new Set(items.map((v) => v.key))];
+    },
+  });
+}

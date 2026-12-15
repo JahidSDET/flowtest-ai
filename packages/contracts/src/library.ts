@@ -1,4 +1,4 @@
-import { TestDefinitionSchema } from '@flowtest/test-format';
+import { StepGroupDefinitionSchema, TestDefinitionSchema } from '@flowtest/test-format';
 import { z } from './zod.js';
 
 const Name = (what: string) =>
@@ -206,3 +206,88 @@ export const BulkTestsSchema = z.object({
   tagId: z.string().optional(),
 });
 export const BulkResultSchema = z.object({ updated: z.number().int() });
+
+// ---- step groups ----
+export const StepGroupSummarySchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  archived: z.boolean(),
+  currentVersion: z.number().int(),
+  stepCount: z.number().int(),
+  updatedAt: Iso,
+});
+export const StepGroupDetailSchema = StepGroupSummarySchema.extend({
+  definition: StepGroupDefinitionSchema,
+});
+export const StepGroupListSchema = z.object({ items: z.array(StepGroupSummarySchema) });
+export const StepGroupListQuerySchema = z.object({
+  archived: z.enum(['exclude', 'include', 'only']).optional(),
+  q: z.string().max(120).optional(),
+});
+export const CreateStepGroupSchema = z.object({
+  name: Name('step group'),
+  description: Description.optional(),
+  definition: StepGroupDefinitionSchema.optional(),
+});
+export const UpdateStepGroupSchema = z.object({
+  name: Name('step group').optional(),
+  description: Description.optional(),
+});
+export const SaveStepGroupVersionSchema = SaveVersionSchema.extend({
+  definition: StepGroupDefinitionSchema,
+});
+export const StepGroupVersionWithDefinitionSchema = TestVersionSchema.extend({
+  definition: StepGroupDefinitionSchema,
+});
+
+// ---- data tables ----
+const DataColumn = z
+  .string()
+  .trim()
+  .min(1, 'Every column needs a name.')
+  .max(80)
+  .regex(
+    VARIABLE_KEY,
+    'Use letters, numbers and underscores in column names, and start with a letter.',
+  );
+const DataRow = z.record(z.string(), z.string().max(1000, 'Keep each cell under 1000 characters.'));
+const TableBody = {
+  name: Name('data table'),
+  columns: z
+    .array(DataColumn)
+    .min(1, 'Add at least one column.')
+    .max(50, 'Use at most 50 columns.')
+    .refine((c) => new Set(c).size === c.length, 'Column names must be different from each other.'),
+  rows: z.array(DataRow).max(1000, 'Use at most 1000 rows.'),
+};
+export const DataTableSummarySchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  name: z.string(),
+  columns: z.array(z.string()),
+  rowCount: z.number().int(),
+  updatedAt: Iso,
+});
+export const DataTableDetailSchema = DataTableSummarySchema.extend({
+  rows: z.array(DataRow),
+});
+export const DataTableListSchema = z.object({ items: z.array(DataTableSummarySchema) });
+export const CreateDataTableSchema = z.object(TableBody);
+export const UpdateDataTableSchema = z.object({
+  name: TableBody.name.optional(),
+  columns: TableBody.columns.optional(),
+  rows: TableBody.rows.optional(),
+});
+
+// ---- export ----
+export const ExportRequestSchema = z.object({
+  /** Which environment's address and variables go into the export. Defaults to the project's default environment. */
+  environmentId: z.string().optional(),
+});
+export const ExportPreviewSchema = z.object({
+  files: z.array(z.object({ path: z.string(), content: z.string() })),
+  /** Plain-language things to fix or know before running the export, such as variables nobody defined. */
+  warnings: z.array(z.string()),
+});

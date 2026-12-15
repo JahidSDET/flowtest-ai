@@ -1,0 +1,4 @@
+# Copy to .env and fill in. Never commit .env.
+# Address of the site under test (optional).
+BASE_URL=http://localhost:4173
+DEMO_PASSWORD=
