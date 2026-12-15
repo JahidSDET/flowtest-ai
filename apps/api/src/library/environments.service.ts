@@ -10,7 +10,7 @@ import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
-import type { SecretBox } from '../common/secret-box.js';
+import type { SecretBox } from '@flowtest/server-kit';
 import { PRISMA, SECRET_BOX } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 

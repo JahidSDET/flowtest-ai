@@ -10,7 +10,7 @@ import type * as C from '@flowtest/contracts';
 import type { Prisma, PrismaClient } from '@flowtest/db';
 import { buildDraft, variablesUsed } from '@flowtest/test-format';
 import { AuditService } from '../common/audit.service.js';
-import type { StorageDriver } from '../common/storage.js';
+import type { StorageDriver } from '@flowtest/server-kit';
 import { PRISMA, STORAGE } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 import { TestsService } from './tests.service.js';

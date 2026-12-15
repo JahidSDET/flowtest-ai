@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ENV, STORAGE } from '../common/tokens.js';
-import { LocalDiskStorage, defaultStorageDir } from '../common/storage.js';
+import { LocalDiskStorage, defaultStorageDir } from '@flowtest/server-kit';
 import type { Env } from '../config.js';
 import { AccountsModule } from '../accounts/accounts.module.js';
 import { DataTablesService } from './data-tables.service.js';

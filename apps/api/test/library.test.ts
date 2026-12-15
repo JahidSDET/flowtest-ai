@@ -5,7 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createPrisma, type PrismaClient } from '@flowtest/db';
 import { RateLimitGuard } from '../src/common/rate-limit.guard.js';
-import { SecretBox } from '../src/common/secret-box.js';
+import { SecretBox } from '@flowtest/server-kit';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 const ORIGIN = 'http://localhost:8080';
