@@ -59,6 +59,18 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
     expect(failed.error).not.toContain('wrong-pass');
     expect(failed.screenshot?.length).toBeGreaterThan(100);
     expect(r.steps.at(-1)?.status).toBe('SKIPPED');
+    // A failed pass keeps its trace (a zip file).
+    expect(r.rows[0]!.trace?.subarray(0, 2).toString()).toBe('PK');
+  });
+
+  it('keeps no trace for a passing pass unless asked, and records page logs', async () => {
+    const quiet = recorder();
+    await runTest(input('demo-pass'), quiet.hooks);
+    expect(quiet.rows[0]!.trace).toBeUndefined();
+    const loud = recorder();
+    await runTest(input('demo-pass', { trace: 'always' }), loud.hooks);
+    expect(loud.rows[0]!.trace?.length).toBeGreaterThan(100);
+    expect(Array.isArray(loud.rows[0]!.logs)).toBe(true);
   });
 
   it('stops when cancelled', async () => {

@@ -2,7 +2,10 @@
 {$SITE_ADDRESS::8080} {
 	encode gzip zstd
 	handle /api/* {
-		reverse_proxy api:4000
+		reverse_proxy api:4000 {
+			# Server-Sent Events (live run progress) must not be buffered.
+			flush_interval -1
+		}
 	}
 	handle {
 		reverse_proxy web:3000

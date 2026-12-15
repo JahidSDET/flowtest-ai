@@ -164,9 +164,31 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
         });
       },
       async rowFinished(e) {
+        let traceId: string | null = null;
+        if (e.trace) {
+          const key = await deps.storage.put(e.trace, 'zip');
+          const a = await prisma.artifact.create({
+            data: {
+              projectId: p.run.projectId,
+              kind: 'run-trace',
+              runId,
+              testCaseId: p.run.testCaseId,
+              storageKey: key,
+              contentType: 'application/zip',
+              bytes: e.trace.length,
+            },
+          });
+          traceId = a.id;
+        }
         await prisma.runResult.update({
           where: { id: await resultId(e.rowIndex) },
-          data: { status: e.status, durationMs: e.durationMs, error: e.error ?? null },
+          data: {
+            status: e.status,
+            durationMs: e.durationMs,
+            error: e.error ?? null,
+            logs: e.logs as unknown as object, // plain JSON objects
+            traceId,
+          },
         });
       },
     };
@@ -180,6 +202,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
         browser: p.run.browser as BrowserName,
         stepTimeoutMs: deps.env.STEP_TIMEOUT_MS,
         deadline: Date.now() + p.run.timeoutMs,
+        trace: deps.env.TRACE_MODE,
         headless: deps.env.HEADLESS,
         ...(deps.env.FLOWTEST_BROWSER_PATH
           ? { executablePath: deps.env.FLOWTEST_BROWSER_PATH }

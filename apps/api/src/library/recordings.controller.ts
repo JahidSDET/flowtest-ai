@@ -85,6 +85,9 @@ export class RecordingsController {
         'Content-Length': String(bytes.length),
         'Cache-Control': 'private, max-age=300',
         'X-Content-Type-Options': 'nosniff',
+        ...(contentType === 'application/zip'
+          ? { 'Content-Disposition': 'attachment; filename="flowtest-trace.zip"' }
+          : {}),
       })
       .end(bytes);
   }

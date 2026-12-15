@@ -181,6 +181,7 @@ model Project {
   stepGroups     StepGroup[]
   dataTables     DataTable[]
   runs           Run[]
+  suiteRuns      SuiteRun[]
 
   @@unique([organizationId, name])
   @@index([organizationId, archivedAt])
@@ -229,6 +230,7 @@ model TestSuite {
   position  Int         @default(0)
   createdAt DateTime    @default(now())
   tests     TestCase[]
+  suiteRuns SuiteRun[]
 
   @@index([projectId, parentId, position])
 }
@@ -448,6 +450,8 @@ model Run {
   finishedAt      DateTime?
   results         RunResult[]
   artifacts       Artifact[]
+  suiteRun        SuiteRun?    @relation(fields: [suiteRunId], references: [id])
+  suiteRunId      String?
 
   @@index([projectId, createdAt])
   @@index([testCaseId, createdAt])
@@ -465,6 +469,10 @@ model RunResult {
   status     RunStatus
   durationMs Int          @default(0)
   error      String?
+  /// Browser console messages and failed requests: [{ at, kind, text }], capped.
+  logs       Json         @default("[]")
+  /// Artifact id of the Playwright trace (zip) for this pass, when one was kept.
+  traceId    String?
   steps      StepResult[]
 
   @@unique([runId, rowIndex])
@@ -486,4 +494,21 @@ model StepResult {
   screenshotId String?
 
   @@unique([runResultId, position])
+}
+
+/// "Run this suite": one Run per test. Its status is worked out from those runs.
+model SuiteRun {
+  id            String     @id @default(uuid())
+  projectId     String
+  project       Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  suiteId       String?
+  suite         TestSuite? @relation(fields: [suiteId], references: [id], onDelete: SetNull)
+  name          String
+  environmentId String?
+  browser       String     @default("chromium")
+  startedById   String?
+  createdAt     DateTime   @default(now())
+  runs          Run[]
+
+  @@index([projectId, createdAt])
 }

@@ -4,6 +4,7 @@ export { bestLocator } from './steps.js';
 export { runTest, explainError, BROWSERS } from './run.js';
 export type {
   BrowserName,
+  LogEntry,
   RowEvent,
   RunHooks,
   RunOutcome,

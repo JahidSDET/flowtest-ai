@@ -2,13 +2,14 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { isFinishedRun } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
+import { useRun } from '@/lib/runs';
 import { errorMessage, useCan } from '@/lib/session';
 
 const seconds = (ms: number) => t('runs.duration', { n: (ms / 1000).toFixed(1) });
@@ -18,17 +19,7 @@ export default function Page() {
   const qc = useQueryClient();
   const canRun = useCan('runs.start');
   const [error, setError] = useState<string>();
-  const run = useQuery({
-    queryKey: ['run', runId],
-    queryFn: async () => {
-      const res = await api.GET('/api/v1/runs/{runId}', { params: { path: { runId } } });
-      if (!res.data) throw new Error(errorMessage(res.error));
-      return res.data;
-    },
-    retry: false,
-    // Steps appear while the run is going; stop asking once it is over.
-    refetchInterval: (q) => (q.state.data && isFinishedRun(q.state.data.status) ? false : 1500),
-  });
+  const run = useRun(runId);
   if (run.isError) return <ErrorNote>{(run.error as Error).message}</ErrorNote>;
   const data = run.data;
   if (!data) return <p className="text-sm text-muted">…</p>;
@@ -51,6 +42,7 @@ export default function Page() {
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-xl font-semibold">{t('runs.title', { name: data.testName })}</h2>
         <RunStatusBadge status={data.status} />
+        {run.live && <span className="text-xs text-muted">● {t('runs.live')}</span>}
         {canRun && !isFinishedRun(data.status) && (
           <Button variant="plain" onClick={cancel}>
             {t('runs.cancel')}
@@ -126,6 +118,38 @@ export default function Page() {
               </li>
             ))}
           </ol>
+          {r.traceId && (
+            <p className="mt-3 text-sm">
+              <a href={`/api/v1/artifacts/${r.traceId}/content`} className="underline" download>
+                {t('runs.trace')}
+              </a>
+              <span className="ml-2 text-xs text-muted">{t('runs.traceHint')}</span>
+            </p>
+          )}
+          {r.logs.length > 0 && (
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer font-medium">
+                {t('runs.logs')} ({r.logs.length})
+              </summary>
+              <ul className="mt-2 max-h-64 overflow-auto rounded border border-border p-2 font-mono text-xs">
+                {r.logs.map((l, i) => (
+                  <li
+                    key={i}
+                    className={
+                      l.kind === 'error' || l.kind === 'network'
+                        ? 'text-red-700 dark:text-red-400'
+                        : l.kind === 'warning'
+                          ? 'text-amber-700 dark:text-amber-400'
+                          : ''
+                    }
+                  >
+                    <span className="text-muted">{(l.at / 1000).toFixed(1)}s</span> [{l.kind}]{' '}
+                    {l.text}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </Card>
       ))}
       <Link href={`/projects/${projectId}/tests/${data.testId}`} className="text-sm underline">
