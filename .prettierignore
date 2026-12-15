@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+.next
+dist
+packages/db/src/generated
+packages/contracts/openapi.json
+packages/api-client/src/schema.d.ts

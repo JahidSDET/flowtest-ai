@@ -1,0 +1,10 @@
+# Same-origin routing: one host name per install. /api goes to NestJS, everything else to Next.js.
+{$SITE_ADDRESS::8080} {
+	encode gzip zstd
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

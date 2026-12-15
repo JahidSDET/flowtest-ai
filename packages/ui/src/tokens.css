@@ -1,0 +1,22 @@
+/* Design tokens. Client branding overrides only --ft-primary (and logo); contrast stays safe.
+   Draft palette from the plan: navy/blue on cool neutrals. Review before release. */
+:root {
+  --ft-background: #f8fafc;
+  --ft-surface: #ffffff;
+  --ft-border: #e2e8f0;
+  --ft-text: #0f172a;
+  --ft-muted: #475569;
+  --ft-primary: #1d4ed8;
+  --ft-primary-contrast: #ffffff;
+  --ft-focus: #1d4ed8;
+}
+.dark {
+  --ft-background: #0b1220;
+  --ft-surface: #111827;
+  --ft-border: #1f2937;
+  --ft-text: #f1f5f9;
+  --ft-muted: #94a3b8;
+  --ft-primary: #60a5fa;
+  --ft-primary-contrast: #0b1220;
+  --ft-focus: #93c5fd;
+}

@@ -1,1 +1,41 @@
 # FlowTest AI
+
+Self-hostable test automation: record in Chrome, edit visually, export plain Playwright TypeScript. One codebase for every client install; differences come from configuration.
+
+Status: Phase 1, milestone M1 (foundation). See `docs/adr` for decisions.
+
+## Quick start (development)
+
+Requirements: Node 22 (`.nvmrc`), pnpm 10 (`corepack enable`), Docker (for PostgreSQL). On Windows use WSL2 or Git Bash.
+
+```bash
+cp .env.example .env
+docker compose up -d db          # PostgreSQL on localhost:5432
+pnpm install
+pnpm gen                         # OpenAPI, typed client, Prisma client
+pnpm db:migrate && pnpm db:seed
+API_ORIGIN=http://localhost:4000 pnpm dev   # web on :3000, API on :4000
+```
+
+## Run the full stack
+
+```bash
+cp .env.example .env
+docker compose up --build        # open http://localhost:8080
+```
+
+Caddy serves everything on one origin: `/api/*` goes to the API, the rest to the web app.
+
+## Scripts
+
+| Command                                     | What it does                                                          |
+| ------------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm dev` / `build`                        | Watch mode / build everything                                         |
+| `pnpm lint` / `typecheck` / `test`          | Quality checks (also run by CI)                                       |
+| `pnpm gen`                                  | Regenerate `openapi.json`, the API client types and the Prisma client |
+| `pnpm db:migrate` / `db:seed` / `db:studio` | Prisma migrations, repeatable seed, Prisma Studio                     |
+| `pnpm release`                              | Build versioned Docker images                                         |
+
+## Adding an endpoint
+
+Define the Zod schema and register the path in `packages/contracts/src/registry.ts`, run `pnpm gen`, implement the controller in `apps/api`, and call it through `@flowtest/api-client`.

@@ -1,0 +1,25 @@
+# FlowTest AI: instructions for Claude Code
+
+One reusable platform for every client install. Ask of every change: can the next client get this by configuration, without a code change?
+
+## Layout
+
+- `apps/web` Next.js app. `apps/api` NestJS API. (`apps/extension` Chrome recorder arrives in M4.)
+- `packages/contracts` Zod schemas, the single source for OpenAPI. `packages/api-client` typed client generated from it.
+- `packages/db` Prisma schema, migrations, seed. `packages/ui` design tokens. `packages/config` shared ESLint.
+- Playwright is imported only by `packages/playwright-adapter` (added in M5). Nothing else imports it.
+
+## Rules
+
+- Strict TypeScript. No `any` without a comment explaining why.
+- Packages depend inward only: apps use packages, packages never import apps.
+- New endpoint: add it to `packages/contracts/src/registry.ts`, run `pnpm gen`, then implement it in the API. Generated `openapi.json` and `schema.d.ts` are committed; CI fails if they are stale.
+- All UI strings go through `t()` in `apps/web/src/lib/i18n.ts`. Plain language; errors say how to fix the problem.
+- The browser only talks to its own origin; Caddy (or the Next.js rewrite in dev) routes `/api/*` to the API.
+- Never commit `.env`, secrets or client data.
+- Every change goes through a pull request; keep CI green.
+
+## Commands
+
+`pnpm install`, `pnpm gen`, `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:migrate`, `pnpm db:seed`.
+Windows: run inside WSL2 or Git Bash; Docker Desktop for `docker compose up --build`.
