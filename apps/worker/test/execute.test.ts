@@ -113,6 +113,7 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(run.startedAt && run.finishedAt).toBeTruthy();
     expect(run.results).toHaveLength(1);
     expect(run.results[0]!.steps.map((s) => s.status)).toEqual(Array(5).fill('PASSED'));
+    expect(run.results[0]!.traceId).toBeNull(); // passes keep no trace by default
   });
 
   it('stores a failure screenshot, hides the secret', async () => {
@@ -128,6 +129,13 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     const art = await prisma.artifact.findUniqueOrThrow({ where: { id: failed.screenshotId! } });
     expect(art.runId).toBe(id);
     expect((await deps.storage.get(art.storageKey)).length).toBeGreaterThan(100);
+    // The failed pass keeps a trace and its page logs.
+    expect(run.results[0]!.traceId).toBeTruthy();
+    const trace = await prisma.artifact.findUniqueOrThrow({
+      where: { id: run.results[0]!.traceId! },
+    });
+    expect(trace.contentType).toBe('application/zip');
+    expect(Array.isArray(run.results[0]!.logs)).toBe(true);
     expect(steps.slice(0, -1).every((s) => s.status === 'PASSED')).toBe(true);
   });
 

@@ -1,4 +1,16 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
@@ -28,5 +40,63 @@ export class RunsController {
   @HttpCode(200)
   cancel(@CurrentUser() u: AuthUser, @Param('runId') id: string) {
     return this.runs.cancel(u.id, id);
+  }
+
+  @Get('projects/:projectId/runs')
+  history(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Query(new ZodPipe(C.RunHistoryQuerySchema))
+    q: ReturnType<typeof C.RunHistoryQuerySchema.parse>,
+  ) {
+    return this.runs.history(u.id, projectId, q);
+  }
+  @Post('suites/:suiteId/runs')
+  startSuite(
+    @CurrentUser() u: AuthUser,
+    @Param('suiteId') suiteId: string,
+    @Body(new ZodPipe(C.StartRunSchema)) b: ReturnType<typeof C.StartRunSchema.parse>,
+  ) {
+    return this.runs.startSuite(u.id, suiteId, b);
+  }
+  @Get('suite-runs/:id')
+  suiteRun(@CurrentUser() u: AuthUser, @Param('id') id: string) {
+    return this.runs.getSuiteRun(u.id, id);
+  }
+  @Post('suite-runs/:id/cancel')
+  @HttpCode(200)
+  cancelSuite(@CurrentUser() u: AuthUser, @Param('id') id: string) {
+    return this.runs.cancelSuiteRun(u.id, id);
+  }
+
+  /** Server-Sent Events. The browser falls back to polling GET /runs/:id if this connection fails. */
+  @Get('runs/:runId/events')
+  async events(
+    @CurrentUser() u: AuthUser,
+    @Param('runId') id: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    // Check access before switching to a stream, so errors still come back as normal JSON.
+    await this.runs.get(u.id, id);
+    res.status(200).set({
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.flushHeaders();
+    let closed = false;
+    req.on('close', () => (closed = true));
+    try {
+      await this.runs.stream(
+        u.id,
+        id,
+        (d) => res.write(`data: ${JSON.stringify(d)}\n\n`),
+        () => closed,
+      );
+    } finally {
+      res.end();
+    }
   }
 }

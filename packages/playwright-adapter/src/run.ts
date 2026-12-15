@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import {
   chromium,
   expect,
@@ -30,6 +33,8 @@ export interface RunTestInput {
   stepTimeoutMs?: number;
   /** The whole run must end by this time (epoch milliseconds). */
   deadline: number;
+  /** Keep a Playwright trace: never, only when the pass failed, or always. Default failed. */
+  trace?: 'off' | 'failed' | 'always';
   headless?: boolean;
   /** Use an installed browser instead of the one Playwright downloaded. */
   executablePath?: string;
@@ -48,12 +53,25 @@ export interface StepEvent {
   screenshot?: Buffer;
 }
 
+export interface LogEntry {
+  /** Milliseconds since this pass started. */
+  at: number;
+  kind: 'console' | 'warning' | 'error' | 'network';
+  text: string;
+}
+
+export const MAX_LOG_ENTRIES = 300;
+
 export interface RowEvent {
   rowIndex: number;
   label: string | null;
   status: RunStatus;
   durationMs: number;
   error?: string;
+  /** Browser console messages, page errors and failed requests, secrets masked. */
+  logs: LogEntry[];
+  /** Playwright trace (zip), kept according to `trace` in the input. */
+  trace?: Buffer;
 }
 
 export interface RunHooks {
@@ -261,7 +279,34 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     for (const [rowIndex, row] of rows.entries()) {
       const started = Date.now();
       const context = await browser.newContext({ baseURL: input.baseUrl });
+      const traceMode = input.trace ?? 'failed';
+      if (traceMode !== 'off')
+        await context.tracing.start({ screenshots: true, snapshots: true }).catch(() => undefined);
       const page = await context.newPage();
+      const logs: LogEntry[] = [];
+      const addLog = (kind: LogEntry['kind'], text: string) => {
+        if (logs.length < MAX_LOG_ENTRIES)
+          logs.push({
+            at: Date.now() - started,
+            kind,
+            text: mask(text, input.secretValues).slice(0, 500),
+          });
+      };
+      page.on('console', (m) => {
+        const t = m.type();
+        addLog(t === 'error' ? 'error' : t === 'warning' ? 'warning' : 'console', m.text());
+      });
+      page.on('pageerror', (e) => addLog('error', `Page error: ${e.message}`));
+      page.on('requestfailed', (r) =>
+        addLog(
+          'network',
+          `Request failed: ${r.method()} ${r.url()} (${r.failure()?.errorText ?? 'unknown'})`,
+        ),
+      );
+      page.on('response', (r) => {
+        if (r.status() >= 400)
+          addLog('network', `${r.status()} ${r.request().method()} ${r.url()}`);
+      });
       const vars: Record<string, string> = {
         baseUrl: input.baseUrl,
         ...input.variables,
@@ -270,6 +315,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       const steps = input.test.definition.steps;
       let rowStatus: RunStatus = 'PASSED';
       let rowError: string | undefined;
+      let trace: Buffer | undefined;
       try {
         for (const [position, step] of steps.entries()) {
           const description = describeStep(step, { stepGroup: stepGroupName });
@@ -334,6 +380,14 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           }
         }
       } finally {
+        if (traceMode !== 'off') {
+          const keep = traceMode === 'always' || rowStatus !== 'PASSED';
+          const dir = await mkdtemp(path.join(tmpdir(), 'flowtest-trace-'));
+          const file = path.join(dir, 'trace.zip');
+          await context.tracing.stop(keep ? { path: file } : {}).catch(() => undefined);
+          if (keep) trace = await readFile(file).catch(() => undefined);
+          await rm(dir, { recursive: true, force: true });
+        }
         await context.close().catch(() => undefined);
       }
       await hooks.rowFinished({
@@ -342,6 +396,8 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         status: rowStatus,
         durationMs: Date.now() - started,
         ...(rowError ? { error: rowError } : {}),
+        logs,
+        ...(trace ? { trace } : {}),
       });
       if (rowStatus === 'CANCELLED' || rowStatus === 'TIMED_OUT') {
         return { status: rowStatus, ...(rowError ? { error: rowError } : {}) };

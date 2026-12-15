@@ -423,6 +423,54 @@ export function buildRegistry(): OpenAPIRegistry {
     ok: U.RunDetailSchema,
   });
   route(
+    'get',
+    '/api/v1/projects/{projectId}/runs',
+    'listProjectRuns',
+    'Run history for a project, newest first, with filters',
+    'runs',
+    { params: 'projectId', query: U.RunHistoryQuerySchema, ok: U.RunHistorySchema },
+  );
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/runs/{runId}/events',
+    operationId: 'streamRun',
+    summary:
+      'Server-Sent Events: the full run detail each time it changes, until it finishes. Use GET /runs/{runId} to poll instead.',
+    tags: ['runs'],
+    request: { params: idParam('runId') },
+    responses: {
+      200: {
+        description: 'An event stream; each `data:` line is a RunDetail JSON object',
+        content: { 'text/event-stream': { schema: z.string() } },
+      },
+      ...errors,
+    },
+  });
+  route(
+    'post',
+    '/api/v1/suites/{suiteId}/runs',
+    'startSuiteRun',
+    'Run every test in a suite (and its sub-suites)',
+    'runs',
+    { params: 'suiteId', body: U.StartRunSchema, ok: U.SuiteRunSchema, status: 201 },
+  );
+  route(
+    'get',
+    '/api/v1/suite-runs/{suiteRunId}',
+    'getSuiteRun',
+    'A suite run with each test run in it',
+    'runs',
+    { params: 'suiteRunId', ok: U.SuiteRunSchema },
+  );
+  route(
+    'post',
+    '/api/v1/suite-runs/{suiteRunId}/cancel',
+    'cancelSuiteRun',
+    'Stop every run in the suite run that has not finished',
+    'runs',
+    { params: 'suiteRunId', ok: U.SuiteRunSchema },
+  );
+  route(
     'post',
     '/api/v1/runs/{runId}/cancel',
     'cancelRun',

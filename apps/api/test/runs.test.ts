@@ -145,4 +145,60 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     await viewer.post(`/api/v1/runs/${run.id}/cancel`).expect(403);
     await owner.get('/api/v1/runs/does-not-exist').expect(404);
   });
+
+  it('lists project history with filters, runs a whole suite and streams a finished run', async () => {
+    const { owner, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test' })
+      .expect(201);
+    const suite = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/suites`)
+        .send({ name: 'Checkout' })
+        .expect(201)
+    ).body;
+    const a = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name: 'A', suiteId: suite.id, definition: def([goto]) })
+        .expect(201)
+    ).body;
+    await owner
+      .post(`/api/v1/projects/${projectId}/tests`)
+      .send({ name: 'B', suiteId: suite.id, definition: def([goto]) })
+      .expect(201);
+    // An empty test is left out of the suite run.
+    await owner
+      .post(`/api/v1/projects/${projectId}/tests`)
+      .send({ name: 'C', suiteId: suite.id, definition: def([]) })
+      .expect(201);
+    const sr = (await owner.post(`/api/v1/suites/${suite.id}/runs`).send({}).expect(201)).body;
+    expect(sr).toMatchObject({ name: 'Checkout', status: 'QUEUED' });
+    expect(sr.counts).toMatchObject({ total: 2, active: 2 });
+    const cancelled = (await owner.post(`/api/v1/suite-runs/${sr.id}/cancel`).expect(200)).body;
+    expect(cancelled.counts).toMatchObject({ total: 2, other: 2, active: 0 });
+    expect(cancelled.status).toBe('CANCELLED');
+
+    const single = (await owner.post(`/api/v1/tests/${a.id}/runs`).send({}).expect(201)).body;
+    await owner.post(`/api/v1/runs/${single.id}/cancel`).expect(200);
+    const all = (await owner.get(`/api/v1/projects/${projectId}/runs`).expect(200)).body;
+    expect(all.items).toHaveLength(3);
+    const onlyA = (
+      await owner.get(`/api/v1/projects/${projectId}/runs?testId=${a.id}&limit=1`).expect(200)
+    ).body;
+    expect(onlyA.items).toHaveLength(1);
+    expect(onlyA.items[0].testName).toBe('A');
+    const page2 = (await owner.get(`/api/v1/projects/${projectId}/runs?limit=2`).expect(200)).body;
+    expect(page2.nextCursor).toBeTruthy();
+    const failed = (await owner.get(`/api/v1/projects/${projectId}/runs?status=FAILED`).expect(200))
+      .body;
+    expect(failed.items).toEqual([]);
+
+    // A finished run streams once and closes.
+    const stream = await owner.get(`/api/v1/runs/${single.id}/events`).expect(200);
+    expect(stream.headers['content-type']).toContain('text/event-stream');
+    const first = JSON.parse(stream.text.split('\n')[0]!.replace('data: ', ''));
+    expect(first).toMatchObject({ id: single.id, status: 'CANCELLED', results: [] });
+  });
 });
