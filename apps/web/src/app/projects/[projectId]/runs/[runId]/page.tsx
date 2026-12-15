@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { isFinishedRun } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
+import { useTestRuns } from '@/components/run-panel';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -20,6 +21,11 @@ export default function Page() {
   const canRun = useCan('runs.start');
   const [error, setError] = useState<string>();
   const run = useRun(runId);
+  const testRuns = useTestRuns(run.data?.testId ?? '').data;
+  const previous =
+    run.data && testRuns
+      ? testRuns.find((x) => x.createdAt < run.data!.createdAt && isFinishedRun(x.status))
+      : undefined;
   if (run.isError) return <ErrorNote>{(run.error as Error).message}</ErrorNote>;
   const data = run.data;
   if (!data) return <p className="text-sm text-muted">…</p>;
@@ -73,7 +79,14 @@ export default function Page() {
       {data.results.map((r) => (
         <Card key={r.id}>
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h3 className="font-medium">{r.rowLabel ?? t('runs.steps')}</h3>
+            <h3 className="font-medium">
+              {[
+                data.attempts > 1 || r.attempt > 1 ? t('runs.attempt', { n: String(r.attempt) }) : '',
+                r.rowLabel ?? '',
+              ]
+                .filter(Boolean)
+                .join(' · ') || t('runs.steps')}
+            </h3>
             <RunStatusBadge status={r.status} />
             {r.status !== 'RUNNING' && (
               <span className="text-xs text-muted">{seconds(r.durationMs)}</span>
@@ -101,6 +114,49 @@ export default function Page() {
                   )}
                 </div>
                 {s.error && <p className="mt-2 text-red-700 dark:text-red-400">{s.error}</p>}
+                {s.status === 'FAILED' && (
+                  <details className="mt-2 rounded border border-border p-2" open>
+                    <summary className="cursor-pointer font-medium">{t('runs.debug')}</summary>
+                    <dl className="mt-2 space-y-1 text-xs">
+                      {s.pageUrl && (
+                        <div>
+                          <dt className="inline font-medium">{t('runs.debugPage')}: </dt>
+                          <dd className="inline break-all">{s.pageUrl}</dd>
+                        </div>
+                      )}
+                      {s.locator && (
+                        <div>
+                          <dt className="inline font-medium">{t('runs.debugLocator')}: </dt>
+                          <dd className="inline">{s.locator}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <p className="mt-2 text-xs font-medium">{t('runs.debugLog')}</p>
+                    {(() => {
+                      const near = r.logs
+                        .filter(
+                          (l) =>
+                            l.kind !== 'console' &&
+                            s.atMs !== null &&
+                            l.at <= s.atMs + 500 &&
+                            l.at >= s.atMs - 8000,
+                        )
+                        .slice(-5);
+                      return near.length === 0 ? (
+                        <p className="text-xs text-muted">{t('runs.debugNone')}</p>
+                      ) : (
+                        <ul className="font-mono text-xs">
+                          {near.map((l, i) => (
+                            <li key={i}>
+                              [{l.kind}] {l.text}
+                            </li>
+                          ))}
+                        </ul>
+                      );
+                    })()}
+                    <p className="mt-2 text-xs text-muted">{t('runs.debugTip')}</p>
+                  </details>
+                )}
                 {s.screenshotId && (
                   <a
                     href={`/api/v1/artifacts/${s.screenshotId}/content`}
@@ -152,6 +208,14 @@ export default function Page() {
           )}
         </Card>
       ))}
+      {previous && (
+        <Link
+          href={`/projects/${projectId}/runs/compare?a=${previous.id}&b=${data.id}`}
+          className="mr-4 text-sm underline"
+        >
+          {t('runs.compareWithPrevious')}
+        </Link>
+      )}
       <Link href={`/projects/${projectId}/tests/${data.testId}`} className="text-sm underline">
         {t('runs.back')}
       </Link>

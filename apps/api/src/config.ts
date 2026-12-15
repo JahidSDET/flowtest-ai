@@ -20,6 +20,8 @@ const EnvSchema = z
       .default('local'),
     /** How long one run may take before the worker stops it, in milliseconds. */
     RUN_TIMEOUT_MS: z.coerce.number().int().min(10_000).default(300_000),
+    /** Extra attempts after a failed run when the person starting it does not choose. 0 to 3. */
+    DEFAULT_RETRIES: z.coerce.number().int().min(0).max(3).default(0),
     /** 32 random bytes, base64. Encrypts secret test variables. Generate with: openssl rand -base64 32 */
     ENCRYPTION_KEY: z
       .string()

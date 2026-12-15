@@ -21,6 +21,14 @@ export const StartRunSchema = z.object({
   /** Defaults to the project's default environment. */
   environmentId: z.string().nullable().optional(),
   browser: z.enum(BROWSER_NAMES).optional(),
+  /** Extra attempts after a failed one, 0 to 3. Defaults to the install's setting. */
+  retries: z.number().int().min(0).max(3).optional(),
+  /** How long one step may wait, in seconds (1 to 120). Defaults to the install's setting. */
+  stepTimeoutSeconds: z.number().int().min(1).max(120).optional(),
+  /** Whole-run time limit in minutes (1 to 60). Defaults to the install's setting. */
+  timeoutMinutes: z.number().int().min(1).max(60).optional(),
+  /** Sending the same key again returns the first run instead of starting another. */
+  idempotencyKey: z.string().trim().min(1).max(100).optional(),
 });
 
 export const RunSchema = z.object({
@@ -34,6 +42,9 @@ export const RunSchema = z.object({
   environmentName: z.string().nullable(),
   status: RunStatusSchema,
   browser: z.string(),
+  retries: z.number().int(),
+  /** Attempts started so far. */
+  attempts: z.number().int(),
   /** Plain-language reason for ERROR and TIMED_OUT. */
   error: z.string().nullable(),
   startedByName: z.string().nullable(),
@@ -53,6 +64,10 @@ export const StepResultSchema = z.object({
   error: z.string().nullable(),
   /** Open it with GET /artifacts/{id}/content. */
   screenshotId: z.string().nullable(),
+  /** Milliseconds from the start of the pass; lines up with the browser log. */
+  atMs: z.number().int().nullable(),
+  pageUrl: z.string().nullable(),
+  locator: z.string().nullable(),
 });
 
 export const RunLogEntrySchema = z.object({
@@ -65,6 +80,8 @@ export const RunLogEntrySchema = z.object({
 export const RunResultSchema = z.object({
   id: z.string(),
   rowIndex: z.number().int(),
+  /** 1 for the first try; higher numbers are retries. */
+  attempt: z.number().int(),
   rowLabel: z.string().nullable(),
   status: RunStatusSchema,
   durationMs: z.number().int(),
@@ -122,3 +139,18 @@ export function suiteRunStatus(statuses: RunStatus[]): RunStatus {
 }
 
 export type RunLog = z.output<typeof RunLogEntrySchema>;
+
+export const RunStatsSchema = z.object({
+  queued: z.number().int(),
+  running: z.number().int(),
+  /** Seconds the oldest waiting run has waited, or null when nothing waits. */
+  oldestQueuedSeconds: z.number().int().nullable(),
+  last24h: z.object({
+    total: z.number().int(),
+    passed: z.number().int(),
+    failed: z.number().int(),
+    error: z.number().int(),
+    /** Average duration of finished runs, in seconds. */
+    averageSeconds: z.number().nullable(),
+  }),
+});

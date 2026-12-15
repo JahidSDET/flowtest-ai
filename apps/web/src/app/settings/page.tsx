@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { can } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage, useMe } from '@/lib/session';
@@ -49,6 +50,9 @@ export default function Page() {
         <p role="status" className="text-sm text-muted">
           {note}
         </p>
+      )}
+      {me.organization && me.role !== null && can(me.role, 'audit.view') && (
+        <RunHealth orgId={me.organization.id} />
       )}
       <Card>
         <h2 className="mb-3 font-medium">{t('settings.profile')}</h2>

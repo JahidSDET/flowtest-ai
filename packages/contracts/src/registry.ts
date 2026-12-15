@@ -447,6 +447,14 @@ export function buildRegistry(): OpenAPIRegistry {
     },
   });
   route(
+    'get',
+    '/api/v1/organizations/{orgId}/run-stats',
+    'getRunStats',
+    'Queue and worker health: waiting and running runs, last 24 hours',
+    'runs',
+    { params: 'orgId', ok: U.RunStatsSchema },
+  );
+  route(
     'post',
     '/api/v1/suites/{suiteId}/runs',
     'startSuiteRun',

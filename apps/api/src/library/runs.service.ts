@@ -13,6 +13,7 @@ import type { z } from 'zod';
 import { AuditService } from '../common/audit.service.js';
 import { ENV, PRISMA } from '../common/tokens.js';
 import type { Env } from '../config.js';
+import { AccessService } from '../accounts/access.service.js';
 import { LibraryAccess } from './library-access.service.js';
 
 type StartInput = z.output<typeof C.StartRunSchema>;
@@ -33,6 +34,7 @@ export class RunsService implements OnModuleDestroy {
     @Inject(ENV) private readonly env: Env,
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(AccessService) private readonly access: AccessService,
   ) {}
 
   private boss(): Promise<PgBoss> {
@@ -62,6 +64,8 @@ export class RunsService implements OnModuleDestroy {
       environmentName: r.environment?.name ?? null,
       status: r.status,
       browser: r.browser,
+      retries: r.retries,
+      attempts: r.attempts,
       error: r.error,
       startedByName: user?.name ?? null,
       suiteRunId: r.suiteRunId,
@@ -108,6 +112,16 @@ export class RunsService implements OnModuleDestroy {
     return environment;
   }
 
+  private options(input: StartInput) {
+    return {
+      browser: input.browser ?? 'chromium',
+      timeoutMs:
+        (input.timeoutMinutes ?? 0) > 0 ? input.timeoutMinutes! * 60_000 : this.env.RUN_TIMEOUT_MS,
+      retries: input.retries ?? this.env.DEFAULT_RETRIES,
+      stepTimeoutMs: input.stepTimeoutSeconds ? input.stepTimeoutSeconds * 1000 : null,
+    };
+  }
+
   private async enqueue(runId: string) {
     try {
       await (await this.boss()).send(RUN_QUEUE, { runId } satisfies RunJob);
@@ -128,17 +142,42 @@ export class RunsService implements OnModuleDestroy {
     const { test, project } = await this.lib.test(userId, testId, 'runs.start', true);
     const version = await this.prepareRun(project.id, test);
     const environment = await this.environmentFor(project.id, input);
-    const run = await this.prisma.run.create({
-      data: {
-        projectId: project.id,
-        testCaseId: testId,
-        testVersionId: version.id,
-        environmentId: environment.id,
-        browser: input.browser ?? 'chromium',
-        timeoutMs: this.env.RUN_TIMEOUT_MS,
-        startedById: userId,
-      },
-    });
+    if (input.idempotencyKey) {
+      const existing = await this.prisma.run.findUnique({
+        where: {
+          projectId_idempotencyKey: { projectId: project.id, idempotencyKey: input.idempotencyKey },
+        },
+      });
+      if (existing) return this.view(existing.id);
+    }
+    let run;
+    try {
+      run = await this.prisma.run.create({
+        data: {
+          projectId: project.id,
+          testCaseId: testId,
+          testVersionId: version.id,
+          environmentId: environment.id,
+          ...this.options(input),
+          startedById: userId,
+          idempotencyKey: input.idempotencyKey ?? null,
+        },
+      });
+    } catch (e) {
+      // Two requests with the same key at once: the loser gets the winner's run.
+      const again = input.idempotencyKey
+        ? await this.prisma.run.findUnique({
+            where: {
+              projectId_idempotencyKey: {
+                projectId: project.id,
+                idempotencyKey: input.idempotencyKey,
+              },
+            },
+          })
+        : null;
+      if (again) return this.view(again.id);
+      throw e;
+    }
     await this.enqueue(run.id);
     await this.audit.record({
       action: 'run.started',
@@ -201,8 +240,7 @@ export class RunsService implements OnModuleDestroy {
           testCaseId: p.testId,
           testVersionId: p.versionId,
           environmentId: environment.id,
-          browser: input.browser ?? 'chromium',
-          timeoutMs: this.env.RUN_TIMEOUT_MS,
+          ...this.options(input),
           startedById: userId,
           suiteRunId: suiteRun.id,
         },
@@ -331,7 +369,7 @@ export class RunsService implements OnModuleDestroy {
     await this.findRun(userId, runId, 'content.read');
     const results = await this.prisma.runResult.findMany({
       where: { runId },
-      orderBy: { rowIndex: 'asc' },
+      orderBy: [{ attempt: 'asc' }, { rowIndex: 'asc' }],
       include: { steps: { orderBy: { position: 'asc' } } },
     });
     return {
@@ -339,6 +377,7 @@ export class RunsService implements OnModuleDestroy {
       results: results.map((r) => ({
         id: r.id,
         rowIndex: r.rowIndex,
+        attempt: r.attempt,
         rowLabel: r.rowLabel,
         status: r.status,
         durationMs: r.durationMs,
@@ -353,6 +392,9 @@ export class RunsService implements OnModuleDestroy {
           durationMs: s.durationMs,
           error: s.error,
           screenshotId: s.screenshotId,
+          atMs: s.atMs,
+          pageUrl: s.pageUrl,
+          locator: s.locator,
         })),
       })),
     };
@@ -378,5 +420,49 @@ export class RunsService implements OnModuleDestroy {
       resourceId: runId,
     });
     return this.view(runId);
+  }
+
+  async stats(userId: string, orgId: string) {
+    await this.access.requireRoleFor(
+      userId,
+      orgId,
+      'audit.view',
+      'That organization was not found.',
+    );
+    const where = { project: { organizationId: orgId } };
+    const since = new Date(Date.now() - 86_400_000);
+    const [queued, running, oldest, recent] = await Promise.all([
+      this.prisma.run.count({ where: { ...where, status: 'QUEUED' } }),
+      this.prisma.run.count({ where: { ...where, status: 'RUNNING' } }),
+      this.prisma.run.findFirst({
+        where: { ...where, status: 'QUEUED' },
+        orderBy: { createdAt: 'asc' },
+        select: { createdAt: true },
+      }),
+      this.prisma.run.findMany({
+        where: { ...where, createdAt: { gte: since } },
+        select: { status: true, startedAt: true, finishedAt: true },
+      }),
+    ]);
+    const durations = recent
+      .filter((r) => r.startedAt && r.finishedAt)
+      .map((r) => (r.finishedAt!.getTime() - r.startedAt!.getTime()) / 1000);
+    const n = (s: string[]) => recent.filter((r) => s.includes(r.status)).length;
+    return {
+      queued,
+      running,
+      oldestQueuedSeconds: oldest
+        ? Math.round((Date.now() - oldest.createdAt.getTime()) / 1000)
+        : null,
+      last24h: {
+        total: recent.length,
+        passed: n(['PASSED']),
+        failed: n(['FAILED', 'TIMED_OUT']),
+        error: n(['ERROR']),
+        averageSeconds: durations.length
+          ? Math.round((durations.reduce((a, b) => a + b, 0) / durations.length) * 10) / 10
+          : null,
+      },
+    };
   }
 }
