@@ -15,6 +15,7 @@ const ACTION_HELP: Partial<Record<Action, string>> = {
   'secrets.view': 'Only Admins and Owners can see secret values.',
   'tests.write':
     'Changing tests needs the QA Engineer, Admin or Owner role. Viewers can read and export.',
+  'ai.manage': 'Changing AI settings needs the Admin or Owner role.',
   'install.manage': 'Only an Owner can do this.',
 };
 

@@ -38,6 +38,11 @@ const EnvSchema = z
       (v) => (v === '' ? undefined : v),
       z.coerce.number().int().min(1).optional(),
     ),
+    /** Hard switch for clients that forbid AI: when true, AI cannot be turned on from Settings. */
+    AI_DISABLED: z
+      .string()
+      .optional()
+      .transform((v) => /^(1|true|yes)$/i.test(v?.trim() ?? '')),
     /** Optional text kept for the health page: shows whether a license key is set. */
     LICENSE_KEY: z.string().optional(),
     /** 32 random bytes, base64. Encrypts secret test variables. Generate with: openssl rand -base64 32 */

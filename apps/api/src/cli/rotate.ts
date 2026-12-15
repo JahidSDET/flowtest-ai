@@ -15,11 +15,13 @@ type Db = Pick<
   'variable' | 'notificationChannel' | 'installSettings' | '$transaction'
 >;
 
-type Item = { table: 'variable' | 'channel' | 'smtp'; id: string; value: string };
+type Item = { table: 'variable' | 'channel' | 'smtp' | 'ai'; id: string; value: string };
 const label = (i: Item) =>
   i.table === 'smtp'
     ? 'SMTP settings'
-    : `${i.table === 'variable' ? 'variable' : 'notification channel'} ${i.id}`;
+    : i.table === 'ai'
+      ? 'AI API key'
+      : `${i.table === 'variable' ? 'variable' : 'notification channel'} ${i.id}`;
 
 /** Every place an encrypted value is stored. Add new encrypted columns here. */
 async function collect(db: Db): Promise<Item[]> {
@@ -32,13 +34,19 @@ async function collect(db: Db): Promise<Item[]> {
       where: { secret: { not: null } },
       select: { id: true, secret: true },
     }),
-    db.installSettings.findUnique({ where: { id: 'install' }, select: { smtpConfig: true } }),
+    db.installSettings.findUnique({
+      where: { id: 'install' },
+      select: { smtpConfig: true, aiApiKey: true },
+    }),
   ]);
   return [
     ...variables.map((v): Item => ({ table: 'variable', id: v.id, value: v.value })),
     ...channels.map((c): Item => ({ table: 'channel', id: c.id, value: c.secret as string })),
     ...(install?.smtpConfig
       ? [{ table: 'smtp', id: 'install', value: install.smtpConfig } satisfies Item]
+      : []),
+    ...(install?.aiApiKey
+      ? [{ table: 'ai', id: 'install', value: install.aiApiKey } satisfies Item]
       : []),
   ];
 }
@@ -72,6 +80,8 @@ export async function rotateKeys(db: Db, box: SecretBox, dryRun = false): Promis
         await tx.variable.update({ where: { id: item.id }, data: { value } });
       } else if (item.table === 'channel') {
         await tx.notificationChannel.update({ where: { id: item.id }, data: { secret: value } });
+      } else if (item.table === 'ai') {
+        await tx.installSettings.update({ where: { id: 'install' }, data: { aiApiKey: value } });
       } else {
         await tx.installSettings.update({ where: { id: 'install' }, data: { smtpConfig: value } });
       }

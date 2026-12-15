@@ -9,13 +9,27 @@ datasource db {
 
 /// One row per install.
 model InstallSettings {
-  id               String    @id @default("install")
-  instanceName     String    @default("FlowTest")
-  licenseKey       String?
-  smtpConfig       String? /// encrypted JSON, never stored in plain text
-  setupCompletedAt DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id                String    @id @default("install")
+  instanceName      String    @default("FlowTest")
+  licenseKey        String?
+  smtpConfig        String? /// encrypted JSON, never stored in plain text
+  setupCompletedAt  DateTime?
+  /// AI is off until an Owner or Admin turns it on. See ADR 010.
+  aiEnabled         Boolean   @default(false)
+  /// "anthropic" or "openai-compatible".
+  aiProvider        String    @default("anthropic")
+  aiBaseUrl         String?
+  aiModel           String?
+  /// encrypted, never returned by the API
+  aiApiKey          String?
+  aiMonthlyCallCap  Int       @default(500)
+  aiMonthlyTokenCap Int       @default(1000000)
+  /// When true, prompts and answers are stored in AiCall for review. Off by default.
+  aiKeepHistory     Boolean   @default(false)
+  /// When true, screenshots may be sent to the AI. Off by default.
+  aiSendScreenshots Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 }
 
 enum Role {
@@ -184,12 +198,15 @@ model Project {
   /// Browser and screen size used when a run does not choose.
   /// When false, recorders (extension and in-app) do not save a screenshot for each step.
   captureScreenshots   Boolean               @default(true)
+  /// AI help is allowed in this project (also needs AI turned on for the install).
+  aiEnabled            Boolean               @default(false)
   defaultBrowser       String                @default("chromium")
   defaultViewport      String                @default("desktop")
   notificationChannels NotificationChannel[]
   schedules            Schedule[]
   runs                 Run[]
   suiteRuns            SuiteRun[]
+  aiCalls              AiCall[]
 
   @@unique([organizationId, name])
   @@index([organizationId, archivedAt])
@@ -610,4 +627,30 @@ model ApiToken {
   revokedAt      DateTime?
 
   @@index([organizationId])
+}
+
+/// One row per call to an AI service, kept for usage limits and review. Prompt and answer text are only
+/// stored when the install turns on "keep AI history".
+model AiCall {
+  id             String   @id @default(uuid())
+  organizationId String?
+  projectId      String?
+  project        Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  userId         String?
+  /// What the call was for, for example "connection-test" or "generate-test".
+  purpose        String
+  provider       String
+  model          String
+  inputTokens    Int      @default(0)
+  outputTokens   Int      @default(0)
+  /// OK, ERROR or BLOCKED (stopped before sending, for example over the monthly limit).
+  status         String
+  error          String?
+  durationMs     Int      @default(0)
+  prompt         String?
+  response       String?
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([projectId, createdAt])
 }

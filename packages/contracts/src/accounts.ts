@@ -161,5 +161,7 @@ export const AUDIT_ACTIONS = [
   'schedule.deleted',
   'bundle.exported',
   'bundle.imported',
+  'ai.settings_updated',
+  'ai.connection_tested',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
