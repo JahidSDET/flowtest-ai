@@ -668,3 +668,16 @@ model AiCall {
   @@index([createdAt])
   @@index([projectId, createdAt])
 }
+
+/// A saved dashboard: one per person, plus one per organization (userId empty) as the default.
+model DashboardLayout {
+  id             String   @id @default(uuid())
+  organizationId String
+  /// Empty for the organization's default.
+  userId         String   @default("")
+  /// [{ id, size }] in display order.
+  widgets        Json
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, userId])
+}

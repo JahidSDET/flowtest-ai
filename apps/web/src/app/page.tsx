@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { DashboardWidgets } from '@/components/dashboard-widgets';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { RunStatusBadge } from '@/components/run-status';
@@ -82,6 +83,8 @@ export default function DashboardPage() {
               </li>
             ))}
           </ul>
+
+          {d.projects.length > 0 && <DashboardWidgets projects={d.projects} />}
 
           {d.projects.length === 0 ? (
             <Card>

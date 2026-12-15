@@ -7,6 +7,7 @@ import { AiModule } from '../ai/ai.module.js';
 import { AiTestsController } from './ai-tests.controller.js';
 import { AiAnalysisService } from './ai-analysis.service.js';
 import { ApiTryService } from './api-try.service.js';
+import { DashboardService } from './dashboard.service.js';
 import { OpenApiImportService } from './openapi-import.service.js';
 import { AiTestsService } from './ai-tests.service.js';
 import { DataTablesService } from './data-tables.service.js';
@@ -63,6 +64,7 @@ import { TestsService } from './tests.service.js';
     AiAnalysisService,
     ApiTryService,
     OpenApiImportService,
+    DashboardService,
     SchedulesService,
     IntegrationsService,
     ReportsService,

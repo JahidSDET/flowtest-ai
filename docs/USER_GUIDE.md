@@ -71,6 +71,10 @@ Besides browser steps, a test can hold "Send an API request" and "Check the API 
 
 On a project's test library, "Import an API description" reads an OpenAPI 3 or Swagger 2 file (JSON or YAML). Choose a file, paste the text, or (Owners and Admins) enter an address. You see every operation, pick the ones you want, and FlowTest creates a suite with one starter test for each: it sends the request with example data and checks the status and the fields the description marks as required. Import the same file again later, into the same suite, to see what changed: new operations get tests, untouched tests are updated, tests that someone edited are kept as they are, and operations that disappeared from the file are listed but never deleted.
 
+## Your dashboard
+
+The dashboard shows widgets: pass rate over time, recent runs, flaky tests, slowest tests, healed locators, failures by cause, API response times, schedules, and (Owners and Admins) AI usage. Filter them by project, environment and period. "Customize" lets you add, remove, move and resize widgets for yourself. Owners and Admins can also "Save for everyone", which becomes the dashboard people see until they change their own; "Back to the default" drops your own layout.
+
 ## When something is blocked
 
 Messages say what is blocked and who can change it. "Needs the QA Engineer, Admin or Owner role" means ask one of those people to change your role. If a run waits for a long time, tell your admin: the system health page shows whether the worker is running.

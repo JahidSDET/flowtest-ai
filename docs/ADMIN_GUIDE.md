@@ -80,6 +80,10 @@ AI help (arriving in steps through Phase 3) is off until an Owner or Admin turns
 
 Owners and Admins can import an OpenAPI file from a web address. Addresses on a private network (localhost, 10.x, 172.16-31.x, 192.168.x) are refused unless `OPENAPI_ALLOW_PRIVATE_URLS=true` is set in `.env`, so the install cannot be used to probe your network by accident. Anyone with the QA Engineer role or higher can paste or upload a file instead.
 
+## Adding a dashboard widget for one client
+
+A widget is data, not screen code: the dashboard draws any widget that answers as a trend, a table or a single number. To add one, add an entry to `WIDGETS` in `packages/contracts/src/dashboards.ts` and a provider with the same id in `apps/api/src/library/dashboard-widgets.ts` that returns one of those shapes, then run `pnpm gen`. Nothing in the web app changes.
+
 ## Run settings
 
 In `.env`: `RETENTION_DAYS` (screenshots and traces are deleted after this many days; 0 keeps them), `WORKER_CONCURRENCY` (runs at the same time per worker). The worker needs about 1 GB of memory per concurrent browser.
