@@ -1,0 +1,219 @@
+'use client';
+import { useState, type ChangeEvent } from 'react';
+import { useParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+import type { OpenApiPreview, OpenApiResult } from '@flowtest/contracts';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { api } from '@/lib/api';
+import { t, type MessageKey } from '@/lib/i18n';
+import { useProject, useSuites } from '@/lib/library';
+import { errorMessage, useCan } from '@/lib/session';
+
+export default function Page() {
+  const { projectId } = useParams<{ projectId: string }>();
+  const qc = useQueryClient();
+  const project = useProject(projectId).data;
+  const suites = useSuites(projectId).data ?? [];
+  const canWrite = useCan('tests.write') && !project?.archived;
+  const canUrl = useCan('org.settings');
+  const [content, setContent] = useState('');
+  const [url, setUrl] = useState('');
+  const [suiteId, setSuiteId] = useState('');
+  const [suiteName, setSuiteName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [preview, setPreview] = useState<OpenApiPreview>();
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [result, setResult] = useState<OpenApiResult>();
+
+  const source = () => (content.trim() ? { content } : { url: url.trim() });
+  const target = () => (suiteId ? { suiteId } : {});
+
+  async function readFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) setContent(await file.text());
+  }
+  async function look(next?: string) {
+    setBusy(true);
+    setError(undefined);
+    setResult(undefined);
+    const res = await api.POST('/api/v1/projects/{projectId}/openapi/preview', {
+      params: { path: { projectId } },
+      body: { ...source(), ...(next !== undefined ? (next ? { suiteId: next } : {}) : target()) },
+    });
+    setBusy(false);
+    if (!res.data) return setError(errorMessage(res.error));
+    setPreview(res.data);
+    setPicked(
+      new Set(
+        res.data.operations
+          .filter((o) => o.state !== 'unchanged' && o.state !== 'edited')
+          .map((o) => o.key),
+      ),
+    );
+  }
+  async function run() {
+    setBusy(true);
+    setError(undefined);
+    const res = await api.POST('/api/v1/projects/{projectId}/openapi/import', {
+      params: { path: { projectId } },
+      body: {
+        ...source(),
+        ...target(),
+        ...(suiteName.trim() ? { suiteName: suiteName.trim() } : {}),
+        keys: [...picked],
+      },
+    });
+    setBusy(false);
+    if (!res.data) return setError(errorMessage(res.error));
+    setResult(res.data);
+    setPreview(undefined);
+    await qc.invalidateQueries({ queryKey: ['suites', projectId] });
+    await qc.invalidateQueries({ queryKey: ['tests', projectId] });
+  }
+  const toggle = (key: string) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (n.has(key)) n.delete(key);
+      else n.add(key);
+      return n;
+    });
+
+  return (
+    <div className="space-y-4">
+      <Breadcrumbs
+        items={[
+          { label: t('tab.tests'), href: `/projects/${projectId}` },
+          { label: t('openapi.title') },
+        ]}
+      />
+      <h2 className="text-xl font-semibold">{t('openapi.title')}</h2>
+      <p className="text-sm text-muted">{t('openapi.intro')}</p>
+      <ErrorNote>{error}</ErrorNote>
+      {result && (
+        <Card>
+          <p className="font-medium">
+            {t('openapi.done', {
+              suite: result.suiteName,
+              created: String(result.created),
+              updated: String(result.updated),
+              unchanged: String(result.unchanged),
+            })}
+          </p>
+          {result.kept.length > 0 && (
+            <p className="mt-2 text-sm">
+              {t('openapi.kept')}: {result.kept.join(', ')}
+            </p>
+          )}
+          {result.removed.length > 0 && (
+            <p className="mt-2 text-sm">
+              {t('openapi.removed')}: {result.removed.join(', ')}
+            </p>
+          )}
+          <a className="mt-2 inline-block text-sm underline" href={`/projects/${projectId}`}>
+            {t('openapi.open')}
+          </a>
+        </Card>
+      )}
+      <Card className="space-y-3">
+        <label className="block text-sm font-medium">
+          {t('openapi.file')}
+          <input
+            type="file"
+            accept=".json,.yaml,.yml"
+            className="mt-1 block text-sm"
+            onChange={readFile}
+          />
+        </label>
+        <label className="block text-sm font-medium">
+          {t('openapi.paste')}
+          <textarea
+            className="mt-1 h-32 w-full rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          />
+        </label>
+        {canUrl && (
+          <Field
+            label={t('openapi.url')}
+            hint={t('openapi.urlHint')}
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            disabled={!!content.trim()}
+          />
+        )}
+        <label className="block text-sm font-medium">
+          {t('openapi.suite')}
+          <select
+            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
+            value={suiteId}
+            onChange={(e) => {
+              setSuiteId(e.target.value);
+              if (preview) void look(e.target.value);
+            }}
+          >
+            <option value="">{t('openapi.newSuite')}</option>
+            {suites.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {!suiteId && (
+          <Field
+            label={t('openapi.suiteName')}
+            value={suiteName}
+            onChange={(e) => setSuiteName(e.target.value)}
+            hint={t('openapi.suiteNameHint')}
+          />
+        )}
+        <Button onClick={() => look()} disabled={busy || (!content.trim() && !url.trim())}>
+          {busy ? t('openapi.reading') : t('openapi.preview')}
+        </Button>
+      </Card>
+      {preview && (
+        <Card>
+          <h3 className="font-medium">
+            {preview.title} {preview.version && `(${preview.version})`}
+          </h3>
+          {preview.serverUrl && (
+            <p className="text-sm text-muted">{t('openapi.server', { url: preview.serverUrl })}</p>
+          )}
+          <ul className="mt-3 divide-y divide-border text-sm">
+            {preview.operations.map((o) => (
+              <li key={o.key} className="flex flex-wrap items-center gap-3 py-2">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={picked.has(o.key)}
+                    onChange={() => toggle(o.key)}
+                    disabled={!canWrite}
+                  />
+                  <span className="font-mono">{o.key}</span>
+                </label>
+                <span className="text-muted">{o.summary}</span>
+                <span className="ml-auto text-xs">
+                  {t(`openapi.state.${o.state}` as MessageKey)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {preview.removed.length > 0 && (
+            <p className="mt-2 text-sm">
+              {t('openapi.removed')}: {preview.removed.join(', ')}
+            </p>
+          )}
+          {canWrite ? (
+            <Button className="mt-3" onClick={run} disabled={busy || picked.size === 0}>
+              {t('openapi.import', { n: String(picked.size) })}
+            </Button>
+          ) : (
+            <p className="mt-3 text-sm text-muted">{t('openapi.needRole')}</p>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}

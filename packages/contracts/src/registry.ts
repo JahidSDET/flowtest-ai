@@ -7,6 +7,7 @@ import * as A from './accounts.js';
 import * as L from './library.js';
 import * as R from './recordings.js';
 import * as U from './runs.js';
+import * as OA from './openapi.js';
 import * as I from './integrations.js';
 import * as O from './overview.js';
 import * as AI from './ai.js';
@@ -1103,6 +1104,22 @@ export function buildRegistry(): OpenAPIRegistry {
     'Try one API request step with the environment and variables of the project. Nothing is saved.',
     'runs',
     { params: 'projectId', body: U.SendApiRequestSchema, ok: U.SendApiResultSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/openapi/preview',
+    'previewOpenApi',
+    'Read an OpenAPI or Swagger description and list its operations. Nothing is saved.',
+    'tests',
+    { params: 'projectId', body: OA.PreviewOpenApiSchema, ok: OA.OpenApiPreviewSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/openapi/import',
+    'importOpenApi',
+    'Create or update a suite with a starter API test for each operation. Edited tests are kept.',
+    'tests',
+    { params: 'projectId', body: OA.ImportOpenApiSchema, ok: OA.OpenApiResultSchema },
   );
   route(
     'get',

@@ -3,6 +3,7 @@ import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { AiAnalysisService } from './ai-analysis.service.js';
+import { OpenApiImportService } from './openapi-import.service.js';
 import { ApiTryService } from './api-try.service.js';
 import { AiTestsService } from './ai-tests.service.js';
 
@@ -12,7 +13,28 @@ export class AiTestsController {
     @Inject(AiTestsService) private readonly ai: AiTestsService,
     @Inject(AiAnalysisService) private readonly analysis: AiAnalysisService,
     @Inject(ApiTryService) private readonly apiTry: ApiTryService,
+    @Inject(OpenApiImportService) private readonly openapi: OpenApiImportService,
   ) {}
+
+  @Post('projects/:projectId/openapi/preview')
+  @HttpCode(200)
+  previewOpenApi(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.PreviewOpenApiSchema)) b: C.PreviewOpenApiInput,
+  ) {
+    return this.openapi.preview(u.id, projectId, b);
+  }
+
+  @Post('projects/:projectId/openapi/import')
+  @HttpCode(200)
+  importOpenApi(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.ImportOpenApiSchema)) b: C.ImportOpenApiInput,
+  ) {
+    return this.openapi.import(u.id, projectId, b);
+  }
 
   @Post('projects/:projectId/api-requests/send')
   @HttpCode(200)

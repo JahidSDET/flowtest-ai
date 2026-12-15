@@ -67,6 +67,10 @@ When your admin has turned AI help on for the project, you can: describe a test 
 
 Besides browser steps, a test can hold "Send an API request" and "Check the API response" steps. A request has a method, an address (a full address, or a path like /users that starts from the environment's address), query values, headers, a body (JSON, form or text) and optional sign-in (bearer token, username and password, or API key). Put tokens in secret variables such as {{API_TOKEN}}: they are hidden in every result. "Keep values from the response" saves, for example, a new id as {{itemId}} for later steps. A check can look at the status, a header, a value in the JSON body (a path like $.data.id) or the response time. "Send now" tries one request once without saving anything. A test made only of API steps runs without opening a browser. The run page shows what was sent and received, with secrets hidden and long bodies cut. Exported Playwright projects send the same requests with Playwright's request support. Cookies from browser steps are not shared with API steps in FlowTest runs.
 
+## Import an API description
+
+On a project's test library, "Import an API description" reads an OpenAPI 3 or Swagger 2 file (JSON or YAML). Choose a file, paste the text, or (Owners and Admins) enter an address. You see every operation, pick the ones you want, and FlowTest creates a suite with one starter test for each: it sends the request with example data and checks the status and the fields the description marks as required. Import the same file again later, into the same suite, to see what changed: new operations get tests, untouched tests are updated, tests that someone edited are kept as they are, and operations that disappeared from the file are listed but never deleted.
+
 ## When something is blocked
 
 Messages say what is blocked and who can change it. "Needs the QA Engineer, Admin or Owner role" means ask one of those people to change your role. If a run waits for a long time, tell your admin: the system health page shows whether the worker is running.

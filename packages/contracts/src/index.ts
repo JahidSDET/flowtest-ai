@@ -9,3 +9,4 @@ export * from './overview.js';
 export { buildOpenApiDocument, buildRegistry } from './registry.js';
 export * from './integrations.js';
 export * from './ai.js';
+export * from './openapi.js';

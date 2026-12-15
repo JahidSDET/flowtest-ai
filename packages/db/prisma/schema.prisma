@@ -278,6 +278,10 @@ model TestCase {
   createdById    String?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
+  /// Set for tests made by an API description import: "openapi:GET /pets/{id}".
+  sourceKey      String?
+  /// Fingerprint of the operation when it was imported; a re-import compares against it.
+  sourceHash     String?
   versions       TestVersion[]
   tags           TestCaseTag[]
   artifacts      Artifact[]
@@ -287,6 +291,7 @@ model TestCase {
   @@index([projectId, status])
   @@index([projectId, archivedAt])
   @@index([suiteId, position])
+  @@index([suiteId, sourceKey])
 }
 
 /// Immutable snapshot. Every save adds a row; restoring an old version adds a new row too.

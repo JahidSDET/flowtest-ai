@@ -316,6 +316,14 @@ export default function Page() {
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
         <HealedLocators projectId={projectId} />
+        {canWrite && (
+          <Link
+            href={`/projects/${projectId}/import`}
+            className="mr-2 inline-block rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium hover:bg-background"
+          >
+            {t('openapi.link')}
+          </Link>
+        )}
         {canWrite && aiStatus?.available && (
           <Link
             href={`/projects/${projectId}/ai/new-test`}
