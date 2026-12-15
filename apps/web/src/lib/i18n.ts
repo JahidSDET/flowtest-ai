@@ -426,6 +426,24 @@ const en = {
   'runs.step.PASSED': 'Passed',
   'runs.step.FAILED': 'Failed',
   'runs.step.SKIPPED': 'Skipped',
+  'runs.suiteRun': 'Run suite',
+  'runs.suiteTitle': 'Run of suite {name}',
+  'runs.suiteCounts':
+    '{passed} passed · {failed} failed · {active} still going · {other} cancelled',
+  'runs.history': 'Runs',
+  'runs.historyEmpty': 'No runs match. Run a test, or clear the filters.',
+  'runs.filterStatus': 'Status',
+  'runs.filterAll': 'All',
+  'runs.loadMore': 'Show older runs',
+  'runs.test': 'Test',
+  'runs.when': 'Started',
+  'runs.logs': 'Browser log',
+  'runs.noLogs': 'The browser reported nothing.',
+  'runs.trace': 'Download trace',
+  'runs.traceHint':
+    'A Playwright trace shows each step with page snapshots. Open the file at trace.playwright.dev (it stays in your browser) or run "npx playwright show-trace".',
+  'runs.live': 'Live',
+  'runs.polling': 'Updating every few seconds',
 } as const;
 
 export type MessageKey = keyof typeof en;
