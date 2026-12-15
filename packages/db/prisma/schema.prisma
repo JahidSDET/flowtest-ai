@@ -180,6 +180,7 @@ model Project {
   artifacts      Artifact[]
   stepGroups     StepGroup[]
   dataTables     DataTable[]
+  runs           Run[]
 
   @@unique([organizationId, name])
   @@index([organizationId, archivedAt])
@@ -195,6 +196,7 @@ model Environment {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   variables Variable[]
+  runs      Run[]
 
   @@unique([projectId, name])
 }
@@ -249,6 +251,7 @@ model TestCase {
   versions       TestVersion[]
   tags           TestCaseTag[]
   artifacts      Artifact[]
+  runs           Run[]
 
   @@index([projectId, status])
   @@index([projectId, archivedAt])
@@ -266,6 +269,7 @@ model TestVersion {
   note          String?
   createdById   String?
   createdAt     DateTime @default(now())
+  runs          Run[]
 
   @@unique([testCaseId, version])
 }
@@ -299,20 +303,20 @@ enum RecordingStatus {
 
 /// A capture session from the Chrome extension. Events are kept so a finished recording can be rebuilt.
 model Recording {
-  id          String           @id @default(uuid())
-  projectId   String
-  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  userId      String
-  name        String
-  startUrl    String
-  status      RecordingStatus  @default(RECORDING)
+  id         String           @id @default(uuid())
+  projectId  String
+  project    Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId     String
+  name       String
+  startUrl   String
+  status     RecordingStatus  @default(RECORDING)
   /// Highest event sequence number stored. The extension resumes from lastSeq + 1.
-  lastSeq     Int              @default(0)
-  testCaseId  String?
-  createdAt   DateTime         @default(now())
-  finishedAt  DateTime?
-  events      RecordingEvent[]
-  artifacts   Artifact[]
+  lastSeq    Int              @default(0)
+  testCaseId String?
+  createdAt  DateTime         @default(now())
+  finishedAt DateTime?
+  events     RecordingEvent[]
+  artifacts  Artifact[]
 
   @@index([projectId, status])
   @@index([userId, createdAt])
@@ -338,6 +342,8 @@ model Artifact {
   kind        String
   recordingId String?
   recording   Recording? @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+  runId       String?
+  run         Run?       @relation(fields: [runId], references: [id], onDelete: Cascade)
   testCaseId  String?
   testCase    TestCase?  @relation(fields: [testCaseId], references: [id], onDelete: SetNull)
   /// The step this file belongs to, as written in the test definition.
@@ -350,6 +356,7 @@ model Artifact {
   @@unique([recordingId, stepId])
   @@index([testCaseId])
   @@index([projectId])
+  @@index([runId])
 }
 
 /// Reusable steps shared by many tests. Versioned like a test; tests always use the current version.
@@ -399,4 +406,84 @@ model DataTable {
   updatedAt DateTime @updatedAt
 
   @@unique([projectId, name])
+}
+
+enum RunStatus {
+  QUEUED
+  RUNNING
+  PASSED
+  FAILED
+  /// FlowTest or the browser failed before the test could finish (not a test assertion).
+  ERROR
+  CANCELLED
+  TIMED_OUT
+}
+
+enum StepStatus {
+  PASSED
+  FAILED
+  SKIPPED
+}
+
+/// One click on Run. Points at the exact TestVersion that ran, so history stays truthful after edits.
+model Run {
+  id              String       @id @default(uuid())
+  projectId       String
+  project         Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  testCaseId      String
+  testCase        TestCase     @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  testVersionId   String
+  testVersion     TestVersion  @relation(fields: [testVersionId], references: [id])
+  environmentId   String?
+  environment     Environment? @relation(fields: [environmentId], references: [id], onDelete: SetNull)
+  status          RunStatus    @default(QUEUED)
+  browser         String       @default("chromium")
+  timeoutMs       Int          @default(300000)
+  /// Plain-language reason when status is ERROR or TIMED_OUT.
+  error           String?
+  startedById     String?
+  cancelRequested Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  results         RunResult[]
+  artifacts       Artifact[]
+
+  @@index([projectId, createdAt])
+  @@index([testCaseId, createdAt])
+  @@index([status])
+}
+
+/// One pass through the test: a test linked to a data table has one result per row.
+model RunResult {
+  id         String       @id @default(uuid())
+  runId      String
+  run        Run          @relation(fields: [runId], references: [id], onDelete: Cascade)
+  rowIndex   Int          @default(0)
+  /// Data table row as shown to the user. Never contains secret values.
+  rowLabel   String?
+  status     RunStatus
+  durationMs Int          @default(0)
+  error      String?
+  steps      StepResult[]
+
+  @@unique([runId, rowIndex])
+}
+
+model StepResult {
+  id           String     @id @default(uuid())
+  runResultId  String
+  runResult    RunResult  @relation(fields: [runResultId], references: [id], onDelete: Cascade)
+  position     Int
+  /// The step id from the test definition.
+  stepId       String?
+  /// Plain-language sentence, for example: Click "Sign in".
+  description  String
+  status       StepStatus
+  durationMs   Int        @default(0)
+  error        String?
+  /// Artifact id of the failure screenshot.
+  screenshotId String?
+
+  @@unique([runResultId, position])
 }
