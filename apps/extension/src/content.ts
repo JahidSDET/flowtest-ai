@@ -1,4 +1,4 @@
-import { startCapture, type CheckKind, type DraftStep } from './capture.js';
+import { startCapture, type CheckKind, type DraftStep } from '@flowtest/recorder-core';
 import { S } from './strings.js';
 import type { Msg } from './types.js';
 

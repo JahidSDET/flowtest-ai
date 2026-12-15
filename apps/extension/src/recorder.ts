@@ -1,7 +1,7 @@
 import { describeStep, type StepInput } from '@flowtest/test-format';
 import { ApiError } from './api-error.js';
 import type { Api } from './api.js';
-import type { DraftStep } from './capture.js';
+import type { DraftStep } from '@flowtest/recorder-core';
 import { S } from './strings.js';
 import type { PendingEvent, Session } from './types.js';
 
@@ -60,6 +60,8 @@ export class Recorder {
     serverUrl: string;
     projectId: string;
     name?: string;
+    /** The person's switch. The project can still turn screenshots off. */
+    captureScreenshots?: boolean;
     tabId: number;
     windowId: number;
     url: string;
@@ -76,6 +78,8 @@ export class Recorder {
       steps: [],
       pending: [],
       shots: {},
+      captureScreenshots: (p.captureScreenshots ?? true) && rec.captureScreenshots,
+      ...(rec.captureScreenshots ? {} : { projectBlocksScreenshots: true }),
       ...(p.name ? { name: p.name } : {}),
     };
     await this.deps.store.save(session);
@@ -116,7 +120,7 @@ export class Recorder {
   /** Tries to take a screenshot for a step, then sends whatever is waiting. */
   private afterChange(s: Session, stepId?: string) {
     void (async () => {
-      if (stepId) {
+      if (stepId && s.captureScreenshots) {
         const shot = await this.deps.screenshot(s).catch(() => null);
         if (shot) {
           await this.run(async (cur) => {

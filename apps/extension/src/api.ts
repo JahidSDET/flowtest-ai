@@ -4,7 +4,13 @@ import type { StepInput } from '@flowtest/test-format';
 export { ApiError } from './api-error.js';
 import { ApiError } from './api-error.js';
 
-export type Recording = { id: string; lastSeq: number; status: string; name: string };
+export type Recording = {
+  id: string;
+  lastSeq: number;
+  status: string;
+  name: string;
+  captureScreenshots: boolean;
+};
 export type FinishResult = { testId: string; stepCount: number; missingVariables: string[] };
 export type EventInput = { seq: number; op: 'add'; step: StepInput } | { seq: number; op: 'undo' };
 

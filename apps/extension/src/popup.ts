@@ -97,6 +97,11 @@ function readyView(settings: Settings) {
     ),
   );
   const name = h('input', { type: 'text', maxlength: '120', placeholder: 'Login works' });
+  const shots = h('input', {
+    type: 'checkbox',
+    onchange: () => void setSettings({ ...settings, captureScreenshots: shots.checked }),
+    ...(settings.captureScreenshots === false ? {} : { checked: true }),
+  });
   const start = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id || !tab.url) {
@@ -114,6 +119,7 @@ function readyView(settings: Settings) {
       tabId: tab.id,
       windowId: tab.windowId,
       url: tab.url,
+      captureScreenshots: shots.checked,
       ...(name.value.trim() ? { name: name.value.trim() } : {}),
     });
     notice = res?.error ?? '';
@@ -123,6 +129,8 @@ function readyView(settings: Settings) {
     h('p', { class: 'ok' }, S.connected(setup?.name ?? '')),
     h('label', {}, S.project, select),
     h('label', {}, S.testName, name),
+    h('label', { class: 'check' }, shots, ' ' + S.captureShots),
+    h('p', { class: 'hint' }, S.captureShotsHint),
     h('button', { class: 'primary', onclick: () => void start() }, S.start),
     notice && h('p', { class: 'error', role: 'alert' }, notice),
     h('button', { onclick: () => ((setup = null), void render()) }, S.serverLabel + '…'),
@@ -157,6 +165,8 @@ function recordingView(s: Session) {
     s.steps.length
       ? h('ol', {}, ...s.steps.map((x) => h('li', {}, x.text)))
       : h('p', { class: 'hint' }, S.noSteps),
+    !s.captureScreenshots &&
+      h('p', { class: 'hint' }, s.projectBlocksScreenshots ? S.shotsOffByProject : S.shotsOff),
     h('p', { class: 'hint' }, waiting ? S.waitingToSend(s.pending.length) : S.allSent),
     (s.error || notice) && h('p', { class: 'error', role: 'alert' }, s.error ?? notice),
     s.error && h('button', { onclick: act({ type: 'retry' }) }, S.retry),

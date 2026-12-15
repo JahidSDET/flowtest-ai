@@ -1,0 +1,35 @@
+{
+  "name": "@flowtest/recorder-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Turns clicks and typing on a page into FlowTest steps. Shared by the Chrome extension and the in-app recorder.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./inject.js": "./dist/inject.iife.js"
+  },
+  "scripts": {
+    "gen": "tsc -p tsconfig.json && node build-inject.mjs",
+    "build": "tsc -p tsconfig.json && node build-inject.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flowtest/test-format": "workspace:*"
+  },
+  "devDependencies": {
+    "@flowtest/config": "workspace:*",
+    "esbuild": "^0.28.0",
+    "eslint": "^9.0.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.0.0"
+  }
+}

@@ -10,6 +10,7 @@ const CODES: Record<number, string> = {
   409: 'CONFLICT',
   422: 'VALIDATION_FAILED',
   429: 'RATE_LIMITED',
+  502: 'RECORDER_UNAVAILABLE',
 };
 
 /** Turns every error into the shared { error: { code, message, requestId } } format. */
@@ -22,7 +23,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const status =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const message =
-      exception instanceof HttpException && status < 500
+      exception instanceof HttpException && (status < 500 || status === 502)
         ? exception.message
         : 'Something went wrong on our side. Try again, and contact your administrator if it continues.';
     const body: ErrorResponse = {

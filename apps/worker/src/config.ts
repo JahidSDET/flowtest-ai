@@ -24,6 +24,24 @@ const EnvSchema = z.object({
   TRACE_MODE: z.enum(['off', 'failed', 'always']).default('failed'),
   /** Use an installed browser instead of the one Playwright downloaded (Chromium only). */
   FLOWTEST_BROWSER_PATH: z.string().optional(),
+  /** Where the API reaches this worker for the in-app recorder. Keep it on the private network. */
+  LIVE_PORT: z.coerce.number().int().min(1).max(65535).default(4100),
+  /** How many recorder browsers can be open at once on this worker. */
+  LIVE_MAX_SESSIONS: z.coerce.number().int().min(1).max(10).default(2),
+  /** A recorder browser with no clicks or typing for this long is closed (the steps stay saved). */
+  LIVE_IDLE_MINUTES: z.coerce.number().int().min(1).default(10),
+  /** The longest one recording session may last. */
+  LIVE_MAX_MINUTES: z.coerce.number().int().min(1).default(60),
+  /** Comma-separated sites the recorder may open (example.com also allows www.example.com). Empty allows any. */
+  LIVE_ALLOWED_HOSTS: z
+    .string()
+    .default('')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((h) => h.trim().toLowerCase())
+        .filter(Boolean),
+    ),
   /** Set to false to watch the browser on a desktop (development only). */
   HEADLESS: z
     .enum(['true', 'false'])

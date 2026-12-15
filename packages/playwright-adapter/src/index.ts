@@ -12,3 +12,5 @@ export type {
   RunTestInput,
   StepEvent,
 } from './run.js';
+export { startLive, hostAllowed } from './live.js';
+export type { LiveHandle, LiveInput, LiveOptions } from './live.js';

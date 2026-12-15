@@ -1,0 +1,42 @@
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import * as C from '@flowtest/contracts';
+import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
+import { ZodPipe } from '../common/zod.pipe.js';
+import { LiveRecorderService } from './live-recorder.service.js';
+
+type Out<T extends { parse: (x: unknown) => unknown }> = ReturnType<T['parse']>;
+
+@Controller()
+export class LiveRecorderController {
+  constructor(@Inject(LiveRecorderService) private readonly live: LiveRecorderService) {}
+
+  @Post('projects/:projectId/live-recordings')
+  start(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.StartLiveRecordingSchema)) b: Out<typeof C.StartLiveRecordingSchema>,
+  ) {
+    return this.live.start(u.id, projectId, b);
+  }
+
+  @Post('live-recordings/:recordingId/input')
+  @HttpCode(200)
+  input(
+    @CurrentUser() u: AuthUser,
+    @Param('recordingId') id: string,
+    @Body(new ZodPipe(C.LiveInputSchema)) b: Out<typeof C.LiveInputSchema>,
+  ) {
+    return this.live.input(u.id, id, b);
+  }
+
+  @Get('live-recordings/:recordingId/stream')
+  async stream(
+    @CurrentUser() u: AuthUser,
+    @Param('recordingId') id: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.live.stream(u.id, id, res, (fn) => req.on('close', fn));
+  }
+}

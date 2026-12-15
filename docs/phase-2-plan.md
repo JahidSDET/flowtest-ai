@@ -56,7 +56,7 @@ Phase 2 is done when a tester can click Run on a test or suite, watch it progres
 - CI templates for GitHub Actions, GitLab CI and Jenkins.
 - Reports: PDF, Excel and CSV export of a run or suite.
 
-### P2-M6: Built-in in-app recorder
+### P2-M6: Built-in in-app recorder (built, see ADR 008)
 
 - Worker-hosted Playwright browser streamed to the app (screencast over WebSocket), with click and keyboard forwarding.
 - Records into the same Recording and draft-test pipeline as the Chrome extension.
@@ -65,3 +65,7 @@ Phase 2 is done when a tester can click Run on a test or suite, watch it progres
 ## Definition of done per milestone
 
 Same as Phase 1: contracts and `pnpm gen` up to date, tests for new API and worker behaviour, plain-language UI strings through `t()`, a usability check, CI green, staging redeployed.
+
+## Added later
+
+- Capture screenshots switch in the extension recorder, plus a project setting that lets an admin turn recording screenshots off (jahid, after P2-M6).

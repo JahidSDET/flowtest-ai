@@ -16,6 +16,7 @@ function fakeServer() {
     online: boolean;
     events: EventInput[];
     shots: string[];
+    projectBlocksShots: boolean;
     finished: boolean;
     calls: number;
     api: Api;
@@ -23,17 +24,25 @@ function fakeServer() {
     online: true,
     events: [] as EventInput[],
     shots: [] as string[],
+    projectBlocksShots: false,
     finished: false,
     calls: 0,
     api: {
       me: async () => ({ name: 'Dana' }),
       projects: async () => [],
-      createRecording: async () => ({ id: 'r1', lastSeq: 0, status: 'RECORDING', name: 'x' }),
+      createRecording: async () => ({
+        id: 'r1',
+        lastSeq: 0,
+        status: 'RECORDING',
+        name: 'x',
+        captureScreenshots: !server.projectBlocksShots,
+      }),
       getRecording: async () => ({
         id: 'r1',
         lastSeq: server.events.at(-1)?.seq ?? 0,
         status: 'RECORDING',
         name: 'x',
+        captureScreenshots: !server.projectBlocksShots,
       }),
       postEvents: async (_id: string, events: EventInput[]) => {
         server.calls++;
@@ -69,8 +78,9 @@ function setup(shot: string | null = JPEG) {
   };
   const server = fakeServer();
   const rec = new Recorder({ api: server.api, store, screenshot: async () => shot });
-  const begin = () =>
+  const begin = (captureScreenshots?: boolean) =>
     rec.start({
+      ...(captureScreenshots === undefined ? {} : { captureScreenshots }),
       serverUrl: 'https://ft.test',
       projectId: 'p1',
       tabId: 1,
@@ -85,6 +95,27 @@ function setup(shot: string | null = JPEG) {
 }
 
 describe('Recorder', () => {
+  it('saves steps without screenshots when the switch is off or the project turned them off', async () => {
+    const off = setup();
+    await off.begin(false);
+    await off.rec.addStep({ type: 'click', target: target('Sign in') });
+    await off.settle();
+    expect(off.server.events).toHaveLength(2);
+    expect(off.server.shots).toEqual([]);
+    expect((await off.state())?.captureScreenshots).toBe(false);
+
+    const blocked = setup();
+    blocked.server.projectBlocksShots = true;
+    await blocked.begin(true);
+    await blocked.rec.addStep({ type: 'click', target: target('Sign in') });
+    await blocked.settle();
+    expect(blocked.server.shots).toEqual([]);
+    expect(await blocked.state()).toMatchObject({
+      captureScreenshots: false,
+      projectBlocksScreenshots: true,
+    });
+  });
+
   it('sends steps in order with a screenshot for each', async () => {
     const t = setup();
     await t.begin();

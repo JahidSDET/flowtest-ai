@@ -40,7 +40,7 @@ export class RecordingsService {
     @Inject(STORAGE) private readonly storage: StorageDriver,
   ) {}
 
-  private view(r: RecordingRow) {
+  private view(r: RecordingRow, captureScreenshots: boolean) {
     return {
       id: r.id,
       projectId: r.projectId,
@@ -48,6 +48,7 @@ export class RecordingsService {
       startUrl: r.startUrl,
       status: r.status,
       lastSeq: r.lastSeq,
+      captureScreenshots,
       testId: r.testCaseId,
       createdAt: r.createdAt.toISOString(),
     };
@@ -68,7 +69,7 @@ export class RecordingsService {
   }
 
   async create(userId: string, projectId: string, input: z.output<typeof C.CreateRecordingSchema>) {
-    await this.lib.project(userId, projectId, 'tests.write', true);
+    const { project } = await this.lib.project(userId, projectId, 'tests.write', true);
     let host = input.startUrl;
     try {
       host = new URL(input.startUrl).host;
@@ -83,12 +84,12 @@ export class RecordingsService {
         name: input.name?.trim() || `Recording of ${host}`,
       },
     });
-    return this.view(rec);
+    return this.view(rec, project.captureScreenshots);
   }
 
   async get(userId: string, id: string) {
-    const { rec } = await this.own(userId, id, false);
-    return this.view(rec);
+    const { rec, project } = await this.own(userId, id, false);
+    return this.view(rec, project.captureScreenshots);
   }
 
   async postEvents(userId: string, id: string, input: z.output<typeof C.PostEventsSchema>) {
@@ -125,7 +126,13 @@ export class RecordingsService {
   }
 
   async putScreenshot(userId: string, id: string, stepId: string, body: unknown) {
-    const { rec } = await this.own(userId, id, true);
+    const { rec, project } = await this.own(userId, id, true);
+    if (!project.captureScreenshots) {
+      // The extension drops a screenshot the server refuses, so nothing is retried.
+      throw new ConflictException(
+        'Screenshots are turned off for this project. Turn them on in the project settings to save them.',
+      );
+    }
     if (!Buffer.isBuffer(body) || body.length === 0) {
       throw new BadRequestException('Send the screenshot as a PNG or JPEG image.');
     }
@@ -253,7 +260,7 @@ export class RecordingsService {
     if (rec.status === 'FINISHED') {
       throw new ConflictException('This recording is already a test. Archive the test instead.');
     }
-    if (rec.status === 'DISCARDED') return this.view(rec);
+    if (rec.status === 'DISCARDED') return this.view(rec, project.captureScreenshots);
     const shots = await this.prisma.artifact.findMany({ where: { recordingId: id } });
     for (const a of shots) await this.storage.remove(a.storageKey);
     await this.prisma.$transaction([
@@ -271,7 +278,7 @@ export class RecordingsService {
       resourceType: 'recording',
       resourceId: id,
     });
-    return this.view(row);
+    return this.view(row, project.captureScreenshots);
   }
 
   async testScreenshots(userId: string, testId: string) {

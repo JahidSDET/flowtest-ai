@@ -17,6 +17,8 @@ export const ProjectSchema = z.object({
   /** Used by runs that do not choose a browser or screen size. */
   defaultBrowser: z.enum(['chromium', 'firefox', 'webkit']),
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']),
+  /** False means recorders save the steps only, with no screenshot for each one. */
+  captureScreenshots: z.boolean(),
   createdAt: Iso,
   updatedAt: Iso,
 });
@@ -30,6 +32,7 @@ export const CreateProjectSchema = z.object({
   description: Description.optional(),
 });
 export const UpdateProjectSchema = z.object({
+  captureScreenshots: z.boolean().optional(),
   defaultBrowser: z.enum(['chromium', 'firefox', 'webkit']).optional(),
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
   name: Name('project').optional(),

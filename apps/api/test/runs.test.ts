@@ -2,6 +2,9 @@ import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { liveToken } from '@flowtest/server-kit';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createPrisma, type PrismaClient } from '@flowtest/db';
 import { RateLimitGuard } from '../src/common/rate-limit.guard.js';
@@ -16,8 +19,38 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
   let app: INestApplication;
   let prisma: PrismaClient;
   const http = () => app.getHttpServer();
+  // Stands in for the worker's recorder server.
+  const workerCalls: { method: string; url: string; body: string; token?: string }[] = [];
+  let workerDown = false;
+  let fakeWorker: Server;
 
   beforeAll(async () => {
+    fakeWorker = createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => (body += String(c)));
+      req.on('end', () => {
+        workerCalls.push({
+          method: req.method ?? '',
+          url: req.url ?? '',
+          body,
+          token: req.headers['x-flowtest-live'] as string | undefined,
+        });
+        if (workerDown) return void res.writeHead(500).end('{}');
+        if (req.method === 'POST' && req.url === '/sessions') {
+          return void res
+            .writeHead(201, { 'content-type': 'application/json' })
+            .end('{"width":1440,"height":900}');
+        }
+        if (req.url?.endsWith('/stream')) {
+          res.writeHead(200, { 'content-type': 'text/event-stream' });
+          res.write('event: steps\ndata: [{"id":"s1","text":"Open the page"}]\n\n');
+          return void res.end('event: closed\ndata: {"reason":"done"}\n\n');
+        }
+        res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
+      });
+    });
+    await new Promise<void>((r) => fakeWorker.listen(0, '127.0.0.1', r));
+    process.env.WORKER_URL = `http://127.0.0.1:${(fakeWorker.address() as AddressInfo).port}`;
     process.env.NODE_ENV = 'test';
     process.env.LOG_LEVEL = 'silent';
     const { AppModule } = await import('../src/app.module.js');
@@ -29,6 +62,7 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     prisma = createPrisma();
   });
   afterAll(async () => {
+    fakeWorker.close();
     await app.close();
     await prisma.$disconnect();
   });
@@ -374,5 +408,47 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
       .expect(200);
     expect((pdf.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
     await owner.get(`/api/v1/runs/${viaToken.id}/report?format=docx`).expect(422);
+  });
+
+  it('the in-app recorder checks who you are, passes requests to the worker, and cleans up when the worker is down', async () => {
+    const { owner, viewer, projectId } = await world();
+    const url = `/api/v1/projects/${projectId}/live-recordings`;
+    await owner.post(url).send({ startUrl: 'nope' }).expect(422);
+    await viewer.post(url).send({ startUrl: 'https://shop.test' }).expect(403);
+
+    const started = (
+      await owner.post(url).send({ startUrl: 'https://shop.test', viewport: 'tablet' }).expect(201)
+    ).body as { recordingId: string; width: number; height: number };
+    expect(started).toMatchObject({ width: 1440, height: 900 });
+    const open = workerCalls.find((c) => c.method === 'POST' && c.url === '/sessions')!;
+    expect(JSON.parse(open.body)).toEqual({ recordingId: started.recordingId, viewport: 'tablet' });
+    expect(open.token).toBe(liveToken(process.env.ENCRYPTION_KEY));
+
+    const input = `/api/v1/live-recordings/${started.recordingId}/input`;
+    await owner.post(input).send({ kind: 'click', x: 10, y: 20 }).expect(200);
+    await owner.post(input).send({ kind: 'click', x: -5, y: 20 }).expect(422);
+    await owner.post(input).send({ kind: 'explode' }).expect(422);
+    const stream = await owner
+      .get(`/api/v1/live-recordings/${started.recordingId}/stream`)
+      .buffer(true)
+      .parse((res, cb) => {
+        let t = '';
+        res.on('data', (c) => (t += String(c)));
+        res.on('end', () => cb(null, t));
+      })
+      .expect(200);
+    expect(stream.headers['content-type']).toContain('text/event-stream');
+    expect(String(stream.body)).toContain('Open the page');
+    // Someone else's recording looks like it does not exist.
+    await viewer.post(input).send({ kind: 'reload' }).expect(404);
+    await viewer.get(`/api/v1/live-recordings/${started.recordingId}/stream`).expect(404);
+
+    // With the worker down, the person is told what to check and no empty recording is left open.
+    workerDown = true;
+    const failed = await owner.post(url).send({ startUrl: 'https://shop.test' }).expect(502);
+    expect(JSON.stringify(failed.body)).toContain('worker');
+    workerDown = false;
+    const open2 = await prisma.recording.count({ where: { projectId, status: 'RECORDING' } });
+    expect(open2).toBe(1);
   });
 });

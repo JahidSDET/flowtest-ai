@@ -123,6 +123,9 @@ importers:
       '@flowtest/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@flowtest/recorder-core':
+        specifier: workspace:*
+        version: link:../../packages/recorder-core
     devDependencies:
       '@flowtest/config':
         specifier: workspace:*
@@ -227,6 +230,9 @@ importers:
       '@flowtest/playwright-adapter':
         specifier: workspace:*
         version: link:../../packages/playwright-adapter
+      '@flowtest/recorder-core':
+        specifier: workspace:*
+        version: link:../../packages/recorder-core
       '@flowtest/server-kit':
         specifier: workspace:*
         version: link:../../packages/server-kit
@@ -385,6 +391,31 @@ importers:
       tsx:
         specifier: ^4.19.0
         version: 4.23.16
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.0
+        version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
+
+  packages/recorder-core:
+    dependencies:
+      '@flowtest/test-format':
+        specifier: workspace:*
+        version: link:../test-format
+    devDependencies:
+      '@flowtest/config':
+        specifier: workspace:*
+        version: link:../config
+      esbuild:
+        specifier: ^0.28.0
+        version: 0.28.2
+      eslint:
+        specifier: ^9.0.0
+        version: 9.39.5(jiti@2.7.0)
+      jsdom:
+        specifier: ^26.0.0
+        version: 26.1.0
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
