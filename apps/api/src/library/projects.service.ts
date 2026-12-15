@@ -14,6 +14,8 @@ type ProjectRow = {
   description: string | null;
   archivedAt: Date | null;
   createdAt: Date;
+  defaultBrowser: string;
+  defaultViewport: string;
   updatedAt: Date;
 };
 
@@ -58,6 +60,8 @@ export class ProjectsService {
       archived: p.archivedAt !== null,
       testCount: c.tests.get(p.id) ?? 0,
       environmentCount: c.envs.get(p.id) ?? 0,
+      defaultBrowser: p.defaultBrowser as 'chromium' | 'firefox' | 'webkit',
+      defaultViewport: p.defaultViewport as 'desktop' | 'laptop' | 'tablet' | 'mobile',
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
     };
@@ -123,6 +127,8 @@ export class ProjectsService {
         data: {
           ...(input.name !== undefined && { name: input.name }),
           ...(input.description !== undefined && { description: input.description }),
+          ...(input.defaultBrowser && { defaultBrowser: input.defaultBrowser }),
+          ...(input.defaultViewport && { defaultViewport: input.defaultViewport }),
         },
       });
       await this.audit.record({

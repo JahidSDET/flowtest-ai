@@ -17,10 +17,21 @@ export const isFinishedRun = (s: RunStatus) => s !== 'QUEUED' && s !== 'RUNNING'
 
 export const BROWSER_NAMES = ['chromium', 'firefox', 'webkit'] as const;
 
+export const VIEWPORTS = ['desktop', 'laptop', 'tablet', 'mobile'] as const;
+export const VIEWPORT_SIZES: Record<(typeof VIEWPORTS)[number], { width: number; height: number }> =
+  {
+    desktop: { width: 1280, height: 720 },
+    laptop: { width: 1440, height: 900 },
+    tablet: { width: 768, height: 1024 },
+    mobile: { width: 390, height: 844 },
+  };
+
 export const StartRunSchema = z.object({
   /** Defaults to the project's default environment. */
   environmentId: z.string().nullable().optional(),
   browser: z.enum(BROWSER_NAMES).optional(),
+  /** Screen size. Defaults to the project's setting. */
+  viewport: z.enum(VIEWPORTS).optional(),
   /** Extra attempts after a failed one, 0 to 3. Defaults to the install's setting. */
   retries: z.number().int().min(0).max(3).optional(),
   /** How long one step may wait, in seconds (1 to 120). Defaults to the install's setting. */
@@ -42,6 +53,7 @@ export const RunSchema = z.object({
   environmentName: z.string().nullable(),
   status: RunStatusSchema,
   browser: z.string(),
+  viewport: z.string(),
   retries: z.number().int(),
   /** Attempts started so far. */
   attempts: z.number().int(),
@@ -153,4 +165,54 @@ export const RunStatsSchema = z.object({
     /** Average duration of finished runs, in seconds. */
     averageSeconds: z.number().nullable(),
   }),
+});
+
+// ---- schedules ----
+export const ScheduleSchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  name: z.string(),
+  testId: z.string().nullable(),
+  suiteId: z.string().nullable(),
+  /** Name of the test or suite, for display. */
+  targetName: z.string(),
+  environmentId: z.string().nullable(),
+  browser: z.string(),
+  viewport: z.string(),
+  cron: z.string(),
+  timezone: z.string(),
+  enabled: z.boolean(),
+  lastRunAt: z.string().nullable(),
+  /** The next few times it will run (ISO), empty when disabled. */
+  nextRuns: z.array(z.string()),
+});
+export const ScheduleListSchema = z.object({ items: z.array(ScheduleSchema) });
+const CronField = z
+  .string()
+  .trim()
+  .min(1, 'Enter when to run, for example "0 7 * * 1-5" for weekdays at 7:00.')
+  .max(100);
+export const CreateScheduleSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Enter a name for this schedule.').max(120),
+    testId: z.string().optional(),
+    suiteId: z.string().optional(),
+    environmentId: z.string().nullable().optional(),
+    browser: z.enum(BROWSER_NAMES).optional(),
+    viewport: z.enum(VIEWPORTS).optional(),
+    cron: CronField,
+    timezone: z.string().trim().min(1).max(60).default('UTC'),
+    enabled: z.boolean().default(true),
+  })
+  .refine((v) => Boolean(v.testId) !== Boolean(v.suiteId), {
+    message: 'Choose either one test or one suite to run.',
+  });
+export const UpdateScheduleSchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  environmentId: z.string().nullable().optional(),
+  browser: z.enum(BROWSER_NAMES).optional(),
+  viewport: z.enum(VIEWPORTS).optional(),
+  cron: CronField.optional(),
+  timezone: z.string().trim().min(1).max(60).optional(),
+  enabled: z.boolean().optional(),
 });

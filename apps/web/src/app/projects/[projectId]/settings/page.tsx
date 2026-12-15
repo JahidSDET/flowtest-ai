@@ -3,7 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
-import { t } from '@/lib/i18n';
+import { BROWSER_NAMES, VIEWPORTS } from '@flowtest/contracts';
+import { t, type MessageKey } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
@@ -77,6 +78,56 @@ export default function Page() {
           />
           {canWrite && !project.archived && <Button type="submit">{t('common.save')}</Button>}
         </form>
+      </Card>
+      <Card>
+        <h2 className="mb-1 font-medium">{t('runs.defaults')}</h2>
+        <p className="mb-3 text-sm text-muted">{t('runs.defaultsHelp')}</p>
+        <div className="flex flex-wrap gap-3">
+          <label className="block text-sm">
+            {t('runs.browser')}
+            <select
+              className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
+              value={project.defaultBrowser}
+              disabled={!canWrite || project.archived}
+              onChange={async (e) => {
+                const res = await api.PATCH('/api/v1/projects/{projectId}', {
+                  params: { path: { projectId } },
+                  body: { defaultBrowser: e.target.value as (typeof BROWSER_NAMES)[number] },
+                });
+                if (res.error) return setError(errorMessage(res.error));
+                await refresh();
+              }}
+            >
+              {BROWSER_NAMES.map((b) => (
+                <option key={b} value={b}>
+                  {b.charAt(0).toUpperCase() + b.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            {t('runs.viewport')}
+            <select
+              className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
+              value={project.defaultViewport}
+              disabled={!canWrite || project.archived}
+              onChange={async (e) => {
+                const res = await api.PATCH('/api/v1/projects/{projectId}', {
+                  params: { path: { projectId } },
+                  body: { defaultViewport: e.target.value as (typeof VIEWPORTS)[number] },
+                });
+                if (res.error) return setError(errorMessage(res.error));
+                await refresh();
+              }}
+            >
+              {VIEWPORTS.map((v) => (
+                <option key={v} value={v}>
+                  {t(`runs.viewport.${v}` as MessageKey)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </Card>
       <Card>
         <h2 className="mb-1 font-medium">{t('projects.archiveTitle')}</h2>

@@ -3,13 +3,13 @@ import {
   Injectable,
   NotFoundException,
   UnprocessableEntityException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { RUN_QUEUE, startQueue, type PgBoss, type RunJob } from '@flowtest/server-kit';
+import { RUN_QUEUE, type RunJob } from '@flowtest/server-kit';
 import type { PrismaClient } from '@flowtest/db';
 import type * as C from '@flowtest/contracts';
 import { isFinishedRun, suiteRunStatus } from '@flowtest/contracts';
 import type { z } from 'zod';
+import { QueueService } from '../common/queue.service.js';
 import { AuditService } from '../common/audit.service.js';
 import { ENV, PRISMA } from '../common/tokens.js';
 import type { Env } from '../config.js';
@@ -26,28 +26,15 @@ const runInclude = {
 
 /** Starts, lists and cancels runs. The API only queues work; a worker process runs the browser. */
 @Injectable()
-export class RunsService implements OnModuleDestroy {
-  private queue: Promise<PgBoss> | undefined;
-
+export class RunsService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(ENV) private readonly env: Env,
+    @Inject(QueueService) private readonly queue: QueueService,
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(AccessService) private readonly access: AccessService,
   ) {}
-
-  private boss(): Promise<PgBoss> {
-    this.queue ??= startQueue(this.env.DATABASE_URL ?? '').catch((e: unknown) => {
-      this.queue = undefined;
-      throw e;
-    });
-    return this.queue;
-  }
-
-  async onModuleDestroy() {
-    if (this.queue) await (await this.queue).stop({ graceful: false }).catch(() => undefined);
-  }
 
   private async view(id: string) {
     const r = await this.prisma.run.findUniqueOrThrow({ where: { id }, include: runInclude });
@@ -64,6 +51,7 @@ export class RunsService implements OnModuleDestroy {
       environmentName: r.environment?.name ?? null,
       status: r.status,
       browser: r.browser,
+      viewport: r.viewport,
       retries: r.retries,
       attempts: r.attempts,
       error: r.error,
@@ -112,9 +100,10 @@ export class RunsService implements OnModuleDestroy {
     return environment;
   }
 
-  private options(input: StartInput) {
+  private options(input: StartInput, project: { defaultBrowser: string; defaultViewport: string }) {
     return {
-      browser: input.browser ?? 'chromium',
+      browser: input.browser ?? project.defaultBrowser,
+      viewport: input.viewport ?? project.defaultViewport,
       timeoutMs:
         (input.timeoutMinutes ?? 0) > 0 ? input.timeoutMinutes! * 60_000 : this.env.RUN_TIMEOUT_MS,
       retries: input.retries ?? this.env.DEFAULT_RETRIES,
@@ -124,7 +113,7 @@ export class RunsService implements OnModuleDestroy {
 
   private async enqueue(runId: string) {
     try {
-      await (await this.boss()).send(RUN_QUEUE, { runId } satisfies RunJob);
+      await (await this.queue.boss()).send(RUN_QUEUE, { runId } satisfies RunJob);
     } catch (e) {
       await this.prisma.run.update({
         where: { id: runId },
@@ -158,7 +147,7 @@ export class RunsService implements OnModuleDestroy {
           testCaseId: testId,
           testVersionId: version.id,
           environmentId: environment.id,
-          ...this.options(input),
+          ...this.options(input, project),
           startedById: userId,
           idempotencyKey: input.idempotencyKey ?? null,
         },
@@ -229,7 +218,8 @@ export class RunsService implements OnModuleDestroy {
         suiteId: suite.id,
         name: suite.name,
         environmentId: environment.id,
-        browser: input.browser ?? 'chromium',
+        browser: input.browser ?? project.defaultBrowser,
+        viewport: input.viewport ?? project.defaultViewport,
         startedById: userId,
       },
     });
@@ -240,7 +230,7 @@ export class RunsService implements OnModuleDestroy {
           testCaseId: p.testId,
           testVersionId: p.versionId,
           environmentId: environment.id,
-          ...this.options(input),
+          ...this.options(input, project),
           startedById: userId,
           suiteRunId: suiteRun.id,
         },

@@ -7,6 +7,7 @@ import * as A from './accounts.js';
 import * as L from './library.js';
 import * as R from './recordings.js';
 import * as U from './runs.js';
+import * as I from './integrations.js';
 
 /** Add each new endpoint here. This registry is the single source for OpenAPI and the typed client. */
 export function buildRegistry(): OpenAPIRegistry {
@@ -454,6 +455,143 @@ export function buildRegistry(): OpenAPIRegistry {
     'runs',
     { params: 'orgId', ok: U.RunStatsSchema },
   );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/schedules',
+    'listSchedules',
+    'Scheduled runs of a project',
+    'schedules',
+    { params: 'projectId', ok: U.ScheduleListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/schedules',
+    'createSchedule',
+    'Run a test or suite on a timer',
+    'schedules',
+    { params: 'projectId', body: U.CreateScheduleSchema, ok: U.ScheduleSchema, status: 201 },
+  );
+  route(
+    'patch',
+    '/api/v1/schedules/{scheduleId}',
+    'updateSchedule',
+    'Change or pause a schedule',
+    'schedules',
+    { params: 'scheduleId', body: U.UpdateScheduleSchema, ok: U.ScheduleSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/schedules/{scheduleId}',
+    'deleteSchedule',
+    'Remove a schedule',
+    'schedules',
+    {
+      params: 'scheduleId',
+      status: 204,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/organizations/{orgId}/api-tokens',
+    'listApiTokens',
+    'API tokens for CI jobs',
+    'integrations',
+    { params: 'orgId', ok: I.ApiTokenListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/organizations/{orgId}/api-tokens',
+    'createApiToken',
+    'Create an API token. It can start and read runs only, and is shown once.',
+    'integrations',
+    { params: 'orgId', body: I.CreateApiTokenSchema, ok: I.CreatedApiTokenSchema, status: 201 },
+  );
+  route(
+    'delete',
+    '/api/v1/api-tokens/{tokenId}',
+    'revokeApiToken',
+    'Stop an API token working',
+    'integrations',
+    {
+      params: 'tokenId',
+      status: 204,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/notification-channels',
+    'listNotificationChannels',
+    'Where run results are sent',
+    'integrations',
+    { params: 'projectId', ok: I.NotificationChannelListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/notification-channels',
+    'createNotificationChannel',
+    'Send run results to a webhook or email',
+    'integrations',
+    {
+      params: 'projectId',
+      body: I.CreateNotificationChannelSchema,
+      ok: I.NotificationChannelSchema,
+      status: 201,
+    },
+  );
+  route(
+    'patch',
+    '/api/v1/notification-channels/{channelId}',
+    'updateNotificationChannel',
+    'Change or pause a channel',
+    'integrations',
+    {
+      params: 'channelId',
+      body: I.UpdateNotificationChannelSchema,
+      ok: I.NotificationChannelSchema,
+    },
+  );
+  route(
+    'delete',
+    '/api/v1/notification-channels/{channelId}',
+    'deleteNotificationChannel',
+    'Remove a channel',
+    'integrations',
+    { params: 'channelId', status: 204 },
+  );
+  route(
+    'post',
+    '/api/v1/notification-channels/{channelId}/test',
+    'testNotificationChannel',
+    'Send a sample message to check the channel works',
+    'integrations',
+    { params: 'channelId', ok: I.TestNotificationResultSchema },
+  );
+  for (const [path, id, what] of [
+    ['/api/v1/runs/{runId}/report', 'runId', 'a run'],
+    ['/api/v1/suite-runs/{suiteRunId}/report', 'suiteRunId', 'a suite run'],
+  ] as const) {
+    registry.registerPath({
+      method: 'get',
+      path,
+      operationId: id === 'runId' ? 'downloadRunReport' : 'downloadSuiteRunReport',
+      summary: `Download a report of ${what} as CSV, Excel or PDF`,
+      tags: ['reports'],
+      request: { params: idParam(id), query: I.ReportQuerySchema },
+      responses: {
+        200: {
+          description: 'The report file',
+          content: {
+            'text/csv': { schema: z.string() },
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': {
+              schema: z.string().openapi({ format: 'binary' }),
+            },
+            'application/pdf': { schema: z.string().openapi({ format: 'binary' }) },
+          },
+        },
+        ...errors,
+      },
+    });
+  }
   route(
     'post',
     '/api/v1/suites/{suiteId}/runs',

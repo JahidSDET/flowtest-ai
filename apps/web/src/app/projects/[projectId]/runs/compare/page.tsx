@@ -59,9 +59,7 @@ export default function Page() {
       />
       <h2 className="text-xl font-semibold">{t('runs.compareTitle')}</h2>
       <p className="text-sm">
-        {first
-          ? t('runs.compareFirstDiff', { n: String(first.i + 1) })
-          : t('runs.compareSame')}
+        {first ? t('runs.compareFirstDiff', { n: String(first.i + 1) }) : t('runs.compareSame')}
         {Math.abs(delta) >= 0.1 &&
           ` · ${delta > 0 ? t('runs.compareSlower', { n: delta.toFixed(1) }) : t('runs.compareFaster', { n: Math.abs(delta).toFixed(1) })}`}
       </p>
@@ -92,7 +90,9 @@ export default function Page() {
                   {s ? (
                     <>
                       {r.i + 1}. {s.description} — {s.status}
-                      {s.error && <span className="block text-red-700 dark:text-red-400">{s.error}</span>}
+                      {s.error && (
+                        <span className="block text-red-700 dark:text-red-400">{s.error}</span>
+                      )}
                     </>
                   ) : (
                     <span className="text-muted">{t('runs.compareMissing')}</span>

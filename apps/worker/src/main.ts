@@ -4,12 +4,15 @@ import { createPrisma } from '@flowtest/db';
 import {
   LocalDiskStorage,
   RUN_QUEUE,
+  SCHEDULE_QUEUE,
+  type ScheduleJob,
   SecretBox,
   defaultStorageDir,
   startQueue,
   type RunJob,
 } from '@flowtest/server-kit';
 import { loadEnv } from './config.js';
+import { runSchedule } from './scheduled.js';
 import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from './execute.js';
 
 async function main() {
@@ -27,6 +30,9 @@ async function main() {
   );
   await boss.work<RunJob>(RUN_QUEUE, { localConcurrency: env.WORKER_CONCURRENCY }, async (jobs) => {
     for (const job of jobs) await executeRun(deps, job.data.runId);
+  });
+  await boss.work<ScheduleJob>(SCHEDULE_QUEUE, async (jobs) => {
+    for (const job of jobs) await runSchedule(deps, boss, job.data.scheduleId);
   });
   const sweep = async () => {
     const n = await failStuckRuns(deps).catch(() => 0);

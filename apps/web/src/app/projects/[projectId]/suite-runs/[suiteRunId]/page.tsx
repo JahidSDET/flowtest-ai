@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
+import { ReportLinks } from '@/components/report-links';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
@@ -62,6 +63,7 @@ export default function Page() {
           other: String(d.counts.other),
         })}
       </p>
+      {d.counts.active === 0 && <ReportLinks kind="suite-runs" id={d.id} />}
       <Card>
         <ul className="divide-y divide-border">
           {d.runs.map((r) => (

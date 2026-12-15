@@ -7,6 +7,7 @@ import { isFinishedRun } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { useTestRuns } from '@/components/run-panel';
+import { ReportLinks } from '@/components/report-links';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -64,6 +65,7 @@ export default function Page() {
         {data.startedByName && ` · ${t('runs.startedBy', { name: data.startedByName })}`}
       </p>
       <ErrorNote>{error}</ErrorNote>
+      {isFinishedRun(data.status) && <ReportLinks kind="runs" id={data.id} />}
       {data.status === 'QUEUED' && (
         <p role="status" className="text-sm text-muted">
           {t('runs.waiting')}
@@ -81,7 +83,9 @@ export default function Page() {
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <h3 className="font-medium">
               {[
-                data.attempts > 1 || r.attempt > 1 ? t('runs.attempt', { n: String(r.attempt) }) : '',
+                data.attempts > 1 || r.attempt > 1
+                  ? t('runs.attempt', { n: String(r.attempt) })
+                  : '',
                 r.rowLabel ?? '',
               ]
                 .filter(Boolean)

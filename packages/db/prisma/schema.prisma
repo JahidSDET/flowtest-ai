@@ -104,6 +104,7 @@ model Organization {
   logo        String?
   settings    Json         @default("{}")
   createdAt   DateTime     @default(now())
+  apiTokens   ApiToken[]
   members     Member[]
   invitations Invitation[]
   auditEvents AuditEvent[]
@@ -162,26 +163,31 @@ enum TestStatus {
 
 /// Archived, never deleted: archivedAt is set instead.
 model Project {
-  id             String        @id @default(uuid())
-  organizationId String
-  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  name           String
-  description    String?
-  archivedAt     DateTime?
-  createdById    String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  environments   Environment[]
-  variables      Variable[]
-  suites         TestSuite[]
-  tests          TestCase[]
-  tags           Tag[]
-  recordings     Recording[]
-  artifacts      Artifact[]
-  stepGroups     StepGroup[]
-  dataTables     DataTable[]
-  runs           Run[]
-  suiteRuns      SuiteRun[]
+  id                   String                @id @default(uuid())
+  organizationId       String
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                 String
+  description          String?
+  archivedAt           DateTime?
+  createdById          String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  environments         Environment[]
+  variables            Variable[]
+  suites               TestSuite[]
+  tests                TestCase[]
+  tags                 Tag[]
+  recordings           Recording[]
+  artifacts            Artifact[]
+  stepGroups           StepGroup[]
+  dataTables           DataTable[]
+  /// Browser and screen size used when a run does not choose.
+  defaultBrowser       String                @default("chromium")
+  defaultViewport      String                @default("desktop")
+  notificationChannels NotificationChannel[]
+  schedules            Schedule[]
+  runs                 Run[]
+  suiteRuns            SuiteRun[]
 
   @@unique([organizationId, name])
   @@index([organizationId, archivedAt])
@@ -230,6 +236,7 @@ model TestSuite {
   position  Int         @default(0)
   createdAt DateTime    @default(now())
   tests     TestCase[]
+  schedules Schedule[]
   suiteRuns SuiteRun[]
 
   @@index([projectId, parentId, position])
@@ -253,6 +260,7 @@ model TestCase {
   versions       TestVersion[]
   tags           TestCaseTag[]
   artifacts      Artifact[]
+  schedules      Schedule[]
   runs           Run[]
 
   @@index([projectId, status])
@@ -446,6 +454,9 @@ model Run {
   startedById     String?
   cancelRequested Boolean      @default(false)
   /// Extra attempts after a failed one (0 = run once).
+  viewport        String       @default("desktop")
+  scheduleId      String?
+  notifiedAt      DateTime?
   retries         Int          @default(0)
   /// How many attempts have started.
   attempts        Int          @default(0)
@@ -523,9 +534,78 @@ model SuiteRun {
   name          String
   environmentId String?
   browser       String     @default("chromium")
+  viewport      String     @default("desktop")
+  notifiedAt    DateTime?
   startedById   String?
   createdAt     DateTime   @default(now())
   runs          Run[]
 
   @@index([projectId, createdAt])
+}
+
+/// Runs a test or a suite on a timer. pg-boss keeps the clock; this row says what to run.
+model Schedule {
+  id            String     @id @default(uuid())
+  projectId     String
+  project       Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name          String
+  /// Either testCaseId or suiteId is set.
+  testCaseId    String?
+  testCase      TestCase?  @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  suiteId       String?
+  suite         TestSuite? @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+  environmentId String?
+  browser       String     @default("chromium")
+  viewport      String     @default("desktop")
+  /// Five-field cron expression, evaluated in `timezone`.
+  cron          String
+  timezone      String     @default("UTC")
+  enabled       Boolean    @default(true)
+  lastRunAt     DateTime?
+  createdById   String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([projectId])
+}
+
+/// Where to tell people when a run ends: a web address (JSON or Slack-style) or email addresses.
+model NotificationChannel {
+  id            String    @id @default(uuid())
+  projectId     String
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name          String
+  /// WEBHOOK or EMAIL
+  kind          String
+  /// JSON or SLACK (webhooks only)
+  format        String    @default("JSON")
+  /// Web address, or comma-separated email addresses.
+  target        String
+  /// Signs webhook bodies (HMAC-SHA256); stored encrypted like secret variables.
+  secret        String?
+  onlyFailures  Boolean   @default(true)
+  enabled       Boolean   @default(true)
+  lastStatus    String?
+  lastAttemptAt DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([projectId])
+}
+
+/// Lets a CI job start and read runs. Only a hash is stored; the token is shown once when created.
+model ApiToken {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  /// First characters of the token, so people can tell tokens apart.
+  prefix         String
+  tokenHash      String       @unique
+  /// Acts with this person's role.
+  createdById    String
+  createdAt      DateTime     @default(now())
+  lastUsedAt     DateTime?
+  revokedAt      DateTime?
+
+  @@index([organizationId])
 }
