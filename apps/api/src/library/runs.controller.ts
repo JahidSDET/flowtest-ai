@@ -99,4 +99,9 @@ export class RunsController {
       res.end();
     }
   }
+
+  @Get('organizations/:orgId/run-stats')
+  stats(@CurrentUser() u: AuthUser, @Param('orgId') orgId: string) {
+    return this.runs.stats(u.id, orgId);
+  }
 }

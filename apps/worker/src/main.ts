@@ -10,7 +10,7 @@ import {
   type RunJob,
 } from '@flowtest/server-kit';
 import { loadEnv } from './config.js';
-import { executeRun, failStuckRuns, type Deps } from './execute.js';
+import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from './execute.js';
 
 async function main() {
   const env = loadEnv();
@@ -31,6 +31,8 @@ async function main() {
   const sweep = async () => {
     const n = await failStuckRuns(deps).catch(() => 0);
     if (n > 0) log.warn({ runs: n }, 'marked stuck runs as failed');
+    const purged = await purgeOldArtifacts(deps, env.RETENTION_DAYS).catch(() => 0);
+    if (purged > 0) log.info({ files: purged }, 'removed old run files');
   };
   await sweep();
   const timer = setInterval(() => void sweep(), 60_000);

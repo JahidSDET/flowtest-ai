@@ -8,7 +8,7 @@ import { createPrisma, type PrismaClient } from '@flowtest/db';
 import { LocalDiskStorage, SecretBox } from '@flowtest/server-kit';
 import { createDemoServer } from '../../../packages/playwright-adapter/demo/server.mjs';
 import { loadEnv } from '../src/config.js';
-import { executeRun, failStuckRuns, type Deps } from '../src/execute.js';
+import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from '../src/execute.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 const executablePath = process.env.FLOWTEST_BROWSER_PATH ?? chromium.executablePath();
@@ -61,7 +61,11 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     await prisma.$executeRawUnsafe('TRUNCATE "Organization","Project" CASCADE');
   });
 
-  async function queueRun(password: string, steps: object[] = loginSteps) {
+  async function queueRun(
+    password: string,
+    steps: object[] = loginSteps,
+    extra: { retries?: number } = {},
+  ) {
     const org = await prisma.organization.create({
       data: { name: 'Acme', slug: `acme-${Math.random().toString(36).slice(2)}` },
     });
@@ -95,6 +99,7 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
         testVersionId: version.id,
         environmentId: env.id,
         timeoutMs: 60_000,
+        ...extra,
       },
     });
     return run.id;
@@ -163,5 +168,37 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     });
     expect(await failStuckRuns(deps)).toBe(1);
     expect((await load(stuck)).status).toBe('ERROR');
+  });
+
+  it(
+    'retries a failed run up to its limit and keeps every attempt',
+    { timeout: 30_000 },
+    async () => {
+      const id = await queueRun('wrong', loginSteps, { retries: 1 });
+      await executeRun(deps, id);
+      const run = await load(id);
+      expect(run.status).toBe('FAILED');
+      expect(run.attempts).toBe(2);
+      expect(run.results.map((r) => r.attempt).sort()).toEqual([1, 2]);
+      const failed = run.results[0]!.steps.find((s) => s.status === 'FAILED')!;
+      expect(failed.pageUrl).toContain('/login');
+      expect(failed.atMs).toBeGreaterThan(0);
+    },
+  );
+
+  it('removes old screenshots and traces but keeps the run', async () => {
+    const id = await queueRun('wrong');
+    await executeRun(deps, id);
+    await prisma.artifact.updateMany({
+      where: { runId: id },
+      data: { createdAt: new Date(Date.now() - 40 * 86_400_000) },
+    });
+    expect(await purgeOldArtifacts(deps, 30)).toBeGreaterThan(0);
+    const run = await load(id);
+    expect(run.status).toBe('FAILED');
+    expect(run.results[0]!.traceId).toBeNull();
+    expect(run.results[0]!.steps.every((s) => s.screenshotId === null)).toBe(true);
+    expect(await prisma.artifact.count({ where: { runId: id } })).toBe(0);
+    expect(await purgeOldArtifacts(deps, 0)).toBe(0);
   });
 });

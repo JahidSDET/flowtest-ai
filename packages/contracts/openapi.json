@@ -10145,6 +10145,26 @@
                       "firefox",
                       "webkit"
                     ]
+                  },
+                  "retries": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "stepTimeoutSeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "timeoutMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
                   }
                 }
               }
@@ -10201,6 +10221,12 @@
                     "browser": {
                       "type": "string"
                     },
+                    "retries": {
+                      "type": "integer"
+                    },
+                    "attempts": {
+                      "type": "integer"
+                    },
                     "error": {
                       "type": [
                         "string",
@@ -10245,6 +10271,8 @@
                     "environmentName",
                     "status",
                     "browser",
+                    "retries",
+                    "attempts",
                     "error",
                     "startedByName",
                     "suiteRunId",
@@ -10509,6 +10537,12 @@
                           "browser": {
                             "type": "string"
                           },
+                          "retries": {
+                            "type": "integer"
+                          },
+                          "attempts": {
+                            "type": "integer"
+                          },
                           "error": {
                             "type": [
                               "string",
@@ -10553,6 +10587,8 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "retries",
+                          "attempts",
                           "error",
                           "startedByName",
                           "suiteRunId",
@@ -10820,6 +10856,12 @@
                     "browser": {
                       "type": "string"
                     },
+                    "retries": {
+                      "type": "integer"
+                    },
+                    "attempts": {
+                      "type": "integer"
+                    },
                     "error": {
                       "type": [
                         "string",
@@ -10862,6 +10904,9 @@
                             "type": "string"
                           },
                           "rowIndex": {
+                            "type": "integer"
+                          },
+                          "attempt": {
                             "type": "integer"
                           },
                           "rowLabel": {
@@ -10964,6 +11009,24 @@
                                     "string",
                                     "null"
                                   ]
+                                },
+                                "atMs": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "pageUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "locator": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
@@ -10973,7 +11036,10 @@
                                 "status",
                                 "durationMs",
                                 "error",
-                                "screenshotId"
+                                "screenshotId",
+                                "atMs",
+                                "pageUrl",
+                                "locator"
                               ]
                             }
                           }
@@ -10981,6 +11047,7 @@
                         "required": [
                           "id",
                           "rowIndex",
+                          "attempt",
                           "rowLabel",
                           "status",
                           "durationMs",
@@ -11002,6 +11069,8 @@
                     "environmentName",
                     "status",
                     "browser",
+                    "retries",
+                    "attempts",
                     "error",
                     "startedByName",
                     "suiteRunId",
@@ -11320,6 +11389,12 @@
                           "browser": {
                             "type": "string"
                           },
+                          "retries": {
+                            "type": "integer"
+                          },
+                          "attempts": {
+                            "type": "integer"
+                          },
                           "error": {
                             "type": [
                               "string",
@@ -11364,6 +11439,8 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "retries",
+                          "attempts",
                           "error",
                           "startedByName",
                           "suiteRunId",
@@ -11782,6 +11859,267 @@
         }
       }
     },
+    "/api/v1/organizations/{orgId}/run-stats": {
+      "get": {
+        "operationId": "getRunStats",
+        "summary": "Queue and worker health: waiting and running runs, last 24 hours",
+        "tags": [
+          "runs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "queued": {
+                      "type": "integer"
+                    },
+                    "running": {
+                      "type": "integer"
+                    },
+                    "oldestQueuedSeconds": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "last24h": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "passed": {
+                          "type": "integer"
+                        },
+                        "failed": {
+                          "type": "integer"
+                        },
+                        "error": {
+                          "type": "integer"
+                        },
+                        "averageSeconds": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "passed",
+                        "failed",
+                        "error",
+                        "averageSeconds"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "queued",
+                    "running",
+                    "oldestQueuedSeconds",
+                    "last24h"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/suites/{suiteId}/runs": {
       "post": {
         "operationId": "startSuiteRun",
@@ -11819,6 +12157,26 @@
                       "firefox",
                       "webkit"
                     ]
+                  },
+                  "retries": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "stepTimeoutSeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "timeoutMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
                   }
                 }
               }
@@ -11937,6 +12295,12 @@
                           "browser": {
                             "type": "string"
                           },
+                          "retries": {
+                            "type": "integer"
+                          },
+                          "attempts": {
+                            "type": "integer"
+                          },
                           "error": {
                             "type": [
                               "string",
@@ -11981,6 +12345,8 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "retries",
+                          "attempts",
                           "error",
                           "startedByName",
                           "suiteRunId",
@@ -12317,6 +12683,12 @@
                           "browser": {
                             "type": "string"
                           },
+                          "retries": {
+                            "type": "integer"
+                          },
+                          "attempts": {
+                            "type": "integer"
+                          },
                           "error": {
                             "type": [
                               "string",
@@ -12361,6 +12733,8 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "retries",
+                          "attempts",
                           "error",
                           "startedByName",
                           "suiteRunId",
@@ -12697,6 +13071,12 @@
                           "browser": {
                             "type": "string"
                           },
+                          "retries": {
+                            "type": "integer"
+                          },
+                          "attempts": {
+                            "type": "integer"
+                          },
                           "error": {
                             "type": [
                               "string",
@@ -12741,6 +13121,8 @@
                           "environmentName",
                           "status",
                           "browser",
+                          "retries",
+                          "attempts",
                           "error",
                           "startedByName",
                           "suiteRunId",
@@ -13015,6 +13397,12 @@
                     "browser": {
                       "type": "string"
                     },
+                    "retries": {
+                      "type": "integer"
+                    },
+                    "attempts": {
+                      "type": "integer"
+                    },
                     "error": {
                       "type": [
                         "string",
@@ -13059,6 +13447,8 @@
                     "environmentName",
                     "status",
                     "browser",
+                    "retries",
+                    "attempts",
                     "error",
                     "startedByName",
                     "suiteRunId",

@@ -445,6 +445,13 @@ model Run {
   error           String?
   startedById     String?
   cancelRequested Boolean      @default(false)
+  /// Extra attempts after a failed one (0 = run once).
+  retries         Int          @default(0)
+  /// How many attempts have started.
+  attempts        Int          @default(0)
+  stepTimeoutMs   Int?
+  /// Same key in the same project returns the existing run instead of a duplicate.
+  idempotencyKey  String?
   createdAt       DateTime     @default(now())
   startedAt       DateTime?
   finishedAt      DateTime?
@@ -453,6 +460,8 @@ model Run {
   suiteRun        SuiteRun?    @relation(fields: [suiteRunId], references: [id])
   suiteRunId      String?
 
+  @@unique([projectId, idempotencyKey])
+  @@index([suiteRunId])
   @@index([projectId, createdAt])
   @@index([testCaseId, createdAt])
   @@index([status])
@@ -464,6 +473,8 @@ model RunResult {
   runId      String
   run        Run          @relation(fields: [runId], references: [id], onDelete: Cascade)
   rowIndex   Int          @default(0)
+  /// 1 for the first try; retries of the same run add rows with a higher number.
+  attempt    Int          @default(1)
   /// Data table row as shown to the user. Never contains secret values.
   rowLabel   String?
   status     RunStatus
@@ -475,7 +486,7 @@ model RunResult {
   traceId    String?
   steps      StepResult[]
 
-  @@unique([runId, rowIndex])
+  @@unique([runId, rowIndex, attempt])
 }
 
 model StepResult {
@@ -492,6 +503,12 @@ model StepResult {
   error        String?
   /// Artifact id of the failure screenshot.
   screenshotId String?
+  /// Milliseconds from the start of the pass to the end of this step (lines up with the browser log).
+  atMs         Int?
+  /// Page address when the step failed.
+  pageUrl      String?
+  /// The locator FlowTest used, in plain words.
+  locator      String?
 
   @@unique([runResultId, position])
 }

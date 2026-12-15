@@ -51,6 +51,12 @@ export interface StepEvent {
   error?: string;
   /** PNG of the page when the step failed. */
   screenshot?: Buffer;
+  /** Milliseconds from the start of the pass to the end of this step; lines up with the log. */
+  atMs?: number;
+  /** Page address when the step failed. */
+  pageUrl?: string;
+  /** The locator used, in plain words, for steps that find an element. */
+  locator?: string;
 }
 
 export interface LogEntry {
@@ -143,6 +149,16 @@ export function explainError(e: unknown, step: Step, timeoutMs: number): string 
   if (/net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND/.test(clean))
     return 'The site could not be reached. Check the environment address and that the site is running.';
   return first.slice(0, 300);
+}
+
+/** "role button named Sign in", for the debugging panel. */
+export function describeLocatorUsed(step: Step): string | undefined {
+  if (!('target' in step) || !step.target) return undefined;
+  const l = bestLocator(step.target);
+  const kind = { testId: 'test id', role: 'role', label: 'label', text: 'text', css: 'CSS' }[
+    l.kind
+  ];
+  return `${kind} "${l.value}"${l.name ? ` named "${l.name}"` : ''}`;
 }
 
 function mask(text: string, secrets: string[]): string {
@@ -341,6 +357,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               description,
               status: 'PASSED',
               durationMs: Date.now() - t0,
+              atMs: Date.now() - started,
             });
           } catch (e) {
             if (e instanceof Stop) {
@@ -374,6 +391,9 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               description,
               status: 'FAILED',
               durationMs: Date.now() - t0,
+              atMs: Date.now() - started,
+              pageUrl: page.url(),
+              ...(describeLocatorUsed(step) ? { locator: describeLocatorUsed(step)! } : {}),
               error: rowError,
               ...(screenshot ? { screenshot } : {}),
             });

@@ -77,7 +77,7 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     const viewer = await signIn('viewer@acme.test');
     const projectId = (await owner.post('/api/v1/projects').send({ name: 'Shop' }).expect(201)).body
       .id as string;
-    return { owner, viewer, projectId };
+    return { owner, viewer, projectId, orgId };
   }
   const makeTest = async (a: Agent, projectId: string, steps: object[]) =>
     (
@@ -200,5 +200,33 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect(stream.headers['content-type']).toContain('text/event-stream');
     const first = JSON.parse(stream.text.split('\n')[0]!.replace('data: ', ''));
     expect(first).toMatchObject({ id: single.id, status: 'CANCELLED', results: [] });
+  });
+
+  it('honours run options, repeats of an idempotency key, and reports queue health to admins only', async () => {
+    const { owner, viewer, projectId, orgId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test' })
+      .expect(201);
+    const test = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name: 'Login', definition: def([goto]) })
+        .expect(201)
+    ).body;
+    const body = { retries: 2, stepTimeoutSeconds: 5, timeoutMinutes: 2, idempotencyKey: 'ci-42' };
+    const first = (await owner.post(`/api/v1/tests/${test.id}/runs`).send(body).expect(201)).body;
+    const again = (await owner.post(`/api/v1/tests/${test.id}/runs`).send(body).expect(201)).body;
+    expect(again.id).toBe(first.id);
+    expect(first.retries).toBe(2);
+    expect(await prisma.run.count()).toBe(1);
+    const row = await prisma.run.findUniqueOrThrow({ where: { id: first.id } });
+    expect(row).toMatchObject({ stepTimeoutMs: 5000, timeoutMs: 120_000 });
+    await owner.post(`/api/v1/tests/${test.id}/runs`).send({ retries: 9 }).expect(422);
+
+    const stats = (await owner.get(`/api/v1/organizations/${orgId}/run-stats`).expect(200)).body;
+    expect(stats).toMatchObject({ queued: 1, running: 0 });
+    expect(stats.last24h.total).toBe(1);
+    await viewer.get(`/api/v1/organizations/${orgId}/run-stats`).expect(403);
   });
 });

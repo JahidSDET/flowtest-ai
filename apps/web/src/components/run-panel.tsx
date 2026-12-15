@@ -15,6 +15,7 @@ const selectClass = 'rounded-md border border-border bg-surface px-3 py-2 text-s
 export function useTestRuns(testId: string) {
   return useQuery({
     queryKey: ['runs', testId],
+    enabled: !!testId,
     queryFn: async () =>
       (await api.GET('/api/v1/tests/{testId}/runs', { params: { path: { testId } } })).data
         ?.items ?? [],
@@ -30,6 +31,9 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
   const canRun = useCan('runs.start');
   const [browser, setBrowser] = useState<(typeof BROWSER_NAMES)[number]>('chromium');
   const [busy, setBusy] = useState(false);
+  const [retries, setRetries] = useState(0);
+  const [stepSeconds, setStepSeconds] = useState('');
+  const [minutes, setMinutes] = useState('');
   const [error, setError] = useState<string>();
   if (!canRun) return null;
   async function start() {
@@ -37,7 +41,12 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
     setError(undefined);
     const res = await api.POST('/api/v1/tests/{testId}/runs', {
       params: { path: { testId } },
-      body: { browser },
+      body: {
+        browser,
+        retries,
+        ...(stepSeconds && { stepTimeoutSeconds: Number(stepSeconds) }),
+        ...(minutes && { timeoutMinutes: Number(minutes) }),
+      },
     });
     setBusy(false);
     if (!res.data) return setError(errorMessage(res.error));
@@ -66,6 +75,47 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
         </Button>
         <span className="text-xs text-muted">{t('runs.savedNote')}</span>
       </div>
+      <details className="text-sm">
+        <summary className="cursor-pointer text-muted">{t('runs.options')}</summary>
+        <div className="mt-2 flex flex-wrap items-end gap-3">
+          <label className="block">
+            {t('runs.retries')}
+            <select
+              className={`${selectClass} mt-1 block`}
+              value={retries}
+              onChange={(e) => setRetries(Number(e.target.value))}
+            >
+              {[0, 1, 2, 3].map((n) => (
+                <option key={n} value={n}>
+                  {n === 0 ? t('runs.retries0') : t('runs.retriesN', { n: String(n) })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            {t('runs.stepTimeout')}
+            <input
+              type="number"
+              min={1}
+              max={120}
+              className={`${selectClass} mt-1 block w-28`}
+              value={stepSeconds}
+              onChange={(e) => setStepSeconds(e.target.value)}
+            />
+          </label>
+          <label className="block">
+            {t('runs.timeout')}
+            <input
+              type="number"
+              min={1}
+              max={60}
+              className={`${selectClass} mt-1 block w-28`}
+              value={minutes}
+              onChange={(e) => setMinutes(e.target.value)}
+            />
+          </label>
+        </div>
+      </details>
       <ErrorNote>{error}</ErrorNote>
     </div>
   );

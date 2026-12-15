@@ -101,20 +101,23 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
   deps.log.info({ runId }, 'run started');
   try {
     const p = await prepare(deps, runId);
-    const results = new Map<number, string>();
+    const results = new Map<string, string>();
+    let attempt = 1;
     const resultId = async (rowIndex: number) => {
-      let id = results.get(rowIndex);
+      const mapKey = `${attempt}:${rowIndex}`;
+      let id = results.get(mapKey);
       if (!id) {
         const r = await prisma.runResult.create({
           data: {
             runId,
             rowIndex,
+            attempt,
             rowLabel: p.dataTable ? `Row ${rowIndex + 1}` : null,
             status: 'RUNNING',
           },
         });
         id = r.id;
-        results.set(rowIndex, id);
+        results.set(mapKey, id);
       }
       return id;
     };
@@ -160,6 +163,9 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
             durationMs: e.durationMs,
             error: e.error ?? null,
             screenshotId,
+            atMs: e.atMs ?? null,
+            pageUrl: e.pageUrl ?? null,
+            locator: e.locator ?? null,
           },
         });
       },
@@ -192,24 +198,44 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
         });
       },
     };
-    const outcome = await runTest(
-      {
-        test: { name: p.run.testCase.name, definition: p.definition, dataTable: p.dataTable },
-        baseUrl: p.run.environment?.baseUrl ?? '',
-        variables: p.variables,
-        secretValues: p.secretValues,
-        stepGroups: p.stepGroups,
-        browser: p.run.browser as BrowserName,
-        stepTimeoutMs: deps.env.STEP_TIMEOUT_MS,
-        deadline: Date.now() + p.run.timeoutMs,
-        trace: deps.env.TRACE_MODE,
-        headless: deps.env.HEADLESS,
-        ...(deps.env.FLOWTEST_BROWSER_PATH
-          ? { executablePath: deps.env.FLOWTEST_BROWSER_PATH }
-          : {}),
-      },
-      hooks,
-    );
+    const attemptOnce = () =>
+      runTest(
+        {
+          test: { name: p.run.testCase.name, definition: p.definition, dataTable: p.dataTable },
+          baseUrl: p.run.environment?.baseUrl ?? '',
+          variables: p.variables,
+          secretValues: p.secretValues,
+          stepGroups: p.stepGroups,
+          browser: p.run.browser as BrowserName,
+          stepTimeoutMs: p.run.stepTimeoutMs ?? deps.env.STEP_TIMEOUT_MS,
+          deadline,
+          trace: deps.env.TRACE_MODE,
+          headless: deps.env.HEADLESS,
+          ...(deps.env.FLOWTEST_BROWSER_PATH
+            ? { executablePath: deps.env.FLOWTEST_BROWSER_PATH }
+            : {}),
+        },
+        hooks,
+      );
+    // Retry a failed run (never a cancelled or timed-out one) until it passes or attempts run out.
+    const deadline = Date.now() + p.run.timeoutMs;
+    const maxAttempts = 1 + p.run.retries;
+    let outcome: RunOutcome;
+    for (;;) {
+      await prisma.run.update({ where: { id: runId }, data: { attempts: attempt } });
+      outcome = await attemptOnce();
+      const retryable = outcome.status === 'FAILED' || outcome.status === 'ERROR';
+      if (
+        !retryable ||
+        attempt >= maxAttempts ||
+        Date.now() >= deadline ||
+        (await hooks.isCancelled())
+      )
+        break;
+      deps.log.info({ runId, attempt }, 'run failed, trying again');
+      attempt += 1;
+    }
+
     await finish(deps, runId, outcome.status, outcome.error);
     deps.log.info({ runId, status: outcome.status }, 'run finished');
   } catch (e) {
@@ -240,4 +266,31 @@ export async function failStuckRuns(deps: Deps): Promise<number> {
       'The worker stopped while this run was in progress. Run it again.',
     );
   return stuck.length;
+}
+
+/**
+ * Deletes screenshots and traces of runs older than `days` (and the files behind them).
+ * The run, its steps and its messages stay, so history keeps working.
+ */
+export async function purgeOldArtifacts(deps: Deps, days: number): Promise<number> {
+  if (days <= 0) return 0;
+  const cutoff = new Date(Date.now() - days * 86_400_000);
+  const old = await deps.prisma.artifact.findMany({
+    where: { runId: { not: null }, createdAt: { lt: cutoff } },
+    select: { id: true, storageKey: true },
+    take: 500,
+  });
+  if (old.length === 0) return 0;
+  const ids = old.map((a) => a.id);
+  await deps.prisma.stepResult.updateMany({
+    where: { screenshotId: { in: ids } },
+    data: { screenshotId: null },
+  });
+  await deps.prisma.runResult.updateMany({
+    where: { traceId: { in: ids } },
+    data: { traceId: null },
+  });
+  for (const a of old) await deps.storage.remove(a.storageKey).catch(() => undefined);
+  await deps.prisma.artifact.deleteMany({ where: { id: { in: ids } } });
+  return old.length;
 }
