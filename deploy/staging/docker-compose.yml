@@ -1,0 +1,66 @@
+# Staging bundle for a VPS that already runs Traefik (Hostinger "Docker with Traefik" template).
+# Uses prebuilt images from GHCR, so no build step is needed on the server.
+# Required variables (see deploy/staging/README.md): FLOWTEST_HOST, POSTGRES_PASSWORD,
+# BETTER_AUTH_SECRET, ENCRYPTION_KEY. Optional: IMAGE_TAG (default latest).
+name: flowtest-staging
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flowtest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: flowtest
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U flowtest']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: ghcr.io/jahidsdet/flowtest-api:${IMAGE_TAG:-latest}
+    working_dir: /app/packages/db
+    command: ['pnpm', 'exec', 'prisma', 'migrate', 'deploy']
+    environment:
+      DATABASE_URL: postgresql://flowtest:${POSTGRES_PASSWORD}@db:5432/flowtest
+    depends_on: { db: { condition: service_healthy } }
+    restart: 'no'
+
+  api:
+    image: ghcr.io/jahidsdet/flowtest-api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://flowtest:${POSTGRES_PASSWORD}@db:5432/flowtest
+      PORT: 4000
+      APP_URL: https://${FLOWTEST_HOST}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
+      STORAGE_DRIVER: local
+      STORAGE_PATH: /data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: [storage:/data/storage]
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.flowtest-api.rule: Host(`${FLOWTEST_HOST}`) && PathPrefix(`/api`)
+      traefik.http.routers.flowtest-api.entrypoints: websecure
+      traefik.http.routers.flowtest-api.tls.certresolver: letsencrypt
+      traefik.http.routers.flowtest-api.priority: '20'
+      traefik.http.services.flowtest-api.loadbalancer.server.port: '4000'
+
+  web:
+    image: ghcr.io/jahidsdet/flowtest-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on: [api]
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.flowtest-web.rule: Host(`${FLOWTEST_HOST}`)
+      traefik.http.routers.flowtest-web.entrypoints: websecure
+      traefik.http.routers.flowtest-web.tls.certresolver: letsencrypt
+      traefik.http.routers.flowtest-web.priority: '10'
+      traefik.http.services.flowtest-web.loadbalancer.server.port: '3000'
+
+volumes:
+  dbdata:
+  storage:
