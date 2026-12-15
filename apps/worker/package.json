@@ -16,6 +16,7 @@
     "@flowtest/contracts": "workspace:*",
     "@flowtest/db": "workspace:*",
     "@flowtest/playwright-adapter": "workspace:*",
+    "@flowtest/recorder-core": "workspace:*",
     "@flowtest/server-kit": "workspace:*",
     "@flowtest/test-format": "workspace:*",
     "pino": "^10.0.0",

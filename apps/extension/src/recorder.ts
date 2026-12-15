@@ -1,7 +1,7 @@
 import { describeStep, type StepInput } from '@flowtest/test-format';
 import { ApiError } from './api-error.js';
 import type { Api } from './api.js';
-import type { DraftStep } from './capture.js';
+import type { DraftStep } from '@flowtest/recorder-core';
 import { S } from './strings.js';
 import type { PendingEvent, Session } from './types.js';
 

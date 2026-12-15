@@ -689,6 +689,43 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'recordingId', ok: R.RecordingSchema },
   );
   route(
+    'post',
+    '/api/v1/projects/{projectId}/live-recordings',
+    'startLiveRecording',
+    'Open a browser on the worker and record what you do in it (the in-app recorder)',
+    'recordings',
+    {
+      params: 'projectId',
+      body: R.StartLiveRecordingSchema,
+      ok: R.LiveRecordingSchema,
+      status: 201,
+    },
+  );
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/live-recordings/{recordingId}/stream',
+    operationId: 'streamLiveRecording',
+    summary:
+      'Server-Sent Events from the recorder browser: `frame` (base64 JPEG), `info` (address and title), `steps` (the recorded steps in plain language), `pick` (waiting for a click on an element) and `closed`',
+    tags: ['recordings'],
+    request: { params: idParam('recordingId') },
+    responses: {
+      200: {
+        description: 'An event stream',
+        content: { 'text/event-stream': { schema: z.string() } },
+      },
+      ...errors,
+    },
+  });
+  route(
+    'post',
+    '/api/v1/live-recordings/{recordingId}/input',
+    'sendLiveRecordingInput',
+    'Click, type, scroll or navigate in the recorder browser',
+    'recordings',
+    { params: 'recordingId', body: R.LiveInputSchema, ok: z.object({ ok: z.boolean() }) },
+  );
+  route(
     'get',
     '/api/v1/tests/{testId}/screenshots',
     'listTestScreenshots',

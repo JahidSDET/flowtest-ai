@@ -38,5 +38,5 @@ export type Msg =
   | { type: 'pause' | 'resume' | 'undo' | 'retry' | 'discard' | 'dismiss' }
   | { type: 'stop'; name?: string }
   | { type: 'pick'; kind: 'visible' | 'text' }
-  | { type: 'step'; step: import('./capture.js').DraftStep }
+  | { type: 'step'; step: import('@flowtest/recorder-core').DraftStep }
   | { type: 'hello' };

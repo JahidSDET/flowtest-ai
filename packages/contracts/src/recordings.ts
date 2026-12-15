@@ -1,4 +1,5 @@
 import { StepSchema } from '@flowtest/test-format';
+import { VIEWPORTS } from './runs.js';
 import { z } from './zod.js';
 
 export const RECORDING_STATUSES = ['RECORDING', 'FINISHED', 'DISCARDED'] as const;
@@ -52,3 +53,38 @@ export const ArtifactSchema = z.object({
   bytes: z.number().int(),
 });
 export const TestScreenshotsSchema = z.object({ items: z.array(ArtifactSchema) });
+
+// ---- In-app recorder: a browser on the worker, streamed to the app ----
+
+export const StartLiveRecordingSchema = z.object({
+  name: z.string().trim().max(120).optional(),
+  startUrl: z.string().trim().url('Enter a full web address, like https://example.com/login.'),
+  viewport: z.enum(VIEWPORTS).default('laptop'),
+});
+export const LiveRecordingSchema = z.object({
+  recordingId: z.string(),
+  width: z.number().int(),
+  height: z.number().int(),
+});
+
+/** What the person does in the streamed browser. Coordinates are page pixels (0,0 = top left). */
+const coord = z.number().min(0).max(10_000);
+export const LiveInputSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('click'), x: coord, y: coord, double: z.boolean().optional() }),
+  z.object({ kind: z.literal('move'), x: coord, y: coord }),
+  z.object({
+    kind: z.literal('scroll'),
+    x: coord,
+    y: coord,
+    dx: z.number().min(-5000).max(5000),
+    dy: z.number().min(-5000).max(5000),
+  }),
+  z.object({ kind: z.literal('type'), text: z.string().min(1).max(500) }),
+  z.object({ kind: z.literal('key'), key: z.string().min(1).max(30) }),
+  z.object({ kind: z.literal('navigate'), url: z.string().trim().max(2000) }),
+  z.object({ kind: z.literal('back') }),
+  z.object({ kind: z.literal('reload') }),
+  z.object({ kind: z.literal('pick'), mode: z.enum(['visible', 'text']) }),
+  z.object({ kind: z.literal('cancelPick') }),
+  z.object({ kind: z.literal('undo') }),
+]);

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import pino from 'pino';
 import { createPrisma } from '@flowtest/db';
@@ -8,10 +10,13 @@ import {
   type ScheduleJob,
   SecretBox,
   defaultStorageDir,
+  liveToken,
   startQueue,
   type RunJob,
 } from '@flowtest/server-kit';
 import { loadEnv } from './config.js';
+import { LiveRecorder } from './live.js';
+import { createLiveServer } from './live-server.js';
 import { runSchedule } from './scheduled.js';
 import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from './execute.js';
 
@@ -34,7 +39,16 @@ async function main() {
   await boss.work<ScheduleJob>(SCHEDULE_QUEUE, async (jobs) => {
     for (const job of jobs) await runSchedule(deps, boss, job.data.scheduleId);
   });
+  // The in-app recorder: browsers the API streams to the web app. Only the API can reach this port.
+  const injectScript = readFileSync(
+    createRequire(import.meta.url).resolve('@flowtest/recorder-core/inject.js'),
+    'utf8',
+  );
+  const live = new LiveRecorder(deps, injectScript);
+  const liveServer = createLiveServer(live, liveToken(env.ENCRYPTION_KEY));
+  liveServer.listen(env.LIVE_PORT, () => log.info({ port: env.LIVE_PORT }, 'recorder ready'));
   const sweep = async () => {
+    await live.sweep().catch(() => undefined);
     const n = await failStuckRuns(deps).catch(() => 0);
     if (n > 0) log.warn({ runs: n }, 'marked stuck runs as failed');
     const purged = await purgeOldArtifacts(deps, env.RETENTION_DAYS).catch(() => 0);
@@ -46,6 +60,8 @@ async function main() {
 
   const stop = async () => {
     clearInterval(timer);
+    liveServer.close();
+    await live.closeAll();
     log.info('worker stopping');
     // Let runs in progress finish (up to their own time limit) before leaving.
     await boss.stop({ graceful: true, timeout: 30_000 }).catch(() => undefined);
