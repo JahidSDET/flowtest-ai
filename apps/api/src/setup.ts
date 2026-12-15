@@ -23,6 +23,11 @@ export async function configureApp(app: INestApplication): Promise<void> {
   if (auth) express.all('/api/v1/auth/*splat', toNodeHandler(auth));
   const { default: expressLib } = await import('express');
   app.use(expressLib.json({ limit: '1mb' }));
+  // Step screenshots arrive as raw image bytes; the service checks the real file type.
+  app.use(
+    '/api/v1/recordings',
+    expressLib.raw({ type: ['image/png', 'image/jpeg'], limit: '4mb' }),
+  );
   const doc = buildOpenApiDocument(process.env.APP_VERSION ?? '0.1.0');
   http.get('/api/v1/openapi.json', (_req: unknown, res: { json: (b: unknown) => void }) =>
     res.json(doc),

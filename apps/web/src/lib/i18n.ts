@@ -15,6 +15,7 @@ const en = {
   'status.ok': 'Connected',
   'status.down': 'Not reachable. Check that the API service is running.',
   'nav.members': 'Members',
+  'nav.recorder': 'Record a test',
   'nav.audit': 'Audit log',
   'nav.signOut': 'Sign out',
   'common.loading': 'Loading…',
@@ -206,9 +207,34 @@ const en = {
   'test.suite': 'Suite',
   'test.noSuite': 'No suite',
   'test.saveDetails': 'Save details',
+  'recorder.title': 'Record a test',
+  'recorder.intro':
+    'The FlowTest Recorder is a small Chrome extension. Click through your web app and it writes the steps for you, with a screenshot of every step. You can then fix up the steps here.',
+  'recorder.installTitle': '1. Add the recorder to Chrome',
+  'recorder.install1':
+    'Ask your administrator for the FlowTest Recorder folder, or build it with pnpm build in apps/extension.',
+  'recorder.install2': 'In Chrome, open chrome://extensions and turn on Developer mode.',
+  'recorder.install3': 'Choose Load unpacked, then pick the folder called dist.',
+  'recorder.connectTitle': '2. Connect it to this FlowTest',
+  'recorder.connect1':
+    'Stay signed in to FlowTest in this browser. The recorder uses that sign-in, so it never asks for your password.',
+  'recorder.connect2': 'Open the recorder from the puzzle-piece menu, and paste this address:',
+  'recorder.addressCopied': 'Address copied',
+  'recorder.recordTitle': '3. Record',
+  'recorder.record1':
+    'Open the page you want to test, pick your project and press Start recording.',
+  'recorder.record2':
+    'Use your app as a real person would. Passwords and card numbers are never saved: the step keeps a placeholder like {{password}}.',
+  'recorder.record3':
+    'To check something on the page, press Check an element is visible or Check an element’s text and click the element.',
+  'recorder.record4': 'Press Stop and save test. The test appears in your project as a draft.',
+  'recorder.limits':
+    'The recorder follows the tab you started in. It does not yet record inside frames, or steps in other tabs.',
   'test.steps': 'Steps',
   'test.stepsIntro':
     'Each step is one thing a person would do or check. Variables like {{email}} are filled in when the test runs.',
+  'test.screenshotAlt': 'Screenshot taken when step {n} was recorded',
+  'test.openScreenshot': 'Open screenshot',
   'test.noSteps': 'This test has no steps yet. Add the first one below.',
   'test.addStep': 'Add a step',
   'test.addStepButton': 'Add step',

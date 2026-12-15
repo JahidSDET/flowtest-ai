@@ -43,6 +43,18 @@ export default function Page() {
     retry: false,
   });
   const data = test.data;
+  // Screenshots saved when the test was recorded, by step.
+  const shots = useQuery({
+    queryKey: ['test-screenshots', testId],
+    queryFn: async () => {
+      const res = await api.GET('/api/v1/tests/{testId}/screenshots', {
+        params: { path: { testId } },
+      });
+      return Object.fromEntries(
+        (res.data?.items ?? []).flatMap((a) => (a.stepId ? [[a.stepId, a.id]] : [])),
+      ) as Record<string, string>;
+    },
+  });
 
   // Local, unsaved edits. They reset whenever a different version is loaded.
   const [steps, setSteps] = useState<Step[]>([]);
@@ -252,7 +264,12 @@ export default function Page() {
       {tab === 'steps' && (
         <Card>
           <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
-          <StepEditor steps={steps} onChange={setSteps} readOnly={!editable} />
+          <StepEditor
+            steps={steps}
+            onChange={setSteps}
+            readOnly={!editable}
+            screenshots={shots.data}
+          />
           {used.length > 0 && (
             <p className="mt-3 text-xs text-muted">
               {t('test.usesVariables', { names: used.join(', ') })}
