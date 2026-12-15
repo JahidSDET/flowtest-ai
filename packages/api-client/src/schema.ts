@@ -964,7 +964,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Server-Sent Events from the recorder browser: `frame` (base64 JPEG), `info` (address and title), `steps` (the recorded steps in plain language), `pick` (waiting for a click on an element) and `closed` */
+        /** Server-Sent Events from the recorder browser: `frame` (base64 JPEG), `info` (address and title), `steps` (the recorded steps in plain language) and `closed` */
         get: operations["streamLiveRecording"];
         put?: never;
         post?: never;

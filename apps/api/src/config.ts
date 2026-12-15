@@ -22,6 +22,8 @@ const EnvSchema = z
     RUN_TIMEOUT_MS: z.coerce.number().int().min(10_000).default(300_000),
     /** Extra attempts after a failed run when the person starting it does not choose. 0 to 3. */
     DEFAULT_RETRIES: z.coerce.number().int().min(0).max(3).default(0),
+    /** Where the worker listens for the in-app recorder (private network only). */
+    WORKER_URL: z.string().default('http://localhost:4100'),
     /** Optional mail server for email notifications, e.g. smtp://user:pass@host:587 */
     SMTP_URL: z.string().optional(),
     SMTP_FROM: z.string().optional(),

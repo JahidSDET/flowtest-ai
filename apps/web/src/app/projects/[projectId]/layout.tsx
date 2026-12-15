@@ -19,6 +19,11 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
       active: path === base || path.startsWith(`${base}/tests`),
     },
     {
+      href: `${base}/record`,
+      label: t('rec.tab'),
+      active: path.startsWith(`${base}/record`),
+    },
+    {
       href: `${base}/runs`,
       label: t('runs.history'),
       active: path.startsWith(`${base}/runs`) || path.startsWith(`${base}/suite-runs`),

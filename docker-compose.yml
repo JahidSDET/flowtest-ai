@@ -30,6 +30,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-flowtest}:${POSTGRES_PASSWORD:-flowtest}@db:5432/${POSTGRES_DB:-flowtest}
       PORT: 4000
+      WORKER_URL: http://worker:4100
     depends_on:
       migrate: { condition: service_completed_successfully }
     volumes: [storage:/data/storage]

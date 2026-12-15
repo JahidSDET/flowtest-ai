@@ -8,6 +8,8 @@ import { EnvironmentsService } from './environments.service.js';
 import { ExportService } from './export.service.js';
 import { LibraryAccess } from './library-access.service.js';
 import { LibraryController } from './library.controller.js';
+import { LiveRecorderController } from './live-recorder.controller.js';
+import { LiveRecorderService } from './live-recorder.service.js';
 import { RecordingsController } from './recordings.controller.js';
 import { RecordingsService } from './recordings.service.js';
 import { QueueService } from '../common/queue.service.js';
@@ -28,6 +30,7 @@ import { TestsService } from './tests.service.js';
   controllers: [
     LibraryController,
     RecordingsController,
+    LiveRecorderController,
     RunsController,
     SchedulesController,
     IntegrationsController,
@@ -42,6 +45,7 @@ import { TestsService } from './tests.service.js';
     DataTablesService,
     ExportService,
     RecordingsService,
+    LiveRecorderService,
     RunsService,
     SchedulesService,
     IntegrationsService,
