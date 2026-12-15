@@ -43,6 +43,11 @@ const EnvSchema = z
       .string()
       .optional()
       .transform((v) => /^(1|true|yes)$/i.test(v?.trim() ?? '')),
+    /** Lets "import from a web address" reach private network addresses (localhost, 10.x, 192.168.x). Off by default. */
+    OPENAPI_ALLOW_PRIVATE_URLS: z
+      .string()
+      .optional()
+      .transform((v) => /^(1|true|yes)$/i.test(v?.trim() ?? '')),
     /** Optional text kept for the health page: shows whether a license key is set. */
     LICENSE_KEY: z.string().optional(),
     /** 32 random bytes, base64. Encrypts secret test variables. Generate with: openssl rand -base64 32 */

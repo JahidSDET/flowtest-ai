@@ -1,12 +1,47 @@
-import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Post, Put, Query } from '@nestjs/common';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
+import { DashboardService } from './dashboard.service.js';
 import { OverviewService } from './overview.service.js';
 
 @Controller()
 export class OverviewController {
-  constructor(@Inject(OverviewService) private readonly overview: OverviewService) {}
+  constructor(
+    @Inject(OverviewService) private readonly overview: OverviewService,
+    @Inject(DashboardService) private readonly dashboards: DashboardService,
+  ) {}
+
+  @Get('dashboard/layout')
+  layout(@CurrentUser() u: AuthUser) {
+    return this.dashboards.layout(u.id);
+  }
+  @Put('dashboard/layout')
+  saveLayout(
+    @CurrentUser() u: AuthUser,
+    @Body(new ZodPipe(C.SaveLayoutSchema)) b: C.SaveLayoutInput,
+  ) {
+    return this.dashboards.save(u.id, b, false);
+  }
+  @Delete('dashboard/layout')
+  resetLayout(@CurrentUser() u: AuthUser) {
+    return this.dashboards.reset(u.id);
+  }
+  @Put('dashboard/layout/default')
+  saveDefaultLayout(
+    @CurrentUser() u: AuthUser,
+    @Body(new ZodPipe(C.SaveLayoutSchema)) b: C.SaveLayoutInput,
+  ) {
+    return this.dashboards.save(u.id, b, true);
+  }
+  @Get('dashboard/widgets/:widgetId')
+  widget(
+    @CurrentUser() u: AuthUser,
+    @Param('widgetId') id: string,
+    @Query(new ZodPipe(C.WidgetQuerySchema)) q: C.WidgetQuery,
+  ) {
+    return this.dashboards.widget(u.id, id, q);
+  }
 
   @Get('dashboard')
   dashboard(@CurrentUser() u: AuthUser) {

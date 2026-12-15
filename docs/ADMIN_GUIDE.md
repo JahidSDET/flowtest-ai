@@ -76,6 +76,14 @@ Set `SMTP_URL` and `SMTP_FROM` in `.env`, then `docker compose up -d`. Used for 
 
 AI help (arriving in steps through Phase 3) is off until an Owner or Admin turns it on under Settings, then AI. Each project must also allow it in its own settings. It uses your own account with the AI service (Anthropic, or any OpenAI-compatible service such as a local Ollama server), so FlowTest adds no fee and keeps no AI account of its own. The API key is stored encrypted and is moved by `rotate-key.sh` like other secrets. Secrets and passwords are removed before anything is sent, screenshots are never sent unless you allow it, and every call appears in the usage list with a monthly call and token limit. To forbid AI on an install entirely, set `AI_DISABLED=true` in `.env`.
 
+## Importing API descriptions from an address
+
+Owners and Admins can import an OpenAPI file from a web address. Addresses on a private network (localhost, 10.x, 172.16-31.x, 192.168.x) are refused unless `OPENAPI_ALLOW_PRIVATE_URLS=true` is set in `.env`, so the install cannot be used to probe your network by accident. Anyone with the QA Engineer role or higher can paste or upload a file instead.
+
+## Adding a dashboard widget for one client
+
+A widget is data, not screen code: the dashboard draws any widget that answers as a trend, a table or a single number. To add one, add an entry to `WIDGETS` in `packages/contracts/src/dashboards.ts` and a provider with the same id in `apps/api/src/library/dashboard-widgets.ts` that returns one of those shapes, then run `pnpm gen`. Nothing in the web app changes.
+
 ## Run settings
 
 In `.env`: `RETENTION_DAYS` (screenshots and traces are deleted after this many days; 0 keeps them), `WORKER_CONCURRENCY` (runs at the same time per worker). The worker needs about 1 GB of memory per concurrent browser.
