@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "groupName": "weekly dependencies",
+  "packageRules": [
+    {
+      "matchPackageNames": ["playwright", "@playwright/test"],
+      "groupName": "playwright",
+      "schedule": ["before 6am on monday"]
+    },
+    {
+      "matchPackageNames": ["prisma", "@prisma/client", "@prisma/adapter-pg"],
+      "groupName": "prisma"
+    }
+  ]
+}

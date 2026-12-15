@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import '@flowtest/ui/tokens.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--ft-background);
+  --color-surface: var(--ft-surface);
+  --color-border: var(--ft-border);
+  --color-text: var(--ft-text);
+  --color-muted: var(--ft-muted);
+  --color-primary: var(--ft-primary);
+  --color-primary-contrast: var(--ft-primary-contrast);
+}
+
+body {
+  background: var(--ft-background);
+  color: var(--ft-text);
+}
+:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 2px;
+}

@@ -1,0 +1,28 @@
+{
+  "name": "flowtest-ai",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @flowtest/web test:e2e",
+    "gen": "turbo run gen",
+    "db:migrate": "pnpm --filter @flowtest/db migrate",
+    "db:seed": "pnpm --filter @flowtest/db seed",
+    "db:studio": "pnpm --filter @flowtest/db studio",
+    "release": "bash deploy/release.sh",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "turbo": "^2.11.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+FROM node:22-slim AS build
+RUN corepack enable
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile
+RUN pnpm turbo run build --filter=@flowtest/api...
+
+FROM node:22-slim
+# Prisma needs openssl at runtime.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && apt-get clean && corepack enable
+ENV NODE_ENV=production
+WORKDIR /app
+# The whole built workspace is copied so the same image can also run `prisma migrate deploy`.
+COPY --from=build /app /app
+WORKDIR /app/apps/api
+EXPOSE 4000
+CMD ["node", "dist/main.js"]
