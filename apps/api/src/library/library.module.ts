@@ -5,6 +5,7 @@ import type { Env } from '../config.js';
 import { AccountsModule } from '../accounts/accounts.module.js';
 import { DataTablesService } from './data-tables.service.js';
 import { EnvironmentsService } from './environments.service.js';
+import { HealingService } from './healing.service.js';
 import { ExportService } from './export.service.js';
 import { LibraryAccess } from './library-access.service.js';
 import { LibraryController } from './library.controller.js';
@@ -50,6 +51,7 @@ import { TestsService } from './tests.service.js';
     RecordingsService,
     LiveRecorderService,
     RunsService,
+    HealingService,
     SchedulesService,
     IntegrationsService,
     ReportsService,

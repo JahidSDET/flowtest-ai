@@ -14,11 +14,30 @@ import type { Request, Response } from 'express';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
+import { HealingService } from './healing.service.js';
 import { RunsService } from './runs.service.js';
 
 @Controller()
 export class RunsController {
-  constructor(@Inject(RunsService) private readonly runs: RunsService) {}
+  constructor(
+    @Inject(RunsService) private readonly runs: RunsService,
+    @Inject(HealingService) private readonly healing: HealingService,
+  ) {}
+
+  @Get('projects/:projectId/healed-locators')
+  healed(@CurrentUser() u: AuthUser, @Param('projectId') projectId: string) {
+    return this.healing.list(u.id, projectId);
+  }
+  @Post('projects/:projectId/healed-locators/apply')
+  @HttpCode(200)
+  applyHealed(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.ApplyHealedLocatorSchema))
+    b: ReturnType<typeof C.ApplyHealedLocatorSchema.parse>,
+  ) {
+    return this.healing.apply(u.id, projectId, b);
+  }
 
   @Post('tests/:testId/runs')
   start(

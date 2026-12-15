@@ -10,6 +10,7 @@ import { useTestRuns } from '@/components/run-panel';
 import { ReportLinks } from '@/components/report-links';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
+import { locatorText } from '@/components/healed-locators';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useRun } from '@/lib/runs';
 import { errorMessage, useCan } from '@/lib/session';
@@ -117,6 +118,17 @@ export default function Page() {
                     <span className="text-xs text-muted">{seconds(s.durationMs)}</span>
                   )}
                 </div>
+                {s.heals.map((h) => (
+                  <p
+                    key={`${h.stepId}-${h.to.kind}-${h.to.value}`}
+                    className="mt-2 text-xs text-muted"
+                  >
+                    {t(h.applied ? 'heal.stepNote' : 'heal.stepSuggest', {
+                      from: locatorText(h.from),
+                      to: locatorText(h.to),
+                    })}
+                  </p>
+                ))}
                 {s.error && <p className="mt-2 text-red-700 dark:text-red-400">{s.error}</p>}
                 {s.status === 'FAILED' && (
                   <details className="mt-2 rounded border border-border p-2" open>

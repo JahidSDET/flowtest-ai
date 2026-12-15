@@ -62,3 +62,7 @@ Commit it to your own Git repository; it runs in any CI without FlowTest.
 ## When something is blocked
 
 Messages say what is blocked and who can change it. "Needs the QA Engineer, Admin or Owner role" means ask one of those people to change your role. If a run waits for a long time, tell your admin: the system health page shows whether the worker is running.
+
+## Self-healing locators
+
+When a step cannot find its element the usual way (for example a developer renamed a test id), FlowTest tries the step's other locators and carries on with the first one that matches exactly one element. The run page says which step was healed. Healed steps also appear under "Locators that need attention" on the project's test library; press "Use this locator first" to save the working locator as a new version. Set the behaviour per project under project settings, then Self-healing: use and report (default), report only, or off. Exported Playwright tests are not changed by healing.
