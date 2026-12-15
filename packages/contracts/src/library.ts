@@ -1,0 +1,208 @@
+import { TestDefinitionSchema } from '@flowtest/test-format';
+import { z } from './zod.js';
+
+const Name = (what: string) =>
+  z.string().trim().min(1, `Enter a name for the ${what}.`).max(120, 'Use at most 120 characters.');
+const Description = z.string().trim().max(2000).nullable();
+const Iso = z.string();
+
+// ---- projects ----
+export const ProjectSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  archived: z.boolean(),
+  testCount: z.number().int(),
+  environmentCount: z.number().int(),
+  createdAt: Iso,
+  updatedAt: Iso,
+});
+export const ProjectListSchema = z.object({ items: z.array(ProjectSchema) });
+export const ProjectListQuerySchema = z.object({
+  status: z.enum(['active', 'archived', 'all']).optional(),
+  q: z.string().max(120).optional(),
+});
+export const CreateProjectSchema = z.object({
+  name: Name('project'),
+  description: Description.optional(),
+});
+export const UpdateProjectSchema = z.object({
+  name: Name('project').optional(),
+  description: Description.optional(),
+});
+
+// ---- environments and variables ----
+const BaseUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => {
+    try {
+      const u = new URL(v);
+      return u.protocol === 'http:' || u.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'Enter a full web address that starts with http:// or https://, for example https://staging.example.com.');
+export const EnvironmentSchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  name: z.string(),
+  baseUrl: z.string(),
+  isDefault: z.boolean(),
+});
+export const EnvironmentListSchema = z.object({ items: z.array(EnvironmentSchema) });
+export const CreateEnvironmentSchema = z.object({
+  name: Name('environment'),
+  baseUrl: BaseUrl,
+  isDefault: z.boolean().optional(),
+});
+export const UpdateEnvironmentSchema = CreateEnvironmentSchema.partial();
+
+export const VARIABLE_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const VariableKey = z
+  .string()
+  .trim()
+  .min(1, 'Enter a variable name.')
+  .max(80)
+  .regex(VARIABLE_KEY, 'Use letters, numbers and underscores, and start with a letter.');
+/** Secret values are never returned: `value` is null and `hasValue` says whether one is stored. */
+export const VariableSchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  environmentId: z.string().nullable(),
+  key: z.string(),
+  value: z.string().nullable(),
+  isSecret: z.boolean(),
+  hasValue: z.boolean(),
+});
+export const VariableListSchema = z.object({ items: z.array(VariableSchema) });
+export const VariableListQuerySchema = z.object({ environmentId: z.string().optional() });
+export const CreateVariableSchema = z.object({
+  key: VariableKey,
+  value: z.string().max(5000),
+  isSecret: z.boolean().default(false),
+  environmentId: z.string().nullable().optional(),
+});
+export const UpdateVariableSchema = z.object({
+  key: VariableKey.optional(),
+  value: z.string().max(5000).optional(),
+  isSecret: z.boolean().optional(),
+});
+export const RevealedVariableSchema = z.object({ id: z.string(), value: z.string() });
+
+// ---- suites ----
+export const SuiteSchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  parentId: z.string().nullable(),
+  name: z.string(),
+  position: z.number().int(),
+  testCount: z.number().int(),
+});
+export const SuiteListSchema = z.object({ items: z.array(SuiteSchema) });
+export const CreateSuiteSchema = z.object({
+  name: Name('suite'),
+  parentId: z.string().nullable().optional(),
+});
+export const UpdateSuiteSchema = z.object({
+  name: Name('suite').optional(),
+  /** Moving a suite under another suite; null moves it to the top level. */
+  parentId: z.string().nullable().optional(),
+});
+export const ReorderSchema = z.object({
+  /** Parent suite (for suites) or containing suite (for tests); null is the top level. */
+  parentId: z.string().nullable().optional(),
+  orderedIds: z.array(z.string()).min(1).max(1000),
+});
+
+// ---- tags ----
+export const TagSchema = z.object({ id: z.string(), name: z.string(), color: z.string() });
+export const TagListSchema = z.object({ items: z.array(TagSchema) });
+export const CreateTagSchema = z.object({
+  name: Name('tag').max(40),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Use a color like #2563eb.')
+    .optional(),
+});
+
+// ---- tests ----
+export const TEST_STATUSES = ['DRAFT', 'READY', 'DEPRECATED'] as const;
+export const TestStatusSchema = z.enum(TEST_STATUSES);
+export const TestSummarySchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  suiteId: z.string().nullable(),
+  name: z.string(),
+  description: z.string().nullable(),
+  status: TestStatusSchema,
+  archived: z.boolean(),
+  position: z.number().int(),
+  currentVersion: z.number().int(),
+  tags: z.array(TagSchema),
+  updatedAt: Iso,
+});
+export const TestListSchema = z.object({
+  items: z.array(TestSummarySchema),
+  nextCursor: z.string().nullable(),
+});
+export const TestListQuerySchema = z.object({
+  q: z.string().max(120).optional(),
+  status: TestStatusSchema.optional(),
+  tagId: z.string().optional(),
+  /** A suite id, or "none" for tests that are not in a suite. */
+  suiteId: z.string().optional(),
+  archived: z.enum(['exclude', 'include', 'only']).optional(),
+  cursor: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+export const TestVersionSchema = z.object({
+  version: z.number().int(),
+  schemaVersion: z.number().int(),
+  note: z.string().nullable(),
+  createdById: z.string().nullable(),
+  createdByName: z.string().nullable(),
+  createdAt: Iso,
+});
+export const TestVersionWithDefinitionSchema = TestVersionSchema.extend({
+  definition: TestDefinitionSchema,
+});
+export const TestVersionListSchema = z.object({ items: z.array(TestVersionSchema) });
+export const TestDetailSchema = TestSummarySchema.extend({
+  definition: TestDefinitionSchema,
+});
+export const CreateTestSchema = z.object({
+  name: Name('test'),
+  description: Description.optional(),
+  suiteId: z.string().nullable().optional(),
+  status: TestStatusSchema.optional(),
+  tagIds: z.array(z.string()).max(50).optional(),
+  definition: TestDefinitionSchema.optional(),
+});
+export const UpdateTestSchema = z.object({
+  name: Name('test').optional(),
+  description: Description.optional(),
+  suiteId: z.string().nullable().optional(),
+  status: TestStatusSchema.optional(),
+  tagIds: z.array(z.string()).max(50).optional(),
+});
+export const SaveVersionSchema = z.object({
+  definition: TestDefinitionSchema,
+  note: z.string().trim().max(300).optional(),
+  /** The version you were editing. If someone saved a newer one, the save is refused instead of overwriting it. */
+  baseVersion: z.number().int().min(1).optional(),
+});
+export const SaveVersionResultSchema = z.object({
+  /** False when the steps are identical to the current version, so no new version was added. */
+  changed: z.boolean(),
+  version: TestVersionSchema,
+});
+export const BulkTestsSchema = z.object({
+  testIds: z.array(z.string()).min(1, 'Select at least one test.').max(200),
+  action: z.enum(['archive', 'unarchive', 'move', 'setStatus', 'addTag', 'removeTag']),
+  suiteId: z.string().nullable().optional(),
+  status: TestStatusSchema.optional(),
+  tagId: z.string().optional(),
+});
+export const BulkResultSchema = z.object({ updated: z.number().int() });

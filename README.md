@@ -19,7 +19,7 @@ API_ORIGIN=http://localhost:4000 APP_URL=http://localhost:3000 pnpm dev   # web 
 
 Open the web app. On a fresh database it sends you to the setup wizard, which creates the first Owner, the organization and a sample project (once). After that, sign in and invite people from **Settings > Members**: the app shows a link to copy, no email needed.
 
-`BETTER_AUTH_SECRET` (16+ characters) is required when `NODE_ENV=production`. `APP_URL` must be the address people open in the browser, because sign-in cookies and origin checks use it. Integration tests need `DATABASE_URL`; without it they are skipped.
+`BETTER_AUTH_SECRET` (16+ characters) and `ENCRYPTION_KEY` (`openssl rand -base64 32`, encrypts secret test variables) are required when `NODE_ENV=production`. `APP_URL` must be the address people open in the browser, because sign-in cookies and origin checks use it. Integration tests need `DATABASE_URL`; without it they are skipped.
 
 ## Run the full stack
 

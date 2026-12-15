@@ -1,0 +1,94 @@
+'use client';
+import { useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { api } from '@/lib/api';
+import { t } from '@/lib/i18n';
+import { useProject, useProjectId } from '@/lib/library';
+import { errorMessage, useCan } from '@/lib/session';
+
+export default function Page() {
+  const projectId = useProjectId();
+  const project = useProject(projectId).data;
+  const qc = useQueryClient();
+  const canWrite = useCan('projects.write');
+  const canArchive = useCan('projects.archive');
+  const [name, setName] = useState<string>();
+  const [description, setDescription] = useState<string>();
+  const [error, setError] = useState<string>();
+  const [saved, setSaved] = useState(false);
+  if (!project) return null;
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ['project', projectId] }),
+      qc.invalidateQueries({ queryKey: ['projects'] }),
+    ]);
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    setSaved(false);
+    const res = await api.PATCH('/api/v1/projects/{projectId}', {
+      params: { path: { projectId } },
+      body: {
+        name: name ?? project?.name,
+        description: (description ?? project?.description ?? '') || null,
+      },
+    });
+    if (res.error) return setError(errorMessage(res.error));
+    setSaved(true);
+    await refresh();
+  }
+  async function toggleArchive() {
+    if (!project?.archived && !confirm(t('projects.confirmArchive'))) return;
+    setError(undefined);
+    const res = project?.archived
+      ? await api.POST('/api/v1/projects/{projectId}/unarchive', {
+          params: { path: { projectId } },
+        })
+      : await api.POST('/api/v1/projects/{projectId}/archive', { params: { path: { projectId } } });
+    if (res.error) return setError(errorMessage(res.error));
+    await refresh();
+  }
+
+  return (
+    <div className="max-w-xl space-y-4">
+      <ErrorNote>{error}</ErrorNote>
+      {saved && (
+        <p role="status" className="text-sm text-muted">
+          {t('settings.saved')}
+        </p>
+      )}
+      <Card>
+        <h2 className="mb-3 font-medium">{t('projects.rename')}</h2>
+        <form onSubmit={save} className="space-y-3">
+          <Field
+            label={t('projects.name')}
+            value={name ?? project.name}
+            onChange={(e) => setName(e.target.value)}
+            readOnly={!canWrite || project.archived}
+            required
+          />
+          <Field
+            label={t('projects.description')}
+            value={description ?? project.description ?? ''}
+            onChange={(e) => setDescription(e.target.value)}
+            readOnly={!canWrite || project.archived}
+          />
+          {canWrite && !project.archived && <Button type="submit">{t('common.save')}</Button>}
+        </form>
+      </Card>
+      <Card>
+        <h2 className="mb-1 font-medium">{t('projects.archiveTitle')}</h2>
+        <p className="mb-3 text-sm text-muted">{t('projects.archiveHelp')}</p>
+        {canArchive ? (
+          <Button variant="danger" onClick={toggleArchive}>
+            {project.archived ? t('projects.unarchive') : t('projects.archive')}
+          </Button>
+        ) : (
+          <p className="text-sm text-muted">{t('projects.archiveOnlyAdmin')}</p>
+        )}
+      </Card>
+    </div>
+  );
+}

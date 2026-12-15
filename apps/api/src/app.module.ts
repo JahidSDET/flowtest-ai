@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import type { PrismaClient } from '@flowtest/db';
 import { AccountsModule } from './accounts/accounts.module.js';
+import { LibraryModule } from './library/library.module.js';
 import { PRISMA } from './common/tokens.js';
 import { DB_PING, HealthService } from './health/health.service.js';
 import { HealthController } from './health/health.controller.js';
@@ -12,6 +13,7 @@ const env = loadEnv();
 @Module({
   imports: [
     AccountsModule,
+    LibraryModule,
     LoggerModule.forRoot({
       pinoHttp: {
         level: env.LOG_LEVEL,

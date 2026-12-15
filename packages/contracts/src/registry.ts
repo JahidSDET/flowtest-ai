@@ -4,6 +4,7 @@ import { z } from './zod.js';
 import { ErrorResponseSchema } from './errors.js';
 import { HealthResponseSchema, ReadyResponseSchema } from './health.js';
 import * as A from './accounts.js';
+import * as L from './library.js';
 
 /** Add each new endpoint here. This registry is the single source for OpenAPI and the typed client. */
 export function buildRegistry(): OpenAPIRegistry {
@@ -33,7 +34,8 @@ export function buildRegistry(): OpenAPIRegistry {
   });
 
   type Method = 'get' | 'post' | 'patch' | 'delete';
-  const idParam = (name: string) => z.object({ [name]: z.string() });
+  const idParam = (names: string | string[]) =>
+    z.object(Object.fromEntries([names].flat().map((n) => [n, z.string()])));
   const errors = {
     400: { description: 'Invalid request', ...json(ErrorResponseSchema) },
     401: { description: 'Not signed in', ...json(ErrorResponseSchema) },
@@ -48,7 +50,7 @@ export function buildRegistry(): OpenAPIRegistry {
     summary: string,
     tag: string,
     opts: {
-      params?: string;
+      params?: string | string[];
       query?: z.ZodObject<z.ZodRawShape>;
       body?: z.ZodType;
       ok?: z.ZodType;
@@ -235,6 +237,256 @@ export function buildRegistry(): OpenAPIRegistry {
     {
       body: A.AcceptInvitationSchema,
     },
+  );
+
+  // ---- projects ----
+  route('get', '/api/v1/projects', 'listProjects', 'Projects in your organization', 'projects', {
+    query: L.ProjectListQuerySchema,
+    ok: L.ProjectListSchema,
+  });
+  route('post', '/api/v1/projects', 'createProject', 'Create a project', 'projects', {
+    body: L.CreateProjectSchema,
+    ok: L.ProjectSchema,
+    status: 201,
+  });
+  route('get', '/api/v1/projects/{projectId}', 'getProject', 'One project', 'projects', {
+    params: 'projectId',
+    ok: L.ProjectSchema,
+  });
+  route(
+    'patch',
+    '/api/v1/projects/{projectId}',
+    'updateProject',
+    'Rename or describe a project',
+    'projects',
+    { params: 'projectId', body: L.UpdateProjectSchema, ok: L.ProjectSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/archive',
+    'archiveProject',
+    'Archive a project (Admins and Owners)',
+    'projects',
+    { params: 'projectId', ok: L.ProjectSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/unarchive',
+    'unarchiveProject',
+    'Bring an archived project back',
+    'projects',
+    { params: 'projectId', ok: L.ProjectSchema },
+  );
+
+  // ---- environments and variables ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/environments',
+    'listEnvironments',
+    'Environments of a project',
+    'environments',
+    { params: 'projectId', ok: L.EnvironmentListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/environments',
+    'createEnvironment',
+    'Add an environment',
+    'environments',
+    { params: 'projectId', body: L.CreateEnvironmentSchema, ok: L.EnvironmentSchema, status: 201 },
+  );
+  route(
+    'patch',
+    '/api/v1/environments/{environmentId}',
+    'updateEnvironment',
+    'Change an environment',
+    'environments',
+    { params: 'environmentId', body: L.UpdateEnvironmentSchema, ok: L.EnvironmentSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/environments/{environmentId}',
+    'deleteEnvironment',
+    'Remove an environment and its variables',
+    'environments',
+    { params: 'environmentId', status: 204 },
+  );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/variables',
+    'listVariables',
+    'Variables of a project (secret values are masked)',
+    'variables',
+    { params: 'projectId', query: L.VariableListQuerySchema, ok: L.VariableListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/variables',
+    'createVariable',
+    'Add a variable',
+    'variables',
+    { params: 'projectId', body: L.CreateVariableSchema, ok: L.VariableSchema, status: 201 },
+  );
+  route(
+    'patch',
+    '/api/v1/variables/{variableId}',
+    'updateVariable',
+    'Change a variable',
+    'variables',
+    { params: 'variableId', body: L.UpdateVariableSchema, ok: L.VariableSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/variables/{variableId}',
+    'deleteVariable',
+    'Remove a variable',
+    'variables',
+    { params: 'variableId', status: 204 },
+  );
+  route(
+    'post',
+    '/api/v1/variables/{variableId}/reveal',
+    'revealVariable',
+    'Show a secret value (Admins and Owners; recorded in the audit log)',
+    'variables',
+    { params: 'variableId', ok: L.RevealedVariableSchema },
+  );
+
+  // ---- suites and tags ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/suites',
+    'listSuites',
+    'Suites of a project',
+    'suites',
+    { params: 'projectId', ok: L.SuiteListSchema },
+  );
+  route('post', '/api/v1/projects/{projectId}/suites', 'createSuite', 'Add a suite', 'suites', {
+    params: 'projectId',
+    body: L.CreateSuiteSchema,
+    ok: L.SuiteSchema,
+    status: 201,
+  });
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/suites/reorder',
+    'reorderSuites',
+    'Set the order of suites inside a parent',
+    'suites',
+    { params: 'projectId', body: L.ReorderSchema },
+  );
+  route('patch', '/api/v1/suites/{suiteId}', 'updateSuite', 'Rename or move a suite', 'suites', {
+    params: 'suiteId',
+    body: L.UpdateSuiteSchema,
+    ok: L.SuiteSchema,
+  });
+  route('delete', '/api/v1/suites/{suiteId}', 'deleteSuite', 'Remove an empty suite', 'suites', {
+    params: 'suiteId',
+    status: 204,
+  });
+  route('get', '/api/v1/projects/{projectId}/tags', 'listTags', 'Tags of a project', 'tags', {
+    params: 'projectId',
+    ok: L.TagListSchema,
+  });
+  route('post', '/api/v1/projects/{projectId}/tags', 'createTag', 'Add a tag', 'tags', {
+    params: 'projectId',
+    body: L.CreateTagSchema,
+    ok: L.TagSchema,
+    status: 201,
+  });
+  route('delete', '/api/v1/tags/{tagId}', 'deleteTag', 'Remove a tag from every test', 'tags', {
+    params: 'tagId',
+    status: 204,
+  });
+
+  // ---- tests and versions ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/tests',
+    'listTests',
+    'Search and filter tests',
+    'tests',
+    { params: 'projectId', query: L.TestListQuerySchema, ok: L.TestListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/tests',
+    'createTest',
+    'Create a test (saved as version 1)',
+    'tests',
+    { params: 'projectId', body: L.CreateTestSchema, ok: L.TestDetailSchema, status: 201 },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/tests/reorder',
+    'reorderTests',
+    'Set the order of tests inside a suite',
+    'tests',
+    { params: 'projectId', body: L.ReorderSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/tests/bulk',
+    'bulkUpdateTests',
+    'Archive, move, tag or set the status of several tests',
+    'tests',
+    { params: 'projectId', body: L.BulkTestsSchema, ok: L.BulkResultSchema },
+  );
+  route('get', '/api/v1/tests/{testId}', 'getTest', 'A test with its current steps', 'tests', {
+    params: 'testId',
+    ok: L.TestDetailSchema,
+  });
+  route(
+    'patch',
+    '/api/v1/tests/{testId}',
+    'updateTest',
+    'Change name, status, suite or tags',
+    'tests',
+    { params: 'testId', body: L.UpdateTestSchema, ok: L.TestSummarySchema },
+  );
+  route('post', '/api/v1/tests/{testId}/archive', 'archiveTest', 'Archive a test', 'tests', {
+    params: 'testId',
+    ok: L.TestSummarySchema,
+  });
+  route(
+    'post',
+    '/api/v1/tests/{testId}/unarchive',
+    'unarchiveTest',
+    'Bring an archived test back',
+    'tests',
+    { params: 'testId', ok: L.TestSummarySchema },
+  );
+  route(
+    'get',
+    '/api/v1/tests/{testId}/versions',
+    'listTestVersions',
+    'History of a test',
+    'tests',
+    { params: 'testId', ok: L.TestVersionListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/tests/{testId}/versions',
+    'saveTestVersion',
+    'Save the steps as a new version',
+    'tests',
+    { params: 'testId', body: L.SaveVersionSchema, ok: L.SaveVersionResultSchema, status: 201 },
+  );
+  route(
+    'get',
+    '/api/v1/tests/{testId}/versions/{version}',
+    'getTestVersion',
+    'One saved version with its steps',
+    'tests',
+    { params: ['testId', 'version'], ok: L.TestVersionWithDefinitionSchema },
+  );
+  route(
+    'post',
+    '/api/v1/tests/{testId}/versions/{version}/restore',
+    'restoreTestVersion',
+    'Make an older version the newest one',
+    'tests',
+    { params: ['testId', 'version'], ok: L.SaveVersionResultSchema, status: 201 },
   );
   registry.register('ErrorResponse', ErrorResponseSchema);
   return registry;

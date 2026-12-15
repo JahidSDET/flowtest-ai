@@ -3,7 +3,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { createPrisma } from '@flowtest/db';
 import { RateLimitGuard } from '../common/rate-limit.guard.js';
 import { AuditService } from '../common/audit.service.js';
-import { AUTH, ENV, PRISMA } from '../common/tokens.js';
+import { AUTH, ENV, PRISMA, SECRET_BOX } from '../common/tokens.js';
+import { SecretBox } from '../common/secret-box.js';
 import { createAuth, type Auth } from '../auth/auth.factory.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { loadEnv } from '../config.js';
@@ -41,6 +42,11 @@ import { MembersService } from './members.service.js';
         });
       },
     },
+    {
+      provide: SECRET_BOX,
+      inject: [ENV],
+      useFactory: (env: ReturnType<typeof loadEnv>) => SecretBox.fromEnv(env),
+    },
     AuditService,
     RateLimitGuard,
     AccessService,
@@ -49,6 +55,6 @@ import { MembersService } from './members.service.js';
     InvitationsService,
     { provide: APP_GUARD, useClass: SessionGuard },
   ],
-  exports: [PRISMA, AUTH, ENV],
+  exports: [PRISMA, AUTH, ENV, SECRET_BOX, AuditService, AccessService],
 })
 export class AccountsModule {}
