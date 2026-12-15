@@ -12,8 +12,8 @@ async function makeApp(ping?: () => Promise<void>) {
     controllers: [HealthController],
     providers: [HealthService, { provide: DB_PING, useValue: ping }],
   }).compile();
-  const app = mod.createNestApplication();
-  configureApp(app);
+  const app = mod.createNestApplication({ bodyParser: false });
+  await configureApp(app);
   await app.init();
   return app;
 }

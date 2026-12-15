@@ -1,0 +1,110 @@
+import { z } from './zod.js';
+import { ROLES } from './permissions.js';
+
+export const RoleSchema = z.enum(ROLES);
+const Email = z.string().trim().toLowerCase().email('Enter a valid email address.');
+const Password = z
+  .string()
+  .min(10, 'Use at least 10 characters for the password.')
+  .max(128, 'Use at most 128 characters for the password.');
+const Name = z.string().trim().min(1, 'Enter a name.').max(100);
+
+export const SetupStatusSchema = z.object({ setupComplete: z.boolean() });
+
+export const SetupRequestSchema = z.object({
+  adminName: Name,
+  adminEmail: Email,
+  adminPassword: Password,
+  organizationName: z.string().trim().min(2, 'Enter an organization name.').max(100),
+  createSampleProject: z.boolean().default(true),
+});
+export const SetupResponseSchema = z.object({ organizationId: z.string() });
+
+export const OrganizationSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  logo: z.string().nullable(),
+});
+
+export const MeSchema = z.object({
+  user: z.object({ id: z.string(), name: z.string(), email: z.string() }),
+  organization: OrganizationSchema.nullable(),
+  role: RoleSchema.nullable(),
+});
+export const UpdateMeSchema = z.object({ name: Name });
+
+export const UpdateOrganizationSchema = z.object({
+  name: z.string().trim().min(2).max(100).optional(),
+  logo: z.string().url().max(500).nullable().optional(),
+});
+
+export const MemberSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: RoleSchema,
+  createdAt: z.string(),
+});
+export const MemberListSchema = z.object({ items: z.array(MemberSchema) });
+export const UpdateMemberSchema = z.object({ role: RoleSchema });
+export const TransferOwnershipSchema = z.object({ memberId: z.string() });
+
+export const InvitationSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  role: RoleSchema,
+  status: z.enum(['PENDING', 'ACCEPTED', 'REVOKED', 'EXPIRED']),
+  expiresAt: z.string(),
+  createdAt: z.string(),
+});
+export const InvitationListSchema = z.object({ items: z.array(InvitationSchema) });
+export const CreateInvitationSchema = z.object({ email: Email, role: RoleSchema });
+/** The link is only returned when an invitation is created or resent; it is never stored. */
+export const InvitationWithLinkSchema = z.object({
+  invitation: InvitationSchema,
+  link: z.string(),
+});
+export const InvitationLookupSchema = z.object({
+  organizationName: z.string(),
+  email: z.string(),
+  role: RoleSchema,
+});
+export const AcceptInvitationSchema = z.object({
+  token: z.string().min(10),
+  name: Name,
+  password: Password,
+});
+
+export const ResetLinkSchema = z.object({ link: z.string() });
+
+export const AuditEventSchema = z.object({
+  id: z.string(),
+  action: z.string(),
+  actorUserId: z.string().nullable(),
+  actorName: z.string().nullable(),
+  resourceType: z.string().nullable(),
+  resourceId: z.string().nullable(),
+  metadata: z.record(z.string(), z.unknown()),
+  createdAt: z.string(),
+});
+export const AuditEventListSchema = z.object({
+  items: z.array(AuditEventSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const AUDIT_ACTIONS = [
+  'setup.completed',
+  'auth.sign_in',
+  'auth.password_reset',
+  'member.role_changed',
+  'member.removed',
+  'ownership.transferred',
+  'invitation.created',
+  'invitation.resent',
+  'invitation.revoked',
+  'invitation.accepted',
+  'organization.updated',
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];

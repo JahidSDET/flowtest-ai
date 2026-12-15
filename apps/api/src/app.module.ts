@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
-import { createPrisma } from '@flowtest/db';
+import type { PrismaClient } from '@flowtest/db';
+import { AccountsModule } from './accounts/accounts.module.js';
+import { PRISMA } from './common/tokens.js';
 import { DB_PING, HealthService } from './health/health.service.js';
 import { HealthController } from './health/health.controller.js';
 import { loadEnv } from './config.js';
@@ -9,10 +11,11 @@ const env = loadEnv();
 
 @Module({
   imports: [
+    AccountsModule,
     LoggerModule.forRoot({
       pinoHttp: {
         level: env.LOG_LEVEL,
-        redact: ['req.headers.authorization', 'req.headers.cookie'],
+        redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
         autoLogging: { ignore: (req) => req.url?.includes('/health') ?? false },
       },
     }),
@@ -22,12 +25,9 @@ const env = loadEnv();
     HealthService,
     {
       provide: DB_PING,
-      useFactory: () => {
-        if (!env.DATABASE_URL) return undefined;
-        const prisma = createPrisma(env.DATABASE_URL);
-        return async () => {
-          await prisma.$queryRaw`SELECT 1`;
-        };
+      inject: [PRISMA],
+      useFactory: (prisma: PrismaClient) => async () => {
+        await prisma.$queryRaw`SELECT 1`;
       },
     },
   ],

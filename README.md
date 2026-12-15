@@ -2,7 +2,7 @@
 
 Self-hostable test automation: record in Chrome, edit visually, export plain Playwright TypeScript. One codebase for every client install; differences come from configuration.
 
-Status: Phase 1, milestone M1 (foundation). See `docs/adr` for decisions.
+Status: Phase 1, milestone M2 (accounts, organizations, roles, audit log). See `docs/adr` for decisions.
 
 ## Quick start (development)
 
@@ -14,8 +14,12 @@ docker compose up -d db          # PostgreSQL on localhost:5432
 pnpm install
 pnpm gen                         # OpenAPI, typed client, Prisma client
 pnpm db:migrate && pnpm db:seed
-API_ORIGIN=http://localhost:4000 pnpm dev   # web on :3000, API on :4000
+API_ORIGIN=http://localhost:4000 APP_URL=http://localhost:3000 pnpm dev   # web on :3000, API on :4000
 ```
+
+Open the web app. On a fresh database it sends you to the setup wizard, which creates the first Owner, the organization and a sample project (once). After that, sign in and invite people from **Settings > Members**: the app shows a link to copy, no email needed.
+
+`BETTER_AUTH_SECRET` (16+ characters) is required when `NODE_ENV=production`. `APP_URL` must be the address people open in the browser, because sign-in cookies and origin checks use it. Integration tests need `DATABASE_URL`; without it they are skipped.
 
 ## Run the full stack
 
