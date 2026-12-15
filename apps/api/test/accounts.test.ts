@@ -125,6 +125,21 @@ describe.skipIf(!hasDb)('accounts, roles and invitations (needs DATABASE_URL)', 
       await agent.post('/api/v1/auth/sign-out').set('Origin', ORIGIN).send({}).expect(200);
       await agent.get('/api/v1/me').expect(401);
     });
+    it('remember me keeps the sign-in cookie for 30 days; without it the cookie ends with the browser', async () => {
+      await runSetup().expect(201);
+      const cookieFor = async (rememberMe: boolean) => {
+        const res = await request(http())
+          .post('/api/v1/auth/sign-in/email')
+          .set('Origin', ORIGIN)
+          .send({ email: 'owner@acme.test', password: PASSWORD, rememberMe })
+          .expect(200);
+        const cookies = res.headers['set-cookie'] as unknown as string[];
+        return cookies.find((c) => c.includes('session_token'))!;
+      };
+      expect(await cookieFor(true)).toMatch(/Max-Age=2592000/i);
+      expect(await cookieFor(false)).not.toMatch(/Max-Age|Expires/i);
+    });
+
     it('refuses a wrong password and unauthenticated calls', async () => {
       await runSetup().expect(201);
       expect((await signIn('owner@acme.test', 'wrong password!!')).res.status).toBe(401);

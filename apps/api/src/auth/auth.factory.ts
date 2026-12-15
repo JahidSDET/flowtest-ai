@@ -36,7 +36,8 @@ export function createAuth(prisma: PrismaClient, env: Env, hooks: AuthHooks) {
       },
       onPasswordReset: async ({ user }) => hooks.onPasswordReset(user.id),
     },
-    session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
+    // "Remember me" sessions last 30 days and renew daily while in use; without it the cookie ends with the browser session.
+    session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     rateLimit: {
       enabled: env.NODE_ENV !== 'test',
       window: 60,
