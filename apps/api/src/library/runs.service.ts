@@ -75,7 +75,6 @@ export class RunsService implements OnModuleDestroy {
   private async prepareRun(
     projectId: string,
     test: { id: string; currentVersion: number; archivedAt: Date | null },
-    input: StartInput,
   ) {
     if (test.archivedAt)
       throw new UnprocessableEntityException(
@@ -127,7 +126,7 @@ export class RunsService implements OnModuleDestroy {
 
   async start(userId: string, testId: string, input: StartInput) {
     const { test, project } = await this.lib.test(userId, testId, 'runs.start', true);
-    const version = await this.prepareRun(project.id, test, input);
+    const version = await this.prepareRun(project.id, test);
     const environment = await this.environmentFor(project.id, input);
     const run = await this.prisma.run.create({
       data: {
@@ -160,7 +159,10 @@ export class RunsService implements OnModuleDestroy {
     for (let grew = true; grew;) {
       grew = false;
       for (const s of all)
-        if (s.parentId && ids.has(s.parentId) && !ids.has(s.id)) (ids.add(s.id), (grew = true));
+        if (s.parentId && ids.has(s.parentId) && !ids.has(s.id)) {
+          ids.add(s.id);
+          grew = true;
+        }
     }
     const tests = await this.prisma.testCase.findMany({
       where: { projectId: project.id, suiteId: { in: [...ids] }, archivedAt: null },
@@ -172,7 +174,7 @@ export class RunsService implements OnModuleDestroy {
       try {
         prepared.push({
           testId: t.id,
-          versionId: (await this.prepareRun(project.id, t, input)).id,
+          versionId: (await this.prepareRun(project.id, t)).id,
         });
       } catch {
         /* empty tests are left out of the suite run */
