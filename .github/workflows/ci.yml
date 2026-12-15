@@ -38,6 +38,8 @@ jobs:
         run: git diff --exit-code
       - run: pnpm lint
       - run: pnpm typecheck
+      - name: Apply migrations (integration tests need the tables)
+        run: pnpm --filter @flowtest/db migrate:deploy
       - run: pnpm test
       - run: pnpm build
       - name: Migrations apply and seed is repeatable
