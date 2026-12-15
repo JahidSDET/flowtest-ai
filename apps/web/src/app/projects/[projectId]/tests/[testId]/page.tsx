@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { TEST_STATUSES } from '@flowtest/contracts';
+import { AI_DRAFT_NOTE, TEST_STATUSES } from '@flowtest/contracts';
 import {
   canonicalJson,
   diffDefinitions,
@@ -18,6 +18,8 @@ import { RunButton, RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
+import { AiRewrite } from '@/components/ai-rewrite';
+import { useAiStatus } from '@/lib/ai';
 import { t, type MessageKey } from '@/lib/i18n';
 import {
   suiteOptions,
@@ -61,6 +63,15 @@ export default function Page() {
     retry: false,
   });
   const data = test.data;
+  const aiStatus = useAiStatus(projectId).data;
+  const firstVersion = useQuery({
+    queryKey: ['version-note', testId, data?.currentVersion],
+    enabled: data?.currentVersion === 1,
+    queryFn: async () =>
+      (await api.GET('/api/v1/tests/{testId}/versions', { params: { path: { testId } } })).data
+        ?.items[0]?.note ?? null,
+  });
+  const aiDraft = data?.currentVersion === 1 && firstVersion.data === AI_DRAFT_NOTE;
   // Screenshots saved when the test was recorded, by step.
   const shots = useQuery({
     queryKey: ['test-screenshots', testId],
@@ -215,6 +226,11 @@ export default function Page() {
           {note}
         </p>
       )}
+      {aiDraft && (
+        <p role="status" className="rounded-md border border-border bg-surface px-3 py-2 text-sm">
+          {t('aiTest.banner')}
+        </p>
+      )}
       {!data.archived && <RunButton projectId={projectId} testId={testId} />}
       {!canWrite && <p className="text-sm text-muted">{t('test.readOnly')}</p>}
       {data.archived && <p className="text-sm text-muted">{t('test.archivedNote')}</p>}
@@ -353,6 +369,14 @@ export default function Page() {
             )}
             groupHref={(id) => `/projects/${projectId}/step-groups/${id}`}
           />
+          {editable && aiStatus?.available && (
+            <AiRewrite
+              testId={testId}
+              steps={steps}
+              groupNames={new Map(groups.map((g) => [g.id, g.name]))}
+              onApply={setSteps}
+            />
+          )}
           {used.length > 0 && (
             <p className="mt-3 text-xs text-muted">
               {t('test.usesVariables', { names: used.join(', ') })}

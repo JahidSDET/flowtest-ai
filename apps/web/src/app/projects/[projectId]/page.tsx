@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { TEST_STATUSES } from '@flowtest/contracts';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { useAiStatus } from '@/lib/ai';
 import { HealedLocators } from '@/components/healed-locators';
 import { downloadZip } from '@/lib/export';
 import { api } from '@/lib/api';
@@ -24,6 +25,7 @@ export default function Page() {
   const tags = useTags(projectId).data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
   const canRun = useCan('runs.start') && !project?.archived;
+  const aiStatus = useAiStatus(projectId).data;
 
   const [suite, setSuite] = useState<string>('all'); // all | none | <suite id>
   const [q, setQ] = useState('');
@@ -314,6 +316,14 @@ export default function Page() {
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
         <HealedLocators projectId={projectId} />
+        {canWrite && aiStatus?.available && (
+          <Link
+            href={`/projects/${projectId}/ai/new-test`}
+            className="inline-block rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium hover:bg-background"
+          >
+            {t('aiTest.link')}
+          </Link>
+        )}
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-48 flex-1">
             <Field label={t('lib.search')} value={q} onChange={(e) => setQ(e.target.value)} />

@@ -784,6 +784,43 @@ const en = {
   'heal.mode.heal': 'Use and report (recommended)',
   'heal.mode.suggest': 'Report only',
   'heal.mode.off': 'Off',
+  'aiTest.title': 'Describe a test',
+  'aiTest.intro':
+    'Write what the test should do in plain words and the AI drafts the steps. You review and edit them before anything is saved, and the test is saved as a draft.',
+  'aiTest.goal': 'What should the test do?',
+  'aiTest.goalExample':
+    'Sign in with a valid account and check that the dashboard shows a welcome message.',
+  'aiTest.startUrl': 'Start page (optional)',
+  'aiTest.startUrlHint':
+    'A full address, or a path like /login that is added to the environment address.',
+  'aiTest.environment': 'Environment',
+  'aiTest.defaultEnvironment': 'Default environment',
+  'aiTest.look': 'Open the start page first',
+  'aiTest.lookHelp':
+    'FlowTest opens the page and gives the AI the names of its buttons and fields, so the steps match what is really there. No typed values or cookies are read.',
+  'aiTest.generate': 'Write the steps',
+  'aiTest.working': 'Writing…',
+  'aiTest.privacy':
+    'The description, your variable names (never their values) and your step group names are sent to the AI service you set up. Passwords and tokens are removed first.',
+  'aiTest.review': 'AI draft. Read every step before you rely on it.',
+  'aiTest.testName': 'Test name',
+  'aiTest.lookedAt': 'The AI looked at the start page to choose locators.',
+  'aiTest.save': 'Save as draft test',
+  'aiTest.discard': 'Start over',
+  'aiTest.link': 'Describe a test with AI',
+  'aiTest.banner':
+    'This test was written by AI. Read every step and run it once before you rely on it.',
+  'aiRewrite.title': 'Change a step with words',
+  'aiRewrite.intro':
+    'Pick a step and say what should change. You see the suggestion before it is used.',
+  'aiRewrite.step': 'Step',
+  'aiRewrite.instruction': 'What should change?',
+  'aiRewrite.example': 'wait for the loading spinner to go away first',
+  'aiRewrite.suggest': 'Suggest a change',
+  'aiRewrite.before': 'Now',
+  'aiRewrite.after': 'Suggested',
+  'aiRewrite.use': 'Use this suggestion',
+  'aiRewrite.useHelp': 'It changes the steps on this page. Save the test to keep it.',
 } as const;
 
 export type MessageKey = keyof typeof en;

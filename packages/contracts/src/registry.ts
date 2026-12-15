@@ -1096,6 +1096,30 @@ export function buildRegistry(): OpenAPIRegistry {
     'runs',
     { params: 'projectId', body: U.ApplyHealedLocatorSchema, ok: U.ApplyHealedLocatorResultSchema },
   );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/ai/status',
+    'getProjectAiStatus',
+    'Can AI help be used in this project right now?',
+    'ai',
+    { params: 'projectId', ok: AI.AiStatusSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/ai/generate-test',
+    'generateTestWithAi',
+    'Write test steps from a plain-language description. Nothing is saved.',
+    'ai',
+    { params: 'projectId', body: AI.GenerateTestSchema, ok: AI.GeneratedTestSchema },
+  );
+  route(
+    'post',
+    '/api/v1/tests/{testId}/ai/rewrite-step',
+    'rewriteStepWithAi',
+    'Suggest a replacement for one step from a plain-language instruction. Nothing is saved.',
+    'ai',
+    { params: 'testId', body: AI.RewriteStepSchema, ok: AI.RewrittenStepSchema },
+  );
   route('get', '/api/v1/settings/ai', 'getAiSettings', 'AI settings for this install', 'ai', {
     ok: AI.AiSettingsSchema,
   });
