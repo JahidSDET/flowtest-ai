@@ -285,4 +285,94 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     await owner.delete(`/api/v1/schedules/${sch.id}`).expect(204);
     expect((await owner.get(url).expect(200)).body.items).toEqual([]);
   });
+
+  it('API tokens start and read runs only; channels validate and hide secrets; reports download', async () => {
+    const { owner, viewer, projectId, orgId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test' })
+      .expect(201);
+    const test = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name: 'Login', definition: def([goto]) })
+        .expect(201)
+    ).body;
+
+    // tokens: admins make them, the secret is shown once, and they are scoped
+    await viewer.post(`/api/v1/organizations/${orgId}/api-tokens`).send({ name: 'x' }).expect(403);
+    const made = (
+      await owner
+        .post(`/api/v1/organizations/${orgId}/api-tokens`)
+        .send({ name: 'GitHub' })
+        .expect(201)
+    ).body;
+    expect(made.token).toMatch(/^ft_/);
+    const listed = (await owner.get(`/api/v1/organizations/${orgId}/api-tokens`).expect(200)).body;
+    expect(JSON.stringify(listed)).not.toContain(made.token);
+    const bearer = { Authorization: `Bearer ${made.token}` };
+    const viaToken = (
+      await request(http()).post(`/api/v1/tests/${test.id}/runs`).set(bearer).send({}).expect(201)
+    ).body;
+    await request(http()).get(`/api/v1/runs/${viaToken.id}`).set(bearer).expect(200);
+    await request(http()).get(`/api/v1/projects/${projectId}/tests`).set(bearer).expect(403);
+    await request(http()).get('/api/v1/me').set(bearer).expect(403);
+    await request(http()).get('/api/v1/me').set({ Authorization: 'Bearer ft_wrong' }).expect(401);
+    await owner.delete(`/api/v1/api-tokens/${made.id}`).expect(204);
+    await request(http()).get(`/api/v1/runs/${viaToken.id}`).set(bearer).expect(401);
+
+    // channels
+    const url = `/api/v1/projects/${projectId}/notification-channels`;
+    await owner.post(url).send({ name: 'bad', kind: 'WEBHOOK', target: 'not a url' }).expect(422);
+    await owner.post(url).send({ name: 'bad', kind: 'EMAIL', target: 'nope' }).expect(422);
+    const ch = (
+      await owner
+        .post(url)
+        .send({
+          name: 'Slack',
+          kind: 'WEBHOOK',
+          format: 'SLACK',
+          target: 'http://127.0.0.1:1/hook',
+          secret: 's3cret',
+        })
+        .expect(201)
+    ).body;
+    expect(ch).toMatchObject({ hasSecret: true, onlyFailures: true });
+    expect(JSON.stringify(ch)).not.toContain('s3cret');
+    const tested = (await owner.post(`/api/v1/notification-channels/${ch.id}/test`).expect(200))
+      .body;
+    expect(tested.ok).toBe(false); // nothing listens on that port
+    expect((await viewer.get(url).expect(200)).body.emailAvailable).toBe(false);
+    await viewer
+      .post(url)
+      .send({ name: 'v', kind: 'WEBHOOK', target: 'http://x.test' })
+      .expect(403);
+    await owner.delete(`/api/v1/notification-channels/${ch.id}`).expect(204);
+
+    // reports
+    const csv = await owner.get(`/api/v1/runs/${viaToken.id}/report?format=csv`).expect(200);
+    expect(csv.headers['content-type']).toContain('text/csv');
+    expect(csv.text).toContain('Run report: Login');
+    const xlsx = await owner
+      .get(`/api/v1/runs/${viaToken.id}/report?format=xlsx`)
+      .buffer(true)
+      .parse((res, cb) => {
+        const c: Buffer[] = [];
+        res.on('data', (d: Buffer) => c.push(d));
+        res.on('end', () => cb(null, Buffer.concat(c)));
+      })
+      .expect(200);
+    expect((xlsx.body as Buffer).subarray(0, 2).toString()).toBe('PK');
+    const pdf = await owner
+      .get(`/api/v1/runs/${viaToken.id}/report?format=pdf`)
+      .buffer(true)
+      .parse((res, cb) => {
+        const c: Buffer[] = [];
+        res.on('data', (d: Buffer) => c.push(d));
+        res.on('end', () => cb(null, Buffer.concat(c)));
+      })
+      .expect(200);
+    expect((pdf.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+    await owner.get(`/api/v1/runs/${viaToken.id}/report?format=docx`).expect(422);
+  });
 });

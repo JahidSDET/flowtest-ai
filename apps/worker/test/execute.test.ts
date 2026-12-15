@@ -8,6 +8,7 @@ import { createPrisma, type PrismaClient } from '@flowtest/db';
 import { LocalDiskStorage, SecretBox } from '@flowtest/server-kit';
 import { createDemoServer } from '../../../packages/playwright-adapter/demo/server.mjs';
 import { loadEnv } from '../src/config.js';
+import { createServer } from 'node:http';
 import { runSchedule } from '../src/scheduled.js';
 import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from '../src/execute.js';
 
@@ -227,5 +228,60 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     ).toBeTruthy();
     await prisma.schedule.update({ where: { id: sch.id }, data: { enabled: false } });
     expect(await runSchedule(deps, boss, sch.id)).toBe(0);
+  });
+
+  it('sends one signed webhook for a failed run and nothing for a pass', async () => {
+    const got: { body: string; sig: string | undefined }[] = [];
+    const hook = createServer((req, res) => {
+      let b = '';
+      req.on('data', (c) => (b += c));
+      req.on('end', () => {
+        got.push({ body: b, sig: req.headers['x-flowtest-signature'] as string | undefined });
+        res.end('ok');
+      });
+    });
+    await new Promise<void>((r) => hook.listen(0, '127.0.0.1', r));
+    const hookUrl = `http://127.0.0.1:${(hook.address() as AddressInfo).port}/hook`;
+    try {
+      const failing = await queueRun('wrong');
+      const run = await prisma.run.findUniqueOrThrow({ where: { id: failing } });
+      await prisma.notificationChannel.create({
+        data: {
+          projectId: run.projectId,
+          name: 'CI',
+          kind: 'WEBHOOK',
+          target: hookUrl,
+          secret: secrets.encrypt('shh'),
+        },
+      });
+      await executeRun(deps, failing);
+      expect(got).toHaveLength(1);
+      const payload = JSON.parse(got[0]!.body);
+      expect(payload).toMatchObject({ event: 'run.finished', status: 'FAILED', name: 'Login' });
+      expect(got[0]!.sig).toMatch(/^sha256=[0-9a-f]{64}$/);
+      expect(got[0]!.body).not.toContain('wrong');
+      const channel = await prisma.notificationChannel.findFirstOrThrow();
+      expect(channel.lastStatus).toBe('OK');
+
+      // A passing run is quiet while "only failures" is on.
+      const passing = await prisma.run.create({
+        data: {
+          projectId: run.projectId,
+          testCaseId: run.testCaseId,
+          testVersionId: run.testVersionId,
+          environmentId: run.environmentId,
+          timeoutMs: 60_000,
+        },
+      });
+      await prisma.variable.updateMany({
+        where: { projectId: run.projectId },
+        data: { value: secrets.encrypt('demo-pass') },
+      });
+      await executeRun(deps, passing.id);
+      expect((await load(passing.id)).status).toBe('PASSED');
+      expect(got).toHaveLength(1);
+    } finally {
+      hook.close();
+    }
   });
 });

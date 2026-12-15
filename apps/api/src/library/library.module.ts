@@ -13,6 +13,9 @@ import { RecordingsService } from './recordings.service.js';
 import { QueueService } from '../common/queue.service.js';
 import { SchedulesController } from './schedules.controller.js';
 import { SchedulesService } from './schedules.service.js';
+import { IntegrationsController } from './integrations.controller.js';
+import { IntegrationsService } from './integrations.service.js';
+import { ReportsService } from './reports.service.js';
 import { RunsController } from './runs.controller.js';
 import { RunsService } from './runs.service.js';
 import { ProjectsService } from './projects.service.js';
@@ -22,7 +25,13 @@ import { TestsService } from './tests.service.js';
 
 @Module({
   imports: [AccountsModule],
-  controllers: [LibraryController, RecordingsController, RunsController, SchedulesController],
+  controllers: [
+    LibraryController,
+    RecordingsController,
+    RunsController,
+    SchedulesController,
+    IntegrationsController,
+  ],
   providers: [
     LibraryAccess,
     ProjectsService,
@@ -35,6 +44,8 @@ import { TestsService } from './tests.service.js';
     RecordingsService,
     RunsService,
     SchedulesService,
+    IntegrationsService,
+    ReportsService,
     QueueService,
     {
       provide: STORAGE,

@@ -13,6 +13,11 @@ const EnvSchema = z.object({
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
   /** How long one step waits for its element, in milliseconds. */
   STEP_TIMEOUT_MS: z.coerce.number().int().min(1000).default(15_000),
+  /** Public address of this install, used in links inside messages. */
+  APP_URL: z.string().default('http://localhost:8080'),
+  /** Optional mail server for email notifications, e.g. smtp://user:pass@host:587 */
+  SMTP_URL: z.string().optional(),
+  SMTP_FROM: z.string().optional(),
   /** Delete run screenshots and traces older than this many days. 0 keeps them forever. */
   RETENTION_DAYS: z.coerce.number().int().min(0).default(30),
   /** Keep a Playwright trace for: no pass, only failed passes, or every pass. */

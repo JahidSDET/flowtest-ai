@@ -11,6 +11,7 @@ import { VIEWPORT_SIZES } from '@flowtest/contracts';
 import type { SecretBox, StorageDriver } from '@flowtest/server-kit';
 import { migrateDefinition, stepGroupsUsed } from '@flowtest/test-format';
 import type { WorkerEnv } from './config.js';
+import { notifyFinished } from './notify.js';
 
 export interface Deps {
   prisma: PrismaClient;
@@ -84,11 +85,16 @@ async function prepare(deps: Deps, runId: string) {
   return { run, definition, variables, secretValues, dataTable, stepGroups };
 }
 
-const finish = (deps: Deps, runId: string, status: RunOutcome['status'], error?: string) =>
-  deps.prisma.run.update({
+const finish = async (deps: Deps, runId: string, status: RunOutcome['status'], error?: string) => {
+  await deps.prisma.run.update({
     where: { id: runId },
     data: { status, finishedAt: new Date(), error: error ?? null },
   });
+  // Telling people must never change how the run ended.
+  await notifyFinished(deps, runId).catch((e: unknown) =>
+    deps.log.error({ runId, err: e instanceof Error ? e.message : String(e) }, 'notify failed'),
+  );
+};
 
 /** Runs one queued run to the end and records every step. Never throws: failures become the run's status. */
 export async function executeRun(deps: Deps, runId: string): Promise<void> {
