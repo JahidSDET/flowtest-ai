@@ -14,6 +14,7 @@ import {
   type TestDefinition,
 } from '@flowtest/test-format';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { RunButton, RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
@@ -43,7 +44,7 @@ export default function Page() {
   const suites = useSuites(projectId).data ?? [];
   const tags = useTags(projectId).data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
-  const [tab, setTab] = useState<'steps' | 'code' | 'history'>('steps');
+  const [tab, setTab] = useState<'steps' | 'code' | 'runs' | 'history'>('steps');
   const groups = useStepGroups(projectId).data ?? [];
   const tables = useDataTables(projectId).data ?? [];
   const variableKeys = useVariableKeys(projectId).data ?? [];
@@ -214,6 +215,7 @@ export default function Page() {
           {note}
         </p>
       )}
+      {!data.archived && <RunButton projectId={projectId} testId={testId} />}
       {!canWrite && <p className="text-sm text-muted">{t('test.readOnly')}</p>}
       {data.archived && <p className="text-sm text-muted">{t('test.archivedNote')}</p>}
 
@@ -293,7 +295,7 @@ export default function Page() {
       </Card>
 
       <div role="tablist" className="flex gap-1 border-b border-border">
-        {(['steps', 'code', 'history'] as const).map((k) => (
+        {(['steps', 'code', 'runs', 'history'] as const).map((k) => (
           <button
             key={k}
             type="button"
@@ -302,10 +304,20 @@ export default function Page() {
             onClick={() => setTab(k)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
           >
-            {t(k === 'steps' ? 'test.steps' : k === 'code' ? 'test.code' : 'test.history')}
+            {t(
+              k === 'steps'
+                ? 'test.steps'
+                : k === 'code'
+                  ? 'test.code'
+                  : k === 'runs'
+                    ? 'runs.tab'
+                    : 'test.history',
+            )}
           </button>
         ))}
       </div>
+
+      {tab === 'runs' && <RunHistory projectId={projectId} testId={testId} />}
 
       {tab === 'steps' && (
         <Card>

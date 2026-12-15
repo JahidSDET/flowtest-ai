@@ -86,7 +86,9 @@ function locate(page: Page, t: Target, vars: Record<string, string>): Locator {
       return page.getByTestId(v);
     case 'role': {
       const role = v as Parameters<Page['getByRole']>[0];
-      return l.name ? page.getByRole(role, { name: interpolate(l.name, vars) }) : page.getByRole(role);
+      return l.name
+        ? page.getByRole(role, { name: interpolate(l.name, vars) })
+        : page.getByRole(role);
     }
     case 'label':
       return page.getByLabel(v);
@@ -190,7 +192,8 @@ async function perform(
     case 'useStepGroup': {
       const group = ctx.groups.get(step.stepGroupId);
       if (!group) throw new Error('This step group no longer exists. Replace or remove the step.');
-      if (depth > 10) throw new Error(`The step group "${group.name}" runs itself. Remove that step.`);
+      if (depth > 10)
+        throw new Error(`The step group "${group.name}" runs itself. Remove that step.`);
       for (const inner of group.steps) {
         await ctx.checkStop();
         try {
@@ -259,7 +262,11 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       const started = Date.now();
       const context = await browser.newContext({ baseURL: input.baseUrl });
       const page = await context.newPage();
-      const vars: Record<string, string> = { baseUrl: input.baseUrl, ...input.variables, ...row.vars };
+      const vars: Record<string, string> = {
+        baseUrl: input.baseUrl,
+        ...input.variables,
+        ...row.vars,
+      };
       const steps = input.test.definition.steps;
       let rowStatus: RunStatus = 'PASSED';
       let rowError: string | undefined;
@@ -267,7 +274,14 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         for (const [position, step] of steps.entries()) {
           const description = describeStep(step, { stepGroup: stepGroupName });
           if (rowStatus !== 'PASSED') {
-            await hooks.stepFinished({ rowIndex, position, step, description, status: 'SKIPPED', durationMs: 0 });
+            await hooks.stepFinished({
+              rowIndex,
+              position,
+              step,
+              description,
+              status: 'SKIPPED',
+              durationMs: 0,
+            });
             continue;
           }
           const t0 = Date.now();
@@ -289,7 +303,14 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                 e.reason === 'CANCELLED'
                   ? 'The run was cancelled.'
                   : 'The run took longer than its time limit and was stopped. Raise the limit or split the test.';
-              await hooks.stepFinished({ rowIndex, position, step, description, status: 'SKIPPED', durationMs: 0 });
+              await hooks.stepFinished({
+                rowIndex,
+                position,
+                step,
+                description,
+                status: 'SKIPPED',
+                durationMs: 0,
+              });
               continue;
             }
             rowStatus = 'FAILED';

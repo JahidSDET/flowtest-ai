@@ -22,7 +22,9 @@ async function main() {
     env,
     log,
   };
-  const boss = await startQueue(env.DATABASE_URL, (e) => log.error({ err: e.message }, 'queue error'));
+  const boss = await startQueue(env.DATABASE_URL, (e) =>
+    log.error({ err: e.message }, 'queue error'),
+  );
   await boss.work<RunJob>(RUN_QUEUE, { localConcurrency: env.WORKER_CONCURRENCY }, async (jobs) => {
     for (const job of jobs) await executeRun(deps, job.data.runId);
   });

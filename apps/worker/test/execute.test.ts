@@ -62,7 +62,9 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
   });
 
   async function queueRun(password: string, steps: object[] = loginSteps) {
-    const org = await prisma.organization.create({ data: { name: 'Acme', slug: `acme-${Math.random().toString(36).slice(2)}` } });
+    const org = await prisma.organization.create({
+      data: { name: 'Acme', slug: `acme-${Math.random().toString(36).slice(2)}` },
+    });
     const project = await prisma.project.create({
       data: { organizationId: org.id, name: 'Shop' },
     });
@@ -79,7 +81,12 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     });
     const test = await prisma.testCase.create({ data: { projectId: project.id, name: 'Login' } });
     const version = await prisma.testVersion.create({
-      data: { testCaseId: test.id, version: 1, schemaVersion: 1, definition: { schemaVersion: 1, steps } },
+      data: {
+        testCaseId: test.id,
+        version: 1,
+        schemaVersion: 1,
+        definition: { schemaVersion: 1, steps },
+      },
     });
     const run = await prisma.run.create({
       data: {

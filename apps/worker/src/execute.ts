@@ -181,7 +181,9 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
         stepTimeoutMs: deps.env.STEP_TIMEOUT_MS,
         deadline: Date.now() + p.run.timeoutMs,
         headless: deps.env.HEADLESS,
-        ...(deps.env.FLOWTEST_BROWSER_PATH ? { executablePath: deps.env.FLOWTEST_BROWSER_PATH } : {}),
+        ...(deps.env.FLOWTEST_BROWSER_PATH
+          ? { executablePath: deps.env.FLOWTEST_BROWSER_PATH }
+          : {}),
       },
       hooks,
     );

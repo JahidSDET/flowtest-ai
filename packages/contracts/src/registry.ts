@@ -418,14 +418,10 @@ export function buildRegistry(): OpenAPIRegistry {
     'runs',
     { params: 'testId', ok: U.RunListSchema },
   );
-  route(
-    'get',
-    '/api/v1/runs/{runId}',
-    'getRun',
-    'A run with every step result',
-    'runs',
-    { params: 'runId', ok: U.RunDetailSchema },
-  );
+  route('get', '/api/v1/runs/{runId}', 'getRun', 'A run with every step result', 'runs', {
+    params: 'runId',
+    ok: U.RunDetailSchema,
+  });
   route(
     'post',
     '/api/v1/runs/{runId}/cancel',
