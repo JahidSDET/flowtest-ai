@@ -17,13 +17,17 @@ export type Session = {
   pending: PendingEvent[];
   /** Screenshots (data URLs) not uploaded yet, by step id. */
   shots: Record<string, string>;
+  /** Whether each step gets a screenshot: the person's switch, and the project's setting. */
+  captureScreenshots: boolean;
+  /** True when the project turned screenshots off, so the switch has no effect. */
+  projectBlocksScreenshots?: boolean;
   error?: string;
   /** Set once the recording has become a test. */
   result?: { testId: string; stepCount: number; missingVariables: string[] };
   name?: string;
 };
 
-export type Settings = { serverUrl: string; projectId?: string };
+export type Settings = { serverUrl: string; projectId?: string; captureScreenshots?: boolean };
 
 /** Messages between popup, background and content script. */
 export type Msg =
@@ -31,6 +35,7 @@ export type Msg =
       type: 'start';
       projectId: string;
       name?: string;
+      captureScreenshots?: boolean;
       tabId: number;
       windowId: number;
       url: string;

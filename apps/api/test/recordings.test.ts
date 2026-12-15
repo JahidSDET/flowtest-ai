@@ -129,7 +129,42 @@ describe.skipIf(!hasDb)('recorder API (needs DATABASE_URL)', () => {
         .post(`/api/v1/projects/${projectId}/recordings`)
         .send({ startUrl: 'https://shop.test/login' })
         .expect(201)
-    ).body as { id: string; name: string; lastSeq: number; status: string };
+    ).body as {
+      id: string;
+      name: string;
+      lastSeq: number;
+      status: string;
+      captureScreenshots: boolean;
+    };
+
+  it('a project can turn step screenshots off; recorders are told and uploads are refused', async () => {
+    const { owner, qa, projectId } = await world();
+    const on = await start(qa, projectId);
+    expect(on).toMatchObject({ captureScreenshots: true });
+    await owner
+      .patch(`/api/v1/projects/${projectId}`)
+      .send({ captureScreenshots: false })
+      .expect(200);
+    expect(
+      (await owner.get(`/api/v1/projects/${projectId}`).expect(200)).body.captureScreenshots,
+    ).toBe(false);
+    const off = await start(qa, projectId);
+    expect(off.captureScreenshots).toBe(false);
+    await qa
+      .post(`/api/v1/recordings/${off.id}/events`)
+      .send({ events: loginFlow.slice(0, 1) })
+      .expect(200);
+    const refused = await qa
+      .put(`/api/v1/recordings/${off.id}/screenshots/a1`)
+      .set('Content-Type', 'image/png')
+      .send(PNG)
+      .expect(409);
+    expect(JSON.stringify(refused.body)).toContain('turned off');
+    await owner
+      .patch(`/api/v1/projects/${projectId}`)
+      .send({ captureScreenshots: true })
+      .expect(200);
+  });
 
   it('records a login flow and turns it into a draft test with screenshots', async () => {
     const { qa, projectId } = await world();

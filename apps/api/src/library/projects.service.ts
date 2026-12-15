@@ -16,6 +16,7 @@ type ProjectRow = {
   createdAt: Date;
   defaultBrowser: string;
   defaultViewport: string;
+  captureScreenshots: boolean;
   updatedAt: Date;
 };
 
@@ -62,6 +63,7 @@ export class ProjectsService {
       environmentCount: c.envs.get(p.id) ?? 0,
       defaultBrowser: p.defaultBrowser as 'chromium' | 'firefox' | 'webkit',
       defaultViewport: p.defaultViewport as 'desktop' | 'laptop' | 'tablet' | 'mobile',
+      captureScreenshots: p.captureScreenshots,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
     };
@@ -129,6 +131,9 @@ export class ProjectsService {
           ...(input.description !== undefined && { description: input.description }),
           ...(input.defaultBrowser && { defaultBrowser: input.defaultBrowser }),
           ...(input.defaultViewport && { defaultViewport: input.defaultViewport }),
+          ...(input.captureScreenshots !== undefined && {
+            captureScreenshots: input.captureScreenshots,
+          }),
         },
       });
       await this.audit.record({

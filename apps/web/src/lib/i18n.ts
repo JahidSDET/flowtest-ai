@@ -486,6 +486,10 @@ const en = {
   'runs.defaults': 'Run defaults',
   'runs.defaultsHelp':
     'Used when a run, or a schedule, does not choose its own browser and screen size.',
+  'rec.shotsTitle': 'Recorder screenshots',
+  'rec.shotsLabel': 'Save a screenshot for each recorded step',
+  'rec.shotsHelp':
+    'Turn this off to record the steps only. Recording is faster and uses less storage; the step editor shows no pictures. Applies to the Chrome extension and the in-app recorder.',
   'rec.tab': 'Record in the app',
   'rec.intro':
     'Open a browser here, click through your flow, and FlowTest turns it into a draft test. Nothing to install. A worker must be running.',

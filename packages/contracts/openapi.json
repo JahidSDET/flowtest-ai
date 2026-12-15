@@ -4500,6 +4500,9 @@
                               "mobile"
                             ]
                           },
+                          "captureScreenshots": {
+                            "type": "boolean"
+                          },
                           "createdAt": {
                             "type": "string"
                           },
@@ -4516,6 +4519,7 @@
                           "environmentCount",
                           "defaultBrowser",
                           "defaultViewport",
+                          "captureScreenshots",
                           "createdAt",
                           "updatedAt"
                         ]
@@ -4790,6 +4794,9 @@
                         "mobile"
                       ]
                     },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -4806,6 +4813,7 @@
                     "environmentCount",
                     "defaultBrowser",
                     "defaultViewport",
+                    "captureScreenshots",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5059,6 +5067,9 @@
                         "mobile"
                       ]
                     },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5075,6 +5086,7 @@
                     "environmentCount",
                     "defaultBrowser",
                     "defaultViewport",
+                    "captureScreenshots",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5287,6 +5299,9 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "captureScreenshots": {
+                    "type": "boolean"
+                  },
                   "defaultBrowser": {
                     "type": "string",
                     "enum": [
@@ -5367,6 +5382,9 @@
                         "mobile"
                       ]
                     },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5383,6 +5401,7 @@
                     "environmentCount",
                     "defaultBrowser",
                     "defaultViewport",
+                    "captureScreenshots",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5636,6 +5655,9 @@
                         "mobile"
                       ]
                     },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5652,6 +5674,7 @@
                     "environmentCount",
                     "defaultBrowser",
                     "defaultViewport",
+                    "captureScreenshots",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5905,6 +5928,9 @@
                         "mobile"
                       ]
                     },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5921,6 +5947,7 @@
                     "environmentCount",
                     "defaultBrowser",
                     "defaultViewport",
+                    "captureScreenshots",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -17644,6 +17671,9 @@
                     "lastSeq": {
                       "type": "integer"
                     },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
                     "testId": {
                       "type": [
                         "string",
@@ -17661,6 +17691,7 @@
                     "startUrl",
                     "status",
                     "lastSeq",
+                    "captureScreenshots",
                     "testId",
                     "createdAt"
                   ]
@@ -17899,6 +17930,9 @@
                     "lastSeq": {
                       "type": "integer"
                     },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
                     "testId": {
                       "type": [
                         "string",
@@ -17916,6 +17950,7 @@
                     "startUrl",
                     "status",
                     "lastSeq",
+                    "captureScreenshots",
                     "testId",
                     "createdAt"
                   ]
@@ -19825,6 +19860,9 @@
                     "lastSeq": {
                       "type": "integer"
                     },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
                     "testId": {
                       "type": [
                         "string",
@@ -19842,6 +19880,7 @@
                     "startUrl",
                     "status",
                     "lastSeq",
+                    "captureScreenshots",
                     "testId",
                     "createdAt"
                   ]

@@ -3589,6 +3589,7 @@ export interface operations {
                             defaultBrowser: "chromium" | "firefox" | "webkit";
                             /** @enum {string} */
                             defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                            captureScreenshots: boolean;
                             createdAt: string;
                             updatedAt: string;
                         }[];
@@ -3720,6 +3721,7 @@ export interface operations {
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        captureScreenshots: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -3845,6 +3847,7 @@ export interface operations {
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        captureScreenshots: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -3954,6 +3957,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    captureScreenshots?: boolean;
                     /** @enum {string} */
                     defaultBrowser?: "chromium" | "firefox" | "webkit";
                     /** @enum {string} */
@@ -3981,6 +3985,7 @@ export interface operations {
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        captureScreenshots: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -4106,6 +4111,7 @@ export interface operations {
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        captureScreenshots: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -4231,6 +4237,7 @@ export interface operations {
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        captureScreenshots: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -9562,6 +9569,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "RECORDING" | "FINISHED" | "DISCARDED";
                         lastSeq: number;
+                        captureScreenshots: boolean;
                         testId: string | null;
                         createdAt: string;
                     };
@@ -9684,6 +9692,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "RECORDING" | "FINISHED" | "DISCARDED";
                         lastSeq: number;
+                        captureScreenshots: boolean;
                         testId: string | null;
                         createdAt: string;
                     };
@@ -10363,6 +10372,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "RECORDING" | "FINISHED" | "DISCARDED";
                         lastSeq: number;
+                        captureScreenshots: boolean;
                         testId: string | null;
                         createdAt: string;
                     };

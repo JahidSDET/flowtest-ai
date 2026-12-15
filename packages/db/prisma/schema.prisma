@@ -182,6 +182,8 @@ model Project {
   stepGroups           StepGroup[]
   dataTables           DataTable[]
   /// Browser and screen size used when a run does not choose.
+  /// When false, recorders (extension and in-app) do not save a screenshot for each step.
+  captureScreenshots   Boolean               @default(true)
   defaultBrowser       String                @default("chromium")
   defaultViewport      String                @default("desktop")
   notificationChannels NotificationChannel[]

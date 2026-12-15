@@ -56,6 +56,12 @@ label {
   font-weight: 600;
   font-size: 13px;
 }
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
 small,
 .hint {
   color: var(--muted);

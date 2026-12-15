@@ -12,6 +12,8 @@ export const RecordingSchema = z.object({
   status: z.enum(RECORDING_STATUSES),
   /** The extension resumes sending from lastSeq + 1. */
   lastSeq: z.number().int(),
+  /** False when the project turned step screenshots off; recorders then send none. */
+  captureScreenshots: z.boolean(),
   testId: z.string().nullable(),
   createdAt: z.string(),
 });

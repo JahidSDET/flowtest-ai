@@ -27,6 +27,8 @@ export type LiveEvent =
 type Session = {
   id: string;
   projectId: string;
+  /** False when the project turned step screenshots off. */
+  screenshots: boolean;
   handle: LiveHandle;
   lastSeq: number;
   steps: { id: string; text: string }[];
@@ -83,10 +85,15 @@ export class LiveRecorder {
     if (rec.status !== 'RECORDING' || rec.lastSeq !== 0) {
       throw new LiveError('This recording has already started. Start a new one.', 409);
     }
+    const project = await prisma.project.findUnique({
+      where: { id: rec.projectId },
+      select: { captureScreenshots: true },
+    });
     this.starting.add(recordingId);
     const s: Session = {
       id: recordingId,
       projectId: rec.projectId,
+      screenshots: project?.captureScreenshots ?? true,
       handle: undefined as never,
       lastSeq: 0,
       steps: [],
@@ -149,7 +156,7 @@ export class LiveRecorder {
     const step = { id, ...draft };
     s.steps.push({ id, text: line(step) });
     this.emit(s, { event: 'steps', data: s.steps });
-    const shot = capture().catch(() => null);
+    const shot = s.screenshots ? capture().catch(() => null) : Promise.resolve(null);
     s.chain = s.chain
       .then(async () => {
         await this.deps.prisma.$transaction([

@@ -80,6 +80,29 @@ export default function Page() {
         </form>
       </Card>
       <Card>
+        <h2 className="mb-1 font-medium">{t('rec.shotsTitle')}</h2>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={project.captureScreenshots}
+            disabled={!canWrite || project.archived}
+            onChange={async (e) => {
+              const res = await api.PATCH('/api/v1/projects/{projectId}', {
+                params: { path: { projectId } },
+                body: { captureScreenshots: e.target.checked },
+              });
+              if (res.error) return setError(errorMessage(res.error));
+              await refresh();
+            }}
+          />
+          <span>
+            {t('rec.shotsLabel')}
+            <span className="block text-xs text-muted">{t('rec.shotsHelp')}</span>
+          </span>
+        </label>
+      </Card>
+      <Card>
         <h2 className="mb-1 font-medium">{t('runs.defaults')}</h2>
         <p className="mb-3 text-sm text-muted">{t('runs.defaultsHelp')}</p>
         <div className="flex flex-wrap gap-3">
