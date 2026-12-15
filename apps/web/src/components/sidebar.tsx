@@ -12,7 +12,10 @@ const items: { href: string; label: MessageKey }[] = [
   { href: '/settings/members', label: 'nav.members' },
   { href: '/settings/audit', label: 'nav.audit' },
 ];
-const adminItems: { href: string; label: MessageKey }[] = [{ href: '/admin', label: 'nav.admin' }];
+const adminItems: { href: string; label: MessageKey }[] = [
+  { href: '/settings/ai', label: 'nav.ai' },
+  { href: '/admin', label: 'nav.admin' },
+];
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);

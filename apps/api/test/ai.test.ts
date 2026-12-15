@@ -144,7 +144,8 @@ describe.skipIf(!hasDb)('optional AI help (needs DATABASE_URL)', () => {
     });
     expect(JSON.stringify(audit.metadata)).not.toContain(KEY);
     // Leaving the key out keeps it; null removes it.
-    const { apiKey: _omit, ...noKey } = settings();
+    const noKey: Record<string, unknown> = settings();
+    delete noKey.apiKey;
     await owner.put('/api/v1/settings/ai').send(noKey).expect(200);
     expect(
       (await prisma.installSettings.findUniqueOrThrow({ where: { id: 'install' } })).aiApiKey,

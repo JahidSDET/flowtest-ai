@@ -72,6 +72,10 @@ Use it to move a starter kit between installs, to seed a new client, or to keep 
 
 Set `SMTP_URL` and `SMTP_FROM` in `.env`, then `docker compose up -d`. Used for run notifications. Invitation and reset links are always available to copy by hand.
 
+## AI help (optional, off by default)
+
+AI help (arriving in steps through Phase 3) is off until an Owner or Admin turns it on under Settings, then AI. Each project must also allow it in its own settings. It uses your own account with the AI service (Anthropic, or any OpenAI-compatible service such as a local Ollama server), so FlowTest adds no fee and keeps no AI account of its own. The API key is stored encrypted and is moved by `rotate-key.sh` like other secrets. Secrets and passwords are removed before anything is sent, screenshots are never sent unless you allow it, and every call appears in the usage list with a monthly call and token limit. To forbid AI on an install entirely, set `AI_DISABLED=true` in `.env`.
+
 ## Run settings
 
 In `.env`: `RETENTION_DAYS` (screenshots and traces are deleted after this many days; 0 keeps them), `WORKER_CONCURRENCY` (runs at the same time per worker). The worker needs about 1 GB of memory per concurrent browser.

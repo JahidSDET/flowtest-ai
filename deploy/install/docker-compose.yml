@@ -49,6 +49,7 @@ services:
       WORKER_URL: http://worker:4100
       SMTP_URL: ${SMTP_URL:-}
       SMTP_FROM: ${SMTP_FROM:-}
+      AI_DISABLED: ${AI_DISABLED:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LICENSE_KEY: ${LICENSE_KEY:-}
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
