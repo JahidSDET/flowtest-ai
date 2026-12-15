@@ -761,6 +761,29 @@ const en = {
   'ai.projectLabel': 'Allow AI help in this project',
   'ai.projectHelp':
     'Needs AI to be turned on under Settings, then AI. Only an Owner or Admin can change this.',
+  'heal.title': 'Locators that need attention',
+  'heal.intro':
+    'These steps could not find their element the usual way in a recent run, and FlowTest found it another way. Make the working locator the first choice so runs stay fast and clear.',
+  'heal.kind.testId': 'test id',
+  'heal.kind.role': 'role',
+  'heal.kind.label': 'label',
+  'heal.kind.text': 'text',
+  'heal.kind.css': 'CSS',
+  'heal.named': 'named',
+  'heal.group': 'Step group: {name}',
+  'heal.change': 'Used {to} because {from} found nothing or too many.',
+  'heal.count': 'Seen {n} times in the last 30 days.',
+  'heal.apply': 'Use this locator first',
+  'heal.seeRun': 'See the run',
+  'heal.stepNote': 'Self-healing: {from} did not match, so {to} was used.',
+  'heal.stepSuggest':
+    'Self-healing suggestion (not used): {to} would have matched instead of {from}.',
+  'heal.setting': 'Self-healing',
+  'heal.settingHelp':
+    'When a step cannot find its element, try its other locators. "Use and report" carries on and lists the change; "Report only" fails the step but suggests the fix.',
+  'heal.mode.heal': 'Use and report (recommended)',
+  'heal.mode.suggest': 'Report only',
+  'heal.mode.off': 'Off',
 } as const;
 
 export type MessageKey = keyof typeof en;

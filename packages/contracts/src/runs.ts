@@ -67,6 +67,21 @@ export const RunSchema = z.object({
   finishedAt: z.string().nullable(),
 });
 
+export const HealLocatorSchema = z.object({
+  kind: z.enum(['testId', 'role', 'label', 'text', 'css']),
+  value: z.string(),
+  name: z.string().optional(),
+});
+export const HealSchema = z.object({
+  stepId: z.string(),
+  /** Set when the step is inside a step group. */
+  stepGroupId: z.string().optional(),
+  from: HealLocatorSchema,
+  to: HealLocatorSchema,
+  /** True when the run carried on with the new locator; false when it only suggested it. */
+  applied: z.boolean(),
+});
+
 export const StepResultSchema = z.object({
   position: z.number().int(),
   stepId: z.string().nullable(),
@@ -80,6 +95,8 @@ export const StepResultSchema = z.object({
   atMs: z.number().int().nullable(),
   pageUrl: z.string().nullable(),
   locator: z.string().nullable(),
+  /** Locators that did not match, and the ones used or suggested instead (self-healing). */
+  heals: z.array(HealSchema),
 });
 
 export const RunLogEntrySchema = z.object({
@@ -151,6 +168,7 @@ export function suiteRunStatus(statuses: RunStatus[]): RunStatus {
 }
 
 export type RunLog = z.output<typeof RunLogEntrySchema>;
+export type Heal = z.output<typeof HealSchema>;
 
 export const RunStatsSchema = z.object({
   queued: z.number().int(),
@@ -216,3 +234,33 @@ export const UpdateScheduleSchema = z.object({
   timezone: z.string().trim().min(1).max(60).optional(),
   enabled: z.boolean().optional(),
 });
+
+// ---- healed locators ----
+export const HealedLocatorSchema = z.object({
+  /** Stable key for the list: where the step lives plus the locator pair. */
+  key: z.string(),
+  testId: z.string().nullable(),
+  testName: z.string().nullable(),
+  stepGroupId: z.string().nullable(),
+  stepGroupName: z.string().nullable(),
+  stepId: z.string(),
+  stepDescription: z.string(),
+  from: HealLocatorSchema,
+  to: HealLocatorSchema,
+  /** How many step runs needed this in the last 30 days. */
+  count: z.number().int(),
+  lastRunId: z.string(),
+  lastAt: z.string(),
+});
+export const HealedLocatorListSchema = z.object({ items: z.array(HealedLocatorSchema) });
+export const ApplyHealedLocatorSchema = z
+  .object({
+    testId: z.string().optional(),
+    stepGroupId: z.string().optional(),
+    stepId: z.string().min(1),
+    locator: HealLocatorSchema,
+  })
+  .refine((v) => Boolean(v.testId) !== Boolean(v.stepGroupId), {
+    message: 'Choose either a test or a step group.',
+  });
+export const ApplyHealedLocatorResultSchema = z.object({ version: z.number().int() });

@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { TEST_STATUSES } from '@flowtest/contracts';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { HealedLocators } from '@/components/healed-locators';
 import { downloadZip } from '@/lib/export';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -312,6 +313,7 @@ export default function Page() {
 
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
+        <HealedLocators projectId={projectId} />
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-48 flex-1">
             <Field label={t('lib.search')} value={q} onChange={(e) => setQ(e.target.value)} />

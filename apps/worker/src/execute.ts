@@ -26,7 +26,7 @@ async function prepare(deps: Deps, runId: string) {
   const { prisma, secrets } = deps;
   const run = await prisma.run.findUniqueOrThrow({
     where: { id: runId },
-    include: { testVersion: true, testCase: true, environment: true },
+    include: { testVersion: true, testCase: true, environment: true, project: true },
   });
   const definition = migrateDefinition(run.testVersion.definition);
   const vars = await prisma.variable.findMany({
@@ -82,7 +82,16 @@ async function prepare(deps: Deps, runId: string) {
     stepGroups.push({ id, name: g.name, steps });
     queue.push(...stepGroupsUsed(steps));
   }
-  return { run, definition, variables, secretValues, dataTable, stepGroups };
+  const healing = (['off', 'suggest', 'heal'] as const).find((h) => h === run.project.selfHealing);
+  return {
+    run,
+    definition,
+    variables,
+    secretValues,
+    dataTable,
+    stepGroups,
+    healing: healing ?? 'heal',
+  };
 }
 
 const finish = async (deps: Deps, runId: string, status: RunOutcome['status'], error?: string) => {
@@ -173,6 +182,8 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
             atMs: e.atMs ?? null,
             pageUrl: e.pageUrl ?? null,
             locator: e.locator ?? null,
+            healed: (e.heals?.length ?? 0) > 0,
+            heals: (e.heals ?? []) as unknown as object, // plain JSON objects
           },
         });
       },
@@ -217,6 +228,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           viewport:
             VIEWPORT_SIZES[p.run.viewport as keyof typeof VIEWPORT_SIZES] ?? VIEWPORT_SIZES.desktop,
           stepTimeoutMs: p.run.stepTimeoutMs ?? deps.env.STEP_TIMEOUT_MS,
+          healing: p.healing,
           deadline,
           trace: deps.env.TRACE_MODE,
           headless: deps.env.HEADLESS,

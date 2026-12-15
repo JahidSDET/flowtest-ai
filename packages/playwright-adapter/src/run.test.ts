@@ -99,4 +99,105 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
     expect(out.status).toBe('PASSED');
     expect(r.rows.map((x) => x.label)).toEqual(['Row 1', 'Row 2']);
   });
+
+  describe('self-healing', () => {
+    const broken = (id: string) => ({
+      locators: [
+        { kind: 'testId' as const, value: 'renamed-away' },
+        { kind: 'label' as const, value: 'Email' },
+        { kind: 'css' as const, value: 'input' },
+      ],
+      description: id,
+    });
+    const healTest = {
+      name: 'heal',
+      definition: {
+        schemaVersion: 1,
+        steps: [
+          { id: 'h1', type: 'navigate' as const, url: '{{baseUrl}}/login' },
+          { id: 'h2', type: 'fill' as const, target: broken('email'), value: 'a@b.test' },
+          { id: 'h3', type: 'assertValue' as const, target: broken('email'), value: 'a@b.test' },
+        ],
+      },
+    };
+    const go = (healing: 'off' | 'suggest' | 'heal') =>
+      runTest(
+        { ...input('x'), test: healTest, healing, healAfterMs: 200 },
+        (r0 = recorder()).hooks,
+      );
+    let r0 = recorder();
+
+    it('uses the next locator that finds one element and reports it', async () => {
+      const out = await go('heal');
+      expect(out.status).toBe('PASSED');
+      const heals = r0.steps.flatMap((s) => s.heals ?? []);
+      expect(heals).toHaveLength(2);
+      expect(heals[0]).toMatchObject({
+        stepId: 'h2',
+        from: { kind: 'testId', value: 'renamed-away' },
+        to: { kind: 'label', value: 'Email' },
+        applied: true,
+      });
+    });
+    it('only suggests when asked to, and the step fails as it would without healing', async () => {
+      const out = await go('suggest');
+      expect(out.status).toBe('FAILED');
+      const first = r0.steps.find((s) => s.step.id === 'h2')!;
+      expect(first.heals?.[0]).toMatchObject({ applied: false, to: { kind: 'label' } });
+    });
+    it('does nothing when switched off', async () => {
+      const out = await go('off');
+      expect(out.status).toBe('FAILED');
+      expect(r0.steps.flatMap((s) => s.heals ?? [])).toHaveLength(0);
+    });
+    it('skips a locator that matches several elements', async () => {
+      const test = {
+        name: 'ambiguous',
+        definition: {
+          schemaVersion: 1,
+          steps: [
+            { id: 'a0', type: 'navigate' as const, url: '{{baseUrl}}/login' },
+            {
+              id: 'a1',
+              type: 'fill' as const,
+              target: {
+                locators: [
+                  { kind: 'testId' as const, value: 'gone' },
+                  { kind: 'css' as const, value: 'input' },
+                  { kind: 'label' as const, value: 'Email' },
+                ],
+              },
+              value: 'x@y.test',
+            },
+          ],
+        },
+      };
+      const rec = recorder();
+      const out = await runTest({ ...input('x'), test, healAfterMs: 200 }, rec.hooks);
+      expect(out.status).toBe('PASSED');
+      expect(rec.steps[1]!.heals?.[0]?.to.kind).toBe('label');
+    });
+    it('reports healing inside a step group against the inner step', async () => {
+      const groups = [
+        {
+          id: 'g',
+          name: 'Email',
+          steps: [{ id: 'in1', type: 'fill' as const, target: broken('email'), value: 'z' }],
+        },
+      ];
+      const test = {
+        name: 'group',
+        definition: {
+          schemaVersion: 1,
+          steps: [
+            { id: 'n', type: 'navigate' as const, url: '{{baseUrl}}/login' },
+            { id: 'u', type: 'useStepGroup' as const, stepGroupId: 'g' },
+          ],
+        },
+      };
+      const rec = recorder();
+      await runTest({ ...input('x'), test, stepGroups: groups, healAfterMs: 200 }, rec.hooks);
+      expect(rec.steps[1]!.heals?.[0]).toMatchObject({ stepId: 'in1', stepGroupId: 'g' });
+    });
+  });
 });

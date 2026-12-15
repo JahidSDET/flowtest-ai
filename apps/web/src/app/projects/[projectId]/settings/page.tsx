@@ -179,6 +179,30 @@ export default function Page() {
         </div>
       </Card>
       <Card>
+        <h2 className="mb-1 font-medium">{t('heal.setting')}</h2>
+        <p className="mb-3 text-sm text-muted">{t('heal.settingHelp')}</p>
+        <select
+          aria-label={t('heal.setting')}
+          className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
+          value={project.selfHealing}
+          disabled={!canWrite || project.archived}
+          onChange={async (e) => {
+            const res = await api.PATCH('/api/v1/projects/{projectId}', {
+              params: { path: { projectId } },
+              body: { selfHealing: e.target.value as 'off' | 'suggest' | 'heal' },
+            });
+            if (res.error) return setError(errorMessage(res.error));
+            await refresh();
+          }}
+        >
+          {(['heal', 'suggest', 'off'] as const).map((m) => (
+            <option key={m} value={m}>
+              {t(`heal.mode.${m}` as MessageKey)}
+            </option>
+          ))}
+        </select>
+      </Card>
+      <Card>
         <h2 className="mb-1 font-medium">{t('projects.archiveTitle')}</h2>
         <p className="mb-3 text-sm text-muted">{t('projects.archiveHelp')}</p>
         {canArchive ? (

@@ -1080,6 +1080,22 @@ export function buildRegistry(): OpenAPIRegistry {
     { body: O.BundleSchema, ok: O.ImportResultSchema, status: 201 },
   );
   registry.register('ErrorResponse', ErrorResponseSchema);
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/healed-locators',
+    'listHealedLocators',
+    'Locators that no longer matched in recent runs and what was used instead',
+    'runs',
+    { params: 'projectId', ok: U.HealedLocatorListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/healed-locators/apply',
+    'applyHealedLocator',
+    'Use a healed locator first from now on (saves a new version)',
+    'runs',
+    { params: 'projectId', body: U.ApplyHealedLocatorSchema, ok: U.ApplyHealedLocatorResultSchema },
+  );
   route('get', '/api/v1/settings/ai', 'getAiSettings', 'AI settings for this install', 'ai', {
     ok: AI.AiSettingsSchema,
   });

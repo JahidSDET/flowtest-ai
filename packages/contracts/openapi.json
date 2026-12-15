@@ -4534,6 +4534,14 @@
                           "aiEnabled": {
                             "type": "boolean"
                           },
+                          "selfHealing": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "suggest",
+                              "heal"
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           },
@@ -4552,6 +4560,7 @@
                           "defaultViewport",
                           "captureScreenshots",
                           "aiEnabled",
+                          "selfHealing",
                           "createdAt",
                           "updatedAt"
                         ]
@@ -4832,6 +4841,14 @@
                     "aiEnabled": {
                       "type": "boolean"
                     },
+                    "selfHealing": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "suggest",
+                        "heal"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -4850,6 +4867,7 @@
                     "defaultViewport",
                     "captureScreenshots",
                     "aiEnabled",
+                    "selfHealing",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5109,6 +5127,14 @@
                     "aiEnabled": {
                       "type": "boolean"
                     },
+                    "selfHealing": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "suggest",
+                        "heal"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5127,6 +5153,7 @@
                     "defaultViewport",
                     "captureScreenshots",
                     "aiEnabled",
+                    "selfHealing",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5345,6 +5372,14 @@
                   "aiEnabled": {
                     "type": "boolean"
                   },
+                  "selfHealing": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "suggest",
+                      "heal"
+                    ]
+                  },
                   "defaultBrowser": {
                     "type": "string",
                     "enum": [
@@ -5431,6 +5466,14 @@
                     "aiEnabled": {
                       "type": "boolean"
                     },
+                    "selfHealing": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "suggest",
+                        "heal"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5449,6 +5492,7 @@
                     "defaultViewport",
                     "captureScreenshots",
                     "aiEnabled",
+                    "selfHealing",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5708,6 +5752,14 @@
                     "aiEnabled": {
                       "type": "boolean"
                     },
+                    "selfHealing": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "suggest",
+                        "heal"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5726,6 +5778,7 @@
                     "defaultViewport",
                     "captureScreenshots",
                     "aiEnabled",
+                    "selfHealing",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5985,6 +6038,14 @@
                     "aiEnabled": {
                       "type": "boolean"
                     },
+                    "selfHealing": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "suggest",
+                        "heal"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -6003,6 +6064,7 @@
                     "defaultViewport",
                     "captureScreenshots",
                     "aiEnabled",
+                    "selfHealing",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -11260,6 +11322,79 @@
                                     "string",
                                     "null"
                                   ]
+                                },
+                                "heals": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "stepId": {
+                                        "type": "string"
+                                      },
+                                      "stepGroupId": {
+                                        "type": "string"
+                                      },
+                                      "from": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "to": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "applied": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "stepId",
+                                      "from",
+                                      "to",
+                                      "applied"
+                                    ]
+                                  }
                                 }
                               },
                               "required": [
@@ -11272,7 +11407,8 @@
                                 "screenshotId",
                                 "atMs",
                                 "pageUrl",
-                                "locator"
+                                "locator",
+                                "heals"
                               ]
                             }
                           }
@@ -18317,6 +18453,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -18387,6 +18526,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -18462,6 +18604,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -18538,6 +18683,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -18612,6 +18760,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -18687,6 +18838,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -18757,6 +18911,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -18831,6 +18988,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -18901,6 +19061,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -19022,6 +19185,9 @@
                                               "name": {
                                                 "type": "string",
                                                 "maxLength": 200
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
                                               }
                                             },
                                             "required": [
@@ -22040,6 +22206,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22110,6 +22279,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22185,6 +22357,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22261,6 +22436,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22335,6 +22513,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22410,6 +22591,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22480,6 +22664,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22554,6 +22741,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22624,6 +22814,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -22745,6 +22938,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -23018,6 +23214,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23088,6 +23287,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23163,6 +23365,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23239,6 +23444,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23313,6 +23521,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23388,6 +23599,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23458,6 +23672,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23532,6 +23749,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23602,6 +23822,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -23723,6 +23946,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -24711,6 +24937,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -24781,6 +25010,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -24856,6 +25088,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -24932,6 +25167,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -25006,6 +25244,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -25081,6 +25322,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -25151,6 +25395,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -25225,6 +25472,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -25295,6 +25545,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -25416,6 +25669,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -27003,6 +27259,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27073,6 +27332,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27148,6 +27410,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27224,6 +27489,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27298,6 +27566,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27373,6 +27644,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27443,6 +27717,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27517,6 +27794,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27587,6 +27867,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -27708,6 +27991,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -28221,6 +28507,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28291,6 +28580,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28366,6 +28658,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28442,6 +28737,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28516,6 +28814,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28591,6 +28892,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28661,6 +28965,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28735,6 +29042,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28805,6 +29115,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -28926,6 +29239,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -29902,6 +30218,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -29972,6 +30291,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30047,6 +30369,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30123,6 +30448,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30197,6 +30525,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30272,6 +30603,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30342,6 +30676,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30416,6 +30753,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30486,6 +30826,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30607,6 +30950,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -30839,6 +31185,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -30909,6 +31258,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -30984,6 +31336,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -31060,6 +31415,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -31134,6 +31492,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -31209,6 +31570,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -31279,6 +31643,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -31353,6 +31720,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -31423,6 +31793,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -31544,6 +31917,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -31984,6 +32360,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32054,6 +32433,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32129,6 +32511,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32205,6 +32590,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32279,6 +32667,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32354,6 +32745,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32424,6 +32818,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32498,6 +32895,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32568,6 +32968,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -32689,6 +33092,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -34130,6 +34536,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34200,6 +34609,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34275,6 +34687,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34351,6 +34766,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34425,6 +34843,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34500,6 +34921,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34570,6 +34994,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34644,6 +35071,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34714,6 +35144,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -34835,6 +35268,9 @@
                                           "name": {
                                             "type": "string",
                                             "maxLength": 200
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
                                           }
                                         },
                                         "required": [
@@ -35343,6 +35779,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -35413,6 +35852,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -35488,6 +35930,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -35564,6 +36009,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -35638,6 +36086,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -35713,6 +36164,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -35783,6 +36237,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -35857,6 +36314,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -35927,6 +36387,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -36048,6 +36511,9 @@
                                             "name": {
                                               "type": "string",
                                               "maxLength": 200
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -40549,6 +41015,606 @@
                     "tests",
                     "renamed",
                     "secretsToEnter"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/healed-locators": {
+      "get": {
+        "operationId": "listHealedLocators",
+        "summary": "Locators that no longer matched in recent runs and what was used instead",
+        "tags": [
+          "runs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "testId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "testName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stepGroupId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stepGroupName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stepId": {
+                            "type": "string"
+                          },
+                          "stepDescription": {
+                            "type": "string"
+                          },
+                          "from": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "testId",
+                                  "role",
+                                  "label",
+                                  "text",
+                                  "css"
+                                ]
+                              },
+                              "value": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "value"
+                            ]
+                          },
+                          "to": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "testId",
+                                  "role",
+                                  "label",
+                                  "text",
+                                  "css"
+                                ]
+                              },
+                              "value": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "value"
+                            ]
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "lastRunId": {
+                            "type": "string"
+                          },
+                          "lastAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "testId",
+                          "testName",
+                          "stepGroupId",
+                          "stepGroupName",
+                          "stepId",
+                          "stepDescription",
+                          "from",
+                          "to",
+                          "count",
+                          "lastRunId",
+                          "lastAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/healed-locators/apply": {
+      "post": {
+        "operationId": "applyHealedLocator",
+        "summary": "Use a healed locator first from now on (saves a new version)",
+        "tags": [
+          "runs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "testId": {
+                    "type": "string"
+                  },
+                  "stepGroupId": {
+                    "type": "string"
+                  },
+                  "stepId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "locator": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "testId",
+                          "role",
+                          "label",
+                          "text",
+                          "css"
+                        ]
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "value"
+                    ]
+                  }
+                },
+                "required": [
+                  "stepId",
+                  "locator"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "version"
                   ]
                 }
               }

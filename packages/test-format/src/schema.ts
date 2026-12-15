@@ -11,6 +11,8 @@ export const LocatorSchema = z.object({
   kind: z.enum(LOCATOR_KINDS),
   value: z.string().min(1, 'Enter how to find the element.').max(500),
   name: z.string().max(200).optional(),
+  /** Set when a person chose this locator to be tried first (for example after self-healing). */
+  pinned: z.boolean().optional(),
 });
 
 /** Locators ranked by stability: the exporter uses the first; the rest are kept for future self-healing. */

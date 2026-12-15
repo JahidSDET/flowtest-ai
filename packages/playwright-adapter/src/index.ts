@@ -1,6 +1,6 @@
 export * from './types.js';
 export { playwrightAdapter, PLAYWRIGHT_VERSION } from './project.js';
-export { bestLocator } from './steps.js';
+export { bestLocator, rankLocators } from './steps.js';
 export { runTest, explainError, describeLocatorUsed, BROWSERS } from './run.js';
 export type {
   BrowserName,
@@ -9,6 +9,7 @@ export type {
   RunHooks,
   RunOutcome,
   RunStatus,
+  HealEvent,
   RunTestInput,
   StepEvent,
 } from './run.js';
