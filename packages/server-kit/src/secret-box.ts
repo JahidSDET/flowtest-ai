@@ -14,13 +14,62 @@ export class SecretBox {
     this.keys = new Map([[version, key]]);
   }
 
-  /** Reads ENCRYPTION_KEY. Outside production a fixed development key is used so local setups work. */
-  static fromEnv(env: { ENCRYPTION_KEY?: string; NODE_ENV: string }): SecretBox {
-    if (env.ENCRYPTION_KEY) return new SecretBox(Buffer.from(env.ENCRYPTION_KEY, 'base64'));
+  /**
+   * Reads ENCRYPTION_KEY (and ENCRYPTION_KEY_VERSION, default 1). During a key rotation the old key is
+   * also given as ENCRYPTION_KEY_PREVIOUS (and ENCRYPTION_KEY_PREVIOUS_VERSION, default one lower) so
+   * values written with it can still be read until `rotate-key` has moved them.
+   * Outside production a fixed development key is used so local setups work.
+   */
+  static fromEnv(env: {
+    ENCRYPTION_KEY?: string | undefined;
+    ENCRYPTION_KEY_VERSION?: number | string | undefined;
+    ENCRYPTION_KEY_PREVIOUS?: string | undefined;
+    ENCRYPTION_KEY_PREVIOUS_VERSION?: number | string | undefined;
+    NODE_ENV: string;
+  }): SecretBox {
+    if (env.ENCRYPTION_KEY) {
+      const version = Number(env.ENCRYPTION_KEY_VERSION ?? 1);
+      if (!Number.isInteger(version) || version < 1) {
+        throw new Error('ENCRYPTION_KEY_VERSION must be a whole number of 1 or more.');
+      }
+      const box = new SecretBox(Buffer.from(env.ENCRYPTION_KEY, 'base64'), version);
+      if (env.ENCRYPTION_KEY_PREVIOUS) {
+        const prev = Number(env.ENCRYPTION_KEY_PREVIOUS_VERSION ?? version - 1);
+        if (!Number.isInteger(prev) || prev < 1 || prev === version) {
+          throw new Error(
+            'ENCRYPTION_KEY_PREVIOUS_VERSION must be a whole number of 1 or more and different from ENCRYPTION_KEY_VERSION.',
+          );
+        }
+        box.addReadKey(Buffer.from(env.ENCRYPTION_KEY_PREVIOUS, 'base64'), prev);
+      }
+      return box;
+    }
     if (env.NODE_ENV === 'production') {
       throw new Error('ENCRYPTION_KEY is not set. Generate one with: openssl rand -base64 32');
     }
     return new SecretBox(createHash('sha256').update('flowtest-development-key').digest());
+  }
+
+  /** Lets this box read values written with an older key. New values always use the current key. */
+  addReadKey(key: Buffer, version: number): this {
+    if (key.length !== 32) throw new Error('The encryption key must be 32 bytes.');
+    this.keys.set(version, key);
+    return this;
+  }
+
+  get currentVersion(): number {
+    return this.version;
+  }
+
+  /** The key version a stored value was written with, or null when it is not an encrypted value. */
+  static versionOf(blob: string): number | null {
+    const m = /^v(\d+)\.[^.]+\.[^.]+\.[^.]*$/.exec(blob);
+    return m ? Number(m[1]) : null;
+  }
+
+  /** Decrypts with whichever key wrote the value and encrypts again with the current key. */
+  reencrypt(blob: string): string {
+    return this.encrypt(this.decrypt(blob));
   }
 
   encrypt(plain: string): string {

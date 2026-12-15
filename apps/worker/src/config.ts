@@ -9,6 +9,16 @@ const EnvSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v?.trim() ? v.trim() : undefined)),
+  ENCRYPTION_KEY_VERSION: z.coerce.number().int().min(1).default(1),
+  /** Only while rotating the key: the old one, so values written with it stay readable. */
+  ENCRYPTION_KEY_PREVIOUS: z
+    .string()
+    .optional()
+    .transform((v) => (v?.trim() ? v.trim() : undefined)),
+  ENCRYPTION_KEY_PREVIOUS_VERSION: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.coerce.number().int().min(1).optional(),
+  ),
   /** How many runs one worker process runs at the same time. */
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
   /** How long one step waits for its element, in milliseconds. */

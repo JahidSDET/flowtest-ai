@@ -20,6 +20,8 @@ import { IntegrationsService } from './integrations.service.js';
 import { ReportsService } from './reports.service.js';
 import { RunsController } from './runs.controller.js';
 import { RunsService } from './runs.service.js';
+import { OverviewController } from './overview.controller.js';
+import { OverviewService } from './overview.service.js';
 import { ProjectsService } from './projects.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 import { SuitesService } from './suites.service.js';
@@ -34,6 +36,7 @@ import { TestsService } from './tests.service.js';
     RunsController,
     SchedulesController,
     IntegrationsController,
+    OverviewController,
   ],
   providers: [
     LibraryAccess,
@@ -50,6 +53,7 @@ import { TestsService } from './tests.service.js';
     SchedulesService,
     IntegrationsService,
     ReportsService,
+    OverviewService,
     QueueService,
     {
       provide: STORAGE,

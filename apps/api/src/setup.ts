@@ -22,6 +22,8 @@ export async function configureApp(app: INestApplication): Promise<void> {
   }
   if (auth) express.all('/api/v1/auth/*splat', toNodeHandler(auth));
   const { default: expressLib } = await import('express');
+  // A content bundle can be large; the route still checks the role before it reads the body's meaning.
+  app.use('/api/v1/admin/bundle', expressLib.json({ limit: '25mb' }));
   app.use(expressLib.json({ limit: '1mb' }));
   // Step screenshots arrive as raw image bytes; the service checks the real file type.
   app.use(

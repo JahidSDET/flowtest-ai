@@ -8,19 +8,19 @@ Phase 1 delivers a self-hostable FlowTest install: secure accounts, organization
 
 FlowTest is a reusable, configurable test automation platform that moves from one client to the next unchanged. Every design choice is checked against one question: can the next client get this by configuration, without a code change?
 
-| Mechanism | How it delivers reuse | Phase |
-| --- | --- | --- |
-| One codebase, versioned releases | Every client runs the same images; no client names or client logic in core code | 1 |
-| Per-install configuration | Settings, environments, roles and defaults live in the database and .env, editable in the admin UI | 1 |
-| Configuration as code | Export an install's settings to a flowtest.config.json file and import it elsewhere, so a client setup is reproducible and versioned | 1 |
-| Branding | Logo, product name and primary color per install | 1 |
-| Feature modules | Modules such as recorder, data tables and later execution, AI and API testing are switched on or off per install | 1 |
-| Plugin SDK | Custom step types and exporters in a plugins folder, loaded at startup through a versioned plugin API, so client-specific needs never touch core code | 1 (step types), later (more hooks) |
-| Portable test libraries | Project bundles move tests, step groups, data tables and tags between installs | 1 |
-| Starter kit | A reusable library of common step groups (login, forms, tables, file upload, navigation) installed into every new client | 1 |
-| Install tooling | One-command install, upgrade with rollback, backup and offline bundle | 1 |
-| Open export | Plain Playwright projects that run without FlowTest | 1 |
-| Adapters | Playwright today; the adapter interface leaves room for others | 1 (interface) |
+| Mechanism                        | How it delivers reuse                                                                                                                                 | Phase                              |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| One codebase, versioned releases | Every client runs the same images; no client names or client logic in core code                                                                       | 1                                  |
+| Per-install configuration        | Settings, environments, roles and defaults live in the database and .env, editable in the admin UI                                                    | 1                                  |
+| Configuration as code            | Export an install's settings to a flowtest.config.json file and import it elsewhere, so a client setup is reproducible and versioned                  | 1                                  |
+| Branding                         | Logo, product name and primary color per install                                                                                                      | 1                                  |
+| Feature modules                  | Modules such as recorder, data tables and later execution, AI and API testing are switched on or off per install                                      | 1                                  |
+| Plugin SDK                       | Custom step types and exporters in a plugins folder, loaded at startup through a versioned plugin API, so client-specific needs never touch core code | 1 (step types), later (more hooks) |
+| Portable test libraries          | Project bundles move tests, step groups, data tables and tags between installs                                                                        | 1                                  |
+| Starter kit                      | A reusable library of common step groups (login, forms, tables, file upload, navigation) installed into every new client                              | 1                                  |
+| Install tooling                  | One-command install, upgrade with rollback, backup and offline bundle                                                                                 | 1                                  |
+| Open export                      | Plain Playwright projects that run without FlowTest                                                                                                   | 1                                  |
+| Adapters                         | Playwright today; the adapter interface leaves room for others                                                                                        | 1 (interface)                      |
 
 ## Purpose and business model
 
@@ -38,17 +38,17 @@ Code lives in [JahidSDET/flowtest-ai](https://github.com/JahidSDET/flowtest-ai).
 
 ### Decisions taken
 
-| Area | Decision |
-| --- | --- |
-| Deployment | Self-hosted Docker Compose bundle per client; Hostinger VPS and domain host the demo and staging site |
-| End of Phase 1 | Private staging only, no production clients yet |
-| Recorder | In Phase 1: record, edit and export. Execution moves to Phase 2 |
-| Authentication | Better Auth library (v1.7.x) with its NestJS integration and Prisma adapter |
-| Organizations | Data model supports many; each user has one active organization, kept in the session |
-| Signup | No open signup. An install wizard creates the first admin, who invites everyone else |
-| Email | Deferred. Invite and reset links can be copied; the client's own SMTP server is optional |
-| Hosted version | Kept open for later, so the multi-organization model stays |
-| Effort | 20 to 40 hours a week as needed; scope matters more than dates |
+| Area           | Decision                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| Deployment     | Self-hosted Docker Compose bundle per client; Hostinger VPS and domain host the demo and staging site |
+| End of Phase 1 | Private staging only, no production clients yet                                                       |
+| Recorder       | In Phase 1: record, edit and export. Execution moves to Phase 2                                       |
+| Authentication | Better Auth library (v1.7.x) with its NestJS integration and Prisma adapter                           |
+| Organizations  | Data model supports many; each user has one active organization, kept in the session                  |
+| Signup         | No open signup. An install wizard creates the first admin, who invites everyone else                  |
+| Email          | Deferred. Invite and reset links can be copied; the client's own SMTP server is optional              |
+| Hosted version | Kept open for later, so the multi-organization model stays                                            |
+| Effort         | 20 to 40 hours a week as needed; scope matters more than dates                                        |
 
 ## 1. Scope by phase
 
@@ -77,41 +77,41 @@ Self-healing locators, AI test generation with human review, natural-language te
 
 ### Lessons from Katalon Studio
 
-| Katalon strength or weakness | FlowTest response | Phase |
-| --- | --- | --- |
-| Reusable keywords and test cases | Reusable step groups shared across tests | 1 |
-| Data-driven testing | Variables from environments and data tables | 1 |
-| Screenshots and logs | Screenshot on every recorded step; run logs and traces | 1 and 2 |
-| Reports, dashboards and CI integration | Run reports, dashboard and CI templates | 2 |
-| Cross-browser testing | Chromium, Firefox and WebKit through Playwright | 2 |
-| Self-healing locators | Built on the multi-locator data the recorder already saves | Later |
-| AI-assisted generation | Generated tests always need human review before saving | Later |
-| Vendor lock-in, hard migration | Open Playwright export; tests are portable | 1 |
-| Heavy desktop IDE, high memory use | Lightweight web app plus a small extension | 1 |
-| Expensive per-seat licensing | Self-hosted, licensed per client install, no seat counting | 1 |
-| Recorded tests hard to maintain | Plain-language steps, robust locators, reusable groups | 1 |
-| Hard debugging | Playwright traces for every failed run | 2 |
+| Katalon strength or weakness           | FlowTest response                                          | Phase   |
+| -------------------------------------- | ---------------------------------------------------------- | ------- |
+| Reusable keywords and test cases       | Reusable step groups shared across tests                   | 1       |
+| Data-driven testing                    | Variables from environments and data tables                | 1       |
+| Screenshots and logs                   | Screenshot on every recorded step; run logs and traces     | 1 and 2 |
+| Reports, dashboards and CI integration | Run reports, dashboard and CI templates                    | 2       |
+| Cross-browser testing                  | Chromium, Firefox and WebKit through Playwright            | 2       |
+| Self-healing locators                  | Built on the multi-locator data the recorder already saves | Later   |
+| AI-assisted generation                 | Generated tests always need human review before saving     | Later   |
+| Vendor lock-in, hard migration         | Open Playwright export; tests are portable                 | 1       |
+| Heavy desktop IDE, high memory use     | Lightweight web app plus a small extension                 | 1       |
+| Expensive per-seat licensing           | Self-hosted, licensed per client install, no seat counting | 1       |
+| Recorded tests hard to maintain        | Plain-language steps, robust locators, reusable groups     | 1       |
+| Hard debugging                         | Playwright traces for every failed run                     | 2       |
 
 ## 2. Architecture
 
 FlowTest is a modular monolith: one Next.js web app and one NestJS API sharing PostgreSQL, plus a Chrome extension. Workers that run tests join in Phase 2 as separate containers. The API never runs customer test code in its own process.
 
-*Diagram: One domain per install; only the adapter touches Playwright (Phase 1 architecture of one client install)*
+_Diagram: One domain per install; only the adapter touches Playwright (Phase 1 architecture of one client install)_
 
 Everything a client runs sits behind one Caddy host name. The API is the only service that reads the database, and the Playwright adapter is the only code that knows Playwright exists.
 
-| Layer | Technology | Notes |
-| --- | --- | --- |
-| Web | Next.js, React, TypeScript, Tailwind, shadcn/ui | Server components for the shell, client components with TanStack Query for data |
-| API | NestJS, TypeScript | REST under /api/v1, OpenAPI spec, Pino JSON logs |
-| Auth | Better Auth 1.7.x, NestJS integration, Prisma adapter | Database sessions in HttpOnly cookies; organization plugin evaluated for members and invites |
-| Database | PostgreSQL 16, Prisma migrations | Large files never stored in the database |
-| File storage | Storage interface; local disk driver, MinIO driver optional | Step screenshots in Phase 1; traces and videos in Phase 2 |
-| Contracts | Zod schemas in a shared package | One source of truth: Zod generates OpenAPI, OpenAPI generates the typed web client |
-| Recorder | Chrome extension, Manifest V3 | Shares UI components and contracts with the web app |
-| Test engine | FlowTest test format plus a Playwright adapter package | Only the adapter imports Playwright |
-| Phase 2 queue | pg-boss (preferred) or BullMQ with Redis | Decided by ADR at the start of Phase 2 |
-| Monorepo | pnpm workspaces, Turborepo | Pinned Node and pnpm versions |
+| Layer         | Technology                                                  | Notes                                                                                        |
+| ------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Web           | Next.js, React, TypeScript, Tailwind, shadcn/ui             | Server components for the shell, client components with TanStack Query for data              |
+| API           | NestJS, TypeScript                                          | REST under /api/v1, OpenAPI spec, Pino JSON logs                                             |
+| Auth          | Better Auth 1.7.x, NestJS integration, Prisma adapter       | Database sessions in HttpOnly cookies; organization plugin evaluated for members and invites |
+| Database      | PostgreSQL 16, Prisma migrations                            | Large files never stored in the database                                                     |
+| File storage  | Storage interface; local disk driver, MinIO driver optional | Step screenshots in Phase 1; traces and videos in Phase 2                                    |
+| Contracts     | Zod schemas in a shared package                             | One source of truth: Zod generates OpenAPI, OpenAPI generates the typed web client           |
+| Recorder      | Chrome extension, Manifest V3                               | Shares UI components and contracts with the web app                                          |
+| Test engine   | FlowTest test format plus a Playwright adapter package      | Only the adapter imports Playwright                                                          |
+| Phase 2 queue | pg-boss (preferred) or BullMQ with Redis                    | Decided by ADR at the start of Phase 2                                                       |
+| Monorepo      | pnpm workspaces, Turborepo                                  | Pinned Node and pnpm versions                                                                |
 
 ### Same-origin routing
 
@@ -174,15 +174,15 @@ flowtest-ai/
 
 ### Root scripts
 
-| Command | What it does |
-| --- | --- |
-| pnpm dev | Runs web, API and extension in watch mode |
-| pnpm build | Builds every app and package |
-| pnpm lint / pnpm typecheck | Lint and strict type checks across the workspace |
-| pnpm test | Unit and integration tests (Vitest) |
-| pnpm test:e2e | Browser tests with Playwright |
-| pnpm db:migrate / db:seed / db:studio | Prisma migrations, demo data and Prisma Studio |
-| pnpm release | Builds versioned Docker images and the extension package |
+| Command                               | What it does                                             |
+| ------------------------------------- | -------------------------------------------------------- |
+| pnpm dev                              | Runs web, API and extension in watch mode                |
+| pnpm build                            | Builds every app and package                             |
+| pnpm lint / pnpm typecheck            | Lint and strict type checks across the workspace         |
+| pnpm test                             | Unit and integration tests (Vitest)                      |
+| pnpm test:e2e                         | Browser tests with Playwright                            |
+| pnpm db:migrate / db:seed / db:studio | Prisma migrations, demo data and Prisma Studio           |
+| pnpm release                          | Builds versioned Docker images and the extension package |
 
 ### Repository rules
 
@@ -199,34 +199,34 @@ The Phase 1 schema covers identity, organizations, projects, environments and th
 
 ### Identity and organizations
 
-| Entity | Key fields | Rules |
-| --- | --- | --- |
-| User | id, email, name, emailVerified, image, createdAt, updatedAt | Email unique and lowercased; password hash lives in Account, never returned |
-| Account | id, userId, providerId, password (hash) | Better Auth table; SSO providers add rows here later |
-| Session | id, userId, token, expiresAt, ipAddress, userAgent, activeOrganizationId | Opaque token in an HttpOnly cookie; revoked on logout and member removal |
-| Verification | id, identifier, value, expiresAt | Password reset and invitation tokens, single use |
-| Organization | id, name, slug, logo, settings (JSON), createdAt | Slug unique; settings hold branding and defaults |
-| Member | id, organizationId, userId, role, createdAt | Unique (organizationId, userId); at least one Owner always |
-| Invitation | id, organizationId, email, role, status, tokenHash, expiresAt, invitedById | Status PENDING, ACCEPTED, EXPIRED or REVOKED; 7-day expiry |
-| AuditEvent | id, organizationId, actorUserId, action, resourceType, resourceId, metadata, createdAt | Append-only; never holds secrets or tokens |
-| InstallSettings | id, instanceName, licenseKey, smtpConfig (encrypted), setupCompletedAt | One row per install |
+| Entity          | Key fields                                                                             | Rules                                                                       |
+| --------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| User            | id, email, name, emailVerified, image, createdAt, updatedAt                            | Email unique and lowercased; password hash lives in Account, never returned |
+| Account         | id, userId, providerId, password (hash)                                                | Better Auth table; SSO providers add rows here later                        |
+| Session         | id, userId, token, expiresAt, ipAddress, userAgent, activeOrganizationId               | Opaque token in an HttpOnly cookie; revoked on logout and member removal    |
+| Verification    | id, identifier, value, expiresAt                                                       | Password reset and invitation tokens, single use                            |
+| Organization    | id, name, slug, logo, settings (JSON), createdAt                                       | Slug unique; settings hold branding and defaults                            |
+| Member          | id, organizationId, userId, role, createdAt                                            | Unique (organizationId, userId); at least one Owner always                  |
+| Invitation      | id, organizationId, email, role, status, tokenHash, expiresAt, invitedById             | Status PENDING, ACCEPTED, EXPIRED or REVOKED; 7-day expiry                  |
+| AuditEvent      | id, organizationId, actorUserId, action, resourceType, resourceId, metadata, createdAt | Append-only; never holds secrets or tokens                                  |
+| InstallSettings | id, instanceName, licenseKey, smtpConfig (encrypted), setupCompletedAt                 | One row per install                                                         |
 
 ### Projects and test library
 
-| Entity | Key fields | Rules |
-| --- | --- | --- |
-| Project | id, organizationId, name, description, status, createdById | Status ACTIVE or ARCHIVED; name unique per organization |
-| Environment | id, projectId, name, baseUrl, isDefault | Name unique per project |
-| Variable | id, projectId, environmentId (optional), key, value, isSecret | Secret values encrypted with AES-256-GCM using an install key |
-| DataTable | id, projectId, name, columns, rows (JSON) | Drives data-driven tests |
-| TestSuite | id, projectId, parentId, name, position | Nested folders; position supports drag-and-drop |
-| TestCase | id, projectId, suiteId, name, description, status, position, currentVersionId | Status DRAFT, READY or DEPRECATED |
-| TestVersion | id, testCaseId, version, schemaVersion, definition (JSON), createdById, createdAt | Immutable snapshot; every save adds a row |
-| StepGroup | id, projectId, name, currentVersionId | Reusable steps; versioned the same way as tests |
-| StepGroupVersion | id, stepGroupId, version, schemaVersion, definition (JSON) | Immutable |
-| Tag / TestCaseTag | id, projectId, name, color / testCaseId, tagId | Tag name unique per project |
-| RecordingSession | id, projectId, userId, status, lastSequence, startedAt | Tracks batches so resends are ignored |
-| Artifact | id, organizationId, kind, storageKey, mimeType, sizeBytes, createdAt | Points to a file in storage; never the bytes |
+| Entity            | Key fields                                                                        | Rules                                                         |
+| ----------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Project           | id, organizationId, name, description, status, createdById                        | Status ACTIVE or ARCHIVED; name unique per organization       |
+| Environment       | id, projectId, name, baseUrl, isDefault                                           | Name unique per project                                       |
+| Variable          | id, projectId, environmentId (optional), key, value, isSecret                     | Secret values encrypted with AES-256-GCM using an install key |
+| DataTable         | id, projectId, name, columns, rows (JSON)                                         | Drives data-driven tests                                      |
+| TestSuite         | id, projectId, parentId, name, position                                           | Nested folders; position supports drag-and-drop               |
+| TestCase          | id, projectId, suiteId, name, description, status, position, currentVersionId     | Status DRAFT, READY or DEPRECATED                             |
+| TestVersion       | id, testCaseId, version, schemaVersion, definition (JSON), createdById, createdAt | Immutable snapshot; every save adds a row                     |
+| StepGroup         | id, projectId, name, currentVersionId                                             | Reusable steps; versioned the same way as tests               |
+| StepGroupVersion  | id, stepGroupId, version, schemaVersion, definition (JSON)                        | Immutable                                                     |
+| Tag / TestCaseTag | id, projectId, name, color / testCaseId, tagId                                    | Tag name unique per project                                   |
+| RecordingSession  | id, projectId, userId, status, lastSequence, startedAt                            | Tracks batches so resends are ignored                         |
+| Artifact          | id, organizationId, kind, storageKey, mimeType, sizeBytes, createdAt              | Points to a file in storage; never the bytes                  |
 
 Steps live inside TestVersion.definition rather than in their own table. That keeps every version a true snapshot and makes format migrations one function per version. A separate TestStep table can be added later if reporting needs it.
 
@@ -244,28 +244,28 @@ All endpoints live under /api/v1, are validated by Zod contracts and appear in t
 
 ### Endpoints
 
-| Area | Endpoints |
-| --- | --- |
-| Health | GET /health (liveness), GET /health/ready (database, storage, migrations) |
-| Setup | GET /setup/status, POST /setup (first admin, organization, sample project; only works once) |
-| Auth (Better Auth) | sign-up via invite, sign-in, sign-out, get-session, request-password-reset, reset-password, change-password |
-| Me | GET /me, PATCH /me, POST /me/active-organization |
-| Organizations | GET /organizations, PATCH /organizations/:id, GET /organizations/:id/audit-events |
-| Members | GET /organizations/:id/members, PATCH /members/:memberId (role), DELETE /members/:memberId, POST /organizations/:id/transfer-ownership |
-| Invitations | GET, POST /organizations/:id/invitations; POST /invitations/:id/revoke; POST /invitations/:id/resend; GET /invitations/lookup?token; POST /invitations/accept |
-| Projects | GET, POST /projects; GET, PATCH /projects/:id; POST /projects/:id/archive; POST /projects/:id/unarchive |
-| Environments | GET, POST /projects/:id/environments; PATCH, DELETE /environments/:id |
-| Variables and data | GET, POST /projects/:id/variables; PATCH, DELETE /variables/:id; CRUD /projects/:id/data-tables |
-| Suites | GET, POST /projects/:id/suites; PATCH, DELETE /suites/:id; POST /suites/reorder |
-| Test cases | GET, POST /projects/:id/tests (search, tag and status filters, pagination); GET, PATCH /tests/:id; POST /tests/:id/archive; POST /tests/bulk |
-| Versions | GET /tests/:id/versions; GET /tests/:id/versions/:v; POST /tests/:id/versions (save); POST /tests/:id/versions/:v/restore |
-| Step groups | CRUD /projects/:id/step-groups with versions like tests |
-| Tags | GET, POST /projects/:id/tags; DELETE /tags/:id |
-| Recording | POST /projects/:id/recordings; POST /recordings/:id/events (sequenced batches); POST /recordings/:id/finish (creates a draft test) |
-| Artifacts | POST /artifacts (screenshot upload); GET /artifacts/:id (authorized download) |
-| Export | POST /tests/:id/export; POST /suites/:id/export (returns a zip Playwright project) |
-| Transfer | POST /projects/:id/export-bundle; POST /projects/:id/import-bundle (tests, step groups, tags between installs) |
-| Admin | GET /admin/system (version, database, disk, storage, license); PATCH /admin/settings (branding, SMTP, error reporting) |
+| Area               | Endpoints                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Health             | GET /health (liveness), GET /health/ready (database, storage, migrations)                                                                                     |
+| Setup              | GET /setup/status, POST /setup (first admin, organization, sample project; only works once)                                                                   |
+| Auth (Better Auth) | sign-up via invite, sign-in, sign-out, get-session, request-password-reset, reset-password, change-password                                                   |
+| Me                 | GET /me, PATCH /me, POST /me/active-organization                                                                                                              |
+| Organizations      | GET /organizations, PATCH /organizations/:id, GET /organizations/:id/audit-events                                                                             |
+| Members            | GET /organizations/:id/members, PATCH /members/:memberId (role), DELETE /members/:memberId, POST /organizations/:id/transfer-ownership                        |
+| Invitations        | GET, POST /organizations/:id/invitations; POST /invitations/:id/revoke; POST /invitations/:id/resend; GET /invitations/lookup?token; POST /invitations/accept |
+| Projects           | GET, POST /projects; GET, PATCH /projects/:id; POST /projects/:id/archive; POST /projects/:id/unarchive                                                       |
+| Environments       | GET, POST /projects/:id/environments; PATCH, DELETE /environments/:id                                                                                         |
+| Variables and data | GET, POST /projects/:id/variables; PATCH, DELETE /variables/:id; CRUD /projects/:id/data-tables                                                               |
+| Suites             | GET, POST /projects/:id/suites; PATCH, DELETE /suites/:id; POST /suites/reorder                                                                               |
+| Test cases         | GET, POST /projects/:id/tests (search, tag and status filters, pagination); GET, PATCH /tests/:id; POST /tests/:id/archive; POST /tests/bulk                  |
+| Versions           | GET /tests/:id/versions; GET /tests/:id/versions/:v; POST /tests/:id/versions (save); POST /tests/:id/versions/:v/restore                                     |
+| Step groups        | CRUD /projects/:id/step-groups with versions like tests                                                                                                       |
+| Tags               | GET, POST /projects/:id/tags; DELETE /tags/:id                                                                                                                |
+| Recording          | POST /projects/:id/recordings; POST /recordings/:id/events (sequenced batches); POST /recordings/:id/finish (creates a draft test)                            |
+| Artifacts          | POST /artifacts (screenshot upload); GET /artifacts/:id (authorized download)                                                                                 |
+| Export             | POST /tests/:id/export; POST /suites/:id/export (returns a zip Playwright project)                                                                            |
+| Transfer           | POST /projects/:id/export-bundle; POST /projects/:id/import-bundle (tests, step groups, tags between installs)                                                |
+| Admin              | GET /admin/system (version, database, disk, storage, license); PATCH /admin/settings (branding, SMTP, error reporting)                                        |
 
 ### Behavior standards
 
@@ -278,20 +278,20 @@ All endpoints live under /api/v1, are validated by Zod contracts and appear in t
 
 ### Role permissions
 
-| Action | Owner | Admin | QA Engineer | Viewer |
-| --- | --- | --- | --- | --- |
-| Install settings, license, ownership transfer | Yes | No | No | No |
-| Branding, SMTP and organization settings | Yes | Yes | No | No |
-| Invite members, change roles, remove members | Yes | Yes (not Owners) | No | No |
-| Create and edit projects | Yes | Yes | Yes | No |
-| Archive and unarchive projects | Yes | Yes | No | No |
-| Manage environments and variables | Yes | Yes | Yes | No |
-| View secret variable values | Yes | Yes | No | No |
-| Record, create, edit and archive tests | Yes | Yes | Yes | No |
-| Manage suites, tags and step groups | Yes | Yes | Yes | No |
-| Export tests and bundles | Yes | Yes | Yes | Yes |
-| View projects, tests and history | Yes | Yes | Yes | Yes |
-| View audit log | Yes | Yes | No | No |
+| Action                                        | Owner | Admin            | QA Engineer | Viewer |
+| --------------------------------------------- | ----- | ---------------- | ----------- | ------ |
+| Install settings, license, ownership transfer | Yes   | No               | No          | No     |
+| Branding, SMTP and organization settings      | Yes   | Yes              | No          | No     |
+| Invite members, change roles, remove members  | Yes   | Yes (not Owners) | No          | No     |
+| Create and edit projects                      | Yes   | Yes              | Yes         | No     |
+| Archive and unarchive projects                | Yes   | Yes              | No          | No     |
+| Manage environments and variables             | Yes   | Yes              | Yes         | No     |
+| View secret variable values                   | Yes   | Yes              | No          | No     |
+| Record, create, edit and archive tests        | Yes   | Yes              | Yes         | No     |
+| Manage suites, tags and step groups           | Yes   | Yes              | Yes         | No     |
+| Export tests and bundles                      | Yes   | Yes              | Yes         | Yes    |
+| View projects, tests and history              | Yes   | Yes              | Yes         | Yes    |
+| View audit log                                | Yes   | Yes              | No          | No     |
 
 The last Owner can't be removed or demoted. An organization can have more than one Owner.
 
@@ -320,19 +320,19 @@ The left sidebar collapses to icons. Breadcrumbs show the path inside a project.
 
 ### Key screens
 
-| Screen | Must do |
-| --- | --- |
-| Install wizard | Create admin, name the organization, upload a logo, create a sample project with demo tests |
-| Sign in, reset password, accept invite | Clear validation, safe error messages, works with copied links when email is off |
-| Dashboard | Project cards with test counts and recent changes; one clear action in the empty state |
-| Test library | Suite tree with drag-and-drop, test table with search, tag and status filters, bulk actions, virtualized when large |
-| Test editor | Steps as plain-language sentences with screenshot thumbnails; reorder, edit, insert checks, use step groups and variables; save creates a version |
-| Recorder panel (extension) | Start, pause, resume, stop, undo; live list of captured steps; pick an element to add a check |
-| Export | Read-only, syntax-highlighted code view; download a zip Playwright project or copy one file |
-| Version history | List of versions with author and date, side-by-side step diff, restore |
-| Environments and variables | Base URLs per environment; secret values masked with show-on-click for allowed roles |
-| Team | Members with roles, pending invites with copy-link, revoke and resend |
-| Admin | System health, audit log with filters, branding, import and export bundles |
+| Screen                                 | Must do                                                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install wizard                         | Create admin, name the organization, upload a logo, create a sample project with demo tests                                                       |
+| Sign in, reset password, accept invite | Clear validation, safe error messages, works with copied links when email is off                                                                  |
+| Dashboard                              | Project cards with test counts and recent changes; one clear action in the empty state                                                            |
+| Test library                           | Suite tree with drag-and-drop, test table with search, tag and status filters, bulk actions, virtualized when large                               |
+| Test editor                            | Steps as plain-language sentences with screenshot thumbnails; reorder, edit, insert checks, use step groups and variables; save creates a version |
+| Recorder panel (extension)             | Start, pause, resume, stop, undo; live list of captured steps; pick an element to add a check                                                     |
+| Export                                 | Read-only, syntax-highlighted code view; download a zip Playwright project or copy one file                                                       |
+| Version history                        | List of versions with author and date, side-by-side step diff, restore                                                                            |
+| Environments and variables             | Base URLs per environment; secret values masked with show-on-click for allowed roles                                                              |
+| Team                                   | Members with roles, pending invites with copy-link, revoke and resend                                                                             |
+| Admin                                  | System health, audit log with filters, branding, import and export bundles                                                                        |
 
 ### UX rules
 
@@ -351,20 +351,20 @@ The left sidebar collapses to icons. Breadcrumbs show the path inside a project.
 
 A clean navy-and-blue palette on cool neutrals, set as CSS variables in packages/ui so client branding can override the primary color. Every text color passes WCAG AA (4.5:1) on its background; the ratio shown is against the surface color.
 
-| Token | Light | Dark | Used for | Contrast light / dark |
-| --- | --- | --- | --- | --- |
-| background | #F8FAFC | #0B1220 | Page background | n/a |
-| surface | #FFFFFF | #111827 | Cards, tables, sidebar | n/a |
-| border | #E2E8F0 | #1F2937 | Dividers, input borders | n/a |
-| text | #0F172A | #E5E7EB | Body text, headings | 17.9 / 14.3 |
-| text-muted | #475569 | #9CA3AF | Secondary text, labels | 7.6 / 7.0 |
-| primary | #1D4ED8 | #60A5FA | Buttons, links, focus ring, selection | 6.7 / 7.0 |
-| on-primary | #FFFFFF | #0B1220 | Text on primary buttons | 6.7 / 7.4 |
-| success | #15803D | #4ADE80 | Passed, Ready | 5.0 / 10.2 |
-| warning | #B45309 | #FBBF24 | Flaky, needs review | 5.0 / 10.6 |
-| danger | #B91C1C | #F87171 | Failed, destructive actions | 6.5 / 6.4 |
-| info | #0369A1 | #38BDF8 | Running, tips | 5.9 / 8.3 |
-| neutral status | #475569 | #9CA3AF | Draft, deprecated | 7.6 / 7.0 |
+| Token          | Light   | Dark    | Used for                              | Contrast light / dark |
+| -------------- | ------- | ------- | ------------------------------------- | --------------------- |
+| background     | #F8FAFC | #0B1220 | Page background                       | n/a                   |
+| surface        | #FFFFFF | #111827 | Cards, tables, sidebar                | n/a                   |
+| border         | #E2E8F0 | #1F2937 | Dividers, input borders               | n/a                   |
+| text           | #0F172A | #E5E7EB | Body text, headings                   | 17.9 / 14.3           |
+| text-muted     | #475569 | #9CA3AF | Secondary text, labels                | 7.6 / 7.0             |
+| primary        | #1D4ED8 | #60A5FA | Buttons, links, focus ring, selection | 6.7 / 7.0             |
+| on-primary     | #FFFFFF | #0B1220 | Text on primary buttons               | 6.7 / 7.4             |
+| success        | #15803D | #4ADE80 | Passed, Ready                         | 5.0 / 10.2            |
+| warning        | #B45309 | #FBBF24 | Flaky, needs review                   | 5.0 / 10.6            |
+| danger         | #B91C1C | #F87171 | Failed, destructive actions           | 6.5 / 6.4             |
+| info           | #0369A1 | #38BDF8 | Running, tips                         | 5.9 / 8.3             |
+| neutral status | #475569 | #9CA3AF | Draft, deprecated                     | 7.6 / 7.0             |
 
 Status colors appear as a small dot or a tinted badge (the color at 12% opacity behind text-colored words) and always carry a text label. Type: Inter for UI text and JetBrains Mono for code, on an 8-pixel spacing scale. This palette is a placeholder to review later.
 
@@ -400,14 +400,14 @@ Every organization-owned operation checks, on the server, that the signed-in use
 
 ### Secrets handling
 
-| Secret | Where it lives | Protection |
-| --- | --- | --- |
-| Install secrets (database password, BETTER\_AUTH\_SECRET, ENCRYPTION\_KEY) | .env on the client server, generated by install.sh | File readable only by the deploy user; never in Git, images or logs |
-| User passwords | Better Auth Account table | One-way hash; never returned by any API |
-| Sessions | Session table plus an HttpOnly cookie | Opaque random token; revoked on logout, password change and member removal |
-| Invitation and reset tokens | Verification table | Stored as hashes, single use, expire |
-| Test secret variables (test-account passwords, API keys) | Variable table | AES-256-GCM with ENCRYPTION\_KEY; masked in the UI; only Owners and Admins can reveal |
-| SMTP password | InstallSettings | Encrypted the same way |
+| Secret                                                                     | Where it lives                                     | Protection                                                                            |
+| -------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Install secrets (database password, BETTER\_AUTH\_SECRET, ENCRYPTION\_KEY) | .env on the client server, generated by install.sh | File readable only by the deploy user; never in Git, images or logs                   |
+| User passwords                                                             | Better Auth Account table                          | One-way hash; never returned by any API                                               |
+| Sessions                                                                   | Session table plus an HttpOnly cookie              | Opaque random token; revoked on logout, password change and member removal            |
+| Invitation and reset tokens                                                | Verification table                                 | Stored as hashes, single use, expire                                                  |
+| Test secret variables (test-account passwords, API keys)                   | Variable table                                     | AES-256-GCM with ENCRYPTION\_KEY; masked in the UI; only Owners and Admins can reveal |
+| SMTP password                                                              | InstallSettings                                    | Encrypted the same way                                                                |
 
 - **Exported tests never contain secret values.** The exported project reads them from environment variables (process.env.LOGIN\_PASSWORD) and ships a .env.example listing the names.
 - **Key rotation:** every encrypted value stores a key version. A rotate-key command re-encrypts all values with a new key, and the old key is removed afterwards.
@@ -451,14 +451,14 @@ The same Docker Compose bundle runs the Hostinger staging site and every client 
 
 ### Client install bundle
 
-| Service | Image | Exposed |
-| --- | --- | --- |
-| caddy | caddy:2 | Ports 80 and 443 only; automatic HTTPS or the client's certificate |
-| web | ghcr.io/jahidsdet/flowtest-web:VERSION | Internal |
-| api | ghcr.io/jahidsdet/flowtest-api:VERSION | Internal; runs migrations on start |
-| postgres | postgres:16 | Internal network only, never published |
-| storage | Local volume by default; MinIO optional | Internal |
-| worker (Phase 2) | ghcr.io/jahidsdet/flowtest-worker:VERSION | Internal |
+| Service          | Image                                     | Exposed                                                            |
+| ---------------- | ----------------------------------------- | ------------------------------------------------------------------ |
+| caddy            | caddy:2                                   | Ports 80 and 443 only; automatic HTTPS or the client's certificate |
+| web              | ghcr.io/jahidsdet/flowtest-web:VERSION    | Internal                                                           |
+| api              | ghcr.io/jahidsdet/flowtest-api:VERSION    | Internal; runs migrations on start                                 |
+| postgres         | postgres:16                               | Internal network only, never published                             |
+| storage          | Local volume by default; MinIO optional   | Internal                                                           |
+| worker (Phase 2) | ghcr.io/jahidsdet/flowtest-worker:VERSION | Internal                                                           |
 
 Environment variables: APP\_URL, DATABASE\_URL, BETTER\_AUTH\_SECRET, ENCRYPTION\_KEY, STORAGE\_DRIVER, STORAGE\_PATH or S3 settings, SMTP settings (optional), SENTRY\_DSN (optional), LOG\_LEVEL, LICENSE\_KEY.
 
@@ -479,15 +479,15 @@ Environment variables: APP\_URL, DATABASE\_URL, BETTER\_AUTH\_SECRET, ENCRYPTION
 
 ### Delivering FlowTest to a client
 
-| Step | What happens |
-| --- | --- |
-| 1. Discovery | Review the client's apps, current testing and servers; agree on the scope of the engagement |
-| 2. Install | Run install.sh on a client server, or use the offline bundle; configure SMTP and branding |
-| 3. Customize | Settings, branding, custom step groups and data tables; plugins for client-specific step types later |
-| 4. Seed | Record the first critical user journeys together with the client's testers |
-| 5. Train | Half-day user training with the user guide and sample project; admin training with the admin guide |
+| Step         | What happens                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| 1. Discovery | Review the client's apps, current testing and servers; agree on the scope of the engagement           |
+| 2. Install   | Run install.sh on a client server, or use the offline bundle; configure SMTP and branding             |
+| 3. Customize | Settings, branding, custom step groups and data tables; plugins for client-specific step types later  |
+| 4. Seed      | Record the first critical user journeys together with the client's testers                            |
+| 5. Train     | Half-day user training with the user guide and sample project; admin training with the admin guide    |
 | 6. Hand over | Exported Playwright project in the client's own Git repository; documented upgrade and backup routine |
-| 7. Support | Upgrades on a schedule, consulting hours for new tests and framework work |
+| 7. Support   | Upgrades on a schedule, consulting hours for new tests and framework work                             |
 
 Training materials are part of Phase 1: USER\_GUIDE.md, ADMIN\_GUIDE.md, a sample project with demo tests against a public demo app, and a short exercise list.
 
@@ -508,64 +508,64 @@ Phase 1 is built in six milestones, one vertical slice at a time: UI, API, datab
 
 ### Backlog
 
-| ID | Task | Acceptance criteria |
-| --- | --- | --- |
-| FT-001 | Monorepo setup | pnpm install works; all root scripts run; README and CLAUDE.md exist |
-| FT-002 | Next.js shell | App shell with collapsible sidebar, breadcrumbs, light and dark theme, i18n helper |
-| FT-003 | NestJS shell | /api/v1/health and /health/ready respond; Pino logs; error format; OpenAPI served |
-| FT-004 | Database and Prisma | First migration applies; seed is repeatable |
-| FT-005 | Contracts and API client | Zod contracts generate OpenAPI; typed client generated in CI |
-| FT-006 | CI pipeline | Lint, typecheck, unit, integration and build on every PR; Renovate configured |
-| FT-007 | Docker images and compose | Images build; stack starts with one command; Caddy routes /api |
-| FT-008 | Setup wizard | First admin, organization and sample project created once; wizard can't run again |
-| FT-009 | Better Auth integration | Sign-in, sign-out, sessions, password reset by link; auth tests pass |
-| FT-010 | Members and roles | Role changes, removal, last-Owner protection, permission helper with tests |
-| FT-011 | Invitations | Copyable single-use link, 7-day expiry, revoke, resend, acceptance tested |
-| FT-012 | Audit log | Listed actions recorded; admin view with filters |
-| FT-013 | Projects | Create, edit, archive, unarchive, scoped to organization |
-| FT-014 | Environments and variables | URL validation; secrets encrypted, masked and role-restricted |
-| FT-015 | Test format package | JSON schema, step types, version migrations with tests |
-| FT-016 | Suites and test cases | Nested suites, drag-and-drop order, search, filters, tags, bulk actions |
-| FT-017 | Test versions | Each save is a version; diff and restore work |
-| FT-018 | Storage and artifacts | Local disk and MinIO drivers; authorized downloads |
-| FT-019 | Chrome extension recorder | MV3; records click, fill, select, navigation, checks; pause, resume, undo; server URL setting |
-| FT-020 | Recording API | Sequenced batches, duplicates ignored, offline buffer synced, draft test created |
-| FT-021 | Visual editor | Plain-language steps, reorder, edit, insert checks, screenshots, save |
-| FT-022 | Step groups and data tables | Reusable groups and data-driven variables usable in tests |
-| FT-023 | Playwright adapter and export | Zip project exports; golden-file tests; sample tests pass in CI |
-| FT-024 | Dashboard, search, command palette | Project cards, empty states, Ctrl+K search and actions |
-| FT-025 | Admin pages | System health, branding, import and export bundles |
-| FT-026 | Install, upgrade, backup scripts | Fresh install, upgrade with rollback and restore all tested on a clean VM |
-| FT-027 | Tenant isolation and E2E tests | Cross-tenant attempts fail; first-test journey passes in Playwright |
-| FT-028 | Guides and sample project | User guide, admin guide, install and upgrade docs, training exercises |
-| FT-029 | Hostinger staging | Staging reachable over HTTPS on the chosen subdomain |
+| ID     | Task                               | Acceptance criteria                                                                           |
+| ------ | ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| FT-001 | Monorepo setup                     | pnpm install works; all root scripts run; README and CLAUDE.md exist                          |
+| FT-002 | Next.js shell                      | App shell with collapsible sidebar, breadcrumbs, light and dark theme, i18n helper            |
+| FT-003 | NestJS shell                       | /api/v1/health and /health/ready respond; Pino logs; error format; OpenAPI served             |
+| FT-004 | Database and Prisma                | First migration applies; seed is repeatable                                                   |
+| FT-005 | Contracts and API client           | Zod contracts generate OpenAPI; typed client generated in CI                                  |
+| FT-006 | CI pipeline                        | Lint, typecheck, unit, integration and build on every PR; Renovate configured                 |
+| FT-007 | Docker images and compose          | Images build; stack starts with one command; Caddy routes /api                                |
+| FT-008 | Setup wizard                       | First admin, organization and sample project created once; wizard can't run again             |
+| FT-009 | Better Auth integration            | Sign-in, sign-out, sessions, password reset by link; auth tests pass                          |
+| FT-010 | Members and roles                  | Role changes, removal, last-Owner protection, permission helper with tests                    |
+| FT-011 | Invitations                        | Copyable single-use link, 7-day expiry, revoke, resend, acceptance tested                     |
+| FT-012 | Audit log                          | Listed actions recorded; admin view with filters                                              |
+| FT-013 | Projects                           | Create, edit, archive, unarchive, scoped to organization                                      |
+| FT-014 | Environments and variables         | URL validation; secrets encrypted, masked and role-restricted                                 |
+| FT-015 | Test format package                | JSON schema, step types, version migrations with tests                                        |
+| FT-016 | Suites and test cases              | Nested suites, drag-and-drop order, search, filters, tags, bulk actions                       |
+| FT-017 | Test versions                      | Each save is a version; diff and restore work                                                 |
+| FT-018 | Storage and artifacts              | Local disk and MinIO drivers; authorized downloads                                            |
+| FT-019 | Chrome extension recorder          | MV3; records click, fill, select, navigation, checks; pause, resume, undo; server URL setting |
+| FT-020 | Recording API                      | Sequenced batches, duplicates ignored, offline buffer synced, draft test created              |
+| FT-021 | Visual editor                      | Plain-language steps, reorder, edit, insert checks, screenshots, save                         |
+| FT-022 | Step groups and data tables        | Reusable groups and data-driven variables usable in tests                                     |
+| FT-023 | Playwright adapter and export      | Zip project exports; golden-file tests; sample tests pass in CI                               |
+| FT-024 | Dashboard, search, command palette | Project cards, empty states, Ctrl+K search and actions                                        |
+| FT-025 | Admin pages                        | System health, branding, import and export bundles                                            |
+| FT-026 | Install, upgrade, backup scripts   | Fresh install, upgrade with rollback and restore all tested on a clean VM                     |
+| FT-027 | Tenant isolation and E2E tests     | Cross-tenant attempts fail; first-test journey passes in Playwright                           |
+| FT-028 | Guides and sample project          | User guide, admin guide, install and upgrade docs, training exercises                         |
+| FT-029 | Hostinger staging                  | Staging reachable over HTTPS on the chosen subdomain                                          |
 
 ### Reusability tasks
 
-| ID | Task | Acceptance criteria |
-| --- | --- | --- |
+| ID     | Task                             | Acceptance criteria                                                                                                                         |
+| ------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | FT-030 | Plugin SDK for custom step types | A plugin in the plugins folder adds a step type to the editor and the exporter without core changes; plugin API is versioned and documented |
-| FT-031 | Configuration as code | Settings export to flowtest.config.json and import into a fresh install produce the same setup; secrets excluded |
-| FT-032 | Feature modules | Modules can be switched on or off per install; hidden modules are also blocked in the API |
-| FT-033 | Starter kit | A new install can load the shared step-group library in one click |
+| FT-031 | Configuration as code            | Settings export to flowtest.config.json and import into a fresh install produce the same setup; secrets excluded                            |
+| FT-032 | Feature modules                  | Modules can be switched on or off per install; hidden modules are also blocked in the API                                                   |
+| FT-033 | Starter kit                      | A new install can load the shared step-group library in one click                                                                           |
 
 ## 10. Testing and definition of done
 
 FlowTest is a testing product, so its own tests are part of the sales pitch. Unit, integration and E2E pipelines run separately in CI, and only affected packages are tested on pull requests.
 
-| Level | What it checks | Tools |
-| --- | --- | --- |
-| Unit | Permission rules, test-format migrations, step-to-code generation, validation | Vitest |
-| Integration | API modules against a real PostgreSQL, migrations, storage drivers | Vitest, NestJS testing utilities, Testcontainers |
-| API end-to-end | Setup, auth, invitations, projects, tests, recording, export | Vitest with Supertest |
-| Export golden files | Generated Playwright code matches reviewed snapshots | Vitest snapshots |
-| Export run | Exported sample tests pass against the demo app | Playwright in CI |
-| Frontend | Forms, empty states, editor behavior, permission messages | Vitest, React Testing Library |
-| Browser end-to-end | Install, first test journey, role access | Playwright |
-| Extension | Event capture and locator ranking on fixture pages | Playwright with the unpacked extension |
-| Accessibility | Main screens meet WCAG 2.2 AA | axe-core in Playwright |
-| Security | Cross-tenant access, role escalation, rate limits, secret leakage in logs and exports | Automated negative tests and a manual review per milestone |
-| Install | Fresh install, upgrade with rollback, backup and restore | Scripted run on a clean VM before each release |
+| Level               | What it checks                                                                        | Tools                                                      |
+| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Unit                | Permission rules, test-format migrations, step-to-code generation, validation         | Vitest                                                     |
+| Integration         | API modules against a real PostgreSQL, migrations, storage drivers                    | Vitest, NestJS testing utilities, Testcontainers           |
+| API end-to-end      | Setup, auth, invitations, projects, tests, recording, export                          | Vitest with Supertest                                      |
+| Export golden files | Generated Playwright code matches reviewed snapshots                                  | Vitest snapshots                                           |
+| Export run          | Exported sample tests pass against the demo app                                       | Playwright in CI                                           |
+| Frontend            | Forms, empty states, editor behavior, permission messages                             | Vitest, React Testing Library                              |
+| Browser end-to-end  | Install, first test journey, role access                                              | Playwright                                                 |
+| Extension           | Event capture and locator ranking on fixture pages                                    | Playwright with the unpacked extension                     |
+| Accessibility       | Main screens meet WCAG 2.2 AA                                                         | axe-core in Playwright                                     |
+| Security            | Cross-tenant access, role escalation, rate limits, secret leakage in logs and exports | Automated negative tests and a manual review per milestone |
+| Install             | Fresh install, upgrade with rollback, backup and restore                              | Scripted run on a clean VM before each release             |
 
 ### Definition of done for each feature
 
@@ -600,11 +600,13 @@ Claude Code is an implementation partner, given one backlog task, its acceptance
 # FlowTest AI engineering rules
 
 ## Product
+
 FlowTest is a self-hosted test automation tool installed per client company.
 Phase 1: auth, organizations, projects, environments, test library,
 Chrome recorder, visual editor and Playwright export. No test execution yet.
 
 ## Architecture
+
 - Modular monolith: apps/web (Next.js), apps/api (NestJS), apps/extension.
 - Tests are stored in the FlowTest format (packages/test-format), never as code.
 - Only packages/playwright-adapter may import Playwright.
@@ -614,6 +616,7 @@ Chrome recorder, visual editor and Playwright export. No test execution yet.
 - No per-client code forks; client differences are settings or plugins.
 
 ## Engineering
+
 - Strict TypeScript. Validate all external input.
 - Tests for business logic, authorization and format migrations.
 - Prisma migrations only; explain any destructive SQL before applying.
@@ -622,6 +625,7 @@ Chrome recorder, visual editor and Playwright export. No test execution yet.
 - User-facing text goes through the i18n helper.
 
 ## Workflow
+
 1. Read the relevant docs and code.
 2. Propose a short plan; wait for approval on architectural changes.
 3. Implement only the assigned task on a feature branch.
@@ -663,48 +667,48 @@ Inspect the code first and propose a short plan before editing.
 
 ### Risks
 
-| Risk | Mitigation |
-| --- | --- |
-| Per-client customization turns into forks | One codebase; settings, branding and plugins only; a client request that needs core code goes into the product for everyone |
-| Recorder produces brittle tests | Multi-locator capture ranked by stability; plain-language editing; step groups for repeated flows |
-| Playwright or dependency upgrades break tests | Own test format, single adapter package, format migrations, golden-file and export-run tests in CI |
-| Clients fear vendor lock-in | Open Playwright export and project bundles; tests live in the client's Git repository |
-| Upgrading many client installs by hand | Versioned images, upgrade.sh with backup and rollback, release notes |
-| Tenant data exposure in a future hosted version | Central authorization helper and tenant isolation tests from day one |
-| Scope creep | Phase boundaries in section 1; new ideas go to the Phase 2 or Later list |
-| Solo-founder bandwidth | One milestone at a time; Claude Code for implementation, human review for security-critical code |
-| Weak usability | Prototype first, 10-minute first-test goal, usability check each milestone |
+| Risk                                            | Mitigation                                                                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Per-client customization turns into forks       | One codebase; settings, branding and plugins only; a client request that needs core code goes into the product for everyone |
+| Recorder produces brittle tests                 | Multi-locator capture ranked by stability; plain-language editing; step groups for repeated flows                           |
+| Playwright or dependency upgrades break tests   | Own test format, single adapter package, format migrations, golden-file and export-run tests in CI                          |
+| Clients fear vendor lock-in                     | Open Playwright export and project bundles; tests live in the client's Git repository                                       |
+| Upgrading many client installs by hand          | Versioned images, upgrade.sh with backup and rollback, release notes                                                        |
+| Tenant data exposure in a future hosted version | Central authorization helper and tenant isolation tests from day one                                                        |
+| Scope creep                                     | Phase boundaries in section 1; new ideas go to the Phase 2 or Later list                                                    |
+| Solo-founder bandwidth                          | One milestone at a time; Claude Code for implementation, human review for security-critical code                            |
+| Weak usability                                  | Prototype first, 10-minute first-test goal, usability check each milestone                                                  |
 
 ### Architecture decision records
 
 Write these in docs/adr before or during the milestone named.
 
-| ADR | Decision | Milestone |
-| --- | --- | --- |
-| 001 | Self-hosted per-client install with one Compose bundle | M1 |
-| 002 | Better Auth for authentication and sessions | M2 |
-| 003 | Same-origin routing through Caddy | M1 |
-| 004 | Zod contracts as the single source for OpenAPI and the client | M1 |
-| 005 | FlowTest test format with schemaVersion and migrations | M3 |
-| 006 | Steps stored inside TestVersion JSON | M3 |
-| 007 | Playwright isolated in one adapter package | M5 |
-| 008 | Storage interface with local disk and MinIO drivers | M3 |
-| 009 | One active organization per session, multi-organization data model | M2 |
-| 010 | Job queue: pg-boss or BullMQ with Redis | Start of Phase 2 |
+| ADR | Decision                                                           | Milestone        |
+| --- | ------------------------------------------------------------------ | ---------------- |
+| 001 | Self-hosted per-client install with one Compose bundle             | M1               |
+| 002 | Better Auth for authentication and sessions                        | M2               |
+| 003 | Same-origin routing through Caddy                                  | M1               |
+| 004 | Zod contracts as the single source for OpenAPI and the client      | M1               |
+| 005 | FlowTest test format with schemaVersion and migrations             | M3               |
+| 006 | Steps stored inside TestVersion JSON                               | M3               |
+| 007 | Playwright isolated in one adapter package                         | M5               |
+| 008 | Storage interface with local disk and MinIO drivers                | M3               |
+| 009 | One active organization per session, multi-organization data model | M2               |
+| 010 | Job queue: pg-boss or BullMQ with Redis                            | Start of Phase 2 |
 
 ### Deferred and rejected
 
-| Item | Status | Reason |
-| --- | --- | --- |
-| Email provider (Resend or similar) | Deferred | Copyable links and optional client SMTP cover Phase 1 |
-| Open public signup | Deferred | Installs are invite-only; revisit for the hosted version |
-| SSO (Microsoft Entra ID, Okta, SAML) | Deferred | Better Auth supports it; first enterprise client decides timing |
-| Licensing model | Deferred | Decide before the first paid client |
-| Job priorities, PgBouncer, OpenTelemetry, Web Workers | Deferred | One client's load doesn't need them |
-| Horizontal worker scaling, Selenium adapter | Design for, don't build | The adapter interface keeps the door open |
-| Turborepo remote caching | Rejected for now | Local caching is enough at this size |
-| Grafana-style monitoring stack per install | Rejected | The admin health page covers it with less to run |
-| Socket.IO | Rejected | SSE with polling fallback covers one-way run progress in Phase 2 |
+| Item                                                  | Status                  | Reason                                                           |
+| ----------------------------------------------------- | ----------------------- | ---------------------------------------------------------------- |
+| Email provider (Resend or similar)                    | Deferred                | Copyable links and optional client SMTP cover Phase 1            |
+| Open public signup                                    | Deferred                | Installs are invite-only; revisit for the hosted version         |
+| SSO (Microsoft Entra ID, Okta, SAML)                  | Deferred                | Better Auth supports it; first enterprise client decides timing  |
+| Licensing model                                       | Deferred                | Decide before the first paid client                              |
+| Job priorities, PgBouncer, OpenTelemetry, Web Workers | Deferred                | One client's load doesn't need them                              |
+| Horizontal worker scaling, Selenium adapter           | Design for, don't build | The adapter interface keeps the door open                        |
+| Turborepo remote caching                              | Rejected for now        | Local caching is enough at this size                             |
+| Grafana-style monitoring stack per install            | Rejected                | The admin health page covers it with less to run                 |
+| Socket.IO                                             | Rejected                | SSE with polling fallback covers one-way run progress in Phase 2 |
 
 ### Next actions
 

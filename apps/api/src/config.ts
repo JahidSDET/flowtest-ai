@@ -27,6 +27,19 @@ const EnvSchema = z
     /** Optional mail server for email notifications, e.g. smtp://user:pass@host:587 */
     SMTP_URL: z.string().optional(),
     SMTP_FROM: z.string().optional(),
+    /** Which key generation ENCRYPTION_KEY is. Raised by 1 each time the key is rotated. */
+    ENCRYPTION_KEY_VERSION: z.coerce.number().int().min(1).default(1),
+    /** Only while rotating: the old key, so existing values stay readable until rotate-key has run. */
+    ENCRYPTION_KEY_PREVIOUS: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined)),
+    ENCRYPTION_KEY_PREVIOUS_VERSION: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.coerce.number().int().min(1).optional(),
+    ),
+    /** Optional text kept for the health page: shows whether a license key is set. */
+    LICENSE_KEY: z.string().optional(),
     /** 32 random bytes, base64. Encrypts secret test variables. Generate with: openssl rand -base64 32 */
     ENCRYPTION_KEY: z
       .string()

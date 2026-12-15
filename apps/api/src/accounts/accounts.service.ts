@@ -3,11 +3,18 @@ import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
-import { AUTH, PRISMA } from '../common/tokens.js';
+import { AUTH, PRISMA, SECRET_BOX } from '../common/tokens.js';
+import type { SecretBox } from '@flowtest/server-kit';
+import { createSampleProject } from './sample-project.js';
 import { AuditService } from '../common/audit.service.js';
 import type { Auth } from '../auth/auth.factory.js';
 import type { AuthUser } from '../auth/session.guard.js';
 import { AccessService } from './access.service.js';
+
+const accentOf = (settings: unknown): string | null => {
+  const v = (settings as { accentColor?: unknown } | null)?.accentColor;
+  return typeof v === 'string' ? v : null;
+};
 
 const slugify = (s: string) =>
   s
@@ -24,6 +31,7 @@ export class AccountsService {
     @Inject(AUTH) private readonly auth: Auth,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(AccessService) private readonly access: AccessService,
+    @Inject(SECRET_BOX) private readonly box: SecretBox,
   ) {}
 
   async setupStatus() {
@@ -33,10 +41,10 @@ export class AccountsService {
 
   /** Runs once. The conditional update makes two simultaneous requests safe: only one can win. */
   async runSetup(input: z.output<typeof C.SetupRequestSchema>) {
-    await this.prisma.installSettings.upsert({
-      where: { id: 'install' },
-      update: {},
-      create: { id: 'install' },
+    // INSERT ... ON CONFLICT DO NOTHING: two simultaneous first requests must not trip over each other.
+    await this.prisma.installSettings.createMany({
+      data: [{ id: 'install' }],
+      skipDuplicates: true,
     });
     const ctx = await this.auth.$context;
     const passwordHash = await ctx.password.hash(input.adminPassword);
@@ -75,13 +83,7 @@ export class AccountsService {
         },
       });
       if (input.createSampleProject) {
-        await tx.project.create({
-          data: {
-            organizationId: org.id,
-            name: 'Sample project',
-            description: 'A place to try FlowTest. Rename or archive it any time.',
-          },
-        });
+        await createSampleProject(tx, this.box, org.id, userId);
       }
       await this.audit.record(
         {
@@ -111,6 +113,7 @@ export class AccountsService {
             name: m.organization.name,
             slug: m.organization.slug,
             logo: m.organization.logo,
+            accentColor: accentOf(m.organization.settings),
           }
         : null,
       role: m?.role ?? null,
@@ -128,11 +131,18 @@ export class AccountsService {
     input: z.output<typeof C.UpdateOrganizationSchema>,
   ) {
     await this.access.requireRole(userId, orgId, 'org.settings');
+    const current = await this.prisma.organization.findUniqueOrThrow({ where: { id: orgId } });
+    const settings = { ...((current.settings as object | null) ?? {}) } as Record<string, unknown>;
+    if (input.accentColor !== undefined) {
+      if (input.accentColor === null) delete settings.accentColor;
+      else settings.accentColor = input.accentColor;
+    }
     const org = await this.prisma.organization.update({
       where: { id: orgId },
       data: {
         ...(input.name !== undefined && { name: input.name }),
         ...(input.logo !== undefined && { logo: input.logo }),
+        ...(input.accentColor !== undefined && { settings: settings as object }),
       },
     });
     await this.audit.record({
@@ -143,7 +153,13 @@ export class AccountsService {
       resourceId: orgId,
       metadata: { fields: Object.keys(input).join(',') },
     });
-    return { id: org.id, name: org.name, slug: org.slug, logo: org.logo };
+    return {
+      id: org.id,
+      name: org.name,
+      slug: org.slug,
+      logo: org.logo,
+      accentColor: accentOf(org.settings),
+    };
   }
 
   async listAudit(

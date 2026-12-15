@@ -93,6 +93,36 @@ describe.skipIf(!hasDb)('accounts, roles and invitations (needs DATABASE_URL)', 
       const again = await runSetup('second@acme.test').expect(409);
       expect(again.body.error.message).toMatch(/already finished/);
     });
+    it('the sample project has a demo environment, a step group and two tests that export cleanly', async () => {
+      await runSetup().expect(201);
+      const { agent } = await signIn('owner@acme.test');
+      const [project] = (await agent.get('/api/v1/projects').expect(200)).body.items;
+      expect(project).toMatchObject({ name: 'Sample project', testCount: 2, environmentCount: 1 });
+      const tests = (await agent.get(`/api/v1/projects/${project.id}/tests`).expect(200)).body
+        .items;
+      expect(tests.map((t: { name: string; status: string }) => [t.name, t.status])).toEqual([
+        ['Sign in with a valid account', 'READY'],
+        ['A wrong password shows an error', 'READY'],
+      ]);
+      const groups = await agent.get(`/api/v1/projects/${project.id}/step-groups`).expect(200);
+      expect(groups.body.items.map((g: { name: string }) => g.name)).toEqual(['Sign in']);
+      // The demo password is stored encrypted and never returned.
+      const vars = await agent.get(`/api/v1/projects/${project.id}/variables`).expect(200);
+      const pw = vars.body.items.find((v: { key: string }) => v.key === 'password');
+      expect(pw).toMatchObject({ isSecret: true });
+      expect(JSON.stringify(vars.body)).not.toContain('SuperSecretPassword');
+      const row = await prisma.variable.findFirstOrThrow({ where: { key: 'password' } });
+      expect(row.value).toMatch(/^v1\./);
+      const files = (
+        await agent.post(`/api/v1/tests/${tests[0].id}/export/preview`).send({}).expect(200)
+      ).body;
+      expect(files.warnings).toEqual([
+        expect.stringMatching(/Put password in the exported project's \.env file/),
+      ]);
+      const spec = files.files.find((f: { path: string }) => f.path.endsWith('.spec.ts'));
+      expect(spec.content).toContain('/secure');
+      expect(JSON.stringify(files)).not.toContain('SuperSecretPassword');
+    });
     it('only one of two simultaneous setup requests wins', async () => {
       const results = await Promise.all([runSetup('a@acme.test'), runSetup('b@acme.test')]);
       expect(results.map((r) => r.status).sort()).toEqual([201, 409]);

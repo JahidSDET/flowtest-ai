@@ -1,0 +1,28 @@
+# One host name per install. /api goes to NestJS, everything else to Next.js (same origin, no CORS).
+# SITE_ADDRESS is a host name like flowtest.client.com (automatic HTTPS) or http://localhost (plain HTTP).
+{$SITE_ADDRESS} {
+	# Empty by default. Set CADDY_TLS="tls /certs/fullchain.pem /certs/privkey.pem" to use your own certificate.
+	{$CADDY_TLS:}
+
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:4000 {
+			# Server-Sent Events (live run progress, in-app recorder) must not be buffered.
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

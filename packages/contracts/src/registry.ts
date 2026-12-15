@@ -8,6 +8,7 @@ import * as L from './library.js';
 import * as R from './recordings.js';
 import * as U from './runs.js';
 import * as I from './integrations.js';
+import * as O from './overview.js';
 
 /** Add each new endpoint here. This registry is the single source for OpenAPI and the typed client. */
 export function buildRegistry(): OpenAPIRegistry {
@@ -1031,6 +1032,51 @@ export function buildRegistry(): OpenAPIRegistry {
     'The files of a suite export, for the read-only code view',
     'export',
     { params: 'suiteId', body: L.ExportRequestSchema, ok: L.ExportPreviewSchema },
+  );
+  route(
+    'get',
+    '/api/v1/dashboard',
+    'getDashboard',
+    'Project cards and recent changes',
+    'overview',
+    {
+      ok: O.DashboardSchema,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/search',
+    'search',
+    'Find projects, tests and step groups by name',
+    'overview',
+    {
+      query: O.SearchQuerySchema,
+      ok: O.SearchResultSchema,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/admin/health',
+    'getSystemHealth',
+    'System health (Admins and Owners)',
+    'admin',
+    { ok: O.SystemHealthSchema },
+  );
+  route(
+    'get',
+    '/api/v1/admin/bundle',
+    'exportBundle',
+    'Download the organization content as a bundle (no secret values)',
+    'admin',
+    { ok: O.BundleSchema },
+  );
+  route(
+    'post',
+    '/api/v1/admin/bundle',
+    'importBundle',
+    'Add the projects of a bundle to this organization',
+    'admin',
+    { body: O.BundleSchema, ok: O.ImportResultSchema, status: 201 },
   );
   registry.register('ErrorResponse', ErrorResponseSchema);
   return registry;

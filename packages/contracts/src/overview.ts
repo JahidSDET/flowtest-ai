@@ -1,0 +1,154 @@
+import { z } from './zod.js';
+import { RunStatusSchema } from './runs.js';
+
+/** Dashboard: project cards with counts, plus the latest saved changes. */
+export const DashboardSchema = z.object({
+  totals: z.object({
+    projects: z.number(),
+    tests: z.number(),
+    runsLast7Days: z.number(),
+    passedLast7Days: z.number(),
+  }),
+  projects: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string().nullable(),
+      testCount: z.number(),
+      suiteCount: z.number(),
+      lastRunStatus: RunStatusSchema.nullable(),
+      lastActivityAt: z.string(),
+    }),
+  ),
+  recentChanges: z.array(
+    z.object({
+      testId: z.string(),
+      testName: z.string(),
+      projectId: z.string(),
+      projectName: z.string(),
+      version: z.number(),
+      authorName: z.string().nullable(),
+      at: z.string(),
+    }),
+  ),
+});
+export type Dashboard = z.infer<typeof DashboardSchema>;
+
+export const SearchQuerySchema = z.object({
+  q: z.string().trim().min(1, 'Type at least one character to search.').max(100),
+});
+export const SearchResultSchema = z.object({
+  items: z.array(
+    z.object({
+      kind: z.enum(['project', 'test', 'step_group']),
+      id: z.string(),
+      title: z.string(),
+      /** The project (for a test or step group) or a short description. */
+      subtitle: z.string().nullable(),
+      projectId: z.string(),
+    }),
+  ),
+});
+export type SearchResult = z.infer<typeof SearchResultSchema>;
+
+const Light = z.enum(['ok', 'warning', 'problem', 'unknown']);
+/** What the system health page shows. Never contains secrets. */
+export const SystemHealthSchema = z.object({
+  version: z.string(),
+  instanceName: z.string(),
+  uptimeSeconds: z.number(),
+  database: z.object({
+    status: Light,
+    appliedMigrations: z.number(),
+    /** null when this install cannot tell (the migration files are not in the image). */
+    pendingMigrations: z.number().nullable(),
+  }),
+  storage: z.object({
+    status: Light,
+    driver: z.string(),
+    writable: z.boolean(),
+    diskFreeBytes: z.number().nullable(),
+    diskTotalBytes: z.number().nullable(),
+  }),
+  worker: z.object({ status: Light }),
+  encryption: z.object({
+    status: Light,
+    keyVersion: z.number(),
+    /** Secret values still encrypted with an older key. Run rotate-key to move them. */
+    valuesOnOlderKey: z.number(),
+  }),
+  email: z.object({ configured: z.boolean() }),
+  license: z.object({ status: z.enum(['not_set', 'set']) }),
+});
+export type SystemHealth = z.infer<typeof SystemHealthSchema>;
+
+/**
+ * An export of an organization's test content, for moving between installs.
+ * Secret values are never included; secret variables are exported by name only.
+ */
+export const BundleSchema = z.object({
+  format: z.literal('flowtest-bundle'),
+  formatVersion: z.literal(1),
+  exportedAt: z.string(),
+  appVersion: z.string(),
+  projects: z.array(
+    z.object({
+      name: z.string().min(1).max(120),
+      description: z.string().nullable(),
+      defaultBrowser: z.string(),
+      defaultViewport: z.string(),
+      captureScreenshots: z.boolean(),
+      environments: z.array(
+        z.object({ name: z.string(), baseUrl: z.string(), isDefault: z.boolean() }),
+      ),
+      variables: z.array(
+        z.object({
+          key: z.string(),
+          environment: z.string().nullable(),
+          isSecret: z.boolean(),
+          /** null for secrets: enter the value again after importing. */
+          value: z.string().nullable(),
+        }),
+      ),
+      suites: z.array(
+        z.object({
+          ref: z.string(),
+          parentRef: z.string().nullable(),
+          name: z.string(),
+          position: z.number(),
+        }),
+      ),
+      stepGroups: z.array(
+        z.object({
+          ref: z.string(),
+          name: z.string(),
+          description: z.string().nullable(),
+          definition: z.unknown(),
+        }),
+      ),
+      dataTables: z.array(
+        z.object({ ref: z.string(), name: z.string(), columns: z.unknown(), rows: z.unknown() }),
+      ),
+      tests: z.array(
+        z.object({
+          name: z.string(),
+          description: z.string().nullable(),
+          status: z.enum(['DRAFT', 'READY', 'DEPRECATED']),
+          suiteRef: z.string().nullable(),
+          position: z.number(),
+          tags: z.array(z.string()),
+          definition: z.unknown(),
+        }),
+      ),
+    }),
+  ),
+});
+export type Bundle = z.infer<typeof BundleSchema>;
+
+export const ImportResultSchema = z.object({
+  projects: z.number(),
+  tests: z.number(),
+  /** Projects that already had that name were imported with " (imported)" added. */
+  renamed: z.array(z.string()),
+  secretsToEnter: z.number(),
+});

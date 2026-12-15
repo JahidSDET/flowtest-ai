@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# A stand-in for `docker` so the install scripts can be tested without Docker. It records every call in
+# $FAKE_STATE/calls.log and answers the way the real thing would for the calls the scripts make.
+set -uo pipefail
+S="${FAKE_STATE:?}"
+echo "docker $*" >>"$S/calls.log"
+case "${1:-}" in
+  info | load) exit 0 ;;
+  inspect)
+    cid="${*: -1}"
+    svc="${cid#cid-}"
+    if [[ $svc == api && -f $S/unhealthy ]]; then echo unhealthy; else echo healthy; fi
+    exit 0
+    ;;
+  compose) shift ;;
+  *) exit 0 ;;
+esac
+envfile=""
+while [[ ${1:-} == --* || ${1:-} == -f ]]; do
+  case "$1" in
+    --env-file) envfile="$2"; shift 2 ;;
+    --project-directory | -f) shift 2 ;;
+    *) shift ;;
+  esac
+done
+sub="${1:-}"; shift || true
+case "$sub" in
+  version) echo "Docker Compose version v2.0.0" ;;
+  pull) [[ -z ${FAKE_FAIL_PULL:-} ]] || exit 1 ;;
+  up)
+    v="$(grep -E '^FLOWTEST_VERSION=' "$envfile" | cut -d= -f2)"
+    if [[ $v == "${FAKE_BAD_VERSION:-none}" ]]; then touch "$S/unhealthy"; else rm -f "$S/unhealthy"; fi
+    ;;
+  ps) echo "cid-${*: -1}" ;;
+  stop) ;;
+  run) cat >"$S/run-stdin" ;;
+  exec)
+    args="$*"
+    case "$args" in
+      *pg_dump*) echo "-- dump of the database" ;;
+      *"tar -C /data/storage -czf"*)
+        d="$(mktemp -d)"; echo "png" >"$d/shot.png"; tar -C "$d" -czf - .; rm -rf "$d" ;;
+      *rotate-key.js*)
+        echo "Moved 3 secret(s)."; exit "${FAKE_ROTATE_EXIT:-0}" ;;
+      *psql*) wc -c >"$S/psql-bytes" ;;
+    esac
+    ;;
+esac
+exit 0

@@ -25,6 +25,8 @@ export const OrganizationSchema = z.object({
   name: z.string(),
   slug: z.string(),
   logo: z.string().nullable(),
+  /** Brand color for buttons and links, like #2563eb. null keeps the default. */
+  accentColor: z.string().nullable(),
 });
 
 export const MeSchema = z.object({
@@ -37,6 +39,11 @@ export const UpdateMeSchema = z.object({ name: Name });
 export const UpdateOrganizationSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   logo: z.string().url().max(500).nullable().optional(),
+  accentColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Use a color like #2563eb.')
+    .nullable()
+    .optional(),
 });
 
 export const MemberSchema = z.object({
@@ -152,5 +159,7 @@ export const AUDIT_ACTIONS = [
   'schedule.created',
   'schedule.updated',
   'schedule.deleted',
+  'bundle.exported',
+  'bundle.imported',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
