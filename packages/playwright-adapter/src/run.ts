@@ -1,0 +1,360 @@
+import {
+  chromium,
+  expect,
+  firefox,
+  webkit,
+  type Browser,
+  type BrowserType,
+  type Locator,
+  type Page,
+} from '@playwright/test';
+import { describeStep, type Step, type Target } from '@flowtest/test-format';
+import { bestLocator } from './steps.js';
+import type { ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
+
+export const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
+export type BrowserName = (typeof BROWSERS)[number];
+
+export type RunStatus = 'PASSED' | 'FAILED' | 'ERROR' | 'CANCELLED' | 'TIMED_OUT';
+
+export interface RunTestInput {
+  test: Pick<ExportTest, 'name' | 'definition'> & { dataTable?: ExportDataTable | null };
+  baseUrl: string;
+  /** Every variable the test can use, secrets included. They exist only inside the worker. */
+  variables: Record<string, string>;
+  /** Secret values, replaced by *** in every error message. */
+  secretValues: string[];
+  stepGroups: ExportStepGroup[];
+  browser: BrowserName;
+  /** How long one step may wait for its element. Default 15 seconds. */
+  stepTimeoutMs?: number;
+  /** The whole run must end by this time (epoch milliseconds). */
+  deadline: number;
+  headless?: boolean;
+  /** Use an installed browser instead of the one Playwright downloaded. */
+  executablePath?: string;
+}
+
+export interface StepEvent {
+  rowIndex: number;
+  position: number;
+  step: Step;
+  description: string;
+  status: 'PASSED' | 'FAILED' | 'SKIPPED';
+  durationMs: number;
+  /** Plain-language explanation with how to fix it. */
+  error?: string;
+  /** PNG of the page when the step failed. */
+  screenshot?: Buffer;
+}
+
+export interface RowEvent {
+  rowIndex: number;
+  label: string | null;
+  status: RunStatus;
+  durationMs: number;
+  error?: string;
+}
+
+export interface RunHooks {
+  stepFinished(e: StepEvent): Promise<void>;
+  rowFinished(e: RowEvent): Promise<void>;
+  /** Called between steps; return true when someone cancelled the run. */
+  isCancelled(): Promise<boolean>;
+}
+
+export interface RunOutcome {
+  status: RunStatus;
+  error?: string;
+}
+
+class Stop extends Error {
+  constructor(readonly reason: 'CANCELLED' | 'TIMED_OUT') {
+    super(reason);
+  }
+}
+
+const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
+const interpolate = (s: string, vars: Record<string, string>) =>
+  s.replace(VAR, (whole, name: string) => vars[name] ?? whole);
+
+function locate(page: Page, t: Target, vars: Record<string, string>): Locator {
+  const l = bestLocator(t);
+  const v = interpolate(l.value, vars);
+  switch (l.kind) {
+    case 'testId':
+      return page.getByTestId(v);
+    case 'role': {
+      const role = v as Parameters<Page['getByRole']>[0];
+      return l.name
+        ? page.getByRole(role, { name: interpolate(l.name, vars) })
+        : page.getByRole(role);
+    }
+    case 'label':
+      return page.getByLabel(v);
+    case 'text':
+      return page.getByText(v);
+    case 'css':
+      return page.locator(v);
+  }
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Turns a Playwright error into one plain sentence that says how to fix it. */
+export function explainError(e: unknown, step: Step, timeoutMs: number): string {
+  const raw = e instanceof Error ? e.message : String(e);
+  // eslint-disable-next-line no-control-regex -- strips terminal colour codes from Playwright messages
+  const clean = raw.replace(/\u001b\[[0-9;]*m/g, '');
+  const first = clean.split('\n').find((l) => l.trim()) ?? 'Unknown error';
+  const seconds = Math.round(timeoutMs / 100) / 10;
+  if (/Timeout .*exceeded|waiting for/i.test(clean) && !/expect\(/.test(clean)) {
+    if (step.type === 'navigate')
+      return `The page did not load within ${seconds} seconds. Check the address and that the site is reachable from the FlowTest server.`;
+    return `Could not find the element within ${seconds} seconds. Check that the page shows it, or re-pick it in the editor.`;
+  }
+  if (/expect\(/.test(clean) || /toBe|toHave|toContain/.test(first)) {
+    const got = /Received (?:string|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
+    const want = /Expected (?:string|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
+    if (step.type === 'assertVisible')
+      return 'The element was not visible. Check that the page really shows it at this point.';
+    if (want && got)
+      return `The check failed. Expected ${want.trim()} but the page had ${got.trim()}. Update the expected value or fix the page.`;
+    return `The check failed after ${seconds} seconds. Compare the step with what the page shows and update whichever is wrong.`;
+  }
+  if (/net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND/.test(clean))
+    return 'The site could not be reached. Check the environment address and that the site is running.';
+  return first.slice(0, 300);
+}
+
+function mask(text: string, secrets: string[]): string {
+  let out = text;
+  for (const s of secrets) if (s.length >= 3) out = out.split(s).join('***');
+  return out;
+}
+
+async function perform(
+  page: Page,
+  step: Step,
+  vars: Record<string, string>,
+  ctx: Ctx,
+  timeout: number,
+  depth: number,
+): Promise<void> {
+  const v = (s: string) => interpolate(s, vars);
+  const url = (u: string) => new URL(v(u), ctx.baseUrl).toString();
+  switch (step.type) {
+    case 'navigate':
+      await page.goto(url(step.url), { timeout });
+      return;
+    case 'click':
+      await locate(page, step.target, vars).click({ timeout });
+      return;
+    case 'fill':
+      await locate(page, step.target, vars).fill(v(step.value), { timeout });
+      return;
+    case 'select':
+      await locate(page, step.target, vars).selectOption({ label: v(step.option) }, { timeout });
+      return;
+    case 'check':
+      await locate(page, step.target, vars).setChecked(step.checked, { timeout });
+      return;
+    case 'hover':
+      await locate(page, step.target, vars).hover({ timeout });
+      return;
+    case 'pressKey':
+      if (step.target) await locate(page, step.target, vars).press(step.key, { timeout });
+      else await page.keyboard.press(step.key);
+      return;
+    case 'waitFor':
+      if (step.target) await locate(page, step.target, vars).waitFor({ timeout });
+      else await page.waitForTimeout(Math.min(step.milliseconds ?? 1000, Math.max(0, timeout)));
+      return;
+    case 'assertVisible':
+      await expect(locate(page, step.target, vars)).toBeVisible({ timeout });
+      return;
+    case 'assertText': {
+      const loc = locate(page, step.target, vars);
+      if (step.match === 'equals') await expect(loc).toHaveText(v(step.text), { timeout });
+      else await expect(loc).toContainText(v(step.text), { timeout });
+      return;
+    }
+    case 'assertUrl':
+      if (step.match === 'equals') await expect(page).toHaveURL(url(step.url), { timeout });
+      else await expect(page).toHaveURL(new RegExp(escapeRegExp(v(step.url))), { timeout });
+      return;
+    case 'assertValue':
+      await expect(locate(page, step.target, vars)).toHaveValue(v(step.value), { timeout });
+      return;
+    case 'setVariable':
+      vars[step.name] = v(step.value);
+      return;
+    case 'useStepGroup': {
+      const group = ctx.groups.get(step.stepGroupId);
+      if (!group) throw new Error('This step group no longer exists. Replace or remove the step.');
+      if (depth > 10)
+        throw new Error(`The step group "${group.name}" runs itself. Remove that step.`);
+      for (const inner of group.steps) {
+        await ctx.checkStop();
+        try {
+          await perform(page, inner, vars, ctx, ctx.remaining(timeout), depth + 1);
+        } catch (e) {
+          if (e instanceof Stop) throw e;
+          throw new Error(`In step group "${group.name}": ${explainError(e, inner, timeout)}`, {
+            cause: e,
+          });
+        }
+      }
+      return;
+    }
+  }
+}
+
+interface Ctx {
+  baseUrl: string;
+  groups: Map<string, ExportStepGroup>;
+  checkStop(): Promise<void>;
+  remaining(timeout: number): number;
+}
+
+/** Runs one test (once per data table row) in a fresh browser context per row. */
+export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<RunOutcome> {
+  const types: Record<BrowserName, BrowserType> = { chromium, firefox, webkit };
+  const stepTimeout = input.stepTimeoutMs ?? 15_000;
+  const groups = new Map(input.stepGroups.map((g) => [g.id, g]));
+  const stepGroupName = (id: string) => groups.get(id)?.name;
+  const ctx: Ctx = {
+    baseUrl: input.baseUrl,
+    groups,
+    async checkStop() {
+      if (Date.now() >= input.deadline) throw new Stop('TIMED_OUT');
+      if (await hooks.isCancelled()) throw new Stop('CANCELLED');
+    },
+    remaining: (t) => Math.max(1, Math.min(t, input.deadline - Date.now())),
+  };
+
+  let browser: Browser;
+  try {
+    browser = await types[input.browser].launch({
+      headless: input.headless ?? true,
+      ...(input.executablePath ? { executablePath: input.executablePath } : {}),
+    });
+  } catch (e) {
+    return {
+      status: 'ERROR',
+      error: `The ${input.browser} browser could not start on the worker. Install it with "npx playwright install ${input.browser}" or use another browser. (${mask(
+        (e instanceof Error ? e.message : String(e)).split('\n')[0] ?? '',
+        input.secretValues,
+      )})`,
+    };
+  }
+
+  const rows: { label: string | null; vars: Record<string, string> }[] = input.test.dataTable
+    ? input.test.dataTable.rows.map((r, i) => ({
+        label: `Row ${i + 1}`,
+        vars: r,
+      }))
+    : [{ label: null, vars: {} }];
+  let worst: RunStatus = 'PASSED';
+  let runError: string | undefined;
+  try {
+    for (const [rowIndex, row] of rows.entries()) {
+      const started = Date.now();
+      const context = await browser.newContext({ baseURL: input.baseUrl });
+      const page = await context.newPage();
+      const vars: Record<string, string> = {
+        baseUrl: input.baseUrl,
+        ...input.variables,
+        ...row.vars,
+      };
+      const steps = input.test.definition.steps;
+      let rowStatus: RunStatus = 'PASSED';
+      let rowError: string | undefined;
+      try {
+        for (const [position, step] of steps.entries()) {
+          const description = describeStep(step, { stepGroup: stepGroupName });
+          if (rowStatus !== 'PASSED') {
+            await hooks.stepFinished({
+              rowIndex,
+              position,
+              step,
+              description,
+              status: 'SKIPPED',
+              durationMs: 0,
+            });
+            continue;
+          }
+          const t0 = Date.now();
+          try {
+            await ctx.checkStop();
+            await perform(page, step, vars, ctx, ctx.remaining(stepTimeout), 0);
+            await hooks.stepFinished({
+              rowIndex,
+              position,
+              step,
+              description,
+              status: 'PASSED',
+              durationMs: Date.now() - t0,
+            });
+          } catch (e) {
+            if (e instanceof Stop) {
+              rowStatus = e.reason;
+              rowError =
+                e.reason === 'CANCELLED'
+                  ? 'The run was cancelled.'
+                  : 'The run took longer than its time limit and was stopped. Raise the limit or split the test.';
+              await hooks.stepFinished({
+                rowIndex,
+                position,
+                step,
+                description,
+                status: 'SKIPPED',
+                durationMs: 0,
+              });
+              continue;
+            }
+            rowStatus = 'FAILED';
+            rowError = mask(
+              e instanceof Error && e.message.startsWith('In step group')
+                ? e.message
+                : explainError(e, step, stepTimeout),
+              input.secretValues,
+            );
+            const screenshot = await page.screenshot().catch(() => undefined);
+            await hooks.stepFinished({
+              rowIndex,
+              position,
+              step,
+              description,
+              status: 'FAILED',
+              durationMs: Date.now() - t0,
+              error: rowError,
+              ...(screenshot ? { screenshot } : {}),
+            });
+          }
+        }
+      } finally {
+        await context.close().catch(() => undefined);
+      }
+      await hooks.rowFinished({
+        rowIndex,
+        label: row.label,
+        status: rowStatus,
+        durationMs: Date.now() - started,
+        ...(rowError ? { error: rowError } : {}),
+      });
+      if (rowStatus === 'CANCELLED' || rowStatus === 'TIMED_OUT') {
+        return { status: rowStatus, ...(rowError ? { error: rowError } : {}) };
+      }
+      if (rowStatus === 'FAILED' && worst === 'PASSED') worst = 'FAILED';
+    }
+  } catch (e) {
+    return {
+      status: 'ERROR',
+      error: mask(e instanceof Error ? e.message.split('\n')[0]! : String(e), input.secretValues),
+    };
+  } finally {
+    await browser.close().catch(() => undefined);
+  }
+  return { status: worst, ...(runError ? { error: runError } : {}) };
+}

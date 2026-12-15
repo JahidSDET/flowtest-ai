@@ -141,5 +141,7 @@ export const AUDIT_ACTIONS = [
   'data_table.updated',
   'data_table.deleted',
   'export.created',
+  'run.started',
+  'run.cancelled',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

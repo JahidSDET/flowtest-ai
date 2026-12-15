@@ -1,0 +1,148 @@
+import 'reflect-metadata';
+import { Test } from '@nestjs/testing';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { createPrisma, type PrismaClient } from '@flowtest/db';
+import { RateLimitGuard } from '../src/common/rate-limit.guard.js';
+
+const hasDb = Boolean(process.env.DATABASE_URL);
+const ORIGIN = 'http://localhost:8080';
+const PASSWORD = 'correct horse battery';
+const def = (steps: object[]) => ({ schemaVersion: 1, steps });
+const goto = { id: 's1', type: 'navigate' as const, url: '{{baseUrl}}/login' };
+
+describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
+  let app: INestApplication;
+  let prisma: PrismaClient;
+  const http = () => app.getHttpServer();
+
+  beforeAll(async () => {
+    process.env.NODE_ENV = 'test';
+    process.env.LOG_LEVEL = 'silent';
+    const { AppModule } = await import('../src/app.module.js');
+    const { configureApp } = await import('../src/setup.js');
+    const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = mod.createNestApplication({ bodyParser: false });
+    await configureApp(app);
+    await app.init();
+    prisma = createPrisma();
+  });
+  afterAll(async () => {
+    await app.close();
+    await prisma.$disconnect();
+  });
+  beforeEach(async () => {
+    app.get(RateLimitGuard).reset();
+    await prisma.$executeRawUnsafe(
+      'TRUNCATE "user","session","account","verification","Organization","Member","Invitation","AuditEvent","Project","InstallSettings" CASCADE',
+    );
+  });
+
+  type Agent = ReturnType<typeof request.agent>;
+  async function signIn(email: string) {
+    const agent = request.agent(http());
+    await agent
+      .post('/api/v1/auth/sign-in/email')
+      .set('Origin', ORIGIN)
+      .send({ email, password: PASSWORD })
+      .expect(200);
+    return agent;
+  }
+  async function world() {
+    const setup = await request(http())
+      .post('/api/v1/setup')
+      .send({
+        adminName: 'Olive Owner',
+        adminEmail: 'owner@acme.test',
+        adminPassword: PASSWORD,
+        organizationName: 'Acme QA',
+        createSampleProject: false,
+      })
+      .expect(201);
+    const orgId = setup.body.organizationId as string;
+    const owner = await signIn('owner@acme.test');
+    const inv = await owner
+      .post(`/api/v1/organizations/${orgId}/invitations`)
+      .send({ email: 'viewer@acme.test', role: 'VIEWER' })
+      .expect(201);
+    await request(http())
+      .post('/api/v1/invitations/accept')
+      .send({
+        token: new URL(inv.body.link).searchParams.get('token')!,
+        name: 'Vi',
+        password: PASSWORD,
+      })
+      .expect(204);
+    const viewer = await signIn('viewer@acme.test');
+    const projectId = (await owner.post('/api/v1/projects').send({ name: 'Shop' }).expect(201)).body
+      .id as string;
+    return { owner, viewer, projectId };
+  }
+  const makeTest = async (a: Agent, projectId: string, steps: object[]) =>
+    (
+      await a
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name: 'Login', definition: def(steps) })
+        .expect(201)
+    ).body as { id: string; currentVersion: number };
+
+  it('queues a run for the saved version, lists it and cancels it while queued', async () => {
+    const { owner, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test', isDefault: true })
+      .expect(201);
+    const test = await makeTest(owner, projectId, [goto]);
+    const run = (await owner.post(`/api/v1/tests/${test.id}/runs`).send({}).expect(201)).body;
+    expect(run).toMatchObject({
+      status: 'QUEUED',
+      testVersion: 1,
+      environmentName: 'Staging',
+      browser: 'chromium',
+      startedByName: 'Olive Owner',
+    });
+    const list = (await owner.get(`/api/v1/tests/${test.id}/runs`).expect(200)).body;
+    expect(list.items.map((r: { id: string }) => r.id)).toEqual([run.id]);
+    const detail = (await owner.get(`/api/v1/runs/${run.id}`).expect(200)).body;
+    expect(detail.results).toEqual([]);
+    const cancelled = (await owner.post(`/api/v1/runs/${run.id}/cancel`).expect(200)).body;
+    expect(cancelled.status).toBe('CANCELLED');
+    // Cancelling again changes nothing.
+    await owner.post(`/api/v1/runs/${run.id}/cancel`).expect(200);
+    const audit = await prisma.auditEvent.findMany({
+      where: { action: { in: ['run.started', 'run.cancelled'] } },
+    });
+    expect(audit.map((a) => a.action).sort()).toEqual(['run.cancelled', 'run.started']);
+  });
+
+  it('explains what is missing before queueing', async () => {
+    const { owner, projectId } = await world();
+    const test = await makeTest(owner, projectId, [goto]);
+    const noEnv = await owner.post(`/api/v1/tests/${test.id}/runs`).send({}).expect(422);
+    expect(noEnv.body.error.message).toContain('no environment');
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test' })
+      .expect(201);
+    const empty = await makeTest(owner, projectId, []);
+    const noSteps = await owner.post(`/api/v1/tests/${empty.id}/runs`).send({}).expect(422);
+    expect(noSteps.body.error.message).toContain('no steps');
+    expect(await prisma.run.count()).toBe(0);
+  });
+
+  it('viewers can watch runs but not start or cancel them; unknown runs are 404', async () => {
+    const { owner, viewer, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test' })
+      .expect(201);
+    const test = await makeTest(owner, projectId, [goto]);
+    await viewer.post(`/api/v1/tests/${test.id}/runs`).send({}).expect(403);
+    const run = (await owner.post(`/api/v1/tests/${test.id}/runs`).send({}).expect(201)).body;
+    await viewer.get(`/api/v1/runs/${run.id}`).expect(200);
+    await viewer.get(`/api/v1/tests/${test.id}/runs`).expect(200);
+    await viewer.post(`/api/v1/runs/${run.id}/cancel`).expect(403);
+    await owner.get('/api/v1/runs/does-not-exist').expect(404);
+  });
+});

@@ -1,0 +1,26 @@
+import { z } from 'zod';
+
+const EnvSchema = z.object({
+  NODE_ENV: z.string().default('development'),
+  LOG_LEVEL: z.string().default('info'),
+  DATABASE_URL: z.string().min(1, 'Set DATABASE_URL so the worker can reach the database.'),
+  STORAGE_PATH: z.string().optional(),
+  ENCRYPTION_KEY: z
+    .string()
+    .optional()
+    .transform((v) => (v?.trim() ? v.trim() : undefined)),
+  /** How many runs one worker process runs at the same time. */
+  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
+  /** How long one step waits for its element, in milliseconds. */
+  STEP_TIMEOUT_MS: z.coerce.number().int().min(1000).default(15_000),
+  /** Use an installed browser instead of the one Playwright downloaded (Chromium only). */
+  FLOWTEST_BROWSER_PATH: z.string().optional(),
+  /** Set to false to watch the browser on a desktop (development only). */
+  HEADLESS: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+});
+export type WorkerEnv = z.infer<typeof EnvSchema>;
+export const loadEnv = (source: NodeJS.ProcessEnv = process.env): WorkerEnv =>
+  EnvSchema.parse(source);

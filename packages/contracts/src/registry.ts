@@ -6,6 +6,7 @@ import { HealthResponseSchema, ReadyResponseSchema } from './health.js';
 import * as A from './accounts.js';
 import * as L from './library.js';
 import * as R from './recordings.js';
+import * as U from './runs.js';
 
 /** Add each new endpoint here. This registry is the single source for OpenAPI and the typed client. */
 export function buildRegistry(): OpenAPIRegistry {
@@ -399,6 +400,36 @@ export function buildRegistry(): OpenAPIRegistry {
     params: 'tagId',
     status: 204,
   });
+
+  // ---- runs ----
+  route(
+    'post',
+    '/api/v1/tests/{testId}/runs',
+    'startRun',
+    'Run a test now; it joins the queue and a worker picks it up',
+    'runs',
+    { params: 'testId', body: U.StartRunSchema, ok: U.RunSchema, status: 201 },
+  );
+  route(
+    'get',
+    '/api/v1/tests/{testId}/runs',
+    'listTestRuns',
+    'The latest runs of a test, newest first',
+    'runs',
+    { params: 'testId', ok: U.RunListSchema },
+  );
+  route('get', '/api/v1/runs/{runId}', 'getRun', 'A run with every step result', 'runs', {
+    params: 'runId',
+    ok: U.RunDetailSchema,
+  });
+  route(
+    'post',
+    '/api/v1/runs/{runId}/cancel',
+    'cancelRun',
+    'Stop a queued or running run',
+    'runs',
+    { params: 'runId', ok: U.RunSchema },
+  );
 
   // ---- recorder ----
   route(

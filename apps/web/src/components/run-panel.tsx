@@ -1,0 +1,100 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { BROWSER_NAMES, isFinishedRun } from '@flowtest/contracts';
+import { Button, Card, ErrorNote } from '@/components/form';
+import { RunStatusBadge } from '@/components/run-status';
+import { api } from '@/lib/api';
+import { t } from '@/lib/i18n';
+import { errorMessage, useCan } from '@/lib/session';
+
+const selectClass = 'rounded-md border border-border bg-surface px-3 py-2 text-sm';
+
+export function useTestRuns(testId: string) {
+  return useQuery({
+    queryKey: ['runs', testId],
+    queryFn: async () =>
+      (await api.GET('/api/v1/tests/{testId}/runs', { params: { path: { testId } } })).data
+        ?.items ?? [],
+    // Keep looking while anything is still waiting or running.
+    refetchInterval: (q) => (q.state.data?.some((r) => !isFinishedRun(r.status)) ? 2000 : false),
+  });
+}
+
+/** Run button, with the browser choice, for the top of a test page. */
+export function RunButton({ projectId, testId }: { projectId: string; testId: string }) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const canRun = useCan('runs.start');
+  const [browser, setBrowser] = useState<(typeof BROWSER_NAMES)[number]>('chromium');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  if (!canRun) return null;
+  async function start() {
+    setBusy(true);
+    setError(undefined);
+    const res = await api.POST('/api/v1/tests/{testId}/runs', {
+      params: { path: { testId } },
+      body: { browser },
+    });
+    setBusy(false);
+    if (!res.data) return setError(errorMessage(res.error));
+    await qc.invalidateQueries({ queryKey: ['runs', testId] });
+    router.push(`/projects/${projectId}/runs/${res.data.id}`);
+  }
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="text-sm">
+          <span className="sr-only">{t('runs.browser')}</span>
+          <select
+            className={selectClass}
+            value={browser}
+            onChange={(e) => setBrowser(e.target.value as typeof browser)}
+          >
+            {BROWSER_NAMES.map((b) => (
+              <option key={b} value={b}>
+                {b.charAt(0).toUpperCase() + b.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button onClick={start} disabled={busy}>
+          {busy ? t('runs.starting') : t('runs.runTest')}
+        </Button>
+        <span className="text-xs text-muted">{t('runs.savedNote')}</span>
+      </div>
+      <ErrorNote>{error}</ErrorNote>
+    </div>
+  );
+}
+
+export function RunHistory({ projectId, testId }: { projectId: string; testId: string }) {
+  const runs = useTestRuns(testId).data ?? [];
+  return (
+    <Card>
+      <h3 className="mb-3 font-medium">{t('runs.recent')}</h3>
+      {runs.length === 0 && <p className="text-sm text-muted">{t('runs.empty')}</p>}
+      <ul className="divide-y divide-border">
+        {runs.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
+            <RunStatusBadge status={r.status} />
+            <span>{new Date(r.createdAt).toLocaleString()}</span>
+            <span className="text-muted">
+              {t('runs.meta', {
+                version: String(r.testVersion),
+                browser: r.browser,
+                environment: r.environmentName ?? '-',
+              })}
+            </span>
+            <Link href={`/projects/${projectId}/runs/${r.id}`} className="ml-auto underline">
+              {t('runs.open')}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}

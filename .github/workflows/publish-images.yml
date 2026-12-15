@@ -17,6 +17,7 @@ jobs:
         include:
           - { name: flowtest-api, dockerfile: deploy/Dockerfile.api }
           - { name: flowtest-web, dockerfile: deploy/Dockerfile.web }
+          - { name: flowtest-worker, dockerfile: deploy/Dockerfile.worker }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/login-action@v3

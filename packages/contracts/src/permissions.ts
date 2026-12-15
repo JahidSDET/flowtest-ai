@@ -12,6 +12,7 @@ const MATRIX = {
   'secrets.view': ['OWNER', 'ADMIN'],
   'tests.write': ['OWNER', 'ADMIN', 'QA_ENGINEER'],
   'tests.export': ['OWNER', 'ADMIN', 'QA_ENGINEER', 'VIEWER'],
+  'runs.start': ['OWNER', 'ADMIN', 'QA_ENGINEER'],
   'content.read': ['OWNER', 'ADMIN', 'QA_ENGINEER', 'VIEWER'],
   'audit.view': ['OWNER', 'ADMIN'],
 } as const satisfies Record<string, readonly Role[]>;

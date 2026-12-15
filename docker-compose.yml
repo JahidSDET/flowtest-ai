@@ -45,6 +45,21 @@ services:
       timeout: 5s
       retries: 6
 
+  worker:
+    # Runs queued tests in a real browser. The only service that executes test code.
+    build: { context: ., dockerfile: deploy/Dockerfile.worker }
+    env_file: [{ path: .env, required: false }]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-flowtest}:${POSTGRES_PASSWORD:-flowtest}@db:5432/${POSTGRES_DB:-flowtest}
+      STORAGE_PATH: /data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: [storage:/data/storage]
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: 1gb
+    init: true
+    restart: unless-stopped
+
   web:
     build: { context: ., dockerfile: deploy/Dockerfile.web }
     depends_on: [api]

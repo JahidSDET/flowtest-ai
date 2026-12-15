@@ -4,7 +4,7 @@ import { createPrisma } from '@flowtest/db';
 import { RateLimitGuard } from '../common/rate-limit.guard.js';
 import { AuditService } from '../common/audit.service.js';
 import { AUTH, ENV, PRISMA, SECRET_BOX } from '../common/tokens.js';
-import { SecretBox } from '../common/secret-box.js';
+import { SecretBox } from '@flowtest/server-kit';
 import { createAuth, type Auth } from '../auth/auth.factory.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { loadEnv } from '../config.js';

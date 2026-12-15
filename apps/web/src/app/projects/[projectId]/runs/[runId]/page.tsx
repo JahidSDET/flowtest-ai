@@ -1,0 +1,136 @@
+'use client';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { isFinishedRun } from '@flowtest/contracts';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { Button, Card, ErrorNote } from '@/components/form';
+import { RunStatusBadge } from '@/components/run-status';
+import { api } from '@/lib/api';
+import { t, type MessageKey } from '@/lib/i18n';
+import { errorMessage, useCan } from '@/lib/session';
+
+const seconds = (ms: number) => t('runs.duration', { n: (ms / 1000).toFixed(1) });
+
+export default function Page() {
+  const { projectId, runId } = useParams<{ projectId: string; runId: string }>();
+  const qc = useQueryClient();
+  const canRun = useCan('runs.start');
+  const [error, setError] = useState<string>();
+  const run = useQuery({
+    queryKey: ['run', runId],
+    queryFn: async () => {
+      const res = await api.GET('/api/v1/runs/{runId}', { params: { path: { runId } } });
+      if (!res.data) throw new Error(errorMessage(res.error));
+      return res.data;
+    },
+    retry: false,
+    // Steps appear while the run is going; stop asking once it is over.
+    refetchInterval: (q) => (q.state.data && isFinishedRun(q.state.data.status) ? false : 1500),
+  });
+  if (run.isError) return <ErrorNote>{(run.error as Error).message}</ErrorNote>;
+  const data = run.data;
+  if (!data) return <p className="text-sm text-muted">…</p>;
+
+  async function cancel() {
+    const res = await api.POST('/api/v1/runs/{runId}/cancel', { params: { path: { runId } } });
+    if (!res.data) return setError(errorMessage(res.error));
+    await qc.invalidateQueries({ queryKey: ['run', runId] });
+  }
+
+  return (
+    <div className="space-y-4">
+      <Breadcrumbs
+        items={[
+          { label: t('tab.tests'), href: `/projects/${projectId}` },
+          { label: data.testName, href: `/projects/${projectId}/tests/${data.testId}` },
+          { label: t('runs.tab') },
+        ]}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-xl font-semibold">{t('runs.title', { name: data.testName })}</h2>
+        <RunStatusBadge status={data.status} />
+        {canRun && !isFinishedRun(data.status) && (
+          <Button variant="plain" onClick={cancel}>
+            {t('runs.cancel')}
+          </Button>
+        )}
+      </div>
+      <p className="text-sm text-muted">
+        {t('runs.meta', {
+          version: String(data.testVersion),
+          browser: data.browser,
+          environment: data.environmentName ?? '-',
+        })}
+        {data.startedByName && ` · ${t('runs.startedBy', { name: data.startedByName })}`}
+      </p>
+      <ErrorNote>{error}</ErrorNote>
+      {data.status === 'QUEUED' && (
+        <p role="status" className="text-sm text-muted">
+          {t('runs.waiting')}
+        </p>
+      )}
+      {data.status === 'RUNNING' && (
+        <p role="status" className="text-sm text-muted">
+          {t('runs.running')}
+        </p>
+      )}
+      {data.error && <ErrorNote>{data.error}</ErrorNote>}
+
+      {data.results.map((r) => (
+        <Card key={r.id}>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <h3 className="font-medium">{r.rowLabel ?? t('runs.steps')}</h3>
+            <RunStatusBadge status={r.status} />
+            {r.status !== 'RUNNING' && (
+              <span className="text-xs text-muted">{seconds(r.durationMs)}</span>
+            )}
+          </div>
+          <ol className="space-y-2">
+            {r.steps.map((s) => (
+              <li key={s.position} className="rounded-md border border-border p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-muted">{s.position + 1}.</span>
+                  <span className="font-medium">{s.description}</span>
+                  <span
+                    className={
+                      s.status === 'FAILED'
+                        ? 'text-red-700 dark:text-red-400'
+                        : s.status === 'SKIPPED'
+                          ? 'text-muted'
+                          : 'text-green-700 dark:text-green-400'
+                    }
+                  >
+                    {t(`runs.step.${s.status}` as MessageKey)}
+                  </span>
+                  {s.status !== 'SKIPPED' && (
+                    <span className="text-xs text-muted">{seconds(s.durationMs)}</span>
+                  )}
+                </div>
+                {s.error && <p className="mt-2 text-red-700 dark:text-red-400">{s.error}</p>}
+                {s.screenshotId && (
+                  <a
+                    href={`/api/v1/artifacts/${s.screenshotId}/content`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 block"
+                  >
+                    <img
+                      src={`/api/v1/artifacts/${s.screenshotId}/content`}
+                      alt={t('runs.screenshot')}
+                      className="max-h-64 rounded border border-border"
+                    />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </Card>
+      ))}
+      <Link href={`/projects/${projectId}/tests/${data.testId}`} className="text-sm underline">
+        {t('runs.back')}
+      </Link>
+    </div>
+  );
+}

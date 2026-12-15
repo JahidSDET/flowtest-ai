@@ -25,7 +25,8 @@
     "export-run": "tsx scripts/export-run.ts"
   },
   "dependencies": {
-    "@flowtest/test-format": "workspace:*"
+    "@flowtest/test-format": "workspace:*",
+    "@playwright/test": "1.63.0"
   },
   "devDependencies": {
     "@flowtest/config": "workspace:*",

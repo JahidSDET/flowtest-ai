@@ -18,6 +18,8 @@ const EnvSchema = z
         error: 'STORAGE_DRIVER must be local. Other drivers are not available yet.',
       })
       .default('local'),
+    /** How long one run may take before the worker stops it, in milliseconds. */
+    RUN_TIMEOUT_MS: z.coerce.number().int().min(10_000).default(300_000),
     /** 32 random bytes, base64. Encrypts secret test variables. Generate with: openssl rand -base64 32 */
     ENCRYPTION_KEY: z
       .string()
