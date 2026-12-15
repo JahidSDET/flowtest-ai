@@ -19,6 +19,27 @@ export function describeTarget(t: Target | undefined): string {
   }
 }
 
+function describeApiCheck(s: Extract<Step, { type: 'apiAssert' }>): string {
+  const what =
+    s.check === 'status'
+      ? 'the response status'
+      : s.check === 'header'
+        ? `the response header "${s.path}"`
+        : s.check === 'jsonPath'
+          ? `${s.path || 'the response body'} in the response`
+          : 'the response time';
+  switch (s.compare) {
+    case 'exists':
+      return `Check that ${what} exists`;
+    case 'contains':
+      return `Check that ${what} contains "${s.expected}"`;
+    case 'lessThan':
+      return `Check that ${what} is under ${s.expected}${s.check === 'responseTime' ? ' ms' : ''}`;
+    case 'equals':
+      return `Check that ${what} is "${s.expected}"`;
+  }
+}
+
 /** One plain-language sentence per step. Variables like {{password}} are shown as written. */
 export function describeStep(
   s: Step,
@@ -58,6 +79,10 @@ export function describeStep(
     }
     case 'setVariable':
       return `Set {{${s.name}}} to "${s.value}"`;
+    case 'apiRequest':
+      return `Send ${s.method} ${s.url}`;
+    case 'apiAssert':
+      return describeApiCheck(s);
   }
 }
 
@@ -67,9 +92,7 @@ const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 export function variablesUsed(steps: Step[]): string[] {
   const found = new Set<string>();
   for (const s of steps) {
-    for (const v of Object.values(s)) {
-      if (typeof v === 'string') for (const m of v.matchAll(VAR)) found.add(m[1]!);
-    }
+    for (const m of JSON.stringify(s).matchAll(VAR)) found.add(m[1]!);
   }
   return [...found].sort();
 }

@@ -64,12 +64,145 @@ function checkTable(t: ExportTest) {
     );
 }
 
+const API_HELPERS = [
+  '',
+  '/** The last API response seen on each page, so a check can look at the request before it. */',
+  'export interface ApiResult {',
+  '  status: number;',
+  '  headers: Record<string, string>;',
+  '  text: string;',
+  '  ms: number;',
+  '}',
+  'const lastResponse = new WeakMap<Page, ApiResult>();',
+  '',
+  'export interface ApiRequest {',
+  "  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD';",
+  '  url: string;',
+  '  headers?: Record<string, string>;',
+  '  query?: Record<string, string>;',
+  "  body?: { kind: 'json' | 'text' | 'form'; content: string };",
+  '  auth?:',
+  "    | { kind: 'bearer'; token: string }",
+  "    | { kind: 'basic'; username: string; password: string }",
+  "    | { kind: 'apiKey'; name: string; value: string; in: 'header' | 'query' };",
+  '}',
+  '',
+  '/** Sends an API request. A path such as /users starts from the address of the site under test. */',
+  'export async function sendApi(page: Page, req: ApiRequest): Promise<ApiResult> {',
+  '  const url = new URL(req.url, baseUrl);',
+  '  const headers: Record<string, string> = { ...req.headers };',
+  '  for (const [k, v] of Object.entries(req.query ?? {})) url.searchParams.append(k, v);',
+  "  if (req.auth?.kind === 'bearer') headers.authorization = `Bearer ${req.auth.token}`;",
+  "  if (req.auth?.kind === 'basic') {",
+  "    const pair = Buffer.from(`${req.auth.username}:${req.auth.password}`).toString('base64');",
+  '    headers.authorization = `Basic ${pair}`;',
+  '  }',
+  "  if (req.auth?.kind === 'apiKey') {",
+  "    if (req.auth.in === 'query') url.searchParams.set(req.auth.name, req.auth.value);",
+  '    else headers[req.auth.name] = req.auth.value;',
+  '  }',
+  "  const hasBody = req.body !== undefined && req.method !== 'GET' && req.method !== 'HEAD';",
+  '  let data: string | undefined;',
+  '  if (hasBody && req.body) {',
+  "    if (req.body.kind === 'form') {",
+  '      const form = new URLSearchParams();',
+  '      for (const line of req.body.content.split(/\\r?\\n/)) {',
+  "        const i = line.indexOf('=');",
+  '        if (line.trim() && i > 0) form.append(line.slice(0, i).trim(), line.slice(i + 1));',
+  '      }',
+  '      data = form.toString();',
+  "      headers['content-type'] ??= 'application/x-www-form-urlencoded';",
+  '    } else {',
+  '      data = req.body.content;',
+  "      headers['content-type'] ??= req.body.kind === 'json' ? 'application/json' : 'text/plain';",
+  '    }',
+  '  }',
+  '  const started = Date.now();',
+  '  const res = await page.request.fetch(url.toString(), {',
+  '    method: req.method,',
+  '    headers,',
+  '    ...(data !== undefined ? { data } : {}),',
+  '  });',
+  '  const result: ApiResult = {',
+  '    status: res.status(),',
+  '    headers: res.headers(),',
+  '    text: await res.text(),',
+  '    ms: Date.now() - started,',
+  '  };',
+  '  lastResponse.set(page, result);',
+  '  return result;',
+  '}',
+  '',
+  '/** Reads a value from JSON with a path such as $.data.items[0].id. */',
+  'export function jsonPath(text: string, path: string): unknown {',
+  '  let cur: unknown = JSON.parse(text);',
+  "  const tokens = path.replace(/^\\$/, '').match(/[^.[\\]'\\\"]+/g) ?? [];",
+  '  for (const t of tokens) {',
+  "    if (cur === null || typeof cur !== 'object') return undefined;",
+  '    cur = (cur as Record<string, unknown>)[t];',
+  '  }',
+  '  return cur;',
+  '}',
+  '',
+  'function last(page: Page): ApiResult {',
+  '  const r = lastResponse.get(page);',
+  "  if (!r) throw new Error('Send an API request before checking or saving its response.');",
+  '  return r;',
+  '}',
+  '',
+  '/** A value from the last response, to keep in a variable for later steps. */',
+  "export function savedApiValue(page: Page, from: 'jsonPath' | 'header' | 'status', path: string): string {",
+  '  const r = last(page);',
+  "  if (from === 'status') return String(r.status);",
+  "  const value = from === 'header' ? r.headers[path.toLowerCase()] : jsonPath(r.text, path);",
+  '  if (value === undefined) throw new Error(`The response has nothing at ${path}.`);',
+  "  return typeof value === 'string' ? value : JSON.stringify(value);",
+  '}',
+  '',
+  '/** Checks the last response. */',
+  'export async function checkApi(',
+  '  page: Page,',
+  '  c: {',
+  "    check: 'status' | 'header' | 'jsonPath' | 'responseTime';",
+  '    path: string;',
+  "    compare: 'equals' | 'contains' | 'exists' | 'lessThan';",
+  '    expected: string;',
+  '  },',
+  '): Promise<void> {',
+  '  const r = last(page);',
+  '  const value: unknown =',
+  "    c.check === 'status'",
+  '      ? r.status',
+  "      : c.check === 'responseTime'",
+  '        ? r.ms',
+  "        : c.check === 'header'",
+  '          ? r.headers[c.path.toLowerCase()]',
+  '          : jsonPath(r.text, c.path);',
+  "  const text = typeof value === 'string' ? value : JSON.stringify(value);",
+  "  if (c.compare === 'exists') expect(value, `${c.check} ${c.path} should exist`).not.toBeUndefined();",
+  "  else if (c.compare === 'contains') expect(text).toContain(c.expected);",
+  "  else if (c.compare === 'lessThan') expect(Number(value)).toBeLessThan(Number(c.expected));",
+  '  else expect(text).toBe(c.expected);',
+  '}',
+];
+
+function usesApi(input: ExportInput): boolean {
+  const api = (steps: Step[]) =>
+    steps.some((s) => s.type === 'apiRequest' || s.type === 'apiAssert');
+  return (
+    input.tests.some((t) => api(t.definition.steps)) || input.stepGroups.some((g) => api(g.steps))
+  );
+}
+
 function supportFile(input: ExportInput): ExportedFile {
+  const api = usesApi(input);
   const plain = input.variables.filter((v) => !v.isSecret);
   const secrets = input.variables.filter((v) => v.isSecret);
   const lines = [
     '// Shared by every test. Generated by FlowTest; regenerate instead of editing.',
-    "import type { Page } from '@playwright/test';",
+    api
+      ? "import { expect, type Page } from '@playwright/test';"
+      : "import type { Page } from '@playwright/test';",
     '',
     "export type Role = Parameters<Page['getByRole']>[0];",
     'export type Vars = Record<string, string>;',
@@ -103,6 +236,7 @@ function supportFile(input: ExportInput): ExportedFile {
     lines.push(`    ${key(s.key)}: process.env[${lit(s.key)}] ?? '',`);
   }
   lines.push('  };', '}', '');
+  if (api) lines.push(...API_HELPERS, '');
   return { path: 'support/flowtest.ts', content: lines.join('\n') };
 }
 
@@ -112,7 +246,7 @@ function groupsFile(input: ExportInput, fnNames: Map<string, string>): ExportedF
   const out = [
     '// Reusable step groups. Generated by FlowTest; regenerate instead of editing.',
     "import { expect, type Page } from '@playwright/test';",
-    "import { containing, type Role, type Vars } from './flowtest';",
+    `import { ${apiImports(input.stepGroups.flatMap((g) => g.steps.flatMap((s) => stepCode(s, ctx))).join('\n'))}containing, type Role, type Vars } from './flowtest';`,
     '',
   ];
   for (const g of input.stepGroups) {
@@ -145,6 +279,7 @@ function specFile(
   const steps = t.definition.steps.flatMap((s) => stepCode(s, ctx));
   const code = steps.join('\n');
   const flowtestImports = [
+    ...apiNames(code),
     'baseVars',
     ...(code.includes('containing(') ? ['containing'] : []),
     ...(code.includes(' as Role') ? ['type Role'] : []),
@@ -188,6 +323,13 @@ function specFile(
     '',
   ].join('\n');
 }
+
+const API_NAMES = ['sendApi', 'savedApiValue', 'checkApi'] as const;
+const apiNames = (code: string) => API_NAMES.filter((n) => code.includes(`${n}(`));
+const apiImports = (code: string) =>
+  apiNames(code)
+    .map((n) => `${n}, `)
+    .join('');
 
 function allGroupIds(steps: Step[]): string[] {
   return stepGroupsUsed(steps);

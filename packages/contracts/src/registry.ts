@@ -1097,6 +1097,14 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'projectId', body: U.ApplyHealedLocatorSchema, ok: U.ApplyHealedLocatorResultSchema },
   );
   route(
+    'post',
+    '/api/v1/projects/{projectId}/api-requests/send',
+    'sendApiRequest',
+    'Try one API request step with the environment and variables of the project. Nothing is saved.',
+    'runs',
+    { params: 'projectId', body: U.SendApiRequestSchema, ok: U.SendApiResultSchema },
+  );
+  route(
     'get',
     '/api/v1/projects/{projectId}/ai/status',
     'getProjectAiStatus',

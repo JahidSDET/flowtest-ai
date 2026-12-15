@@ -146,6 +146,49 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(steps.slice(0, -1).every((s) => s.status === 'PASSED')).toBe(true);
   });
 
+  it('runs an API-only test, keeps the exchange and hides the secret', async () => {
+    const api = createServer((req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ id: 7, echoedAuth: req.headers.authorization ?? null }));
+    });
+    await new Promise<void>((r) => api.listen(0, '127.0.0.1', r));
+    const apiUrl = `http://127.0.0.1:${(api.address() as AddressInfo).port}`;
+    try {
+      const id = await queueRun('api-secret-value', [
+        {
+          id: 'a1',
+          type: 'apiRequest',
+          method: 'GET',
+          url: `${apiUrl}/things`,
+          headers: [],
+          query: [],
+          auth: { kind: 'bearer', token: '{{DEMO_PASSWORD}}' },
+          save: [{ variable: 'thingId', from: 'jsonPath', path: '$.id' }],
+        },
+        {
+          id: 'a2',
+          type: 'apiAssert',
+          check: 'jsonPath',
+          path: '$.id',
+          compare: 'equals',
+          expected: '7',
+        },
+        { id: 'a3', type: 'setVariable', name: 'x', value: '{{thingId}}' },
+      ]);
+      await executeRun(deps, id);
+      const run = await load(id);
+      expect(run.status).toBe('PASSED');
+      const steps = run.results[0]!.steps;
+      expect(steps.map((x) => x.status)).toEqual(['PASSED', 'PASSED', 'PASSED']);
+      const stored = JSON.stringify(steps[0]!.api);
+      expect(stored).not.toContain('api-secret-value');
+      expect(stored).toContain('***');
+      expect(run.results[0]!.traceId).toBeNull();
+    } finally {
+      api.close();
+    }
+  });
+
   it('stops a running run when cancel is requested', async () => {
     const id = await queueRun('demo-pass', [
       { id: 'w1', type: 'navigate', url: '{{baseUrl}}/login' },

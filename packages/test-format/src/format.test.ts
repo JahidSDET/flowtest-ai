@@ -56,13 +56,38 @@ describe('test format', () => {
     expect(variablesUsed(login.steps)).toEqual(['baseUrl', 'email']);
   });
   it('migrates through every version and refuses newer formats', () => {
-    expect(migrateDefinition(login)).toEqual(login);
+    expect(migrateDefinition(login)).toEqual({ ...login, schemaVersion: CURRENT_SCHEMA_VERSION });
+    // A version 1 test from before API steps still opens, unchanged except for its version.
+    expect(migrateDefinition({ ...login, schemaVersion: 1 }).steps).toEqual(login.steps);
     expect(() =>
       migrateDefinition({ schemaVersion: CURRENT_SCHEMA_VERSION + 1, steps: [] }),
     ).toThrow(/newer FlowTest/);
     expect(() => migrateDefinition({ steps: [] })).toThrow(/no format version/);
     // Every version below the current one must have a migration.
     for (let v = 1; v < CURRENT_SCHEMA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf('function');
+  });
+  it('reads API steps and fills in their defaults', () => {
+    const def = migrateDefinition({
+      schemaVersion: 2,
+      steps: [
+        { id: 'a', type: 'apiRequest', url: '/x' },
+        { id: 'b', type: 'apiAssert', check: 'status' },
+      ],
+    });
+    expect(def.steps[0]).toMatchObject({ method: 'GET', headers: [], query: [], save: [] });
+    expect(def.steps[1]).toMatchObject({ compare: 'equals', expected: '', path: '' });
+    expect(describeStep(def.steps[0]!)).toBe('Send GET /x');
+    expect(
+      describeStep({
+        id: 'c',
+        type: 'apiAssert',
+        check: 'jsonPath',
+        path: '$.id',
+        compare: 'exists',
+        expected: '',
+      }),
+    ).toBe('Check that $.id in the response exists');
+    expect(variablesUsed([{ ...def.steps[0]!, url: '/items/{{id}}' } as never])).toEqual(['id']);
   });
   it('diffs two versions step by step', () => {
     const next: TestDefinition = {

@@ -9,12 +9,14 @@ import {
   type StepType,
   type Target,
 } from '@flowtest/test-format';
+import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields';
 import { Button, Field } from '@/components/form';
 import { t, type MessageKey } from '@/lib/i18n';
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
-const CHECKS = STEP_TYPES.filter((s) => s.startsWith('assert'));
-const ACTIONS = STEP_TYPES.filter((s) => !s.startsWith('assert') && s !== 'useStepGroup');
+const isCheck = (s: string) => s.startsWith('assert') || s === 'apiAssert';
+const CHECKS = STEP_TYPES.filter(isCheck);
+const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup');
 
 const newId = () => `s_${Math.random().toString(36).slice(2, 10)}`;
 const blankTarget = (): Target => ({ locators: [{ kind: 'role', value: 'button' }] });
@@ -47,6 +49,10 @@ export function newStep(type: StepType): Step {
       return { id, type, stepGroupId: '' };
     case 'setVariable':
       return { id, type, name: '', value: '' };
+    case 'apiRequest':
+      return { id, type, method: 'GET', url: '{{baseUrl}}/', headers: [], query: [], save: [] };
+    case 'apiAssert':
+      return { id, type, check: 'status', path: '', compare: 'equals', expected: '200' };
   }
 }
 
@@ -112,17 +118,23 @@ function StepFields({
   disabled,
   groups,
   groupHref,
+  projectId,
 }: {
   step: Step;
   onChange: (s: Step) => void;
   disabled?: boolean;
   groups: GroupChoice[];
   groupHref?: (id: string) => string;
+  projectId?: string | undefined;
 }) {
   const set = (patch: object) => onChange({ ...step, ...patch } as Step);
   const target = 'target' in step ? step.target : undefined;
   return (
     <div className="space-y-3">
+      {step.type === 'apiRequest' && (
+        <ApiRequestFields step={step} set={set} disabled={disabled} projectId={projectId} />
+      )}
+      {step.type === 'apiAssert' && <ApiAssertFields step={step} set={set} disabled={disabled} />}
       {(step.type === 'navigate' || step.type === 'assertUrl') && (
         <Field
           label={t('step.url')}
@@ -271,6 +283,7 @@ export function StepEditor({
   screenshots,
   stepGroups = [],
   groupHref,
+  projectId,
 }: {
   steps: Step[];
   onChange: (steps: Step[]) => void;
@@ -280,6 +293,8 @@ export function StepEditor({
   /** Step groups a step can run. Without any, the "Run a step group" choice is hidden. */
   stepGroups?: GroupChoice[];
   groupHref?: (id: string) => string;
+  /** Lets an API step try its request. Without it the "Send" button is hidden. */
+  projectId?: string;
 }) {
   const [open, setOpen] = useState<string>();
   const [adding, setAdding] = useState<StepType>('click');
@@ -422,6 +437,7 @@ export function StepEditor({
                   disabled={readOnly}
                   groups={stepGroups}
                   groupHref={groupHref}
+                  projectId={projectId}
                   onChange={(next) => onChange(steps.map((x) => (x.id === s.id ? next : x)))}
                 />
               </div>

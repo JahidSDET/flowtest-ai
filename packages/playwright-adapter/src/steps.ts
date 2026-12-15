@@ -94,5 +94,37 @@ function body(s: Step, ctx: StepContext): string[] {
     }
     case 'setVariable':
       return [`vars.${s.name} = ${expr(s.value)};`];
+    case 'apiRequest':
+      return apiRequestCode(s);
+    case 'apiAssert':
+      return [
+        `await checkApi(page, { check: ${lit(s.check)}, path: ${expr(s.path)}, compare: ${lit(s.compare)}, expected: ${expr(s.expected)} });`,
+      ];
   }
+}
+
+const pairs = (list: { name: string; value: string }[]) =>
+  `{ ${list.map((p) => `${lit(p.name)}: ${expr(p.value)}`).join(', ')} }`;
+
+function apiRequestCode(s: Extract<Step, { type: 'apiRequest' }>): string[] {
+  const fields = [`method: ${lit(s.method)}`, `url: ${expr(s.url)}`];
+  if (s.headers.length) fields.push(`headers: ${pairs(s.headers)}`);
+  if (s.query.length) fields.push(`query: ${pairs(s.query)}`);
+  if (s.body) fields.push(`body: { kind: ${lit(s.body.kind)}, content: ${expr(s.body.content)} }`);
+  if (s.auth) {
+    const a = s.auth;
+    fields.push(
+      a.kind === 'bearer'
+        ? `auth: { kind: 'bearer', token: ${expr(a.token)} }`
+        : a.kind === 'basic'
+          ? `auth: { kind: 'basic', username: ${expr(a.username)}, password: ${expr(a.password)} }`
+          : `auth: { kind: 'apiKey', name: ${expr(a.name)}, value: ${expr(a.value)}, in: ${lit(a.in)} }`,
+    );
+  }
+  return [
+    `await sendApi(page, { ${fields.join(', ')} });`,
+    ...s.save.map(
+      (v) => `vars.${v.variable} = savedApiValue(page, ${lit(v.from)}, ${expr(v.path)});`,
+    ),
+  ];
 }

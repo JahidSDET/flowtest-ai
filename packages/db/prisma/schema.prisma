@@ -545,6 +545,8 @@ model StepResult {
   healed       Boolean    @default(false)
   /// [{ stepId, stepGroupId?, from, to, applied }] for each locator that was replaced.
   heals        Json       @default("[]")
+  /// The request and response of an API step with secrets masked, kept to a size limit.
+  api          Json?
 
   @@unique([runResultId, position])
   @@index([healed])

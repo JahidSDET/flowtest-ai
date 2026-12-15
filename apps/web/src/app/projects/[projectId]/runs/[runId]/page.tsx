@@ -11,6 +11,7 @@ import { ReportLinks } from '@/components/report-links';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { AiExplain } from '@/components/ai-explain';
+import { ApiExchange } from '@/components/api-exchange';
 import { AiAsk } from '@/components/ai-ask';
 import { locatorText } from '@/components/healed-locators';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -131,6 +132,7 @@ export default function Page() {
                     })}
                   </p>
                 ))}
+                {s.api && <ApiExchange record={s.api} />}
                 {s.error && <p className="mt-2 text-red-700 dark:text-red-400">{s.error}</p>}
                 {s.status === 'FAILED' && (
                   <details className="mt-2 rounded border border-border p-2" open>

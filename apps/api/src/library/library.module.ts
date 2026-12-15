@@ -6,6 +6,7 @@ import { AccountsModule } from '../accounts/accounts.module.js';
 import { AiModule } from '../ai/ai.module.js';
 import { AiTestsController } from './ai-tests.controller.js';
 import { AiAnalysisService } from './ai-analysis.service.js';
+import { ApiTryService } from './api-try.service.js';
 import { AiTestsService } from './ai-tests.service.js';
 import { DataTablesService } from './data-tables.service.js';
 import { EnvironmentsService } from './environments.service.js';
@@ -59,6 +60,7 @@ import { TestsService } from './tests.service.js';
     HealingService,
     AiTestsService,
     AiAnalysisService,
+    ApiTryService,
     SchedulesService,
     IntegrationsService,
     ReportsService,

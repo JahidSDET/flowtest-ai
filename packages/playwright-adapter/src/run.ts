@@ -1,3 +1,11 @@
+import {
+  ApiSendError,
+  assertApi,
+  saveFromResponse,
+  sendApiRequest,
+  type ApiExchange,
+  type ApiRecord,
+} from './api.js';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -73,6 +81,8 @@ export interface StepEvent {
   locator?: string;
   /** Locators that were replaced while this step ran (self-healing). */
   heals?: HealEvent[];
+  /** The request and response of an API step, with secrets masked. */
+  api?: ApiRecord;
 }
 
 export interface HealEvent {
@@ -242,7 +252,7 @@ function mask(text: string, secrets: string[]): string {
 }
 
 async function perform(
-  page: Page,
+  maybePage: Page | undefined,
   step: Step,
   vars: Record<string, string>,
   ctx: Ctx,
@@ -251,6 +261,37 @@ async function perform(
   groupId?: string,
 ): Promise<void> {
   const v = (s: string) => interpolate(s, vars);
+  if (step.type === 'apiRequest') {
+    ctx.lastApi = undefined;
+    ctx.apiRecord = undefined;
+    try {
+      const ex = await sendApiRequest(step, {
+        baseUrl: ctx.baseUrl,
+        variables: vars,
+        secrets: ctx.secrets,
+        timeoutMs: timeout,
+      });
+      ctx.lastApi = ex;
+      ctx.apiRecord = ex.record;
+      saveFromResponse(step, ex, vars);
+    } catch (e) {
+      if (e instanceof ApiSendError)
+        ctx.apiRecord = { request: e.partial.record, durationMs: e.partial.durationMs };
+      throw e;
+    }
+    return;
+  }
+  if (step.type === 'apiAssert') {
+    if (ctx.lastApi) ctx.apiRecord = ctx.lastApi.record;
+    assertApi(step, ctx.lastApi, vars);
+    return;
+  }
+  if (!maybePage && step.type !== 'setVariable' && step.type !== 'useStepGroup')
+    throw new Error(
+      'This step needs a browser, but the test only has API steps before it. Add a "Go to" step first, or move browser steps into a test of their own.',
+    );
+  // A page exists for every browser step: the guard above throws otherwise.
+  const page = maybePage as Page;
   const loc = (t: Target) => resolve(page, step, t, vars, ctx, timeout, groupId);
   const url = (u: string) => new URL(v(u), ctx.baseUrl).toString();
   switch (step.type) {
@@ -308,7 +349,7 @@ async function perform(
         await ctx.checkStop();
         try {
           await perform(
-            page,
+            maybePage,
             inner,
             vars,
             ctx,
@@ -330,6 +371,11 @@ async function perform(
 
 interface Ctx {
   baseUrl: string;
+  secrets: string[];
+  /** The response of the latest API request, for checks that follow it. */
+  lastApi?: ApiExchange | undefined;
+  /** What to show on the run page for the step that just ran. */
+  apiRecord?: ApiRecord | undefined;
   healing: 'off' | 'suggest' | 'heal';
   healAfterMs: number;
   /** Locators replaced since the current step started. */
@@ -347,6 +393,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   const stepGroupName = (id: string) => groups.get(id)?.name;
   const ctx: Ctx = {
     baseUrl: input.baseUrl,
+    secrets: input.secretValues,
     healing: input.healing ?? 'heal',
     healAfterMs: input.healAfterMs ?? 4000,
     heals: [],
@@ -358,12 +405,22 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     remaining: (t) => Math.max(1, Math.min(t, input.deadline - Date.now())),
   };
 
-  let browser: Browser;
+  const stepsAll = input.test.definition.steps;
+  /** Tests made only of API steps never open a browser. */
+  const needsBrowser = stepsAll.some((x) =>
+    x.type === 'useStepGroup'
+      ? (groups.get(x.stepGroupId)?.steps ?? []).some(
+          (g) => !['apiRequest', 'apiAssert', 'setVariable'].includes(g.type),
+        ) || !groups.has(x.stepGroupId)
+      : !['apiRequest', 'apiAssert', 'setVariable'].includes(x.type),
+  );
+  let browser: Browser | undefined;
   try {
-    browser = await types[input.browser].launch({
-      headless: input.headless ?? true,
-      ...(input.executablePath ? { executablePath: input.executablePath } : {}),
-    });
+    if (needsBrowser)
+      browser = await types[input.browser].launch({
+        headless: input.headless ?? true,
+        ...(input.executablePath ? { executablePath: input.executablePath } : {}),
+      });
   } catch (e) {
     return {
       status: 'ERROR',
@@ -385,14 +442,16 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   try {
     for (const [rowIndex, row] of rows.entries()) {
       const started = Date.now();
-      const context = await browser.newContext({
-        baseURL: input.baseUrl,
-        ...(input.viewport ? { viewport: input.viewport } : {}),
-      });
-      const traceMode = input.trace ?? 'failed';
-      if (traceMode !== 'off')
+      const context = browser
+        ? await browser.newContext({
+            baseURL: input.baseUrl,
+            ...(input.viewport ? { viewport: input.viewport } : {}),
+          })
+        : undefined;
+      const traceMode = context ? (input.trace ?? 'failed') : 'off';
+      if (context && traceMode !== 'off')
         await context.tracing.start({ screenshots: true, snapshots: true }).catch(() => undefined);
-      const page = await context.newPage();
+      const page = context ? await context.newPage() : undefined;
       const logs: LogEntry[] = [];
       const addLog = (kind: LogEntry['kind'], text: string) => {
         if (logs.length < MAX_LOG_ENTRIES)
@@ -402,21 +461,23 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
             text: mask(text, input.secretValues).slice(0, 500),
           });
       };
-      page.on('console', (m) => {
-        const t = m.type();
-        addLog(t === 'error' ? 'error' : t === 'warning' ? 'warning' : 'console', m.text());
-      });
-      page.on('pageerror', (e) => addLog('error', `Page error: ${e.message}`));
-      page.on('requestfailed', (r) =>
-        addLog(
-          'network',
-          `Request failed: ${r.method()} ${r.url()} (${r.failure()?.errorText ?? 'unknown'})`,
-        ),
-      );
-      page.on('response', (r) => {
-        if (r.status() >= 400)
-          addLog('network', `${r.status()} ${r.request().method()} ${r.url()}`);
-      });
+      if (page) {
+        page.on('console', (m) => {
+          const t = m.type();
+          addLog(t === 'error' ? 'error' : t === 'warning' ? 'warning' : 'console', m.text());
+        });
+        page.on('pageerror', (e) => addLog('error', `Page error: ${e.message}`));
+        page.on('requestfailed', (r) =>
+          addLog(
+            'network',
+            `Request failed: ${r.method()} ${r.url()} (${r.failure()?.errorText ?? 'unknown'})`,
+          ),
+        );
+        page.on('response', (r) => {
+          if (r.status() >= 400)
+            addLog('network', `${r.status()} ${r.request().method()} ${r.url()}`);
+        });
+      }
       const vars: Record<string, string> = {
         baseUrl: input.baseUrl,
         ...input.variables,
@@ -442,6 +503,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           }
           const t0 = Date.now();
           ctx.heals.length = 0;
+          ctx.apiRecord = undefined;
           try {
             await ctx.checkStop();
             await perform(page, step, vars, ctx, ctx.remaining(stepTimeout), 0);
@@ -454,6 +516,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               durationMs: Date.now() - t0,
               atMs: Date.now() - started,
               ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
+              ...(ctx.apiRecord ? { api: ctx.apiRecord } : {}),
             });
           } catch (e) {
             if (e instanceof Stop) {
@@ -479,7 +542,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                 : explainError(e, step, stepTimeout),
               input.secretValues,
             );
-            const screenshot = await page.screenshot().catch(() => undefined);
+            const screenshot = await page?.screenshot().catch(() => undefined);
             await hooks.stepFinished({
               rowIndex,
               position,
@@ -488,16 +551,17 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               status: 'FAILED',
               durationMs: Date.now() - t0,
               atMs: Date.now() - started,
-              pageUrl: page.url(),
+              ...(page ? { pageUrl: page.url() } : {}),
               ...(describeLocatorUsed(step) ? { locator: describeLocatorUsed(step)! } : {}),
               error: rowError,
               ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
+              ...(ctx.apiRecord ? { api: ctx.apiRecord } : {}),
               ...(screenshot ? { screenshot } : {}),
             });
           }
         }
       } finally {
-        if (traceMode !== 'off') {
+        if (context && traceMode !== 'off') {
           const keep = traceMode === 'always' || rowStatus !== 'PASSED';
           const dir = await mkdtemp(path.join(tmpdir(), 'flowtest-trace-'));
           const file = path.join(dir, 'trace.zip');
@@ -505,7 +569,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           if (keep) trace = await readFile(file).catch(() => undefined);
           await rm(dir, { recursive: true, force: true });
         }
-        await context.close().catch(() => undefined);
+        await context?.close().catch(() => undefined);
       }
       await hooks.rowFinished({
         rowIndex,
@@ -527,7 +591,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       error: mask(e instanceof Error ? e.message.split('\n')[0]! : String(e), input.secretValues),
     };
   } finally {
-    await browser.close().catch(() => undefined);
+    await browser?.close().catch(() => undefined);
   }
   return { status: worst, ...(runError ? { error: runError } : {}) };
 }

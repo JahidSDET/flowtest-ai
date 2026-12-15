@@ -6,7 +6,10 @@ type Raw = { schemaVersion: number } & Record<string, unknown>;
  * One function per version step: MIGRATIONS[n] upgrades a definition from version n to n + 1.
  * Never edit a released migration; add a new one and bump CURRENT_SCHEMA_VERSION.
  */
-export const MIGRATIONS: Record<number, (def: Raw) => Raw> = {};
+export const MIGRATIONS: Record<number, (def: Raw) => Raw> = {
+  /** Version 2 added the API request and API check steps; existing steps are unchanged. */
+  1: (def) => def,
+};
 
 /** Upgrades a stored definition to the current format. Throws a plain-language error if it cannot. */
 export function migrateDefinition(input: unknown): TestDefinition {

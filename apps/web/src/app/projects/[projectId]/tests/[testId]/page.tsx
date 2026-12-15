@@ -121,7 +121,13 @@ export default function Page() {
   // Variables the steps use that nothing defines. Step groups can bring their own, so they are not flagged.
   const undefinedVars = useMemo(() => {
     const columns = tables.find((x) => x.id === dataTableId)?.columns ?? [];
-    const set = steps.flatMap((s) => (s.type === 'setVariable' ? [s.name] : []));
+    const set = steps.flatMap((s) =>
+      s.type === 'setVariable'
+        ? [s.name]
+        : s.type === 'apiRequest'
+          ? s.save.map((v) => v.variable)
+          : [],
+    );
     const known = new Set(['baseUrl', ...variableKeys, ...columns, ...set]);
     const usesGroup = steps.some((s) => s.type === 'useStepGroup');
     return usesGroup ? [] : used.filter((v) => !known.has(v));
@@ -358,6 +364,7 @@ export default function Page() {
             </span>
           </label>
           <StepEditor
+            projectId={projectId}
             steps={steps}
             onChange={setSteps}
             readOnly={!editable}

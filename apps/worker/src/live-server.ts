@@ -5,6 +5,8 @@ import { LiveError, type LiveRecorder } from './live.js';
 
 /** Looks at a page for the AI test writer. Provided by main.ts so this file stays free of Playwright. */
 export type InspectFn = (url: string) => Promise<unknown>;
+/** Sends one API request from the worker's network and answers with what was sent and received. */
+export type SendApiFn = (input: unknown) => Promise<unknown>;
 
 const MAX_BODY = 8 * 1024;
 
@@ -32,7 +34,12 @@ const send = (res: ServerResponse, status: number, payload: unknown) => {
  * The worker's private HTTP side: the API calls it to open a recorder browser, send clicks and typing,
  * and watch the pictures. It is never published to the internet; every call carries a shared token.
  */
-export function createLiveServer(live: LiveRecorder, token: string, inspect?: InspectFn): Server {
+export function createLiveServer(
+  live: LiveRecorder,
+  token: string,
+  inspect?: InspectFn,
+  sendApi?: SendApiFn,
+): Server {
   return createServer((req, res) => {
     void (async () => {
       try {
@@ -55,6 +62,8 @@ export function createLiveServer(live: LiveRecorder, token: string, inspect?: In
             );
           }
         }
+        if (parts[0] === 'api-send' && req.method === 'POST' && sendApi)
+          return send(res, 200, await sendApi(await body(req)));
         if (parts[0] !== 'sessions') return send(res, 404, { error: 'Not found.' });
         const id = parts[1];
 
