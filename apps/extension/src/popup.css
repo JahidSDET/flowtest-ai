@@ -1,0 +1,131 @@
+:root {
+  color-scheme: light dark;
+  --blue: #2563eb;
+  --navy: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #fff;
+  --fg: #0f172a;
+  --err: #b91c1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --fg: #f1f5f9;
+    --line: #334155;
+    --muted: #94a3b8;
+    --err: #fca5a5;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  width: 340px;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+main {
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+h1 {
+  font-size: 15px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dc2626;
+}
+.dot.paused {
+  background: #d97706;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+small,
+.hint {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+input,
+select {
+  font: inherit;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+button.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+button.danger {
+  color: var(--err);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.row > button {
+  flex: 1 1 auto;
+}
+.error {
+  color: var(--err);
+  font-size: 13px;
+}
+.ok {
+  color: #15803d;
+  font-size: 13px;
+}
+ol {
+  margin: 0;
+  padding-left: 20px;
+  max-height: 170px;
+  overflow: auto;
+  font-size: 13px;
+}
+li {
+  padding: 2px 0;
+  word-break: break-word;
+}
+a {
+  color: var(--blue);
+}

@@ -232,10 +232,13 @@ export function StepEditor({
   steps,
   onChange,
   readOnly,
+  screenshots,
 }: {
   steps: Step[];
   onChange: (steps: Step[]) => void;
   readOnly?: boolean;
+  /** File ids of the screenshots taken while recording, by step id. */
+  screenshots?: Record<string, string>;
 }) {
   const [open, setOpen] = useState<string>();
   const [adding, setAdding] = useState<StepType>('click');
@@ -253,9 +256,24 @@ export function StepEditor({
         {steps.map((s, i) => (
           <li key={s.id} className="rounded-md border border-border bg-background p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm">
-                <span className="mr-2 text-muted">{i + 1}.</span>
-                {describeStep(s)}
+              <span className="flex items-center gap-3 text-sm">
+                <span className="text-muted">{i + 1}.</span>
+                {screenshots?.[s.id] && (
+                  <a
+                    href={`/api/v1/artifacts/${screenshots[s.id]}/content`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={t('test.openScreenshot')}
+                  >
+                    <img
+                      src={`/api/v1/artifacts/${screenshots[s.id]}/content`}
+                      alt={t('test.screenshotAlt', { n: String(i + 1) })}
+                      loading="lazy"
+                      className="h-10 w-16 rounded border border-border object-cover object-top"
+                    />
+                  </a>
+                )}
+                <span>{describeStep(s)}</span>
               </span>
               <span className="space-x-1">
                 {!readOnly && (

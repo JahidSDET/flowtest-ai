@@ -129,5 +129,7 @@ export const AUDIT_ACTIONS = [
   'test.version_saved',
   'test.version_restored',
   'test.bulk_updated',
+  'recording.finished',
+  'recording.discarded',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

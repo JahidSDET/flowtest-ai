@@ -5,6 +5,7 @@ import { ErrorResponseSchema } from './errors.js';
 import { HealthResponseSchema, ReadyResponseSchema } from './health.js';
 import * as A from './accounts.js';
 import * as L from './library.js';
+import * as R from './recordings.js';
 
 /** Add each new endpoint here. This registry is the single source for OpenAPI and the typed client. */
 export function buildRegistry(): OpenAPIRegistry {
@@ -397,6 +398,96 @@ export function buildRegistry(): OpenAPIRegistry {
   route('delete', '/api/v1/tags/{tagId}', 'deleteTag', 'Remove a tag from every test', 'tags', {
     params: 'tagId',
     status: 204,
+  });
+
+  // ---- recorder ----
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/recordings',
+    'createRecording',
+    'Start a recording from the Chrome extension',
+    'recordings',
+    { params: 'projectId', body: R.CreateRecordingSchema, ok: R.RecordingSchema, status: 201 },
+  );
+  route(
+    'get',
+    '/api/v1/recordings/{recordingId}',
+    'getRecording',
+    'Where a recording stands, so the extension can resume',
+    'recordings',
+    { params: 'recordingId', ok: R.RecordingSchema },
+  );
+  route(
+    'post',
+    '/api/v1/recordings/{recordingId}/events',
+    'postRecordingEvents',
+    'Send recorded steps in order; a resend of the same sequence numbers changes nothing',
+    'recordings',
+    { params: 'recordingId', body: R.PostEventsSchema, ok: R.PostEventsResultSchema },
+  );
+  registry.registerPath({
+    method: 'put',
+    path: '/api/v1/recordings/{recordingId}/screenshots/{stepId}',
+    operationId: 'putRecordingScreenshot',
+    summary:
+      'Upload the screenshot for a step (PNG or JPEG, up to 4 MB); sending it again replaces it',
+    tags: ['recordings'],
+    request: {
+      params: idParam(['recordingId', 'stepId']),
+      body: {
+        required: true,
+        content: {
+          'image/png': { schema: z.string().openapi({ format: 'binary' }) },
+          'image/jpeg': { schema: z.string().openapi({ format: 'binary' }) },
+        },
+      },
+    },
+    responses: {
+      200: { description: 'Stored', ...json(R.ArtifactSchema) },
+      ...errors,
+    },
+  });
+  route(
+    'post',
+    '/api/v1/recordings/{recordingId}/finish',
+    'finishRecording',
+    'Turn the recording into a draft test',
+    'recordings',
+    { params: 'recordingId', body: R.FinishRecordingSchema, ok: R.FinishRecordingResultSchema },
+  );
+  route(
+    'post',
+    '/api/v1/recordings/{recordingId}/discard',
+    'discardRecording',
+    'Throw a recording away',
+    'recordings',
+    { params: 'recordingId', ok: R.RecordingSchema },
+  );
+  route(
+    'get',
+    '/api/v1/tests/{testId}/screenshots',
+    'listTestScreenshots',
+    'Step screenshots saved with a test',
+    'tests',
+    { params: 'testId', ok: R.TestScreenshotsSchema },
+  );
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/artifacts/{artifactId}/content',
+    operationId: 'getArtifactContent',
+    summary: 'Download a stored file (needs access to its project)',
+    tags: ['artifacts'],
+    request: { params: idParam('artifactId') },
+    responses: {
+      200: {
+        description: 'The file',
+        content: {
+          'image/png': { schema: z.string().openapi({ format: 'binary' }) },
+          'image/jpeg': { schema: z.string().openapi({ format: 'binary' }) },
+        },
+      },
+      ...errors,
+    },
   });
 
   // ---- tests and versions ----

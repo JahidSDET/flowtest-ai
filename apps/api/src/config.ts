@@ -10,6 +10,14 @@ const EnvSchema = z
     /** Extra browser origins allowed to call the auth routes, comma separated. */
     TRUSTED_ORIGINS: z.string().default(''),
     BETTER_AUTH_SECRET: z.string().min(16).optional(),
+    /** Where uploaded files (step screenshots) are kept. The Docker bundle mounts a volume at /data/storage. */
+    STORAGE_PATH: z.string().optional(),
+    /** Only "local" exists today. An S3-compatible (MinIO) driver can be added behind the same interface. */
+    STORAGE_DRIVER: z
+      .enum(['local'], {
+        error: 'STORAGE_DRIVER must be local. Other drivers are not available yet.',
+      })
+      .default('local'),
     /** 32 random bytes, base64. Encrypts secret test variables. Generate with: openssl rand -base64 32 */
     ENCRYPTION_KEY: z
       .string()

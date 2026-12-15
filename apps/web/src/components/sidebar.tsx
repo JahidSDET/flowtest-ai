@@ -6,6 +6,7 @@ import { t, type MessageKey } from '@/lib/i18n';
 const items: { href: string; label: MessageKey }[] = [
   { href: '/', label: 'nav.dashboard' },
   { href: '/projects', label: 'nav.projects' },
+  { href: '/recorder', label: 'nav.recorder' },
   { href: '/settings', label: 'nav.settings' },
   { href: '/settings/members', label: 'nav.members' },
   { href: '/settings/audit', label: 'nav.audit' },

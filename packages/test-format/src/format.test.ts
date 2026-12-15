@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   CURRENT_SCHEMA_VERSION,
+  buildDraft,
+  variablesUsed,
+  type RecordedEvent,
   MIGRATIONS,
   TestDefinitionSchema,
   canonicalJson,
@@ -82,5 +85,47 @@ describe('test format', () => {
     expect(canonicalJson({ b: 1, a: { d: 1, c: 2 } })).toBe(
       canonicalJson({ a: { c: 2, d: 1 }, b: 1 }),
     );
+  });
+});
+
+describe('buildDraft', () => {
+  const target = (value: string) => ({ locators: [{ kind: 'label' as const, value }] });
+  const add = (seq: number, step: object): RecordedEvent => ({ seq, op: 'add', step });
+
+  it('turns a login recording into clean steps', () => {
+    const { definition, skipped } = buildDraft([
+      add(1, { id: 's1', type: 'navigate', url: 'https://app.test/login' }),
+      add(2, { id: 's2', type: 'fill', target: target('Email'), value: 'a' }),
+      add(3, { id: 's3', type: 'fill', target: target('Email'), value: 'a@b.test' }),
+      add(4, { id: 's4', type: 'fill', target: target('Password'), value: '{{password}}' }),
+      add(5, {
+        id: 's5',
+        type: 'click',
+        target: { locators: [{ kind: 'role', value: 'button', name: 'Sign in' }] },
+      }),
+      add(6, { id: 's6', type: 'assertUrl', url: '/dashboard' }),
+    ]);
+    expect(skipped).toBe(0);
+    expect(definition.steps.map((s) => s.type)).toEqual([
+      'navigate',
+      'fill',
+      'fill',
+      'click',
+      'assertUrl',
+    ]);
+    expect(definition.steps[1]).toMatchObject({ id: 's2', value: 'a@b.test' });
+    expect(variablesUsed(definition.steps)).toEqual(['password']);
+  });
+
+  it('applies undo, ignores bad steps and keeps order by sequence number', () => {
+    const { definition, skipped } = buildDraft([
+      add(3, { id: 'c', type: 'navigate', url: 'https://x.test/b' }),
+      add(1, { id: 'a', type: 'navigate', url: 'https://x.test/a' }),
+      add(2, { id: 'b', type: 'click', target: { locators: [] } }),
+      { seq: 4, op: 'undo' },
+      add(5, { id: 'd', type: 'navigate', url: 'https://x.test/c' }),
+    ]);
+    expect(skipped).toBe(1);
+    expect(definition.steps.map((s) => s.id)).toEqual(['a', 'd']);
   });
 });
