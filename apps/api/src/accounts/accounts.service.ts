@@ -9,6 +9,11 @@ import type { Auth } from '../auth/auth.factory.js';
 import type { AuthUser } from '../auth/session.guard.js';
 import { AccessService } from './access.service.js';
 
+const accentOf = (settings: unknown): string | null => {
+  const v = (settings as { accentColor?: unknown } | null)?.accentColor;
+  return typeof v === 'string' ? v : null;
+};
+
 const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -111,6 +116,7 @@ export class AccountsService {
             name: m.organization.name,
             slug: m.organization.slug,
             logo: m.organization.logo,
+            accentColor: accentOf(m.organization.settings),
           }
         : null,
       role: m?.role ?? null,
@@ -128,11 +134,18 @@ export class AccountsService {
     input: z.output<typeof C.UpdateOrganizationSchema>,
   ) {
     await this.access.requireRole(userId, orgId, 'org.settings');
+    const current = await this.prisma.organization.findUniqueOrThrow({ where: { id: orgId } });
+    const settings = { ...((current.settings as object | null) ?? {}) } as Record<string, unknown>;
+    if (input.accentColor !== undefined) {
+      if (input.accentColor === null) delete settings.accentColor;
+      else settings.accentColor = input.accentColor;
+    }
     const org = await this.prisma.organization.update({
       where: { id: orgId },
       data: {
         ...(input.name !== undefined && { name: input.name }),
         ...(input.logo !== undefined && { logo: input.logo }),
+        ...(input.accentColor !== undefined && { settings: settings as object }),
       },
     });
     await this.audit.record({
@@ -143,7 +156,13 @@ export class AccountsService {
       resourceId: orgId,
       metadata: { fields: Object.keys(input).join(',') },
     });
-    return { id: org.id, name: org.name, slug: org.slug, logo: org.logo };
+    return {
+      id: org.id,
+      name: org.name,
+      slug: org.slug,
+      logo: org.logo,
+      accentColor: accentOf(org.settings),
+    };
   }
 
   async listAudit(
