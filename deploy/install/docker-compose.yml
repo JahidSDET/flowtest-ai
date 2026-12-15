@@ -11,7 +11,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-flowtest}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run install.sh first: it creates .env with the database password}
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Run install.sh first, it creates .env with the database password}"
       POSTGRES_DB: ${POSTGRES_DB:-flowtest}
     volumes: [dbdata:/var/lib/postgresql/data]
     # No ports: the database is only reachable from the other services on this stack's network.
