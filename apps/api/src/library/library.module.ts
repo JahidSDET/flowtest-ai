@@ -10,6 +10,8 @@ import { LibraryAccess } from './library-access.service.js';
 import { LibraryController } from './library.controller.js';
 import { RecordingsController } from './recordings.controller.js';
 import { RecordingsService } from './recordings.service.js';
+import { RunsController } from './runs.controller.js';
+import { RunsService } from './runs.service.js';
 import { ProjectsService } from './projects.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 import { SuitesService } from './suites.service.js';
@@ -17,7 +19,7 @@ import { TestsService } from './tests.service.js';
 
 @Module({
   imports: [AccountsModule],
-  controllers: [LibraryController, RecordingsController],
+  controllers: [LibraryController, RecordingsController, RunsController],
   providers: [
     LibraryAccess,
     ProjectsService,
@@ -28,6 +30,7 @@ import { TestsService } from './tests.service.js';
     DataTablesService,
     ExportService,
     RecordingsService,
+    RunsService,
     {
       provide: STORAGE,
       inject: [ENV],

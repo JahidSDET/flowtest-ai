@@ -1,0 +1,31 @@
+{
+  "name": "@flowtest/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs queued tests in a real browser. The only process that executes customer test code.",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@flowtest/db": "workspace:*",
+    "@flowtest/playwright-adapter": "workspace:*",
+    "@flowtest/server-kit": "workspace:*",
+    "@flowtest/test-format": "workspace:*",
+    "pino": "^10.0.0",
+    "zod": "^4.6.0"
+  },
+  "devDependencies": {
+    "@flowtest/config": "workspace:*",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.0.0"
+  }
+}

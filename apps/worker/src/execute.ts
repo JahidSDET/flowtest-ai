@@ -1,0 +1,218 @@
+import type { PrismaClient } from '@flowtest/db';
+import {
+  runTest,
+  type BrowserName,
+  type ExportDataTable,
+  type ExportStepGroup,
+  type RunHooks,
+  type RunOutcome,
+} from '@flowtest/playwright-adapter';
+import type { SecretBox, StorageDriver } from '@flowtest/server-kit';
+import { migrateDefinition, stepGroupsUsed } from '@flowtest/test-format';
+import type { WorkerEnv } from './config.js';
+
+export interface Deps {
+  prisma: PrismaClient;
+  storage: StorageDriver;
+  secrets: SecretBox;
+  env: WorkerEnv;
+  log: { info(o: object, m?: string): void; error(o: object, m?: string): void };
+}
+
+/** Everything a run needs, read from the database. Secret values exist only in this object. */
+async function prepare(deps: Deps, runId: string) {
+  const { prisma, secrets } = deps;
+  const run = await prisma.run.findUniqueOrThrow({
+    where: { id: runId },
+    include: { testVersion: true, testCase: true, environment: true },
+  });
+  const definition = migrateDefinition(run.testVersion.definition);
+  const vars = await prisma.variable.findMany({
+    where: {
+      projectId: run.projectId,
+      OR: [{ environmentId: null }, { environmentId: run.environmentId ?? '-' }],
+    },
+  });
+  // An environment value overrides a shared one with the same name.
+  const byKey = new Map<string, (typeof vars)[number]>();
+  for (const v of vars.sort((a, b) => Number(!!a.environmentId) - Number(!!b.environmentId)))
+    byKey.set(v.key, v);
+  const variables: Record<string, string> = {};
+  const secretValues: string[] = [];
+  for (const v of byKey.values()) {
+    if (v.isSecret) {
+      const plain = secrets.decrypt(v.value);
+      variables[v.key] = plain;
+      secretValues.push(plain);
+    } else variables[v.key] = v.value;
+  }
+  const dt = definition.dataTableId
+    ? await prisma.dataTable.findFirst({
+        where: { id: definition.dataTableId, projectId: run.projectId },
+      })
+    : null;
+  if (definition.dataTableId && !dt)
+    throw new Error(
+      'This test uses a data table that no longer exists. Open the test, choose another table or none, and run again.',
+    );
+  const dataTable: ExportDataTable | null = dt
+    ? { name: dt.name, columns: dt.columns as string[], rows: dt.rows as Record<string, string>[] }
+    : null;
+  if (dataTable && dataTable.rows.length === 0)
+    throw new Error(
+      `The data table "${dataTable.name}" has no rows, so the test would not run at all. Add a row and run again.`,
+    );
+
+  // Step groups can use other groups: keep pulling until nothing new turns up.
+  const stepGroups: ExportStepGroup[] = [];
+  const queue = [...stepGroupsUsed(definition.steps)];
+  const seen = new Set<string>();
+  while (queue.length) {
+    const id = queue.pop()!;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const g = await prisma.stepGroup.findFirst({ where: { id, projectId: run.projectId } });
+    if (!g) continue; // the runner explains a missing group when the step is reached
+    const v = await prisma.stepGroupVersion.findUniqueOrThrow({
+      where: { stepGroupId_version: { stepGroupId: id, version: g.currentVersion } },
+    });
+    const steps = migrateDefinition(v.definition).steps;
+    stepGroups.push({ id, name: g.name, steps });
+    queue.push(...stepGroupsUsed(steps));
+  }
+  return { run, definition, variables, secretValues, dataTable, stepGroups };
+}
+
+const finish = (deps: Deps, runId: string, status: RunOutcome['status'], error?: string) =>
+  deps.prisma.run.update({
+    where: { id: runId },
+    data: { status, finishedAt: new Date(), error: error ?? null },
+  });
+
+/** Runs one queued run to the end and records every step. Never throws: failures become the run's status. */
+export async function executeRun(deps: Deps, runId: string): Promise<void> {
+  const { prisma } = deps;
+  // Claim it. A run cancelled while queued, or taken by another worker, is skipped.
+  const claimed = await prisma.run.updateMany({
+    where: { id: runId, status: 'QUEUED' },
+    data: { status: 'RUNNING', startedAt: new Date() },
+  });
+  if (claimed.count === 0) return;
+  deps.log.info({ runId }, 'run started');
+  try {
+    const p = await prepare(deps, runId);
+    const results = new Map<number, string>();
+    const resultId = async (rowIndex: number) => {
+      let id = results.get(rowIndex);
+      if (!id) {
+        const r = await prisma.runResult.create({
+          data: {
+            runId,
+            rowIndex,
+            rowLabel: p.dataTable ? `Row ${rowIndex + 1}` : null,
+            status: 'RUNNING',
+          },
+        });
+        id = r.id;
+        results.set(rowIndex, id);
+      }
+      return id;
+    };
+    let lastCheck = 0;
+    let cancelled = false;
+    const hooks: RunHooks = {
+      async isCancelled() {
+        if (cancelled) return true;
+        if (Date.now() - lastCheck < 500) return false;
+        lastCheck = Date.now();
+        const r = await prisma.run.findUnique({
+          where: { id: runId },
+          select: { cancelRequested: true },
+        });
+        cancelled = r?.cancelRequested ?? false;
+        return cancelled;
+      },
+      async stepFinished(e) {
+        let screenshotId: string | null = null;
+        if (e.screenshot) {
+          const key = await deps.storage.put(e.screenshot, 'png');
+          const a = await prisma.artifact.create({
+            data: {
+              projectId: p.run.projectId,
+              kind: 'run-screenshot',
+              runId,
+              testCaseId: p.run.testCaseId,
+              stepId: e.step.id,
+              storageKey: key,
+              contentType: 'image/png',
+              bytes: e.screenshot.length,
+            },
+          });
+          screenshotId = a.id;
+        }
+        await prisma.stepResult.create({
+          data: {
+            runResultId: await resultId(e.rowIndex),
+            position: e.position,
+            stepId: e.step.id,
+            description: e.description,
+            status: e.status,
+            durationMs: e.durationMs,
+            error: e.error ?? null,
+            screenshotId,
+          },
+        });
+      },
+      async rowFinished(e) {
+        await prisma.runResult.update({
+          where: { id: await resultId(e.rowIndex) },
+          data: { status: e.status, durationMs: e.durationMs, error: e.error ?? null },
+        });
+      },
+    };
+    const outcome = await runTest(
+      {
+        test: { name: p.run.testCase.name, definition: p.definition, dataTable: p.dataTable },
+        baseUrl: p.run.environment?.baseUrl ?? '',
+        variables: p.variables,
+        secretValues: p.secretValues,
+        stepGroups: p.stepGroups,
+        browser: p.run.browser as BrowserName,
+        stepTimeoutMs: deps.env.STEP_TIMEOUT_MS,
+        deadline: Date.now() + p.run.timeoutMs,
+        headless: deps.env.HEADLESS,
+        ...(deps.env.FLOWTEST_BROWSER_PATH ? { executablePath: deps.env.FLOWTEST_BROWSER_PATH } : {}),
+      },
+      hooks,
+    );
+    await finish(deps, runId, outcome.status, outcome.error);
+    deps.log.info({ runId, status: outcome.status }, 'run finished');
+  } catch (e) {
+    deps.log.error({ runId, err: e instanceof Error ? e.message : String(e) }, 'run failed');
+    await finish(
+      deps,
+      runId,
+      'ERROR',
+      e instanceof Error ? e.message : 'The worker hit an unexpected problem. Try again.',
+    );
+  }
+}
+
+/** A run that has been RUNNING far longer than its limit lost its worker (crash or restart). */
+export async function failStuckRuns(deps: Deps): Promise<number> {
+  const rows = await deps.prisma.run.findMany({
+    where: { status: 'RUNNING' },
+    select: { id: true, startedAt: true, timeoutMs: true },
+  });
+  const stuck = rows.filter(
+    (r) => r.startedAt && Date.now() - r.startedAt.getTime() > r.timeoutMs + 60_000,
+  );
+  for (const r of stuck)
+    await finish(
+      deps,
+      r.id,
+      'ERROR',
+      'The worker stopped while this run was in progress. Run it again.',
+    );
+  return stuck.length;
+}
