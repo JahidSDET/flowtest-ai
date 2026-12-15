@@ -1,0 +1,64 @@
+# FlowTest user guide
+
+FlowTest turns what you do in a browser into a test you can read, fix, run and export as Playwright code. You do not need to write code. Aim: your first test, recorded, edited and exported, in under 10 minutes.
+
+## 1. Sign in and look around
+
+Open the address your admin gave you and sign in. The **Dashboard** shows your projects, how many tests each has, the last run result and the latest changes. Press **Ctrl+K** from anywhere to search projects, tests and step groups or to jump to an action; press **?** to see all shortcuts.
+
+The sidebar collapses to icons. The path at the top shows where you are.
+
+## 2. Projects and environments
+
+A **project** is one app you test. Open **Projects** and create one (QA Engineers, Admins and Owners). Under **Environments and variables** add the address of the app, for example `https://staging.example.com`; mark one as the default. A variable such as `username` can be used in steps as `{{username}}`. Mark passwords and keys as **secret**: they are encrypted, masked, and never exported.
+
+## 3. Record a test
+
+Two ways, same result:
+
+- **In FlowTest:** Project > Record. Enter the start address and use the page that appears: click, type, scroll. Each action becomes a step with a screenshot.
+- **Chrome extension:** install it (instructions on **Record a test**), enter your FlowTest address, press Start on the page you want to test.
+
+Passwords you type are replaced by `{{password}}`, never saved. When done, press **Save** and name the test.
+
+## 4. Read and edit the steps
+
+Open the test. Steps are sentences: "Click the Sign in button", "Type {{username}} into Email". You can:
+
+- reorder, edit or delete a step;
+- add a **check** ("the page shows Welcome", "the address contains /dashboard");
+- add a **wait** only when the page really needs one;
+- reuse steps with a **step group** (for example "Sign in") so a change is made once;
+- repeat a test with different values using a **data table**: each row runs once, columns are `{{variables}}`.
+
+Every save makes a new **version**. Open **Version history** to compare two versions step by step and restore an old one (restoring adds a new version; nothing is lost).
+
+Status: **Draft** (still being built), **Ready** (trusted), **Deprecated** (kept for reference). Statuses always show a word as well as a color.
+
+## 5. Run it
+
+Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Notifications tell your team on failure (Project > Integrations).
+
+## 6. Export
+
+On a test or suite choose **Export**. You see the generated code (read-only, highlighted) and can copy one file or download a ZIP Playwright project. In the ZIP:
+
+```bash
+npm install
+npx playwright install chromium
+cp .env.example .env     # fill in secret values
+npx playwright test
+```
+
+Commit it to your own Git repository; it runs in any CI without FlowTest.
+
+## Tips
+
+- Prefer checks that a real user would notice ("the Welcome heading is visible") over exact wording that changes often.
+- Give tests names that say the goal: "Guest can check out".
+- One test, one purpose. Use step groups for shared parts.
+- If a step fails because a button changed, edit that step's target and save; you do not re-record the test.
+
+## When something is blocked
+
+Messages say what is blocked and who can change it. "Needs the QA Engineer, Admin or Owner role" means ask one of those people to change your role. If a run waits for a long time, tell your admin: the system health page shows whether the worker is running.

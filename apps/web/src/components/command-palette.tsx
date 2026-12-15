@@ -40,6 +40,7 @@ export function CommandPalette() {
     if (open) input.current?.focus();
     else {
       setQuery('');
+      setDebounced('');
       opener.current?.focus?.();
     }
   }, [open]);
@@ -61,7 +62,9 @@ export function CommandPalette() {
       .filter((a) => !a.adminOnly || isAdmin)
       .filter((a) => matchesQuery(`${t(a.label)} ${a.keywords ?? ''}`, query))
       .map((a) => ({ key: a.id, title: t(a.label), hint: t('palette.action'), href: a.href }));
-    const found = (search.data ?? []).map((r): Row => {
+    // Results of an older query are not shown while the new one is still being typed or fetched.
+    const fresh = debounced.length > 0 && debounced === query.trim();
+    const found = (fresh ? (search.data ?? []) : []).map((r): Row => {
       const href =
         r.kind === 'project'
           ? `/projects/${r.id}`
@@ -76,7 +79,7 @@ export function CommandPalette() {
       };
     });
     return [...found, ...actions];
-  }, [path, isAdmin, query, search.data]);
+  }, [path, isAdmin, query, debounced, search.data]);
 
   useEffect(() => setActive(0), [rows.length, query]);
   useEffect(() => setOpen(false), [path]);

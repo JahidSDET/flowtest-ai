@@ -63,7 +63,7 @@ export default function DashboardPage() {
       {d && (
         <>
           <GetStarted />
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {(
               [
                 ['dash.projects', d.totals.projects],
@@ -72,12 +72,16 @@ export default function DashboardPage() {
                 ['dash.passed7', d.totals.passedLast7Days],
               ] as const
             ).map(([label, n]) => (
-              <Card key={label} className="!p-4">
-                <dt className="text-xs text-muted">{t(label)}</dt>
-                <dd className="text-2xl font-semibold">{n}</dd>
-              </Card>
+              <li key={label}>
+                <Card className="!p-4">
+                  <dl>
+                    <dt className="text-xs text-muted">{t(label)}</dt>
+                    <dd className="text-2xl font-semibold">{n}</dd>
+                  </dl>
+                </Card>
+              </li>
             ))}
-          </dl>
+          </ul>
 
           {d.projects.length === 0 ? (
             <Card>

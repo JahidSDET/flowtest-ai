@@ -6,6 +6,7 @@ One reusable platform for every client install. Ask of every change: can the nex
 
 - `apps/web` Next.js app. `apps/api` NestJS API. (`apps/extension` Chrome recorder arrives in M4.)
 - `packages/contracts` Zod schemas, the single source for OpenAPI. `packages/api-client` typed client generated from it.
+- `e2e` Playwright browser tests of the whole app. `deploy/install` the client install bundle (compose file, install, upgrade, backup, restore and rotate-key scripts); new encrypted columns must be added to `apps/api/src/cli/rotate.ts`.
 - `packages/db` Prisma schema, migrations, seed. `packages/test-format` the versioned test JSON format (schema, migrations, plain-language descriptions, diff). `packages/ui` design tokens. `packages/config` shared ESLint.
 - The implementation plan is in `docs/phase-1-plan.md`; read it before starting a milestone.
 - `packages/playwright-adapter` turns tests into an exportable Playwright project (golden files in `src/__golden__`, update with `vitest -u` and review the diff). Exported code only names `@playwright/test`; nothing in the apps imports Playwright. `pnpm --filter @flowtest/playwright-adapter export-run` installs and runs the exported sample against `demo/server.mjs` (CI job `export-run`). Bumping Playwright means changing `PLAYWRIGHT_VERSION` and the golden files.
@@ -22,5 +23,5 @@ One reusable platform for every client install. Ask of every change: can the nex
 
 ## Commands
 
-`pnpm install`, `pnpm gen`, `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:migrate`, `pnpm db:seed`.
+`pnpm test:e2e` (needs `DATABASE_URL`, a built app and a browser: see `e2e/playwright.config.ts`), `pnpm test:scripts` (install scripts, fake Docker), `pnpm install`, `pnpm gen`, `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:migrate`, `pnpm db:seed`.
 Windows: run inside WSL2 or Git Bash; Docker Desktop for `docker compose up --build`.

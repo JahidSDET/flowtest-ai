@@ -52,7 +52,7 @@ D3="$(new_install)"
 refuses "rejects a bad host name" run "$D3" ./install.sh --yes --host 'bad host;rm'
 check "a bad host leaves no .env" test ! -f "$D3/.env"
 D4="$(new_install)"
-FAKE_FAIL_PULL=1 run "$D4" ./install.sh --yes --host localhost >/dev/null 2>&1 && bad "a failed download stops the install" || ok "a failed download stops the install"
+FAKE_FAIL_PULL=1 refuses "a failed download stops the install" run "$D4" ./install.sh --yes --host localhost
 D5="$(new_install)"
 touch "$D5/images.tar"
 run "$D5" ./install.sh --yes --host localhost --offline "$D5/images.tar" >/dev/null 2>&1
@@ -79,7 +79,7 @@ run "$D" ./backup.sh >/dev/null 2>&1
 check "removes backups older than the retention period" test ! -d "$D/backups/flowtest-20200101-000000"
 check "never touches other folders" test -d "$D/backups/notes"
 sleep 1
-FAKE_ROTATE_EXIT=0 run "$D" ./backup.sh --label "bad label!" >/dev/null 2>&1 && bad "rejects an odd label" || ok "rejects an odd label"
+FAKE_ROTATE_EXIT=0 refuses "rejects an odd label" run "$D" ./backup.sh --label "bad label!"
 
 echo "restore.sh"
 refuses "refuses a folder that is not a backup" run "$D" ./restore.sh "$D/backups/notes" --yes
@@ -95,16 +95,16 @@ run "$D" ./upgrade.sh 1.1.0 >/dev/null 2>&1
 check "moves to the new version" test "$(val "$D" FLOWTEST_VERSION)" = 1.1.0
 check "backs up before upgrading" bash -c "ls '$D/backups' | grep -q 'pre-upgrade-1.0.0'"
 check "does nothing when already there" run "$D" ./upgrade.sh 1.1.0
-FAKE_BAD_VERSION=2.0.0 run "$D" ./upgrade.sh 2.0.0 >/dev/null 2>&1 && bad "a failed upgrade reports failure" || ok "a failed upgrade reports failure"
+FAKE_BAD_VERSION=2.0.0 refuses "a failed upgrade reports failure" run "$D" ./upgrade.sh 2.0.0
 check "a failed upgrade returns to the old version" test "$(val "$D" FLOWTEST_VERSION)" = 1.1.0
 check "a failed upgrade restores the backup" bash -c "grep -c 'DROP DATABASE' '$D/state/calls.log' | grep -qv '^1$'"
-FAKE_FAIL_PULL=1 run "$D" ./upgrade.sh 3.0.0 >/dev/null 2>&1 && bad "a failed download stops the upgrade" || ok "a failed download stops the upgrade"
+FAKE_FAIL_PULL=1 refuses "a failed download stops the upgrade" run "$D" ./upgrade.sh 3.0.0
 check "a failed download changes nothing" test "$(val "$D" FLOWTEST_VERSION)" = 1.1.0
 refuses "rejects a bad version" run "$D" ./upgrade.sh '1;rm -rf'
 
 echo "rotate-key.sh"
 OLDKEY="$(val "$D" ENCRYPTION_KEY)"
-FAKE_ROTATE_EXIT=1 run "$D" ./rotate-key.sh >/dev/null 2>&1 && bad "a failed rotation reports failure" || ok "a failed rotation reports failure"
+FAKE_ROTATE_EXIT=1 refuses "a failed rotation reports failure" run "$D" ./rotate-key.sh
 check "a failed rotation puts the old key back" test "$(val "$D" ENCRYPTION_KEY)" = "$OLDKEY" -a "$(val "$D" ENCRYPTION_KEY_VERSION)" = 1 -a -z "$(val "$D" ENCRYPTION_KEY_PREVIOUS)"
 run "$D" ./rotate-key.sh >/dev/null 2>&1
 check "uses a new key, version 2" test "$(val "$D" ENCRYPTION_KEY)" != "$OLDKEY" -a "$(val "$D" ENCRYPTION_KEY_VERSION)" = 2

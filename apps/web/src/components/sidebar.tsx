@@ -27,9 +27,7 @@ export function Sidebar() {
       <div className="mb-4 flex items-center justify-between">
         {!collapsed && (
           <span className="flex items-center gap-2 font-semibold">
-            {org?.logo && (
-              <img src={org.logo} alt="" className="h-6 max-w-24 object-contain" />
-            )}
+            {org?.logo && <img src={org.logo} alt="" className="h-6 max-w-24 object-contain" />}
             {t('app.name')}
           </span>
         )}

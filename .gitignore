@@ -19,3 +19,4 @@ release/
 deploy/install/backups/
 deploy/install/keys/
 deploy/install/certs/
+.e2e-storage/
