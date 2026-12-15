@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AiGroups } from '@/components/ai-groups';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { ReportLinks } from '@/components/report-links';
@@ -64,6 +65,14 @@ export default function Page() {
         })}
       </p>
       {d.counts.active === 0 && <ReportLinks kind="suite-runs" id={d.id} />}
+      {d.counts.active === 0 && (
+        <AiGroups
+          projectId={projectId}
+          suiteRunId={suiteRunId}
+          failed={d.counts.failed}
+          names={new Map(d.runs.map((r) => [r.id, r.testName]))}
+        />
+      )}
       <Card>
         <ul className="divide-y divide-border">
           {d.runs.map((r) => (

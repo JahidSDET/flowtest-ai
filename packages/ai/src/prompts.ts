@@ -83,3 +83,60 @@ export function rewriteStepPrompt(i: {
     `What the person wants changed:\n${i.instruction.trim()}`,
   ].join('\n\n');
 }
+
+export const EXPLAIN_FAILURE_SYSTEM = `You help a tester understand why an automated browser test failed, in plain language for someone who does not write code.
+You get the failed step, the error, the page address, what the browser reported, and the steps before it.
+Reply with only JSON in this shape:
+{"summary": "one sentence: what went wrong",
+ "cause": "the most likely cause and why you think so, in two or three sentences",
+ "suggestions": ["up to four things to try, most likely first"],
+ "fix": null or {"stepId": "id of the failed step", "explanation": "what the change does", "steps": [ replacement steps in FlowTest format ]}}
+Only include "fix" when a change to the step itself would very likely help (a different locator you can see in the information given, an added waitFor, or a corrected expected text). Never guess a locator you were not shown. Never invent facts; if you cannot tell, say what is unknown.
+Step format: each step has "type" (navigate, click, fill, select, check, hover, pressKey, waitFor, assertVisible, assertText, assertUrl, assertValue, setVariable) and fields as in the failed step you were shown. A target is {"locators":[{"kind":"testId|role|label|text|css","value":"...","name":"..."}]}. Use {{variable}} names exactly as shown.`;
+
+export const GROUP_FAILURES_SYSTEM = `You group failed automated tests from one run by likely cause, for a tester who wants to fix the fewest things.
+Reply with only JSON: {"groups": [{"title": "short title", "cause": "likely shared cause in one or two sentences", "suggestion": "what to check first", "runIds": ["ids of the failed tests in this group"]}]}.
+Every failed test must appear in exactly one group. Put tests that do not share a cause in separate groups. Use only the run ids you were given.`;
+
+export const ASSISTANT_SYSTEM = `You are the FlowTest assistant. You answer a tester's question about their tests and runs in plain language.
+Use only the information you are given below the question. If the answer is not in it, say what is missing instead of guessing. Do not make up test names, steps or results. Keep answers short, and say how to do things in FlowTest's screens when asked how.`;
+
+export function explainFailurePrompt(i: {
+  testName: string;
+  stepJson: unknown;
+  stepSentence: string;
+  error: string;
+  pageUrl: string | null;
+  locator: string | null;
+  healed: string[];
+  before: string[];
+  browserLog: string[];
+  variableNames: string[];
+}): string {
+  return [
+    `Test: ${i.testName}`,
+    `Failed step: ${i.stepSentence}`,
+    `Step definition (JSON): ${JSON.stringify(i.stepJson)}`,
+    `Error shown to the tester: ${i.error}`,
+    `Page address at the time: ${i.pageUrl ?? '(unknown)'}`,
+    `Locator FlowTest tried: ${i.locator ?? '(none)'}`,
+    i.healed.length ? `Self-healing notes: ${i.healed.join(' | ')}` : '',
+    `Steps that passed before it: ${i.before.length ? i.before.join(' | ') : '(none)'}`,
+    `Browser messages near the failure:\n${i.browserLog.length ? i.browserLog.map((l) => `- ${l}`).join('\n') : '(none)'}`,
+    `Variables you may use (names only): ${i.variableNames.map((v) => `{{${v}}}`).join(', ') || '(none)'}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+export function groupFailuresPrompt(
+  failures: { runId: string; test: string; step: string; error: string }[],
+): string {
+  return `Failed tests (${failures.length}):\n${failures
+    .map((f) => `- runId ${f.runId} | test "${f.test}" | step: ${f.step} | error: ${f.error}`)
+    .join('\n')}`;
+}
+
+export function assistantPrompt(question: string, context: string): string {
+  return `Question:\n${question.trim()}\n\nInformation you may use:\n${context}`;
+}

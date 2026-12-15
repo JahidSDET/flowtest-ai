@@ -134,3 +134,45 @@ export const RewrittenStepSchema = z.object({
 
 /** Note on version 1 of a test the AI wrote. The editor shows a "please review" banner while it is the only version. */
 export const AI_DRAFT_NOTE = 'AI generated draft. Review before relying on it.';
+
+// ---- failure analysis and assistant ----
+export const ExplainFailureSchema = z.object({
+  /** Which pass of the run (a data table row, or a retry). Default: the last failed pass. */
+  resultId: z.string().optional(),
+  /** Which step. Default: the first failed step of that pass. */
+  position: z.number().int().min(0).optional(),
+});
+export const FailureExplanationSchema = z.object({
+  summary: z.string(),
+  cause: z.string(),
+  suggestions: z.array(z.string()),
+  /** A change to the test that would likely fix it. Review it, then apply it as a new version. */
+  fix: z
+    .object({
+      testId: z.string(),
+      stepId: z.string(),
+      explanation: z.string(),
+      before: StepSchema,
+      after: z.array(StepSchema).min(1),
+    })
+    .nullable(),
+});
+
+export const FailureGroupsSchema = z.object({
+  failed: z.number().int(),
+  groups: z.array(
+    z.object({
+      title: z.string(),
+      cause: z.string(),
+      suggestion: z.string(),
+      runIds: z.array(z.string()),
+    }),
+  ),
+});
+
+export const AskAssistantSchema = z.object({
+  question: z.string().trim().min(3, 'Type a question.').max(800),
+  testId: z.string().optional(),
+  runId: z.string().optional(),
+});
+export const AssistantAnswerSchema = z.object({ answer: z.string() });

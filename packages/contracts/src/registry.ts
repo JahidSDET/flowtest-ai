@@ -1120,6 +1120,30 @@ export function buildRegistry(): OpenAPIRegistry {
     'ai',
     { params: 'testId', body: AI.RewriteStepSchema, ok: AI.RewrittenStepSchema },
   );
+  route(
+    'post',
+    '/api/v1/runs/{runId}/ai/explain',
+    'explainFailureWithAi',
+    'Explain why a step failed and suggest a fix. Nothing is saved.',
+    'ai',
+    { params: 'runId', body: AI.ExplainFailureSchema, ok: AI.FailureExplanationSchema },
+  );
+  route(
+    'post',
+    '/api/v1/suite-runs/{suiteRunId}/ai/group-failures',
+    'groupFailuresWithAi',
+    'Group the failed tests of a suite run by likely cause',
+    'ai',
+    { params: 'suiteRunId', ok: AI.FailureGroupsSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/ai/ask',
+    'askAiAssistant',
+    'Ask a question about a test or run, answered from what you can already see',
+    'ai',
+    { params: 'projectId', body: AI.AskAssistantSchema, ok: AI.AssistantAnswerSchema },
+  );
   route('get', '/api/v1/settings/ai', 'getAiSettings', 'AI settings for this install', 'ai', {
     ok: AI.AiSettingsSchema,
   });

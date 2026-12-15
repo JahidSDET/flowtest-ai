@@ -2,11 +2,39 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post } from '@nestjs/co
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
+import { AiAnalysisService } from './ai-analysis.service.js';
 import { AiTestsService } from './ai-tests.service.js';
 
 @Controller()
 export class AiTestsController {
-  constructor(@Inject(AiTestsService) private readonly ai: AiTestsService) {}
+  constructor(
+    @Inject(AiTestsService) private readonly ai: AiTestsService,
+    @Inject(AiAnalysisService) private readonly analysis: AiAnalysisService,
+  ) {}
+
+  @Post('runs/:runId/ai/explain')
+  @HttpCode(200)
+  explain(
+    @CurrentUser() u: AuthUser,
+    @Param('runId') runId: string,
+    @Body(new ZodPipe(C.ExplainFailureSchema)) b: ReturnType<typeof C.ExplainFailureSchema.parse>,
+  ) {
+    return this.analysis.explain(u.id, runId, b);
+  }
+  @Post('suite-runs/:suiteRunId/ai/group-failures')
+  @HttpCode(200)
+  group(@CurrentUser() u: AuthUser, @Param('suiteRunId') id: string) {
+    return this.analysis.groupFailures(u.id, id);
+  }
+  @Post('projects/:projectId/ai/ask')
+  @HttpCode(200)
+  ask(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.AskAssistantSchema)) b: ReturnType<typeof C.AskAssistantSchema.parse>,
+  ) {
+    return this.analysis.ask(u.id, projectId, b);
+  }
 
   @Get('projects/:projectId/ai/status')
   status(@CurrentUser() u: AuthUser, @Param('projectId') projectId: string) {
