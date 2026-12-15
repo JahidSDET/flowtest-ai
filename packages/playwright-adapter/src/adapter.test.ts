@@ -9,7 +9,9 @@ const generate = (input: ExportInput) => playwrightAdapter.generate(input);
 describe('golden files', () => {
   const files = generate(sampleExport);
   it.each(files.map((f) => [f.path, f.content] as const))('%s', async (path, content) => {
-    await expect(content).toMatchFileSnapshot(`./__golden__/sample/${path}.golden`);
+    await expect(content).toMatchFileSnapshot(
+      `./__golden__/sample/${path.replace(/^\./, 'dot-')}.golden`,
+    );
   });
 });
 
