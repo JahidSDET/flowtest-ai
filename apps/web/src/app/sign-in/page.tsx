@@ -13,6 +13,7 @@ export default function SignInPage() {
   const setup = useSetupStatus();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -25,7 +26,7 @@ export default function SignInPage() {
     e.preventDefault();
     setBusy(true);
     setError(undefined);
-    const res = await authPost('sign-in/email', { email, password });
+    const res = await authPost('sign-in/email', { email, password, rememberMe });
     if (!res.ok) {
       setError(t('signin.failed'));
       setBusy(false);
@@ -54,6 +55,15 @@ export default function SignInPage() {
           required
           autoComplete="current-password"
         />
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+          />
+          {t('signin.remember')}
+        </label>
+        <p className="-mt-2 text-xs text-muted">{t('signin.rememberHelp')}</p>
         <ErrorNote>{error}</ErrorNote>
         <Button type="submit" disabled={busy} className="w-full">
           {t('signin.submit')}

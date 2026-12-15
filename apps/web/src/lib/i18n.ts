@@ -53,6 +53,8 @@ const en = {
   'signin.title': 'Sign in to FlowTest',
   'signin.submit': 'Sign in',
   'signin.failed': 'That email and password do not match. Check them and try again.',
+  'signin.remember': 'Remember me on this device',
+  'signin.rememberHelp': 'Stay signed in for up to 30 days. Leave this off on a shared computer.',
   'signin.forgot': 'Forgot your password? Ask an administrator for a reset link.',
   'invite.title': 'Join your team on FlowTest',
   'invite.intro':
