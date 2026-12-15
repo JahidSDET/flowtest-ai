@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@flowtest/ai": "workspace:*",
     "@flowtest/contracts": "workspace:*",
     "@flowtest/db": "workspace:*",
     "@flowtest/playwright-adapter": "workspace:*",

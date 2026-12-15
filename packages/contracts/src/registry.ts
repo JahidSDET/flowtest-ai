@@ -9,6 +9,7 @@ import * as R from './recordings.js';
 import * as U from './runs.js';
 import * as I from './integrations.js';
 import * as O from './overview.js';
+import * as AI from './ai.js';
 
 /** Add each new endpoint here. This registry is the single source for OpenAPI and the typed client. */
 export function buildRegistry(): OpenAPIRegistry {
@@ -37,7 +38,7 @@ export function buildRegistry(): OpenAPIRegistry {
     },
   });
 
-  type Method = 'get' | 'post' | 'patch' | 'delete';
+  type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
   const idParam = (names: string | string[]) =>
     z.object(Object.fromEntries([names].flat().map((n) => [n, z.string()])));
   const errors = {
@@ -1079,6 +1080,34 @@ export function buildRegistry(): OpenAPIRegistry {
     { body: O.BundleSchema, ok: O.ImportResultSchema, status: 201 },
   );
   registry.register('ErrorResponse', ErrorResponseSchema);
+  route('get', '/api/v1/settings/ai', 'getAiSettings', 'AI settings for this install', 'ai', {
+    ok: AI.AiSettingsSchema,
+  });
+  route(
+    'put',
+    '/api/v1/settings/ai',
+    'updateAiSettings',
+    'Change AI settings. AI stays off until an Owner or Admin turns it on.',
+    'ai',
+    { body: AI.UpdateAiSettingsSchema, ok: AI.AiSettingsSchema },
+  );
+  route(
+    'post',
+    '/api/v1/settings/ai/test',
+    'testAiConnection',
+    'Send a short fixed message to check the saved AI settings. No project data is sent.',
+    'ai',
+    { ok: AI.AiTestResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/settings/ai/usage',
+    'getAiUsage',
+    'AI calls and tokens used this month',
+    'ai',
+    { ok: AI.AiUsageSchema },
+  );
+
   return registry;
 }
 

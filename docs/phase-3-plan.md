@@ -6,24 +6,24 @@ Phase 3 is done when a tester can describe a test in plain words and review the 
 
 ## Decisions
 
-| Topic            | Decision                                                                                                                                                                                                                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AI is opt-in     | Off by default. Two switches must both be on: the install (admin, with a provider and key) and the project (Owner or Admin). Nothing leaves the install otherwise. ADR 009.                                                                                     |
-| Who pays         | The client brings its own provider account and key (bring your own key). FlowTest never proxies AI calls and adds no fee. A monthly call and token cap per install keeps surprises small.                                                                        |
-| Providers        | One small `AiProvider` interface in `packages/ai`. Built in: Anthropic (default) and any OpenAI-compatible endpoint, which also covers local models (Ollama, vLLM, LM Studio) for clients that cannot send data out. Other providers are added as adapters.    |
-| Data sent        | Only what the feature needs, after redaction: secret and variable values are replaced by `{{names}}`, passwords and tokens are masked, screenshots are never sent unless the admin enables it. "Show what will be sent" is available on every AI action.      |
-| Human review     | AI output is a suggestion. Generated tests land as drafts, suggested fixes are shown as a diff; nothing is saved or run until a person accepts it. Every AI result is validated against the test-format schema before it is shown.                                |
-| Audit            | Every AI call is logged (who, project, purpose, provider, model, token counts, status). Prompt and answer text are not stored unless an admin turns on "keep AI history".                                                                                        |
-| Self-healing     | Works without AI. Uses the ranked locators the recorder already saves. AI may only suggest a new locator, never apply it silently.                                                                                                                               |
-| API testing      | New step types in the same test format (schema version 2, with migration) so one test can mix browser and API steps. They run in the worker, with the same environments, variables and secrets. API-only tests are tests with no browser step and open no browser. |
-| Plugins          | New step types follow the existing plugin-ready structure in `packages/test-format` and the adapter.                                                                                                                                                              |
-| Deferred         | Fine-tuned models, vision-based testing, SSO, mobile and desktop testing, two-way code sync, billing (unchanged from the Phase 1 "Later" list).                                                                                                                  |
+| Topic        | Decision                                                                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AI is opt-in | Off by default. Two switches must both be on: the install (admin, with a provider and key) and the project (Owner or Admin). Nothing leaves the install otherwise. ADR 010.                                                                                        |
+| Who pays     | The client brings its own provider account and key (bring your own key). FlowTest never proxies AI calls and adds no fee. A monthly call and token cap per install keeps surprises small.                                                                          |
+| Providers    | One small `AiProvider` interface in `packages/ai`. Built in: Anthropic (default) and any OpenAI-compatible endpoint, which also covers local models (Ollama, vLLM, LM Studio) for clients that cannot send data out. Other providers are added as adapters.        |
+| Data sent    | Only what the feature needs, after redaction: secret and variable values are replaced by `{{names}}`, passwords and tokens are masked, screenshots are never sent unless the admin enables it. "Show what will be sent" is available on every AI action.           |
+| Human review | AI output is a suggestion. Generated tests land as drafts, suggested fixes are shown as a diff; nothing is saved or run until a person accepts it. Every AI result is validated against the test-format schema before it is shown.                                 |
+| Audit        | Every AI call is logged (who, project, purpose, provider, model, token counts, status). Prompt and answer text are not stored unless an admin turns on "keep AI history".                                                                                          |
+| Self-healing | Works without AI. Uses the ranked locators the recorder already saves. AI may only suggest a new locator, never apply it silently.                                                                                                                                 |
+| API testing  | New step types in the same test format (schema version 2, with migration) so one test can mix browser and API steps. They run in the worker, with the same environments, variables and secrets. API-only tests are tests with no browser step and open no browser. |
+| Plugins      | New step types follow the existing plugin-ready structure in `packages/test-format` and the adapter.                                                                                                                                                               |
+| Deferred     | Fine-tuned models, vision-based testing, SSO, mobile and desktop testing, two-way code sync, billing (unchanged from the Phase 1 "Later" list).                                                                                                                    |
 
 ## Milestones
 
 ### P3-M1: AI foundation (no provider needed yet)
 
-- ADR 009 (AI opt-in, providers, data handling).
+- ADR 010 (AI opt-in, providers, data handling).
 - `packages/ai`: provider interface, Anthropic adapter, OpenAI-compatible adapter, a fake provider for tests, structured-output helper that validates against a Zod schema and retries once on invalid output.
 - Redaction helper: replaces secret values, variable values, tokens and passwords before anything is sent.
 - Schema: install AI settings (provider, base URL, model, encrypted key, monthly cap, keep-history flag), project switch `aiEnabled`, `AiCall` log.

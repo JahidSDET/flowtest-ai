@@ -708,6 +708,59 @@ const en = {
   'brand.reset': 'Reset to default',
   'brand.unsafe':
     'That color is too light or too dull for readable buttons. Choose a darker or stronger color.',
+  'nav.ai': 'AI',
+  'palette.goAi': 'Go to AI settings',
+  'ai.title': 'AI help',
+  'ai.noAccess': 'AI settings are visible to Admins and Owners.',
+  'ai.intro':
+    'FlowTest can use an AI service to help write tests and explain failures. It is off until you turn it on here, and it uses your own account with the AI service. Nothing is sent anywhere while it is off.',
+  'ai.blocked':
+    'AI is switched off for this whole install by the server settings (AI_DISABLED), so it cannot be turned on here. Ask whoever runs the server to change it.',
+  'ai.sentTitle': 'What is sent to the AI service',
+  'ai.sent1': 'Only what a feature needs, for example the steps of one test or one failed run.',
+  'ai.sent2': 'Passwords, secret variables and tokens are replaced by their names before sending.',
+  'ai.sent3': 'Screenshots are never sent unless you allow it below.',
+  'ai.sent4':
+    'Each project also has to allow AI in its own settings. Every call is listed under Usage.',
+  'ai.enable': 'Turn AI on for this install',
+  'ai.enableHelp': 'Projects still need to allow AI one by one.',
+  'ai.provider': 'AI service',
+  'ai.providerAnthropic': 'Anthropic (Claude)',
+  'ai.providerLocal': 'OpenAI-compatible or local model (Ollama, vLLM, LM Studio)',
+  'ai.baseUrl': 'Service address',
+  'ai.baseUrlHintAnthropic': 'Leave empty to use Anthropic directly.',
+  'ai.baseUrlHintLocal':
+    'For a local model on this server, for example http://localhost:11434/v1 for Ollama. Your data stays on your network.',
+  'ai.model': 'Model name',
+  'ai.modelHintAnthropic': 'Leave empty to use the recommended model.',
+  'ai.modelHintLocal': 'The name your service uses, for example llama3.1.',
+  'ai.key': 'API key',
+  'ai.keyHint':
+    'Create one in your AI account and paste it here. Local models usually need no key. It is stored encrypted and never shown again.',
+  'ai.keyStored': 'A key is saved. Paste a new one to replace it.',
+  'ai.keyRemove': 'Remove the saved key',
+  'ai.callCap': 'Calls per month',
+  'ai.tokenCap': 'Tokens per month',
+  'ai.keepHistory': 'Keep AI questions and answers',
+  'ai.keepHistoryHelp':
+    'Off by default. When on, the text sent and received (after secrets are removed) is stored so you can review it.',
+  'ai.shots': 'Allow screenshots to be sent',
+  'ai.shotsHelp':
+    'Off by default. Screenshots can show customer data, so only turn this on if your AI service is allowed to see it.',
+  'ai.test': 'Test connection',
+  'ai.testHelp': 'Sends one short fixed message. No project data is sent. Save your changes first.',
+  'ai.usage': 'Usage this month',
+  'ai.usageLine': '{month}: {calls} of {callCap} calls, {tokens} of {tokenCap} tokens.',
+  'ai.usageEmpty': 'No AI calls yet.',
+  'ai.purpose': 'What for',
+  'ai.status': 'Result',
+  'ai.status.OK': 'Done',
+  'ai.status.ERROR': 'Failed',
+  'ai.status.BLOCKED': 'Stopped before sending',
+  'ai.projectTitle': 'AI help',
+  'ai.projectLabel': 'Allow AI help in this project',
+  'ai.projectHelp':
+    'Needs AI to be turned on under Settings, then AI. Only an Owner or Admin can change this.',
 } as const;
 
 export type MessageKey = keyof typeof en;

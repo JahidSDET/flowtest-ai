@@ -13,6 +13,7 @@ export default function Page() {
   const project = useProject(projectId).data;
   const qc = useQueryClient();
   const canWrite = useCan('projects.write');
+  const canAi = useCan('ai.manage');
   const canArchive = useCan('projects.archive');
   const [name, setName] = useState<string>();
   const [description, setDescription] = useState<string>();
@@ -102,6 +103,31 @@ export default function Page() {
           </span>
         </label>
       </Card>
+      {canAi && (
+        <Card>
+          <h2 className="mb-1 font-medium">{t('ai.projectTitle')}</h2>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={project.aiEnabled}
+              disabled={project.archived}
+              onChange={async (e) => {
+                const res = await api.PATCH('/api/v1/projects/{projectId}', {
+                  params: { path: { projectId } },
+                  body: { aiEnabled: e.target.checked },
+                });
+                if (res.error) return setError(errorMessage(res.error));
+                await refresh();
+              }}
+            />
+            <span>
+              {t('ai.projectLabel')}
+              <span className="block text-xs text-muted">{t('ai.projectHelp')}</span>
+            </span>
+          </label>
+        </Card>
+      )}
       <Card>
         <h2 className="mb-1 font-medium">{t('runs.defaults')}</h2>
         <p className="mb-3 text-sm text-muted">{t('runs.defaultsHelp')}</p>

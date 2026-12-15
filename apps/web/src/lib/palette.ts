@@ -51,6 +51,13 @@ export function paletteActions(projectId: string | null): PaletteAction[] {
       keywords: 'branding profile',
     },
     {
+      id: 'go-ai',
+      label: 'palette.goAi',
+      href: '/settings/ai',
+      keywords: 'assistant claude model key',
+      adminOnly: true,
+    },
+    {
       id: 'go-health',
       label: 'palette.goHealth',
       href: '/admin',
