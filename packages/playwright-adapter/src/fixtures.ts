@@ -108,3 +108,68 @@ export const sampleExport: ExportInput = {
     },
   ],
 };
+
+/** A small API-only project: used by the golden files for API steps. */
+export const apiExportSample: ExportInput = {
+  projectName: 'API sample',
+  baseUrl: 'http://localhost:4173',
+  flowtestVersion: '0.1.0',
+  variables: [{ key: 'API_TOKEN', value: null, isSecret: true }],
+  stepGroups: [],
+  tests: [
+    {
+      id: 'api1',
+      name: 'Create and read an item',
+      version: 1,
+      definition: {
+        schemaVersion: 2,
+        steps: [
+          {
+            id: 'p1',
+            type: 'apiRequest',
+            method: 'POST',
+            url: '/api/items',
+            headers: [{ name: 'x-trace', value: 'flowtest' }],
+            query: [],
+            body: { kind: 'json', content: '{"name":"Widget"}' },
+            auth: { kind: 'bearer', token: '{{API_TOKEN}}' },
+            save: [{ variable: 'itemId', from: 'jsonPath', path: '$.id' }],
+          },
+          {
+            id: 'p2',
+            type: 'apiAssert',
+            check: 'status',
+            path: '',
+            compare: 'equals',
+            expected: '201',
+          },
+          {
+            id: 'p3',
+            type: 'apiRequest',
+            method: 'GET',
+            url: '/api/items/{{itemId}}',
+            headers: [],
+            query: [{ name: 'expand', value: 'owner' }],
+            save: [],
+          },
+          {
+            id: 'p4',
+            type: 'apiAssert',
+            check: 'jsonPath',
+            path: '$.name',
+            compare: 'equals',
+            expected: 'Widget',
+          },
+          {
+            id: 'p5',
+            type: 'apiAssert',
+            check: 'responseTime',
+            path: '',
+            compare: 'lessThan',
+            expected: '2000',
+          },
+        ],
+      },
+    },
+  ],
+};

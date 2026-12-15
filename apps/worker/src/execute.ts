@@ -184,6 +184,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
             locator: e.locator ?? null,
             healed: (e.heals?.length ?? 0) > 0,
             heals: (e.heals ?? []) as unknown as object, // plain JSON objects
+            ...(e.api ? { api: e.api as unknown as object } : {}),
           },
         });
       },

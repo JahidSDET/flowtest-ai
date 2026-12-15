@@ -214,7 +214,7 @@ export class TestsService {
           version: 1,
           schemaVersion: CURRENT_SCHEMA_VERSION,
           definition: definition as unknown as Prisma.InputJsonValue,
-          note: 'Created',
+          note: input.note || 'Created',
           createdById: userId,
         },
       });

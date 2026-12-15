@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TestDefinitionSchema } from '@flowtest/test-format';
-import { sampleExport } from './fixtures.js';
+import { apiExportSample, sampleExport } from './fixtures.js';
 import { ExportError, PLAYWRIGHT_VERSION, playwrightAdapter, type ExportInput } from './index.js';
 import { expr, lit, slugify } from './text.js';
 
@@ -12,6 +12,24 @@ describe('golden files', () => {
     await expect(content).toMatchFileSnapshot(
       `./__golden__/sample/${path.replace(/^\./, 'dot-')}.golden`,
     );
+  });
+});
+
+describe('API steps export', () => {
+  const files = generate(apiExportSample);
+  it.each(
+    files
+      .filter((f) => f.path.endsWith('.ts') && !f.path.includes('config'))
+      .map((f) => [f.path, f.content] as const),
+  )('%s', async (path, content) => {
+    await expect(content).toMatchFileSnapshot(`./__golden__/api/${path}.golden`);
+  });
+  it('keeps the API helpers out of exports that have no API steps', () => {
+    const support = generate(sampleExport).find((f) => f.path === 'support/flowtest.ts')!;
+    expect(support.content).not.toContain('sendApi');
+  });
+  it('never writes the token value', () => {
+    for (const f of files) expect(f.content).not.toContain('sk-live');
   });
 });
 

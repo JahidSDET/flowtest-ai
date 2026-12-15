@@ -14,6 +14,8 @@ import {
   startQueue,
   type RunJob,
 } from '@flowtest/server-kit';
+import { inspectPage } from '@flowtest/playwright-adapter';
+import { trySendApi } from './api-send.js';
 import { loadEnv } from './config.js';
 import { LiveRecorder } from './live.js';
 import { createLiveServer } from './live-server.js';
@@ -45,7 +47,18 @@ async function main() {
     'utf8',
   );
   const live = new LiveRecorder(deps, injectScript);
-  const liveServer = createLiveServer(live, liveToken(env.ENCRYPTION_KEY));
+  const liveServer = createLiveServer(
+    live,
+    liveToken(env.ENCRYPTION_KEY),
+    (url) =>
+      inspectPage({
+        url,
+        allowedHosts: env.LIVE_ALLOWED_HOSTS,
+        headless: env.HEADLESS,
+        ...(env.FLOWTEST_BROWSER_PATH ? { executablePath: env.FLOWTEST_BROWSER_PATH } : {}),
+      }),
+    trySendApi,
+  );
   liveServer.listen(env.LIVE_PORT, () => log.info({ port: env.LIVE_PORT }, 'recorder ready'));
   const sweep = async () => {
     await live.sweep().catch(() => undefined);

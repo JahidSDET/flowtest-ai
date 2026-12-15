@@ -1096,6 +1096,62 @@ export function buildRegistry(): OpenAPIRegistry {
     'runs',
     { params: 'projectId', body: U.ApplyHealedLocatorSchema, ok: U.ApplyHealedLocatorResultSchema },
   );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/api-requests/send',
+    'sendApiRequest',
+    'Try one API request step with the environment and variables of the project. Nothing is saved.',
+    'runs',
+    { params: 'projectId', body: U.SendApiRequestSchema, ok: U.SendApiResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/ai/status',
+    'getProjectAiStatus',
+    'Can AI help be used in this project right now?',
+    'ai',
+    { params: 'projectId', ok: AI.AiStatusSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/ai/generate-test',
+    'generateTestWithAi',
+    'Write test steps from a plain-language description. Nothing is saved.',
+    'ai',
+    { params: 'projectId', body: AI.GenerateTestSchema, ok: AI.GeneratedTestSchema },
+  );
+  route(
+    'post',
+    '/api/v1/tests/{testId}/ai/rewrite-step',
+    'rewriteStepWithAi',
+    'Suggest a replacement for one step from a plain-language instruction. Nothing is saved.',
+    'ai',
+    { params: 'testId', body: AI.RewriteStepSchema, ok: AI.RewrittenStepSchema },
+  );
+  route(
+    'post',
+    '/api/v1/runs/{runId}/ai/explain',
+    'explainFailureWithAi',
+    'Explain why a step failed and suggest a fix. Nothing is saved.',
+    'ai',
+    { params: 'runId', body: AI.ExplainFailureSchema, ok: AI.FailureExplanationSchema },
+  );
+  route(
+    'post',
+    '/api/v1/suite-runs/{suiteRunId}/ai/group-failures',
+    'groupFailuresWithAi',
+    'Group the failed tests of a suite run by likely cause',
+    'ai',
+    { params: 'suiteRunId', ok: AI.FailureGroupsSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/ai/ask',
+    'askAiAssistant',
+    'Ask a question about a test or run, answered from what you can already see',
+    'ai',
+    { params: 'projectId', body: AI.AskAssistantSchema, ok: AI.AssistantAnswerSchema },
+  );
   route('get', '/api/v1/settings/ai', 'getAiSettings', 'AI settings for this install', 'ai', {
     ok: AI.AiSettingsSchema,
   });

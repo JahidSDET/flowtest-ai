@@ -15,3 +15,7 @@ export type {
 } from './run.js';
 export { startLive, hostAllowed } from './live.js';
 export type { LiveHandle, LiveInput, LiveOptions } from './live.js';
+export { inspectPage } from './inspect.js';
+export type { InspectOptions, PageControl, PageLook } from './inspect.js';
+export { sendApiRequest, saveFromResponse, assertApi, readJsonPath, ApiSendError } from './api.js';
+export type { ApiRecord, ApiExchange } from './api.js';

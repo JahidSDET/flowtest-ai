@@ -3,6 +3,11 @@ import { ENV, STORAGE } from '../common/tokens.js';
 import { LocalDiskStorage, defaultStorageDir } from '@flowtest/server-kit';
 import type { Env } from '../config.js';
 import { AccountsModule } from '../accounts/accounts.module.js';
+import { AiModule } from '../ai/ai.module.js';
+import { AiTestsController } from './ai-tests.controller.js';
+import { AiAnalysisService } from './ai-analysis.service.js';
+import { ApiTryService } from './api-try.service.js';
+import { AiTestsService } from './ai-tests.service.js';
 import { DataTablesService } from './data-tables.service.js';
 import { EnvironmentsService } from './environments.service.js';
 import { HealingService } from './healing.service.js';
@@ -29,7 +34,7 @@ import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
 
 @Module({
-  imports: [AccountsModule],
+  imports: [AccountsModule, AiModule],
   controllers: [
     LibraryController,
     RecordingsController,
@@ -38,6 +43,7 @@ import { TestsService } from './tests.service.js';
     SchedulesController,
     IntegrationsController,
     OverviewController,
+    AiTestsController,
   ],
   providers: [
     LibraryAccess,
@@ -52,6 +58,9 @@ import { TestsService } from './tests.service.js';
     LiveRecorderService,
     RunsService,
     HealingService,
+    AiTestsService,
+    AiAnalysisService,
+    ApiTryService,
     SchedulesService,
     IntegrationsService,
     ReportsService,

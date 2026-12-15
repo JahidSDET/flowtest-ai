@@ -16,3 +16,4 @@ export function createProvider(cfg: ProviderConfig): AiProvider {
     ? new AnthropicProvider(cfg)
     : new OpenAiCompatibleProvider(cfg);
 }
+export * from './prompts.js';

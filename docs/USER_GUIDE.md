@@ -59,6 +59,14 @@ Commit it to your own Git repository; it runs in any CI without FlowTest.
 - One test, one purpose. Use step groups for shared parts.
 - If a step fails because a button changed, edit that step's target and save; you do not re-record the test.
 
+## AI help
+
+When your admin has turned AI help on for the project, you can: describe a test in words on "Describe a test with AI" (the result is a draft that you review and save); change one step with words in the test editor; press "Explain this failure" on a failed step of a run, which gives a likely cause and sometimes a change you can save as a new version; press "Group failures by cause" on a suite run with several failures; and ask a question about a test or a run. AI only suggests. Nothing changes until you save, and suggestions can be wrong. Passwords and secrets are removed before anything is sent. Screenshots are not sent to the AI in this version, even when an admin allows screenshots.
+
+## API tests
+
+Besides browser steps, a test can hold "Send an API request" and "Check the API response" steps. A request has a method, an address (a full address, or a path like /users that starts from the environment's address), query values, headers, a body (JSON, form or text) and optional sign-in (bearer token, username and password, or API key). Put tokens in secret variables such as {{API_TOKEN}}: they are hidden in every result. "Keep values from the response" saves, for example, a new id as {{itemId}} for later steps. A check can look at the status, a header, a value in the JSON body (a path like $.data.id) or the response time. "Send now" tries one request once without saving anything. A test made only of API steps runs without opening a browser. The run page shows what was sent and received, with secrets hidden and long bodies cut. Exported Playwright projects send the same requests with Playwright's request support. Cookies from browser steps are not shared with API steps in FlowTest runs.
+
 ## When something is blocked
 
 Messages say what is blocked and who can change it. "Needs the QA Engineer, Admin or Owner role" means ask one of those people to change your role. If a run waits for a long time, tell your admin: the system health page shows whether the worker is running.

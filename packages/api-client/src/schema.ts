@@ -1511,6 +1511,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/api-requests/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try one API request step with the environment and variables of the project. Nothing is saved. */
+        post: operations["sendApiRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Can AI help be used in this project right now? */
+        get: operations["getProjectAiStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/ai/generate-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write test steps from a plain-language description. Nothing is saved. */
+        post: operations["generateTestWithAi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tests/{testId}/ai/rewrite-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest a replacement for one step from a plain-language instruction. Nothing is saved. */
+        post: operations["rewriteStepWithAi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/ai/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain why a step failed and suggest a fix. Nothing is saved. */
+        post: operations["explainFailureWithAi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suite-runs/{suiteRunId}/ai/group-failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Group the failed tests of a suite run by likely cause */
+        post: operations["groupFailuresWithAi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/ai/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask a question about a test or run, answered from what you can already see */
+        post: operations["askAiAssistant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/ai": {
         parameters: {
             query?: never;
@@ -6917,6 +7036,26 @@ export interface operations {
                                     };
                                     applied: boolean;
                                 }[];
+                                api: {
+                                    request: {
+                                        method: string;
+                                        url: string;
+                                        headers: {
+                                            [key: string]: string;
+                                        };
+                                        body?: string;
+                                    };
+                                    response?: {
+                                        status: number;
+                                        statusText: string;
+                                        headers: {
+                                            [key: string]: string;
+                                        };
+                                        body: string;
+                                        truncated: boolean;
+                                    };
+                                    durationMs: number;
+                                } | null;
                             }[];
                         }[];
                     };
@@ -10195,6 +10334,76 @@ export interface operations {
                             type: "setVariable";
                             name: string;
                             value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiRequest";
+                            /**
+                             * @default GET
+                             * @enum {string}
+                             */
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            url: string;
+                            /** @default [] */
+                            headers?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            /** @default [] */
+                            query?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            body?: {
+                                /** @enum {string} */
+                                kind: "json" | "text" | "form";
+                                content: string;
+                            };
+                            auth?: {
+                                /** @enum {string} */
+                                kind: "bearer";
+                                token: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "basic";
+                                username: string;
+                                password: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "apiKey";
+                                name: string;
+                                value: string;
+                                /**
+                                 * @default header
+                                 * @enum {string}
+                                 */
+                                in?: "header" | "query";
+                            };
+                            /** @default [] */
+                            save?: {
+                                variable: string;
+                                /** @enum {string} */
+                                from: "jsonPath" | "header" | "status";
+                                /** @default  */
+                                path?: string;
+                            }[];
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiAssert";
+                            /** @enum {string} */
+                            check: "status" | "header" | "jsonPath" | "responseTime";
+                            /** @default  */
+                            path?: string;
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            /** @default  */
+                            expected?: string;
                         };
                     } | {
                         seq: number;
@@ -11667,9 +11876,80 @@ export interface operations {
                             type: "setVariable";
                             name: string;
                             value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiRequest";
+                            /**
+                             * @default GET
+                             * @enum {string}
+                             */
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            url: string;
+                            /** @default [] */
+                            headers?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            /** @default [] */
+                            query?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            body?: {
+                                /** @enum {string} */
+                                kind: "json" | "text" | "form";
+                                content: string;
+                            };
+                            auth?: {
+                                /** @enum {string} */
+                                kind: "bearer";
+                                token: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "basic";
+                                username: string;
+                                password: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "apiKey";
+                                name: string;
+                                value: string;
+                                /**
+                                 * @default header
+                                 * @enum {string}
+                                 */
+                                in?: "header" | "query";
+                            };
+                            /** @default [] */
+                            save?: {
+                                variable: string;
+                                /** @enum {string} */
+                                from: "jsonPath" | "header" | "status";
+                                /** @default  */
+                                path?: string;
+                            }[];
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiAssert";
+                            /** @enum {string} */
+                            check: "status" | "header" | "jsonPath" | "responseTime";
+                            /** @default  */
+                            path?: string;
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            /** @default  */
+                            expected?: string;
                         })[];
                         dataTableId?: string;
                     };
+                    note?: string;
                 };
             };
         };
@@ -11891,6 +12171,76 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiRequest";
+                                /**
+                                 * @default GET
+                                 * @enum {string}
+                                 */
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                url: string;
+                                /** @default [] */
+                                headers: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                /** @default [] */
+                                query: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                body?: {
+                                    /** @enum {string} */
+                                    kind: "json" | "text" | "form";
+                                    content: string;
+                                };
+                                auth?: {
+                                    /** @enum {string} */
+                                    kind: "bearer";
+                                    token: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "basic";
+                                    username: string;
+                                    password: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "apiKey";
+                                    name: string;
+                                    value: string;
+                                    /**
+                                     * @default header
+                                     * @enum {string}
+                                     */
+                                    in: "header" | "query";
+                                };
+                                /** @default [] */
+                                save: {
+                                    variable: string;
+                                    /** @enum {string} */
+                                    from: "jsonPath" | "header" | "status";
+                                    /** @default  */
+                                    path: string;
+                                }[];
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiAssert";
+                                /** @enum {string} */
+                                check: "status" | "header" | "jsonPath" | "responseTime";
+                                /** @default  */
+                                path: string;
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                /** @default  */
+                                expected: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -12460,6 +12810,76 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiRequest";
+                                /**
+                                 * @default GET
+                                 * @enum {string}
+                                 */
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                url: string;
+                                /** @default [] */
+                                headers: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                /** @default [] */
+                                query: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                body?: {
+                                    /** @enum {string} */
+                                    kind: "json" | "text" | "form";
+                                    content: string;
+                                };
+                                auth?: {
+                                    /** @enum {string} */
+                                    kind: "bearer";
+                                    token: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "basic";
+                                    username: string;
+                                    password: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "apiKey";
+                                    name: string;
+                                    value: string;
+                                    /**
+                                     * @default header
+                                     * @enum {string}
+                                     */
+                                    in: "header" | "query";
+                                };
+                                /** @default [] */
+                                save: {
+                                    variable: string;
+                                    /** @enum {string} */
+                                    from: "jsonPath" | "header" | "status";
+                                    /** @default  */
+                                    path: string;
+                                }[];
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiAssert";
+                                /** @enum {string} */
+                                check: "status" | "header" | "jsonPath" | "responseTime";
+                                /** @default  */
+                                path: string;
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                /** @default  */
+                                expected: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -13283,6 +13703,76 @@ export interface operations {
                             type: "setVariable";
                             name: string;
                             value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiRequest";
+                            /**
+                             * @default GET
+                             * @enum {string}
+                             */
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            url: string;
+                            /** @default [] */
+                            headers?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            /** @default [] */
+                            query?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            body?: {
+                                /** @enum {string} */
+                                kind: "json" | "text" | "form";
+                                content: string;
+                            };
+                            auth?: {
+                                /** @enum {string} */
+                                kind: "bearer";
+                                token: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "basic";
+                                username: string;
+                                password: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "apiKey";
+                                name: string;
+                                value: string;
+                                /**
+                                 * @default header
+                                 * @enum {string}
+                                 */
+                                in?: "header" | "query";
+                            };
+                            /** @default [] */
+                            save?: {
+                                variable: string;
+                                /** @enum {string} */
+                                from: "jsonPath" | "header" | "status";
+                                /** @default  */
+                                path?: string;
+                            }[];
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiAssert";
+                            /** @enum {string} */
+                            check: "status" | "header" | "jsonPath" | "responseTime";
+                            /** @default  */
+                            path?: string;
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            /** @default  */
+                            expected?: string;
                         })[];
                         dataTableId?: string;
                     };
@@ -13622,6 +14112,76 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiRequest";
+                                /**
+                                 * @default GET
+                                 * @enum {string}
+                                 */
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                url: string;
+                                /** @default [] */
+                                headers: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                /** @default [] */
+                                query: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                body?: {
+                                    /** @enum {string} */
+                                    kind: "json" | "text" | "form";
+                                    content: string;
+                                };
+                                auth?: {
+                                    /** @enum {string} */
+                                    kind: "bearer";
+                                    token: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "basic";
+                                    username: string;
+                                    password: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "apiKey";
+                                    name: string;
+                                    value: string;
+                                    /**
+                                     * @default header
+                                     * @enum {string}
+                                     */
+                                    in: "header" | "query";
+                                };
+                                /** @default [] */
+                                save: {
+                                    variable: string;
+                                    /** @enum {string} */
+                                    from: "jsonPath" | "header" | "status";
+                                    /** @default  */
+                                    path: string;
+                                }[];
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiAssert";
+                                /** @enum {string} */
+                                check: "status" | "header" | "jsonPath" | "responseTime";
+                                /** @default  */
+                                path: string;
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                /** @default  */
+                                expected: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -14177,6 +14737,76 @@ export interface operations {
                             type: "setVariable";
                             name: string;
                             value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiRequest";
+                            /**
+                             * @default GET
+                             * @enum {string}
+                             */
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            url: string;
+                            /** @default [] */
+                            headers?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            /** @default [] */
+                            query?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            body?: {
+                                /** @enum {string} */
+                                kind: "json" | "text" | "form";
+                                content: string;
+                            };
+                            auth?: {
+                                /** @enum {string} */
+                                kind: "bearer";
+                                token: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "basic";
+                                username: string;
+                                password: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "apiKey";
+                                name: string;
+                                value: string;
+                                /**
+                                 * @default header
+                                 * @enum {string}
+                                 */
+                                in?: "header" | "query";
+                            };
+                            /** @default [] */
+                            save?: {
+                                variable: string;
+                                /** @enum {string} */
+                                from: "jsonPath" | "header" | "status";
+                                /** @default  */
+                                path?: string;
+                            }[];
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiAssert";
+                            /** @enum {string} */
+                            check: "status" | "header" | "jsonPath" | "responseTime";
+                            /** @default  */
+                            path?: string;
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            /** @default  */
+                            expected?: string;
                         })[];
                     };
                 };
@@ -14392,6 +15022,76 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiRequest";
+                                /**
+                                 * @default GET
+                                 * @enum {string}
+                                 */
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                url: string;
+                                /** @default [] */
+                                headers: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                /** @default [] */
+                                query: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                body?: {
+                                    /** @enum {string} */
+                                    kind: "json" | "text" | "form";
+                                    content: string;
+                                };
+                                auth?: {
+                                    /** @enum {string} */
+                                    kind: "bearer";
+                                    token: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "basic";
+                                    username: string;
+                                    password: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "apiKey";
+                                    name: string;
+                                    value: string;
+                                    /**
+                                     * @default header
+                                     * @enum {string}
+                                     */
+                                    in: "header" | "query";
+                                };
+                                /** @default [] */
+                                save: {
+                                    variable: string;
+                                    /** @enum {string} */
+                                    from: "jsonPath" | "header" | "status";
+                                    /** @default  */
+                                    path: string;
+                                }[];
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiAssert";
+                                /** @enum {string} */
+                                check: "status" | "header" | "jsonPath" | "responseTime";
+                                /** @default  */
+                                path: string;
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                /** @default  */
+                                expected: string;
                             })[];
                         };
                     };
@@ -14709,6 +15409,76 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiRequest";
+                                /**
+                                 * @default GET
+                                 * @enum {string}
+                                 */
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                url: string;
+                                /** @default [] */
+                                headers: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                /** @default [] */
+                                query: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                body?: {
+                                    /** @enum {string} */
+                                    kind: "json" | "text" | "form";
+                                    content: string;
+                                };
+                                auth?: {
+                                    /** @enum {string} */
+                                    kind: "bearer";
+                                    token: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "basic";
+                                    username: string;
+                                    password: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "apiKey";
+                                    name: string;
+                                    value: string;
+                                    /**
+                                     * @default header
+                                     * @enum {string}
+                                     */
+                                    in: "header" | "query";
+                                };
+                                /** @default [] */
+                                save: {
+                                    variable: string;
+                                    /** @enum {string} */
+                                    from: "jsonPath" | "header" | "status";
+                                    /** @default  */
+                                    path: string;
+                                }[];
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiAssert";
+                                /** @enum {string} */
+                                check: "status" | "header" | "jsonPath" | "responseTime";
+                                /** @default  */
+                                path: string;
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                /** @default  */
+                                expected: string;
                             })[];
                         };
                     };
@@ -15503,6 +16273,76 @@ export interface operations {
                             type: "setVariable";
                             name: string;
                             value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiRequest";
+                            /**
+                             * @default GET
+                             * @enum {string}
+                             */
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            url: string;
+                            /** @default [] */
+                            headers?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            /** @default [] */
+                            query?: {
+                                name: string;
+                                value: string;
+                            }[];
+                            body?: {
+                                /** @enum {string} */
+                                kind: "json" | "text" | "form";
+                                content: string;
+                            };
+                            auth?: {
+                                /** @enum {string} */
+                                kind: "bearer";
+                                token: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "basic";
+                                username: string;
+                                password: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "apiKey";
+                                name: string;
+                                value: string;
+                                /**
+                                 * @default header
+                                 * @enum {string}
+                                 */
+                                in?: "header" | "query";
+                            };
+                            /** @default [] */
+                            save?: {
+                                variable: string;
+                                /** @enum {string} */
+                                from: "jsonPath" | "header" | "status";
+                                /** @default  */
+                                path?: string;
+                            }[];
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiAssert";
+                            /** @enum {string} */
+                            check: "status" | "header" | "jsonPath" | "responseTime";
+                            /** @default  */
+                            path?: string;
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            /** @default  */
+                            expected?: string;
                         })[];
                     };
                     note?: string;
@@ -15841,6 +16681,76 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiRequest";
+                                /**
+                                 * @default GET
+                                 * @enum {string}
+                                 */
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                url: string;
+                                /** @default [] */
+                                headers: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                /** @default [] */
+                                query: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                body?: {
+                                    /** @enum {string} */
+                                    kind: "json" | "text" | "form";
+                                    content: string;
+                                };
+                                auth?: {
+                                    /** @enum {string} */
+                                    kind: "bearer";
+                                    token: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "basic";
+                                    username: string;
+                                    password: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "apiKey";
+                                    name: string;
+                                    value: string;
+                                    /**
+                                     * @default header
+                                     * @enum {string}
+                                     */
+                                    in: "header" | "query";
+                                };
+                                /** @default [] */
+                                save: {
+                                    variable: string;
+                                    /** @enum {string} */
+                                    from: "jsonPath" | "header" | "status";
+                                    /** @default  */
+                                    path: string;
+                                }[];
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiAssert";
+                                /** @enum {string} */
+                                check: "status" | "header" | "jsonPath" | "responseTime";
+                                /** @default  */
+                                path: string;
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                /** @default  */
+                                expected: string;
                             })[];
                         };
                     };
@@ -18069,6 +18979,2463 @@ export interface operations {
                 content: {
                     "application/json": {
                         version: number;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    sendApiRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    step: {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "navigate";
+                        url: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "click";
+                        target: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "fill";
+                        target: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        value: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "select";
+                        target: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        option: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "check";
+                        target: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        checked: boolean;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "hover";
+                        target: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "pressKey";
+                        key: string;
+                        target?: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "waitFor";
+                        target?: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        milliseconds?: number;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "assertVisible";
+                        target: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "assertText";
+                        target: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        text: string;
+                        /**
+                         * @default contains
+                         * @enum {string}
+                         */
+                        match?: "contains" | "equals";
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "assertUrl";
+                        url: string;
+                        /**
+                         * @default contains
+                         * @enum {string}
+                         */
+                        match?: "contains" | "equals";
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "assertValue";
+                        target: {
+                            description?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        value: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "useStepGroup";
+                        stepGroupId: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "setVariable";
+                        name: string;
+                        value: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "apiRequest";
+                        /**
+                         * @default GET
+                         * @enum {string}
+                         */
+                        method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                        url: string;
+                        /** @default [] */
+                        headers?: {
+                            name: string;
+                            value: string;
+                        }[];
+                        /** @default [] */
+                        query?: {
+                            name: string;
+                            value: string;
+                        }[];
+                        body?: {
+                            /** @enum {string} */
+                            kind: "json" | "text" | "form";
+                            content: string;
+                        };
+                        auth?: {
+                            /** @enum {string} */
+                            kind: "bearer";
+                            token: string;
+                        } | {
+                            /** @enum {string} */
+                            kind: "basic";
+                            username: string;
+                            password: string;
+                        } | {
+                            /** @enum {string} */
+                            kind: "apiKey";
+                            name: string;
+                            value: string;
+                            /**
+                             * @default header
+                             * @enum {string}
+                             */
+                            in?: "header" | "query";
+                        };
+                        /** @default [] */
+                        save?: {
+                            variable: string;
+                            /** @enum {string} */
+                            from: "jsonPath" | "header" | "status";
+                            /** @default  */
+                            path?: string;
+                        }[];
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "apiAssert";
+                        /** @enum {string} */
+                        check: "status" | "header" | "jsonPath" | "responseTime";
+                        /** @default  */
+                        path?: string;
+                        /**
+                         * @default equals
+                         * @enum {string}
+                         */
+                        compare?: "equals" | "contains" | "exists" | "lessThan";
+                        /** @default  */
+                        expected?: string;
+                    };
+                    environmentId?: string;
+                    variables?: {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        record: {
+                            request: {
+                                method: string;
+                                url: string;
+                                headers: {
+                                    [key: string]: string;
+                                };
+                                body?: string;
+                            };
+                            response?: {
+                                status: number;
+                                statusText: string;
+                                headers: {
+                                    [key: string]: string;
+                                };
+                                body: string;
+                                truncated: boolean;
+                            };
+                            durationMs: number;
+                        } | null;
+                        error: string | null;
+                        saved: {
+                            [key: string]: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getProjectAiStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        available: boolean;
+                        reason: string | null;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    generateTestWithAi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    goal: string;
+                    startUrl?: string;
+                    environmentId?: string;
+                    /** @default false */
+                    lookAtPage?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        description: string;
+                        steps: ({
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "navigate";
+                            url: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "click";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "fill";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "select";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            option: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "check";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            checked: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "hover";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "pressKey";
+                            key: string;
+                            target?: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "waitFor";
+                            target?: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            milliseconds?: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertVisible";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertText";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            text: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertUrl";
+                            url: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertValue";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "useStepGroup";
+                            stepGroupId: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "setVariable";
+                            name: string;
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiRequest";
+                            /**
+                             * @default GET
+                             * @enum {string}
+                             */
+                            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            url: string;
+                            /** @default [] */
+                            headers: {
+                                name: string;
+                                value: string;
+                            }[];
+                            /** @default [] */
+                            query: {
+                                name: string;
+                                value: string;
+                            }[];
+                            body?: {
+                                /** @enum {string} */
+                                kind: "json" | "text" | "form";
+                                content: string;
+                            };
+                            auth?: {
+                                /** @enum {string} */
+                                kind: "bearer";
+                                token: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "basic";
+                                username: string;
+                                password: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "apiKey";
+                                name: string;
+                                value: string;
+                                /**
+                                 * @default header
+                                 * @enum {string}
+                                 */
+                                in: "header" | "query";
+                            };
+                            /** @default [] */
+                            save: {
+                                variable: string;
+                                /** @enum {string} */
+                                from: "jsonPath" | "header" | "status";
+                                /** @default  */
+                                path: string;
+                            }[];
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiAssert";
+                            /** @enum {string} */
+                            check: "status" | "header" | "jsonPath" | "responseTime";
+                            /** @default  */
+                            path: string;
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare: "equals" | "contains" | "exists" | "lessThan";
+                            /** @default  */
+                            expected: string;
+                        })[];
+                        notes: string[];
+                        lookedAtPage: boolean;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    rewriteStepWithAi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    stepId: string;
+                    instruction: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        before: {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "navigate";
+                            url: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "click";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "fill";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "select";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            option: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "check";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            checked: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "hover";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "pressKey";
+                            key: string;
+                            target?: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "waitFor";
+                            target?: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            milliseconds?: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertVisible";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertText";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            text: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertUrl";
+                            url: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertValue";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "useStepGroup";
+                            stepGroupId: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "setVariable";
+                            name: string;
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiRequest";
+                            /**
+                             * @default GET
+                             * @enum {string}
+                             */
+                            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            url: string;
+                            /** @default [] */
+                            headers: {
+                                name: string;
+                                value: string;
+                            }[];
+                            /** @default [] */
+                            query: {
+                                name: string;
+                                value: string;
+                            }[];
+                            body?: {
+                                /** @enum {string} */
+                                kind: "json" | "text" | "form";
+                                content: string;
+                            };
+                            auth?: {
+                                /** @enum {string} */
+                                kind: "bearer";
+                                token: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "basic";
+                                username: string;
+                                password: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "apiKey";
+                                name: string;
+                                value: string;
+                                /**
+                                 * @default header
+                                 * @enum {string}
+                                 */
+                                in: "header" | "query";
+                            };
+                            /** @default [] */
+                            save: {
+                                variable: string;
+                                /** @enum {string} */
+                                from: "jsonPath" | "header" | "status";
+                                /** @default  */
+                                path: string;
+                            }[];
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiAssert";
+                            /** @enum {string} */
+                            check: "status" | "header" | "jsonPath" | "responseTime";
+                            /** @default  */
+                            path: string;
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare: "equals" | "contains" | "exists" | "lessThan";
+                            /** @default  */
+                            expected: string;
+                        };
+                        after: ({
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "navigate";
+                            url: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "click";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "fill";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "select";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            option: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "check";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            checked: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "hover";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "pressKey";
+                            key: string;
+                            target?: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "waitFor";
+                            target?: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            milliseconds?: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertVisible";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertText";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            text: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertUrl";
+                            url: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertValue";
+                            target: {
+                                description?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "useStepGroup";
+                            stepGroupId: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "setVariable";
+                            name: string;
+                            value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiRequest";
+                            /**
+                             * @default GET
+                             * @enum {string}
+                             */
+                            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            url: string;
+                            /** @default [] */
+                            headers: {
+                                name: string;
+                                value: string;
+                            }[];
+                            /** @default [] */
+                            query: {
+                                name: string;
+                                value: string;
+                            }[];
+                            body?: {
+                                /** @enum {string} */
+                                kind: "json" | "text" | "form";
+                                content: string;
+                            };
+                            auth?: {
+                                /** @enum {string} */
+                                kind: "bearer";
+                                token: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "basic";
+                                username: string;
+                                password: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "apiKey";
+                                name: string;
+                                value: string;
+                                /**
+                                 * @default header
+                                 * @enum {string}
+                                 */
+                                in: "header" | "query";
+                            };
+                            /** @default [] */
+                            save: {
+                                variable: string;
+                                /** @enum {string} */
+                                from: "jsonPath" | "header" | "status";
+                                /** @default  */
+                                path: string;
+                            }[];
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiAssert";
+                            /** @enum {string} */
+                            check: "status" | "header" | "jsonPath" | "responseTime";
+                            /** @default  */
+                            path: string;
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare: "equals" | "contains" | "exists" | "lessThan";
+                            /** @default  */
+                            expected: string;
+                        })[];
+                        notes: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    explainFailureWithAi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    resultId?: string;
+                    position?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        summary: string;
+                        cause: string;
+                        suggestions: string[];
+                        fix: {
+                            testId: string;
+                            stepId: string;
+                            explanation: string;
+                            before: {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "navigate";
+                                url: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "click";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "fill";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "select";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                option: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "check";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                checked: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "hover";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "pressKey";
+                                key: string;
+                                target?: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "waitFor";
+                                target?: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                milliseconds?: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertVisible";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertText";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                text: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertUrl";
+                                url: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertValue";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "useStepGroup";
+                                stepGroupId: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "setVariable";
+                                name: string;
+                                value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiRequest";
+                                /**
+                                 * @default GET
+                                 * @enum {string}
+                                 */
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                url: string;
+                                /** @default [] */
+                                headers: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                /** @default [] */
+                                query: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                body?: {
+                                    /** @enum {string} */
+                                    kind: "json" | "text" | "form";
+                                    content: string;
+                                };
+                                auth?: {
+                                    /** @enum {string} */
+                                    kind: "bearer";
+                                    token: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "basic";
+                                    username: string;
+                                    password: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "apiKey";
+                                    name: string;
+                                    value: string;
+                                    /**
+                                     * @default header
+                                     * @enum {string}
+                                     */
+                                    in: "header" | "query";
+                                };
+                                /** @default [] */
+                                save: {
+                                    variable: string;
+                                    /** @enum {string} */
+                                    from: "jsonPath" | "header" | "status";
+                                    /** @default  */
+                                    path: string;
+                                }[];
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiAssert";
+                                /** @enum {string} */
+                                check: "status" | "header" | "jsonPath" | "responseTime";
+                                /** @default  */
+                                path: string;
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                /** @default  */
+                                expected: string;
+                            };
+                            after: ({
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "navigate";
+                                url: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "click";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "fill";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "select";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                option: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "check";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                checked: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "hover";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "pressKey";
+                                key: string;
+                                target?: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "waitFor";
+                                target?: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                milliseconds?: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertVisible";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertText";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                text: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertUrl";
+                                url: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertValue";
+                                target: {
+                                    description?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "useStepGroup";
+                                stepGroupId: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "setVariable";
+                                name: string;
+                                value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiRequest";
+                                /**
+                                 * @default GET
+                                 * @enum {string}
+                                 */
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                url: string;
+                                /** @default [] */
+                                headers: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                /** @default [] */
+                                query: {
+                                    name: string;
+                                    value: string;
+                                }[];
+                                body?: {
+                                    /** @enum {string} */
+                                    kind: "json" | "text" | "form";
+                                    content: string;
+                                };
+                                auth?: {
+                                    /** @enum {string} */
+                                    kind: "bearer";
+                                    token: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "basic";
+                                    username: string;
+                                    password: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "apiKey";
+                                    name: string;
+                                    value: string;
+                                    /**
+                                     * @default header
+                                     * @enum {string}
+                                     */
+                                    in: "header" | "query";
+                                };
+                                /** @default [] */
+                                save: {
+                                    variable: string;
+                                    /** @enum {string} */
+                                    from: "jsonPath" | "header" | "status";
+                                    /** @default  */
+                                    path: string;
+                                }[];
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiAssert";
+                                /** @enum {string} */
+                                check: "status" | "header" | "jsonPath" | "responseTime";
+                                /** @default  */
+                                path: string;
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                /** @default  */
+                                expected: string;
+                            })[];
+                        } | null;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    groupFailuresWithAi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suiteRunId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        failed: number;
+                        groups: {
+                            title: string;
+                            cause: string;
+                            suggestion: string;
+                            runIds: string[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    askAiAssistant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    question: string;
+                    testId?: string;
+                    runId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        answer: string;
                     };
                 };
             };

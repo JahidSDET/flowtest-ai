@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Bump when the stored shape changes, and add a migration in migrate.ts. */
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export const LOCATOR_KINDS = ['testId', 'role', 'label', 'text', 'css'] as const;
 export type LocatorKind = (typeof LOCATOR_KINDS)[number];
@@ -43,8 +43,41 @@ export const STEP_TYPES = [
   'assertValue',
   'useStepGroup',
   'setVariable',
+  'apiRequest',
+  'apiAssert',
 ] as const;
 export type StepType = (typeof STEP_TYPES)[number];
+
+export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'] as const;
+const NameValue = z.object({
+  name: z.string().trim().min(1, 'Enter a name.').max(200),
+  value: z.string().max(2000),
+});
+const varName = z
+  .string()
+  .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'Use letters, numbers and underscores; start with a letter.');
+export const ApiAuthSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('bearer'), token: z.string().max(2000) }),
+  z.object({
+    kind: z.literal('basic'),
+    username: z.string().max(500),
+    password: z.string().max(500),
+  }),
+  z.object({
+    kind: z.literal('apiKey'),
+    name: z.string().min(1).max(200),
+    value: z.string().max(2000),
+    in: z.enum(['header', 'query']).default('header'),
+  }),
+]);
+/** A value kept from the response for later steps: a JSON path like $.data.id, a header, or the status. */
+export const ApiSaveSchema = z.object({
+  variable: varName,
+  from: z.enum(['jsonPath', 'header', 'status']),
+  path: z.string().max(500).default(''),
+});
+export const API_CHECKS = ['status', 'header', 'jsonPath', 'responseTime'] as const;
+export const API_COMPARES = ['equals', 'contains', 'exists', 'lessThan'] as const;
 
 export const StepSchema = z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('navigate'), url: text.min(1, 'Enter a web address.') }),
@@ -92,6 +125,30 @@ export const StepSchema = z.discriminatedUnion('type', [
         'Use letters, numbers and underscores; start with a letter.',
       ),
     value: text,
+  }),
+  z.object({
+    ...base,
+    type: z.literal('apiRequest'),
+    method: z.enum(API_METHODS).default('GET'),
+    /** Full address, or a path that starts from the environment's base URL. */
+    url: text.min(1, 'Enter a web address or a path.'),
+    headers: z.array(NameValue).max(50).default([]),
+    query: z.array(NameValue).max(50).default([]),
+    body: z
+      .object({ kind: z.enum(['json', 'text', 'form']), content: z.string().max(100_000) })
+      .optional(),
+    auth: ApiAuthSchema.optional(),
+    save: z.array(ApiSaveSchema).max(20).default([]),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('apiAssert'),
+    /** Checks the response of the most recent API request step. */
+    check: z.enum(API_CHECKS),
+    /** Header name for `header`, JSON path such as $.data.id for `jsonPath`. */
+    path: z.string().max(500).default(''),
+    compare: z.enum(API_COMPARES).default('equals'),
+    expected: text.default(''),
   }),
 ]);
 export type Step = z.output<typeof StepSchema>;

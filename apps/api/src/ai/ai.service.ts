@@ -1,9 +1,17 @@
-import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadGatewayException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import {
   AiError,
   DEFAULT_BASE_URLS,
   DEFAULT_MODELS,
+  completeJson,
   createProvider,
+  type StructuredResult,
   redact,
   type AiProvider,
   type AiRequest,
@@ -31,6 +39,15 @@ export type AiCallContext = {
   /** Secret and variable values to hide from the AI service, as well as the built-in checks. */
   known?: KnownValue[];
 };
+
+/** Turns a failure from the AI service into an answer the person can act on. */
+export function httpError(e: unknown): Error {
+  if (!(e instanceof AiError)) return e instanceof Error ? e : new Error(String(e));
+  // Only 502 keeps its message on the way out, and these messages already say how to fix the problem.
+  return e.code === 'not_configured'
+    ? new UnprocessableEntityException(e.message)
+    : new BadGatewayException(e.message);
+}
 
 const monthStart = (d = new Date()) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
 
@@ -160,7 +177,49 @@ export class AiService {
    * allowed it, or the monthly limit is reached. Returns the answer; the call is logged either way.
    */
   async complete(ctx: AiCallContext, req: AiRequest): Promise<AiResponse> {
-    return this.run(ctx, req, false);
+    return this.run(ctx, req, false).catch((e: unknown) => {
+      throw httpError(e);
+    });
+  }
+
+  /** Like complete(), but the answer must fit a schema. Each attempt is logged and counts toward the limits. */
+  async completeJson<T>(
+    ctx: AiCallContext,
+    schema: z.ZodType<T>,
+    req: AiRequest,
+  ): Promise<StructuredResult<T>> {
+    const gate: AiProvider = { id: 'gate', complete: (r) => this.complete(ctx, r) };
+    try {
+      return await completeJson(gate, schema, req);
+    } catch (e) {
+      throw httpError(e);
+    }
+  }
+
+  /** Whether AI help can be used in a project right now, and why not. */
+  async availability(projectId: string): Promise<z.output<typeof C.AiStatusSchema>> {
+    if (this.env.AI_DISABLED)
+      return {
+        available: false,
+        reason: 'AI is switched off for this install by the server settings.',
+      };
+    const s = await this.settingsRow();
+    if (!s.aiEnabled)
+      return {
+        available: false,
+        reason: 'AI is turned off. An Owner or Admin can turn it on in Settings, then AI.',
+      };
+    const p = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      select: { aiEnabled: true },
+    });
+    if (!p?.aiEnabled)
+      return {
+        available: false,
+        reason:
+          'AI is not allowed in this project. An Owner or Admin can allow it in the project settings.',
+      };
+    return { available: true, reason: null };
   }
 
   private async run(ctx: AiCallContext, req: AiRequest, isTest: boolean): Promise<AiResponse> {

@@ -167,6 +167,7 @@ export default function Page() {
         <h3 className="mb-1 font-medium">{t('test.steps')}</h3>
         <p className="mb-3 text-sm text-muted">{t('groups.newestNote')}</p>
         <StepEditor
+          projectId={projectId}
           steps={steps}
           onChange={setSteps}
           readOnly={!editable}

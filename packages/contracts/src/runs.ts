@@ -1,3 +1,4 @@
+import { StepSchema } from '@flowtest/test-format';
 import { z } from './zod.js';
 
 export const RUN_STATUSES = [
@@ -82,6 +83,27 @@ export const HealSchema = z.object({
   applied: z.boolean(),
 });
 
+const ApiHeaders = z.record(z.string(), z.string());
+/** What an API step sent and got back. Secrets are masked and long bodies are cut. */
+export const ApiRecordSchema = z.object({
+  request: z.object({
+    method: z.string(),
+    url: z.string(),
+    headers: ApiHeaders,
+    body: z.string().optional(),
+  }),
+  response: z
+    .object({
+      status: z.number().int(),
+      statusText: z.string(),
+      headers: ApiHeaders,
+      body: z.string(),
+      truncated: z.boolean(),
+    })
+    .optional(),
+  durationMs: z.number(),
+});
+
 export const StepResultSchema = z.object({
   position: z.number().int(),
   stepId: z.string().nullable(),
@@ -97,6 +119,8 @@ export const StepResultSchema = z.object({
   locator: z.string().nullable(),
   /** Locators that did not match, and the ones used or suggested instead (self-healing). */
   heals: z.array(HealSchema),
+  /** For API steps: the request and response. */
+  api: ApiRecordSchema.nullable(),
 });
 
 export const RunLogEntrySchema = z.object({
@@ -169,6 +193,8 @@ export function suiteRunStatus(statuses: RunStatus[]): RunStatus {
 
 export type RunLog = z.output<typeof RunLogEntrySchema>;
 export type Heal = z.output<typeof HealSchema>;
+export type ApiRecord = z.output<typeof ApiRecordSchema>;
+export type SendApiResult = z.output<typeof SendApiResultSchema>;
 
 export const RunStatsSchema = z.object({
   queued: z.number().int(),
@@ -264,3 +290,23 @@ export const ApplyHealedLocatorSchema = z
     message: 'Choose either a test or a step group.',
   });
 export const ApplyHealedLocatorResultSchema = z.object({ version: z.number().int() });
+
+/** Try one API request step without saving or running a test. */
+export const SendApiRequestSchema = z.object({
+  /** An "apiRequest" step, as it is in the editor. */
+  step: StepSchema.refine((s) => s.type === 'apiRequest', {
+    message: 'Send an API request step.',
+  }),
+  /** Defaults to the project's default environment. */
+  environmentId: z.string().optional(),
+  /** Values for {{variables}} saved by earlier steps, for example an id from a previous request. */
+  variables: z.record(z.string(), z.string()).optional(),
+});
+export const SendApiResultSchema = z.object({
+  /** What was sent and received; present unless the request could not be built. */
+  record: ApiRecordSchema.nullable(),
+  /** A plain-language reason when it failed, otherwise null. */
+  error: z.string().nullable(),
+  /** Values the step would save for later steps. */
+  saved: z.record(z.string(), z.string()),
+});

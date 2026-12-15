@@ -194,6 +194,8 @@ export const CreateTestSchema = z.object({
   status: TestStatusSchema.optional(),
   tagIds: z.array(z.string()).max(50).optional(),
   definition: TestDefinitionSchema.optional(),
+  /** Shown in the history for version 1. Default: Created. */
+  note: z.string().trim().max(300).optional(),
 });
 export const UpdateTestSchema = z.object({
   name: Name('test').optional(),
