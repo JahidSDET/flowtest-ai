@@ -178,6 +178,8 @@ model Project {
   tags           Tag[]
   recordings     Recording[]
   artifacts      Artifact[]
+  stepGroups     StepGroup[]
+  dataTables     DataTable[]
 
   @@unique([organizationId, name])
   @@index([organizationId, archivedAt])
@@ -348,4 +350,53 @@ model Artifact {
   @@unique([recordingId, stepId])
   @@index([testCaseId])
   @@index([projectId])
+}
+
+/// Reusable steps shared by many tests. Versioned like a test; tests always use the current version.
+model StepGroup {
+  id             String             @id @default(uuid())
+  projectId      String
+  project        Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  archivedAt     DateTime?
+  currentVersion Int                @default(1)
+  createdById    String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  versions       StepGroupVersion[]
+
+  @@unique([projectId, name])
+  @@index([projectId, archivedAt])
+}
+
+/// Immutable snapshot, like TestVersion.
+model StepGroupVersion {
+  id            String    @id @default(uuid())
+  stepGroupId   String
+  stepGroup     StepGroup @relation(fields: [stepGroupId], references: [id], onDelete: Cascade)
+  version       Int
+  schemaVersion Int
+  definition    Json
+  note          String?
+  createdById   String?
+  createdAt     DateTime  @default(now())
+
+  @@unique([stepGroupId, version])
+}
+
+/// Drives data-driven tests: a test linked to a table runs once per row. Never put secrets in a table.
+model DataTable {
+  id        String   @id @default(uuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  /// string[] of column names; each column becomes a {{variable}}.
+  columns   Json
+  /// Record<string, string>[] keyed by column name.
+  rows      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, name])
 }

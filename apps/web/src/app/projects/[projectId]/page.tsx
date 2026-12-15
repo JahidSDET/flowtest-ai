@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { TEST_STATUSES } from '@flowtest/contracts';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { downloadZip } from '@/lib/export';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
 import { suiteOptions, useProject, useProjectId, useSuites, useTags } from '@/lib/library';
@@ -203,6 +204,15 @@ export default function Page() {
                 }}
               >
                 {t('lib.renameSuite')}
+              </Button>
+              <Button
+                variant="plain"
+                onClick={async () => {
+                  const msg = await downloadZip(`/api/v1/suites/${currentSuite.id}/export`, {});
+                  if (msg) alert(msg);
+                }}
+              >
+                {t('lib.exportSuite')}
               </Button>
               <Button
                 variant="danger"

@@ -579,6 +579,197 @@ export function buildRegistry(): OpenAPIRegistry {
     'tests',
     { params: ['testId', 'version'], ok: L.SaveVersionResultSchema, status: 201 },
   );
+
+  // ---- step groups ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/step-groups',
+    'listStepGroups',
+    'Reusable step groups of a project',
+    'step-groups',
+    { params: 'projectId', query: L.StepGroupListQuerySchema, ok: L.StepGroupListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/step-groups',
+    'createStepGroup',
+    'Create a step group (saved as version 1)',
+    'step-groups',
+    {
+      params: 'projectId',
+      body: L.CreateStepGroupSchema,
+      ok: L.StepGroupDetailSchema,
+      status: 201,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/step-groups/{stepGroupId}',
+    'getStepGroup',
+    'A step group with its current steps',
+    'step-groups',
+    { params: 'stepGroupId', ok: L.StepGroupDetailSchema },
+  );
+  route(
+    'patch',
+    '/api/v1/step-groups/{stepGroupId}',
+    'updateStepGroup',
+    'Rename a step group',
+    'step-groups',
+    { params: 'stepGroupId', body: L.UpdateStepGroupSchema, ok: L.StepGroupSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/step-groups/{stepGroupId}/archive',
+    'archiveStepGroup',
+    'Archive a step group (tests that use it keep working)',
+    'step-groups',
+    { params: 'stepGroupId', ok: L.StepGroupSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/step-groups/{stepGroupId}/unarchive',
+    'unarchiveStepGroup',
+    'Bring an archived step group back',
+    'step-groups',
+    { params: 'stepGroupId', ok: L.StepGroupSummarySchema },
+  );
+  route(
+    'get',
+    '/api/v1/step-groups/{stepGroupId}/versions',
+    'listStepGroupVersions',
+    'History of a step group',
+    'step-groups',
+    { params: 'stepGroupId', ok: L.TestVersionListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/step-groups/{stepGroupId}/versions',
+    'saveStepGroupVersion',
+    'Save the steps as a new version',
+    'step-groups',
+    {
+      params: 'stepGroupId',
+      body: L.SaveStepGroupVersionSchema,
+      ok: L.SaveVersionResultSchema,
+      status: 201,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/step-groups/{stepGroupId}/versions/{version}',
+    'getStepGroupVersion',
+    'One saved version with its steps',
+    'step-groups',
+    { params: ['stepGroupId', 'version'], ok: L.StepGroupVersionWithDefinitionSchema },
+  );
+  route(
+    'post',
+    '/api/v1/step-groups/{stepGroupId}/versions/{version}/restore',
+    'restoreStepGroupVersion',
+    'Make an older version the newest one',
+    'step-groups',
+    { params: ['stepGroupId', 'version'], ok: L.SaveVersionResultSchema, status: 201 },
+  );
+
+  // ---- data tables ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/data-tables',
+    'listDataTables',
+    'Data tables that drive data-driven tests',
+    'data-tables',
+    { params: 'projectId', ok: L.DataTableListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/data-tables',
+    'createDataTable',
+    'Create a data table',
+    'data-tables',
+    {
+      params: 'projectId',
+      body: L.CreateDataTableSchema,
+      ok: L.DataTableDetailSchema,
+      status: 201,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/data-tables/{dataTableId}',
+    'getDataTable',
+    'A data table with all its rows',
+    'data-tables',
+    { params: 'dataTableId', ok: L.DataTableDetailSchema },
+  );
+  route(
+    'patch',
+    '/api/v1/data-tables/{dataTableId}',
+    'updateDataTable',
+    'Change a data table',
+    'data-tables',
+    { params: 'dataTableId', body: L.UpdateDataTableSchema, ok: L.DataTableDetailSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/data-tables/{dataTableId}',
+    'deleteDataTable',
+    'Delete a data table (tests that use it cannot be exported until you pick another)',
+    'data-tables',
+    { params: 'dataTableId', status: 204 },
+  );
+
+  // ---- export ----
+  const zipDownload = (path: string, operationId: string, summary: string, param: string) =>
+    registry.registerPath({
+      method: 'post',
+      path,
+      operationId,
+      summary,
+      tags: ['export'],
+      request: {
+        params: idParam(param),
+        body: {
+          required: true,
+          content: { 'application/json': { schema: L.ExportRequestSchema } },
+        },
+      },
+      responses: {
+        200: {
+          description: 'A zip file with a Playwright TypeScript project that runs without FlowTest',
+          content: { 'application/zip': { schema: z.string().openapi({ format: 'binary' }) } },
+        },
+        ...errors,
+      },
+    });
+  zipDownload(
+    '/api/v1/tests/{testId}/export',
+    'exportTest',
+    'Download one test as a Playwright project',
+    'testId',
+  );
+  route(
+    'post',
+    '/api/v1/tests/{testId}/export/preview',
+    'previewTestExport',
+    'The files of a test export, for the read-only code view',
+    'export',
+    { params: 'testId', body: L.ExportRequestSchema, ok: L.ExportPreviewSchema },
+  );
+  zipDownload(
+    '/api/v1/suites/{suiteId}/export',
+    'exportSuite',
+    'Download every test in a suite (and its sub-suites) as a Playwright project',
+    'suiteId',
+  );
+  route(
+    'post',
+    '/api/v1/suites/{suiteId}/export/preview',
+    'previewSuiteExport',
+    'The files of a suite export, for the read-only code view',
+    'export',
+    { params: 'suiteId', body: L.ExportRequestSchema, ok: L.ExportPreviewSchema },
+  );
   registry.register('ErrorResponse', ErrorResponseSchema);
   return registry;
 }

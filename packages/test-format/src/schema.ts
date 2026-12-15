@@ -97,14 +97,23 @@ export type StepInput = z.input<typeof StepSchema>;
 export type Target = z.output<typeof TargetSchema>;
 export type Locator = z.output<typeof LocatorSchema>;
 
-export const TestDefinitionSchema = z.object({
+const StepList = z
+  .array(StepSchema)
+  .max(1000)
+  .refine((steps) => new Set(steps.map((x) => x.id)).size === steps.length, {
+    message: 'Every step needs its own id.',
+  });
+
+/** What a step group stores: just steps. */
+export const StepGroupDefinitionSchema = z.object({
   schemaVersion: z.number().int().min(1),
-  steps: z
-    .array(StepSchema)
-    .max(1000)
-    .refine((steps) => new Set(steps.map((x) => x.id)).size === steps.length, {
-      message: 'Every step needs its own id.',
-    }),
+  steps: StepList,
+});
+export type StepGroupDefinition = z.output<typeof StepGroupDefinitionSchema>;
+
+export const TestDefinitionSchema = StepGroupDefinitionSchema.extend({
+  /** When set, the test runs once for every row of this data table; columns become {{variables}}. */
+  dataTableId: z.string().min(1).max(64).optional(),
 });
 export type TestDefinition = z.output<typeof TestDefinitionSchema>;
 

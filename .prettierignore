@@ -4,3 +4,4 @@ dist
 packages/db/src/generated
 packages/contracts/openapi.json
 packages/api-client/src/schema.ts
+packages/playwright-adapter/src/__golden__

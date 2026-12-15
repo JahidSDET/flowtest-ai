@@ -60,7 +60,7 @@ export class LibraryAccess {
     return { variable, project: variable.project, membership: m };
   }
 
-  async suite(userId: string, id: string, action: Action) {
+  async suite(userId: string, id: string, action: Action, writable = true) {
     const msg = 'That suite was not found.';
     const suite = await this.prisma.testSuite.findUnique({
       where: { id },
@@ -68,7 +68,7 @@ export class LibraryAccess {
     });
     if (!suite) throw new NotFoundException(msg);
     const m = await this.access.requireRoleFor(userId, suite.project.organizationId, action, msg);
-    if (suite.project.archivedAt) {
+    if (writable && suite.project.archivedAt) {
       throw new ConflictException('This project is archived. Unarchive it to make changes.');
     }
     return { suite, project: suite.project, membership: m };
@@ -97,5 +97,33 @@ export class LibraryAccess {
       throw new ConflictException('This project is archived. Unarchive it to make changes.');
     }
     return { test, project: test.project, membership: m };
+  }
+
+  async stepGroup(userId: string, id: string, action: Action, writable = false) {
+    const msg = 'That step group was not found.';
+    const group = await this.prisma.stepGroup.findUnique({
+      where: { id },
+      include: { project: true },
+    });
+    if (!group) throw new NotFoundException(msg);
+    const m = await this.access.requireRoleFor(userId, group.project.organizationId, action, msg);
+    if (writable && group.project.archivedAt) {
+      throw new ConflictException('This project is archived. Unarchive it to make changes.');
+    }
+    return { group, project: group.project, membership: m };
+  }
+
+  async dataTable(userId: string, id: string, action: Action, writable = false) {
+    const msg = 'That data table was not found.';
+    const table = await this.prisma.dataTable.findUnique({
+      where: { id },
+      include: { project: true },
+    });
+    if (!table) throw new NotFoundException(msg);
+    const m = await this.access.requireRoleFor(userId, table.project.organizationId, action, msg);
+    if (writable && table.project.archivedAt) {
+      throw new ConflictException('This project is archived. Unarchive it to make changes.');
+    }
+    return { table, project: table.project, membership: m };
   }
 }

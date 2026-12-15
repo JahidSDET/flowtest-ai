@@ -20,7 +20,10 @@ export function describeTarget(t: Target | undefined): string {
 }
 
 /** One plain-language sentence per step. Variables like {{password}} are shown as written. */
-export function describeStep(s: Step): string {
+export function describeStep(
+  s: Step,
+  names?: { stepGroup?: (id: string) => string | undefined },
+): string {
   if (s.note) return s.note;
   switch (s.type) {
     case 'navigate':
@@ -49,8 +52,10 @@ export function describeStep(s: Step): string {
       return `Check that the address ${s.match === 'equals' ? 'is' : 'contains'} ${s.url}`;
     case 'assertValue':
       return `Check that ${describeTarget(s.target)} has the value "${s.value}"`;
-    case 'useStepGroup':
-      return 'Run a reusable step group';
+    case 'useStepGroup': {
+      const name = names?.stepGroup?.(s.stepGroupId);
+      return name ? `Run the step group "${name}"` : 'Run a reusable step group';
+    }
     case 'setVariable':
       return `Set {{${s.name}}} to "${s.value}"`;
   }
@@ -67,4 +72,14 @@ export function variablesUsed(steps: Step[]): string[] {
     }
   }
   return [...found].sort();
+}
+
+/** Ids of the step groups a list of steps uses, in order, without repeats. */
+export function stepGroupsUsed(steps: Step[]): string[] {
+  const ids: string[] = [];
+  for (const s of steps) {
+    if (s.type === 'useStepGroup' && s.stepGroupId && !ids.includes(s.stepGroupId))
+      ids.push(s.stepGroupId);
+  }
+  return ids;
 }

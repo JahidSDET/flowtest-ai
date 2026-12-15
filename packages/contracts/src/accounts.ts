@@ -131,5 +131,15 @@ export const AUDIT_ACTIONS = [
   'test.bulk_updated',
   'recording.finished',
   'recording.discarded',
+  'step_group.created',
+  'step_group.updated',
+  'step_group.archived',
+  'step_group.unarchived',
+  'step_group.version_saved',
+  'step_group.version_restored',
+  'data_table.created',
+  'data_table.updated',
+  'data_table.deleted',
+  'export.created',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

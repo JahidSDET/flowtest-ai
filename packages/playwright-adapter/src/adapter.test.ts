@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { TestDefinitionSchema } from '@flowtest/test-format';
+import { sampleExport } from './fixtures.js';
+import { ExportError, PLAYWRIGHT_VERSION, playwrightAdapter, type ExportInput } from './index.js';
+import { expr, lit, slugify } from './text.js';
+
+const generate = (input: ExportInput) => playwrightAdapter.generate(input);
+
+describe('golden files', () => {
+  const files = generate(sampleExport);
+  it.each(files.map((f) => [f.path, f.content] as const))('%s', async (path, content) => {
+    await expect(content).toMatchFileSnapshot(`./__golden__/sample/${path}.golden`);
+  });
+});
+
+describe('sample fixture', () => {
+  it('is valid test format', () => {
+    for (const t of sampleExport.tests)
+      expect(() => TestDefinitionSchema.parse(t.definition)).not.toThrow();
+  });
+  it('is stable: exporting twice gives identical files', () => {
+    expect(generate(sampleExport)).toEqual(generate(sampleExport));
+  });
+  it('pins one Playwright version', () => {
+    const pkg = generate(sampleExport).find((f) => f.path === 'package.json')!;
+    expect(JSON.parse(pkg.content).devDependencies['@playwright/test']).toBe(PLAYWRIGHT_VERSION);
+  });
+});
+
+describe('secrets', () => {
+  it('never put a secret value in the export', () => {
+    const input: ExportInput = {
+      ...sampleExport,
+      variables: [{ key: 'API_TOKEN', value: 'sk-live-should-not-appear', isSecret: true }],
+    };
+    for (const f of generate(input)) expect(f.content).not.toContain('sk-live-should-not-appear');
+    const support = generate(input).find((f) => f.path === 'support/flowtest.ts')!;
+    expect(support.content).toContain("process.env['API_TOKEN']");
+    expect(generate(input).find((f) => f.path === '.env.example')!.content).toContain('API_TOKEN=');
+  });
+});
+
+describe('quoting', () => {
+  it('escapes quotes, backslashes and newlines in plain strings', () => {
+    expect(lit("it's a \\ test\nline")).toBe('"it\'s a \\\\ test\\nline"');
+    expect(lit('plain')).toBe("'plain'");
+    expect(lit('both \' and "')).toBe("'both \\' and \"'");
+  });
+  it('turns {{variables}} into template literals and escapes the rest', () => {
+    expect(expr('{{baseUrl}}/a`b${c}')).toBe('`${vars.baseUrl}/a\\`b\\${c}`');
+    expect(expr('{{email}}')).toBe('vars.email');
+    expect(expr('no variables')).toBe("'no variables'");
+  });
+  it('makes safe file names', () => {
+    expect(slugify('Ünïcode & spaces!', 'x')).toBe('unicode-spaces');
+    expect(slugify('***', 'x')).toBe('x');
+  });
+  it('keeps hostile step text out of code position', () => {
+    const files = generate({
+      ...sampleExport,
+      tests: [
+        {
+          id: 'x',
+          name: "Evil '); process.exit(1); //",
+          version: 1,
+          definition: {
+            schemaVersion: 1,
+            steps: [{ id: 's', type: 'navigate', url: "'); process.exit(1); //\n" }],
+          },
+        },
+      ],
+    });
+    const spec = files.find((f) => f.path.startsWith('tests/'))!.content;
+    expect(spec).toContain('await page.goto("\'); process.exit(1); //\\n");');
+    expect(spec).toContain('test("Evil \'); process.exit(1); //"');
+  });
+});
+
+describe('problems the user can fix', () => {
+  const one = sampleExport.tests[0]!;
+  it('rejects an empty export', () => {
+    expect(() => generate({ ...sampleExport, tests: [] })).toThrow(/no tests/);
+  });
+  it('rejects a missing step group', () => {
+    expect(() => generate({ ...sampleExport, stepGroups: [] })).toThrow(ExportError);
+  });
+  it('rejects a step group that runs itself', () => {
+    const loop = {
+      id: 'loop',
+      name: 'Loop',
+      steps: [{ id: 'l', type: 'useStepGroup' as const, stepGroupId: 'loop' }],
+    };
+    expect(() =>
+      generate({
+        ...sampleExport,
+        stepGroups: [loop],
+        tests: [
+          {
+            ...one,
+            definition: {
+              schemaVersion: 1,
+              steps: [{ id: 'u', type: 'useStepGroup', stepGroupId: 'loop' }],
+            },
+          },
+        ],
+      }),
+    ).toThrow(/runs itself/);
+  });
+  it('rejects a deleted or empty data table', () => {
+    const t2 = sampleExport.tests[1]!;
+    expect(() => generate({ ...sampleExport, tests: [{ ...t2, dataTable: null }] })).toThrow(
+      /no longer exists/,
+    );
+    expect(() =>
+      generate({
+        ...sampleExport,
+        tests: [{ ...t2, dataTable: { name: 'T', columns: ['a'], rows: [] } }],
+      }),
+    ).toThrow(/no rows/);
+  });
+  it('gives two tests with the same name different files', () => {
+    const paths = generate({ ...sampleExport, tests: [one, { ...one, id: 'dup' }] })
+      .map((f) => f.path)
+      .filter((p) => p.startsWith('tests/'));
+    expect(new Set(paths).size).toBe(2);
+  });
+});

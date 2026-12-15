@@ -19,6 +19,7 @@ import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
 import { PRISMA } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
+import { StepGroupsService } from './step-groups.service.js';
 
 type TestRow = {
   id: string;
@@ -49,6 +50,7 @@ export class TestsService {
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(StepGroupsService) private readonly groups: StepGroupsService,
   ) {}
 
   private summary(t: TestRow) {
@@ -97,6 +99,18 @@ export class TestsService {
       throw new UnprocessableEntityException(
         e instanceof Error ? e.message : 'This test cannot be read.',
       );
+    }
+  }
+
+  /** The step groups and data table a definition points at must exist in the same project. */
+  private async assertReferences(projectId: string, definition: TestDefinition) {
+    await this.groups.assertUsable(projectId, definition.steps);
+    if (definition.dataTableId) {
+      const t = await this.prisma.dataTable.findFirst({
+        where: { id: definition.dataTableId, projectId },
+        select: { id: true },
+      });
+      if (!t) throw new NotFoundException('That data table was not found in this project.');
     }
   }
 
@@ -160,6 +174,11 @@ export class TestsService {
     return { ...this.summary(t), definition: this.read(v.definition) };
   }
 
+  /** For the exporter: the current steps of a test, without an access check (the caller already did one). */
+  async detailForExport(id: string) {
+    return this.detail(id);
+  }
+
   async get(userId: string, id: string) {
     await this.lib.test(userId, id, 'content.read');
     return this.detail(id);
@@ -173,6 +192,7 @@ export class TestsService {
     await this.assertTags(projectId, tagIds);
     const suiteId = input.suiteId ?? null;
     const definition = this.read(input.definition ?? emptyDefinition());
+    await this.assertReferences(projectId, definition);
     const position = await this.nextPosition(projectId, suiteId);
     const test = await this.prisma.$transaction(async (tx) => {
       const t = await tx.testCase.create({
@@ -431,11 +451,13 @@ export class TestsService {
   }
 
   async saveVersion(userId: string, id: string, input: z.output<typeof C.SaveVersionSchema>) {
-    const { project } = await this.lib.test(userId, id, 'tests.write', true);
+    const { project, test } = await this.lib.test(userId, id, 'tests.write', true);
+    const definition = this.read(input.definition);
+    await this.assertReferences(test.projectId, definition);
     const result = await this.addVersion(
       userId,
       id,
-      this.read(input.definition),
+      definition,
       input.note || null,
       input.baseVersion,
     );

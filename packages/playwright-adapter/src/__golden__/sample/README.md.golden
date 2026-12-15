@@ -1,0 +1,26 @@
+# Sample project: Playwright tests
+
+Exported from FlowTest 0.1.0. These are plain Playwright tests: they run without FlowTest.
+
+## Run them
+
+```sh
+npm install
+npx playwright install chromium
+cp .env.example .env   # then fill in the values
+npm test
+```
+
+## Settings
+
+- `BASE_URL` is the address of the site under test. If you leave it out, tests use http://localhost:4173.
+- Secrets are never written into the tests. Put their values in `.env`: `DEMO_PASSWORD`.
+
+## What is in here
+
+- `tests/accounts/sign-in-and-see-the-dashboard.spec.ts`
+- `tests/accounts/sign-in-attempts.spec.ts`
+- `tests/pick-a-plan.spec.ts`
+- `support/` holds shared settings and reusable step groups.
+
+Every step has a plain-language comment above it. To change a test, edit it in FlowTest and export again; editing these files by hand is not synced back.
