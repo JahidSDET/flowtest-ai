@@ -1,0 +1,159 @@
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import type { z } from 'zod';
+import type * as C from '@flowtest/contracts';
+import type { PrismaClient } from '@flowtest/db';
+import { AccessService } from '../accounts/access.service.js';
+import { AuditService } from '../common/audit.service.js';
+import { isUniqueViolation } from '../common/db-errors.js';
+import { PRISMA } from '../common/tokens.js';
+import { LibraryAccess } from './library-access.service.js';
+
+type ProjectRow = {
+  id: string;
+  name: string;
+  description: string | null;
+  archivedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const NAME_TAKEN = 'A project with that name already exists. Choose a different name.';
+
+@Injectable()
+export class ProjectsService {
+  constructor(
+    @Inject(PRISMA) private readonly prisma: PrismaClient,
+    @Inject(AccessService) private readonly access: AccessService,
+    @Inject(LibraryAccess) private readonly lib: LibraryAccess,
+    @Inject(AuditService) private readonly audit: AuditService,
+  ) {}
+
+  private async counts(projectIds: string[]) {
+    const [tests, envs] = await Promise.all([
+      this.prisma.testCase.groupBy({
+        by: ['projectId'],
+        where: { projectId: { in: projectIds }, archivedAt: null },
+        _count: true,
+      }),
+      this.prisma.environment.groupBy({
+        by: ['projectId'],
+        where: { projectId: { in: projectIds } },
+        _count: true,
+      }),
+    ]);
+    return {
+      tests: new Map(tests.map((r) => [r.projectId, r._count])),
+      envs: new Map(envs.map((r) => [r.projectId, r._count])),
+    };
+  }
+
+  private shape(
+    p: ProjectRow,
+    c: { tests: Map<string, number>; envs: Map<string, number> },
+  ): z.output<typeof C.ProjectSchema> {
+    return {
+      id: p.id,
+      name: p.name,
+      description: p.description,
+      archived: p.archivedAt !== null,
+      testCount: c.tests.get(p.id) ?? 0,
+      environmentCount: c.envs.get(p.id) ?? 0,
+      createdAt: p.createdAt.toISOString(),
+      updatedAt: p.updatedAt.toISOString(),
+    };
+  }
+
+  private async one(p: ProjectRow) {
+    return this.shape(p, await this.counts([p.id]));
+  }
+
+  async list(userId: string, q: z.output<typeof C.ProjectListQuerySchema>) {
+    const m = await this.access.organizationOf(userId);
+    const status = q.status ?? 'active';
+    const rows = await this.prisma.project.findMany({
+      where: {
+        organizationId: m.organizationId,
+        ...(status === 'active' && { archivedAt: null }),
+        ...(status === 'archived' && { archivedAt: { not: null } }),
+        ...(q.q && { name: { contains: q.q, mode: 'insensitive' as const } }),
+      },
+      orderBy: { name: 'asc' },
+    });
+    const c = await this.counts(rows.map((r) => r.id));
+    return { items: rows.map((r) => this.shape(r, c)) };
+  }
+
+  async get(userId: string, projectId: string) {
+    const { project } = await this.lib.project(userId, projectId, 'content.read');
+    return this.one(project);
+  }
+
+  async create(userId: string, input: z.output<typeof C.CreateProjectSchema>) {
+    const m = await this.access.organizationOf(userId);
+    this.access.assertCan(m.role, 'projects.write');
+    try {
+      const project = await this.prisma.project.create({
+        data: {
+          organizationId: m.organizationId,
+          name: input.name,
+          description: input.description ?? null,
+          createdById: userId,
+        },
+      });
+      await this.audit.record({
+        action: 'project.created',
+        organizationId: m.organizationId,
+        actorUserId: userId,
+        resourceType: 'project',
+        resourceId: project.id,
+        metadata: { name: project.name },
+      });
+      return this.one(project);
+    } catch (e) {
+      if (isUniqueViolation(e)) throw new ConflictException(NAME_TAKEN);
+      throw e;
+    }
+  }
+
+  async update(userId: string, projectId: string, input: z.output<typeof C.UpdateProjectSchema>) {
+    const { project } = await this.lib.project(userId, projectId, 'projects.write', true);
+    try {
+      const updated = await this.prisma.project.update({
+        where: { id: projectId },
+        data: {
+          ...(input.name !== undefined && { name: input.name }),
+          ...(input.description !== undefined && { description: input.description }),
+        },
+      });
+      await this.audit.record({
+        action: 'project.updated',
+        organizationId: project.organizationId,
+        actorUserId: userId,
+        resourceType: 'project',
+        resourceId: projectId,
+        metadata: { fields: Object.keys(input).join(',') },
+      });
+      return this.one(updated);
+    } catch (e) {
+      if (isUniqueViolation(e)) throw new ConflictException(NAME_TAKEN);
+      throw e;
+    }
+  }
+
+  async setArchived(userId: string, projectId: string, archived: boolean) {
+    const { project } = await this.lib.project(userId, projectId, 'projects.archive');
+    const updated = await this.prisma.project.update({
+      where: { id: projectId },
+      data: { archivedAt: archived ? new Date() : null },
+    });
+    await this.audit.record({
+      action: archived ? 'project.archived' : 'project.unarchived',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'project',
+      resourceId: projectId,
+      metadata: { name: project.name },
+    });
+    return this.one(updated);
+  }
+}

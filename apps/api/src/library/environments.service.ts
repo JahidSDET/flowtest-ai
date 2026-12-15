@@ -1,0 +1,302 @@
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import type { z } from 'zod';
+import type * as C from '@flowtest/contracts';
+import type { PrismaClient } from '@flowtest/db';
+import { AuditService } from '../common/audit.service.js';
+import { isUniqueViolation } from '../common/db-errors.js';
+import type { SecretBox } from '../common/secret-box.js';
+import { PRISMA, SECRET_BOX } from '../common/tokens.js';
+import { LibraryAccess } from './library-access.service.js';
+
+type EnvRow = { id: string; projectId: string; name: string; baseUrl: string; isDefault: boolean };
+type VarRow = {
+  id: string;
+  projectId: string;
+  environmentId: string | null;
+  key: string;
+  value: string;
+  isSecret: boolean;
+};
+
+const envShape = (e: EnvRow) => ({
+  id: e.id,
+  projectId: e.projectId,
+  name: e.name,
+  baseUrl: e.baseUrl,
+  isDefault: e.isDefault,
+});
+
+/** Secret values never leave the API in a normal response. */
+const varShape = (v: VarRow) => ({
+  id: v.id,
+  projectId: v.projectId,
+  environmentId: v.environmentId,
+  key: v.key,
+  value: v.isSecret ? null : v.value,
+  isSecret: v.isSecret,
+  hasValue: v.value !== '',
+});
+
+@Injectable()
+export class EnvironmentsService {
+  constructor(
+    @Inject(PRISMA) private readonly prisma: PrismaClient,
+    @Inject(SECRET_BOX) private readonly box: SecretBox,
+    @Inject(LibraryAccess) private readonly lib: LibraryAccess,
+    @Inject(AuditService) private readonly audit: AuditService,
+  ) {}
+
+  // ---- environments ----
+  async listEnvironments(userId: string, projectId: string) {
+    await this.lib.project(userId, projectId, 'content.read');
+    const rows = await this.prisma.environment.findMany({
+      where: { projectId },
+      orderBy: [{ isDefault: 'desc' }, { name: 'asc' }],
+    });
+    return { items: rows.map(envShape) };
+  }
+
+  async createEnvironment(
+    userId: string,
+    projectId: string,
+    input: z.output<typeof C.CreateEnvironmentSchema>,
+  ) {
+    const { project } = await this.lib.project(userId, projectId, 'environments.manage', true);
+    try {
+      const env = await this.prisma.$transaction(async (tx) => {
+        const hasAny = (await tx.environment.count({ where: { projectId } })) > 0;
+        const isDefault = input.isDefault === true || !hasAny;
+        if (isDefault) {
+          await tx.environment.updateMany({ where: { projectId }, data: { isDefault: false } });
+        }
+        return tx.environment.create({
+          data: { projectId, name: input.name, baseUrl: input.baseUrl, isDefault },
+        });
+      });
+      await this.audit.record({
+        action: 'environment.created',
+        organizationId: project.organizationId,
+        actorUserId: userId,
+        resourceType: 'environment',
+        resourceId: env.id,
+        metadata: { name: env.name },
+      });
+      return envShape(env);
+    } catch (e) {
+      if (isUniqueViolation(e))
+        throw new ConflictException(
+          'This project already has an environment with that name. Choose a different name.',
+        );
+      throw e;
+    }
+  }
+
+  async updateEnvironment(
+    userId: string,
+    id: string,
+    input: z.output<typeof C.UpdateEnvironmentSchema>,
+  ) {
+    const { env, project } = await this.lib.environment(userId, id, 'environments.manage');
+    if (input.isDefault === false && env.isDefault) {
+      throw new UnprocessableEntityException(
+        'A project needs a default environment. Make another environment the default instead.',
+      );
+    }
+    try {
+      const updated = await this.prisma.$transaction(async (tx) => {
+        if (input.isDefault) {
+          await tx.environment.updateMany({
+            where: { projectId: env.projectId },
+            data: { isDefault: false },
+          });
+        }
+        return tx.environment.update({
+          where: { id },
+          data: {
+            ...(input.name !== undefined && { name: input.name }),
+            ...(input.baseUrl !== undefined && { baseUrl: input.baseUrl }),
+            ...(input.isDefault && { isDefault: true }),
+          },
+        });
+      });
+      await this.audit.record({
+        action: 'environment.updated',
+        organizationId: project.organizationId,
+        actorUserId: userId,
+        resourceType: 'environment',
+        resourceId: id,
+        metadata: { fields: Object.keys(input).join(',') },
+      });
+      return envShape(updated);
+    } catch (e) {
+      if (isUniqueViolation(e))
+        throw new ConflictException(
+          'This project already has an environment with that name. Choose a different name.',
+        );
+      throw e;
+    }
+  }
+
+  async deleteEnvironment(userId: string, id: string) {
+    const { env, project } = await this.lib.environment(userId, id, 'environments.manage');
+    await this.prisma.$transaction(async (tx) => {
+      await tx.environment.delete({ where: { id } });
+      if (env.isDefault) {
+        const next = await tx.environment.findFirst({
+          where: { projectId: env.projectId },
+          orderBy: { createdAt: 'asc' },
+        });
+        if (next)
+          await tx.environment.update({ where: { id: next.id }, data: { isDefault: true } });
+      }
+    });
+    await this.audit.record({
+      action: 'environment.deleted',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'environment',
+      resourceId: id,
+      metadata: { name: env.name },
+    });
+  }
+
+  // ---- variables ----
+  async listVariables(userId: string, projectId: string, environmentId?: string) {
+    await this.lib.project(userId, projectId, 'content.read');
+    const rows = await this.prisma.variable.findMany({
+      where: { projectId, ...(environmentId && { environmentId }) },
+      orderBy: [{ key: 'asc' }, { createdAt: 'asc' }],
+    });
+    return { items: rows.map(varShape) };
+  }
+
+  private async assertKeyFree(
+    projectId: string,
+    environmentId: string | null,
+    key: string,
+    exceptId?: string,
+  ) {
+    const clash = await this.prisma.variable.findFirst({
+      where: { projectId, environmentId, key, ...(exceptId && { id: { not: exceptId } }) },
+    });
+    if (clash) {
+      throw new ConflictException(
+        environmentId
+          ? `This environment already has a variable named ${key}. Edit that one instead.`
+          : `This project already has a shared variable named ${key}. Edit that one instead.`,
+      );
+    }
+  }
+
+  async createVariable(
+    userId: string,
+    projectId: string,
+    input: z.output<typeof C.CreateVariableSchema>,
+  ) {
+    const { project } = await this.lib.project(userId, projectId, 'environments.manage', true);
+    const environmentId = input.environmentId ?? null;
+    if (environmentId) {
+      const env = await this.prisma.environment.findFirst({
+        where: { id: environmentId, projectId },
+      });
+      if (!env) throw new NotFoundException('That environment was not found in this project.');
+    }
+    await this.assertKeyFree(projectId, environmentId, input.key);
+    const row = await this.prisma.variable.create({
+      data: {
+        projectId,
+        environmentId,
+        key: input.key,
+        value: input.isSecret && input.value !== '' ? this.box.encrypt(input.value) : input.value,
+        isSecret: input.isSecret,
+      },
+    });
+    await this.audit.record({
+      action: 'variable.created',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'variable',
+      resourceId: row.id,
+      metadata: { key: row.key, isSecret: row.isSecret },
+    });
+    return varShape(row);
+  }
+
+  async updateVariable(userId: string, id: string, input: z.output<typeof C.UpdateVariableSchema>) {
+    const { variable, project } = await this.lib.variable(userId, id, 'environments.manage');
+    const wantsSecret = input.isSecret ?? variable.isSecret;
+    if (input.key && input.key !== variable.key) {
+      await this.assertKeyFree(variable.projectId, variable.environmentId, input.key, id);
+    }
+    let value = variable.value;
+    if (input.value !== undefined) {
+      value = wantsSecret && input.value !== '' ? this.box.encrypt(input.value) : input.value;
+    } else if (wantsSecret && !variable.isSecret && value !== '') {
+      value = this.box.encrypt(value); // plain -> secret keeps the existing value
+    } else if (!wantsSecret && variable.isSecret) {
+      throw new UnprocessableEntityException(
+        'To show a secret variable as plain text, enter its value again.',
+      );
+    }
+    const row = await this.prisma.variable.update({
+      where: { id },
+      data: { key: input.key ?? variable.key, value, isSecret: wantsSecret },
+    });
+    await this.audit.record({
+      action: 'variable.updated',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'variable',
+      resourceId: id,
+      metadata: {
+        key: row.key,
+        isSecret: row.isSecret,
+        valueChanged: input.value !== undefined,
+      },
+    });
+    return varShape(row);
+  }
+
+  async deleteVariable(userId: string, id: string) {
+    const { variable, project } = await this.lib.variable(userId, id, 'environments.manage');
+    await this.prisma.variable.delete({ where: { id } });
+    await this.audit.record({
+      action: 'variable.deleted',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'variable',
+      resourceId: id,
+      metadata: { key: variable.key },
+    });
+  }
+
+  /** Owners and Admins only. Every reveal is written to the audit log (the key name, never the value). */
+  async reveal(userId: string, id: string) {
+    const { variable, project } = await this.lib.variable(userId, id, 'secrets.view');
+    let value = variable.value;
+    if (variable.isSecret && value !== '') {
+      try {
+        value = this.box.decrypt(value);
+      } catch {
+        throw new ConflictException(
+          'This secret cannot be read with this install’s encryption key. Enter the value again to replace it.',
+        );
+      }
+    }
+    await this.audit.record({
+      action: 'variable.revealed',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'variable',
+      resourceId: id,
+      metadata: { key: variable.key },
+    });
+    return { id, value };
+  }
+}

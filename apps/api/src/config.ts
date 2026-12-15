@@ -10,8 +10,29 @@ const EnvSchema = z
     /** Extra browser origins allowed to call the auth routes, comma separated. */
     TRUSTED_ORIGINS: z.string().default(''),
     BETTER_AUTH_SECRET: z.string().min(16).optional(),
+    /** 32 random bytes, base64. Encrypts secret test variables. Generate with: openssl rand -base64 32 */
+    ENCRYPTION_KEY: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined)),
   })
   .superRefine((env, ctx) => {
+    if (env.ENCRYPTION_KEY && Buffer.from(env.ENCRYPTION_KEY, 'base64').length !== 32) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ENCRYPTION_KEY'],
+        message:
+          'ENCRYPTION_KEY must be 32 random bytes in base64. Generate one with: openssl rand -base64 32',
+      });
+    }
+    if (env.NODE_ENV === 'production' && !env.ENCRYPTION_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ENCRYPTION_KEY'],
+        message:
+          'Set ENCRYPTION_KEY in .env (it encrypts secret variables). Generate one with: openssl rand -base64 32',
+      });
+    }
     if (env.NODE_ENV === 'production' && !env.BETTER_AUTH_SECRET) {
       ctx.addIssue({
         code: 'custom',

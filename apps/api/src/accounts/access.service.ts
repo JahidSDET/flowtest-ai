@@ -8,6 +8,13 @@ const ACTION_HELP: Partial<Record<Action, string>> = {
     'Managing members needs the Admin or Owner role. Ask an Owner or Admin to change your role.',
   'audit.view': 'The audit log is visible to Admins and Owners.',
   'org.settings': 'Changing organization settings needs the Admin or Owner role.',
+  'projects.write': 'Creating or editing projects needs the QA Engineer, Admin or Owner role.',
+  'projects.archive': 'Archiving projects needs the Admin or Owner role.',
+  'environments.manage':
+    'Changing environments and variables needs the QA Engineer, Admin or Owner role.',
+  'secrets.view': 'Only Admins and Owners can see secret values.',
+  'tests.write':
+    'Changing tests needs the QA Engineer, Admin or Owner role. Viewers can read and export.',
   'install.manage': 'Only an Owner can do this.',
 };
 
@@ -31,6 +38,34 @@ export class AccessService {
     const m = await this.requireMember(userId, organizationId);
     this.assertCan(m.role, action);
     return m;
+  }
+
+  /** The organization a signed-in user works in (one active organization per user in Phase 1). */
+  async organizationOf(userId: string): Promise<Membership> {
+    const m = await this.prisma.member.findFirst({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (!m) throw new NotFoundException('You are not part of an organization yet.');
+    return { memberId: m.id, organizationId: m.organizationId, userId, role: m.role };
+  }
+
+  /**
+   * Checks the user may do `action` in the organization that owns something, and answers 404 with the
+   * same message whether the thing is missing or belongs to someone else's organization.
+   */
+  async requireRoleFor(
+    userId: string,
+    organizationId: string,
+    action: Action,
+    missing: string,
+  ): Promise<Membership> {
+    const m = await this.prisma.member.findUnique({
+      where: { organizationId_userId: { organizationId, userId } },
+    });
+    if (!m) throw new NotFoundException(missing);
+    this.assertCan(m.role, action);
+    return { memberId: m.id, organizationId, userId, role: m.role };
   }
 
   assertCan(role: Role, action: Action): void {

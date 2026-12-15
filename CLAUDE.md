@@ -6,7 +6,8 @@ One reusable platform for every client install. Ask of every change: can the nex
 
 - `apps/web` Next.js app. `apps/api` NestJS API. (`apps/extension` Chrome recorder arrives in M4.)
 - `packages/contracts` Zod schemas, the single source for OpenAPI. `packages/api-client` typed client generated from it.
-- `packages/db` Prisma schema, migrations, seed. `packages/ui` design tokens. `packages/config` shared ESLint.
+- `packages/db` Prisma schema, migrations, seed. `packages/test-format` the versioned test JSON format (schema, migrations, plain-language descriptions, diff). `packages/ui` design tokens. `packages/config` shared ESLint.
+- The implementation plan is in `docs/phase-1-plan.md`; read it before starting a milestone.
 - Playwright is imported only by `packages/playwright-adapter` (added in M5). Nothing else imports it.
 
 ## Rules

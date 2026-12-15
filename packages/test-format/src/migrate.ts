@@ -1,0 +1,32 @@
+import { CURRENT_SCHEMA_VERSION, TestDefinitionSchema, type TestDefinition } from './schema.js';
+
+type Raw = { schemaVersion: number } & Record<string, unknown>;
+
+/**
+ * One function per version step: MIGRATIONS[n] upgrades a definition from version n to n + 1.
+ * Never edit a released migration; add a new one and bump CURRENT_SCHEMA_VERSION.
+ */
+export const MIGRATIONS: Record<number, (def: Raw) => Raw> = {};
+
+/** Upgrades a stored definition to the current format. Throws a plain-language error if it cannot. */
+export function migrateDefinition(input: unknown): TestDefinition {
+  if (
+    typeof input !== 'object' ||
+    input === null ||
+    typeof (input as Raw).schemaVersion !== 'number'
+  ) {
+    throw new Error('This test has no format version, so FlowTest cannot read it.');
+  }
+  let def = input as Raw;
+  if (def.schemaVersion > CURRENT_SCHEMA_VERSION) {
+    throw new Error(
+      `This test was saved by a newer FlowTest (format ${def.schemaVersion}). Upgrade this install to open it.`,
+    );
+  }
+  while (def.schemaVersion < CURRENT_SCHEMA_VERSION) {
+    const step = MIGRATIONS[def.schemaVersion];
+    if (!step) throw new Error(`No upgrade path from test format ${def.schemaVersion}.`);
+    def = { ...step(def), schemaVersion: def.schemaVersion + 1 };
+  }
+  return TestDefinitionSchema.parse(def);
+}

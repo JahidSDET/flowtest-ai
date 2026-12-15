@@ -1,0 +1,112 @@
+'use client';
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { api } from '@/lib/api';
+import { t } from '@/lib/i18n';
+import { errorMessage, useCan } from '@/lib/session';
+
+export default function Page() {
+  const qc = useQueryClient();
+  const canWrite = useCan('projects.write');
+  const [showArchived, setShowArchived] = useState(false);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [error, setError] = useState<string>();
+  const projects = useQuery({
+    queryKey: ['projects', showArchived],
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/projects', {
+          params: { query: { status: showArchived ? 'all' : 'active' } },
+        })
+      ).data?.items ?? [],
+  });
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    const res = await api.POST('/api/v1/projects', {
+      body: { name, description: description || null },
+    });
+    if (res.error) return setError(errorMessage(res.error));
+    setName('');
+    setDescription('');
+    await qc.invalidateQueries({ queryKey: ['projects'] });
+  }
+
+  return (
+    <div className="max-w-4xl space-y-4">
+      <Breadcrumbs
+        items={[{ label: t('nav.dashboard'), href: '/' }, { label: t('nav.projects') }]}
+      />
+      <h1 className="text-2xl font-semibold">{t('projects.title')}</h1>
+      <p className="text-sm text-muted">{t('projects.intro')}</p>
+      <ErrorNote>{error}</ErrorNote>
+
+      {canWrite && (
+        <Card>
+          <h2 className="mb-3 font-medium">{t('projects.new')}</h2>
+          <form onSubmit={create} className="space-y-3">
+            <Field
+              label={t('projects.name')}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              maxLength={120}
+            />
+            <Field
+              label={t('projects.description')}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+            <Button type="submit">{t('projects.create')}</Button>
+          </form>
+        </Card>
+      )}
+
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={showArchived}
+          onChange={(e) => setShowArchived(e.target.checked)}
+        />
+        {t('projects.showArchived')}
+      </label>
+
+      {projects.data && projects.data.length === 0 && (
+        <p className="text-muted">{canWrite ? t('projects.empty') : t('projects.emptyViewer')}</p>
+      )}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {projects.data?.map((p) => (
+          <li key={p.id}>
+            <Link
+              href={`/projects/${p.id}`}
+              className="block rounded-lg border border-border bg-surface p-4 hover:border-primary"
+            >
+              <span className="flex items-center gap-2 font-medium">
+                {p.name}
+                {p.archived && (
+                  <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
+                    {t('projects.archivedBadge')}
+                  </span>
+                )}
+              </span>
+              {p.description && (
+                <span className="mt-1 block text-sm text-muted">{p.description}</span>
+              )}
+              <span className="mt-2 block text-xs text-muted">
+                {t('projects.counts', {
+                  tests: String(p.testCount),
+                  envs: String(p.environmentCount),
+                })}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

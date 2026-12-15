@@ -1,0 +1,424 @@
+'use client';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { TEST_STATUSES } from '@flowtest/contracts';
+import {
+  canonicalJson,
+  diffDefinitions,
+  variablesUsed,
+  type DiffLine,
+  type Step,
+  type TestDefinition,
+} from '@flowtest/test-format';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { StepEditor } from '@/components/step-editor';
+import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { api } from '@/lib/api';
+import { t, type MessageKey } from '@/lib/i18n';
+import { suiteOptions, useProject, useSuites, useTags } from '@/lib/library';
+import { errorMessage, useCan } from '@/lib/session';
+
+const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
+
+export default function Page() {
+  const { projectId, testId } = useParams<{ projectId: string; testId: string }>();
+  const qc = useQueryClient();
+  const project = useProject(projectId).data;
+  const suites = useSuites(projectId).data ?? [];
+  const tags = useTags(projectId).data ?? [];
+  const canWrite = useCan('tests.write') && !project?.archived;
+  const [tab, setTab] = useState<'steps' | 'history'>('steps');
+  const [error, setError] = useState<string>();
+  const [note, setNote] = useState<string>();
+
+  const test = useQuery({
+    queryKey: ['test', testId],
+    queryFn: async () => {
+      const res = await api.GET('/api/v1/tests/{testId}', { params: { path: { testId } } });
+      if (!res.data) throw new Error(errorMessage(res.error));
+      return res.data;
+    },
+    retry: false,
+  });
+  const data = test.data;
+
+  // Local, unsaved edits. They reset whenever a different version is loaded.
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [versionNote, setVersionNote] = useState('');
+  const [details, setDetails] = useState<{
+    name: string;
+    description: string;
+    status: string;
+    suiteId: string;
+    tagIds: string[];
+  }>();
+  useEffect(() => {
+    if (!data) return;
+    setSteps(data.definition.steps as Step[]);
+    setDetails({
+      name: data.name,
+      description: data.description ?? '',
+      status: data.status,
+      suiteId: data.suiteId ?? '',
+      tagIds: data.tags.map((x) => x.id),
+    });
+    // Only when the saved version or the record itself changes.
+  }, [data?.currentVersion, data?.updatedAt]);
+
+  const dirty = useMemo(
+    () => !!data && canonicalJson(steps) !== canonicalJson(data.definition.steps),
+    [steps, data],
+  );
+  const used = useMemo(() => variablesUsed(steps), [steps]);
+
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ['test', testId] }),
+      qc.invalidateQueries({ queryKey: ['versions', testId] }),
+      qc.invalidateQueries({ queryKey: ['tests', projectId] }),
+    ]);
+
+  async function saveDetails(e: FormEvent) {
+    e.preventDefault();
+    if (!details) return;
+    setError(undefined);
+    setNote(undefined);
+    const res = await api.PATCH('/api/v1/tests/{testId}', {
+      params: { path: { testId } },
+      body: {
+        name: details.name,
+        description: details.description || null,
+        status: details.status as 'DRAFT' | 'READY' | 'DEPRECATED',
+        suiteId: details.suiteId || null,
+        tagIds: details.tagIds,
+      },
+    });
+    if (res.error) return setError(errorMessage(res.error));
+    setNote(t('settings.saved'));
+    await refresh();
+  }
+
+  async function saveSteps() {
+    if (!data) return;
+    setError(undefined);
+    setNote(undefined);
+    const definition: TestDefinition = { schemaVersion: data.definition.schemaVersion, steps };
+    const res = await api.POST('/api/v1/tests/{testId}/versions', {
+      params: { path: { testId } },
+      body: { definition, note: versionNote || undefined, baseVersion: data.currentVersion },
+    });
+    if (res.error || !res.data) return setError(errorMessage(res.error));
+    setVersionNote('');
+    setNote(
+      res.data.changed
+        ? t('test.saved', { n: String(res.data.version.version) })
+        : t('test.unchanged'),
+    );
+    await refresh();
+  }
+
+  async function toggleArchive() {
+    if (!data) return;
+    setError(undefined);
+    const res = data.archived
+      ? await api.POST('/api/v1/tests/{testId}/unarchive', { params: { path: { testId } } })
+      : await api.POST('/api/v1/tests/{testId}/archive', { params: { path: { testId } } });
+    if (res.error) return setError(errorMessage(res.error));
+    await refresh();
+  }
+
+  if (test.isError) return <ErrorNote>{(test.error as Error).message}</ErrorNote>;
+  if (!data || !details) return <p className="text-muted">{t('common.loading')}</p>;
+  const editable = canWrite && !data.archived;
+
+  return (
+    <div className="max-w-4xl space-y-4">
+      <Breadcrumbs
+        items={[
+          { label: t('nav.dashboard'), href: '/' },
+          { label: t('nav.projects'), href: '/projects' },
+          { label: project?.name ?? '…', href: `/projects/${projectId}` },
+          { label: data.name },
+        ]}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-semibold">{data.name}</h2>
+        <span className="text-sm text-muted">
+          {t('lib.version', { n: String(data.currentVersion) })} ·{' '}
+          {t(`status.${data.status}` as MessageKey)}
+        </span>
+      </div>
+      <ErrorNote>{error}</ErrorNote>
+      {note && (
+        <p role="status" className="text-sm text-muted">
+          {note}
+        </p>
+      )}
+      {!canWrite && <p className="text-sm text-muted">{t('test.readOnly')}</p>}
+      {data.archived && <p className="text-sm text-muted">{t('test.archivedNote')}</p>}
+
+      <Card>
+        <h3 className="mb-3 font-medium">{t('test.details')}</h3>
+        <form onSubmit={saveDetails} className="space-y-3">
+          <Field
+            label={t('test.name')}
+            value={details.name}
+            onChange={(e) => setDetails({ ...details, name: e.target.value })}
+            readOnly={!editable}
+            required
+          />
+          <Field
+            label={t('test.description')}
+            value={details.description}
+            onChange={(e) => setDetails({ ...details, description: e.target.value })}
+            readOnly={!editable}
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm font-medium">
+              {t('lib.status')}
+              <select
+                className={selectClass}
+                value={details.status}
+                disabled={!editable}
+                onChange={(e) => setDetails({ ...details, status: e.target.value })}
+              >
+                {TEST_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`status.${s}` as MessageKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm font-medium">
+              {t('test.suite')}
+              <select
+                className={selectClass}
+                value={details.suiteId}
+                disabled={!editable}
+                onChange={(e) => setDetails({ ...details, suiteId: e.target.value })}
+              >
+                <option value="">{t('test.noSuite')}</option>
+                {suiteOptions(suites).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {tags.length > 0 && (
+            <fieldset className="flex flex-wrap gap-3" disabled={!editable}>
+              <legend className="mb-1 text-sm font-medium">{t('lib.tags')}</legend>
+              {tags.map((tag) => (
+                <label key={tag.id} className="flex items-center gap-1 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={details.tagIds.includes(tag.id)}
+                    onChange={(e) =>
+                      setDetails({
+                        ...details,
+                        tagIds: e.target.checked
+                          ? [...details.tagIds, tag.id]
+                          : details.tagIds.filter((x) => x !== tag.id),
+                      })
+                    }
+                  />
+                  {tag.name}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {editable && <Button type="submit">{t('test.saveDetails')}</Button>}
+        </form>
+      </Card>
+
+      <div role="tablist" className="flex gap-1 border-b border-border">
+        {(['steps', 'history'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
+          >
+            {t(k === 'steps' ? 'test.steps' : 'test.history')}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'steps' && (
+        <Card>
+          <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
+          <StepEditor steps={steps} onChange={setSteps} readOnly={!editable} />
+          {used.length > 0 && (
+            <p className="mt-3 text-xs text-muted">
+              {t('test.usesVariables', { names: used.join(', ') })}
+            </p>
+          )}
+          {editable && (
+            <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-border pt-4">
+              <div className="min-w-64 flex-1">
+                <Field
+                  label={t('test.versionNote')}
+                  value={versionNote}
+                  onChange={(e) => setVersionNote(e.target.value)}
+                  maxLength={300}
+                />
+              </div>
+              <Button onClick={saveSteps} disabled={!dirty}>
+                {t('test.saveSteps')}
+              </Button>
+              {dirty && <span className="pb-2 text-sm text-muted">{t('test.unsaved')}</span>}
+            </div>
+          )}
+        </Card>
+      )}
+      {tab === 'history' && (
+        <History
+          testId={testId}
+          current={data.definition}
+          currentVersion={data.currentVersion}
+          canRestore={editable}
+          onError={setError}
+          onChanged={async (msg) => {
+            setNote(msg);
+            await refresh();
+          }}
+        />
+      )}
+
+      {canWrite && (
+        <div>
+          <Button variant="plain" onClick={toggleArchive}>
+            {data.archived ? t('test.unarchive') : t('test.archive')}
+          </Button>{' '}
+          <Link href={`/projects/${projectId}`} className="text-sm underline">
+            {t('tab.tests')}
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DiffView({ lines }: { lines: DiffLine[] }) {
+  if (lines.every((l) => l.kind === 'same'))
+    return <p className="text-sm text-muted">{t('test.diffSame')}</p>;
+  return (
+    <ul className="space-y-1 text-sm">
+      {lines.map((l, i) => (
+        <li key={i} className="flex gap-2">
+          {l.kind === 'same' && <span className="text-muted"> {l.text}</span>}
+          {l.kind === 'added' && (
+            <span>
+              <strong aria-label={t('test.diffAdded')}>+</strong> {l.text}
+            </span>
+          )}
+          {l.kind === 'removed' && (
+            <span>
+              <strong aria-label={t('test.diffRemoved')}>−</strong> <s>{l.text}</s>
+            </span>
+          )}
+          {l.kind === 'changed' && (
+            <span>
+              <strong aria-label={t('test.diffChanged')}>~</strong> <s>{l.before}</s> → {l.after}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function History({
+  testId,
+  current,
+  currentVersion,
+  canRestore,
+  onError,
+  onChanged,
+}: {
+  testId: string;
+  current: TestDefinition;
+  currentVersion: number;
+  canRestore: boolean;
+  onError: (m?: string) => void;
+  onChanged: (message: string) => Promise<void>;
+}) {
+  const [diff, setDiff] = useState<{ version: number; lines: DiffLine[] }>();
+  const versions = useQuery({
+    queryKey: ['versions', testId],
+    queryFn: async () =>
+      (await api.GET('/api/v1/tests/{testId}/versions', { params: { path: { testId } } })).data
+        ?.items ?? [],
+  });
+
+  async function compare(version: number) {
+    onError(undefined);
+    const res = await api.GET('/api/v1/tests/{testId}/versions/{version}', {
+      params: { path: { testId, version: String(version) } },
+    });
+    if (!res.data) return onError(errorMessage(res.error));
+    setDiff({ version, lines: diffDefinitions(res.data.definition as TestDefinition, current) });
+  }
+  async function restore(version: number) {
+    if (!confirm(t('test.confirmRestore', { n: String(version) }))) return;
+    onError(undefined);
+    const res = await api.POST('/api/v1/tests/{testId}/versions/{version}/restore', {
+      params: { path: { testId, version: String(version) } },
+    });
+    if (!res.data) return onError(errorMessage(res.error));
+    setDiff(undefined);
+    await onChanged(
+      res.data.changed
+        ? t('test.restored', { n: String(res.data.version.version) })
+        : t('test.unchanged'),
+    );
+  }
+
+  return (
+    <Card>
+      <p className="mb-3 text-sm text-muted">{t('test.historyIntro')}</p>
+      <ul className="divide-y divide-border text-sm">
+        {versions.data?.map((v) => (
+          <li key={v.version} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <span>
+              <span className="font-medium">{t('lib.version', { n: String(v.version) })}</span>
+              {v.version === currentVersion && (
+                <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs">
+                  {t('test.current')}
+                </span>
+              )}
+              <span className="block text-muted">
+                {new Date(v.createdAt).toLocaleString()}
+                {v.createdByName ? ` ${t('test.by', { name: v.createdByName })}` : ''}
+                {v.note ? ` · ${v.note}` : ''}
+              </span>
+            </span>
+            {v.version !== currentVersion && (
+              <span className="space-x-2">
+                <Button variant="plain" onClick={() => compare(v.version)}>
+                  {t('test.compare')}
+                </Button>
+                {canRestore && (
+                  <Button variant="plain" onClick={() => restore(v.version)}>
+                    {t('test.restore')}
+                  </Button>
+                )}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {diff && (
+        <div className="mt-4 space-y-2 border-t border-border pt-4">
+          <h3 className="font-medium">{t('test.diffTitle', { n: String(diff.version) })}</h3>
+          <DiffView lines={diff.lines} />
+        </div>
+      )}
+    </Card>
+  );
+}

@@ -1,6 +1,7 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { can, type Action } from '@flowtest/contracts';
 import { t } from '@/lib/i18n';
 
 type ApiError = { error?: { message?: string } } | undefined;
@@ -47,4 +48,10 @@ export async function authPost(
   } catch {
     return { ok: false, message: t('common.tryAgain') };
   }
+}
+
+/** True when the signed-in user's role allows `action`. The server still checks every request. */
+export function useCan(action: Action): boolean {
+  const role = useMe().data?.role;
+  return role ? can(role, action) : false;
 }
