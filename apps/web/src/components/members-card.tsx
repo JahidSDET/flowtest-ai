@@ -109,7 +109,7 @@ export function MembersCard() {
 
   return (
     <Card>
-      <div role="region" aria-labelledby="members-title" id="members" className="space-y-4">
+      <div role="region" aria-label={t('members.title')} id="members" className="space-y-4">
         <h2 id="members-title" className="font-medium">
           {t('members.title')}
         </h2>
@@ -200,6 +200,7 @@ export function MembersCard() {
               <form onSubmit={invite} className="flex flex-wrap items-end gap-3">
                 <div className="min-w-48 flex-1">
                   <Field
+                    id="invite-email"
                     label={t('common.email')}
                     type="email"
                     value={email}

@@ -5,7 +5,8 @@ export function Field({
   hint,
   ...input
 }: { label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
-  const id = `f-${label.replace(/\W+/g, '-').toLowerCase()}`;
+  // Pages with the same label twice (Settings has two Email fields) pass their own id.
+  const id = input.id ?? `f-${label.replace(/\W+/g, '-').toLowerCase()}`;
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block text-sm font-medium">
