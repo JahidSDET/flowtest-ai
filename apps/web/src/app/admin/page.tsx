@@ -65,7 +65,7 @@ export default function Page() {
       <h1 className="text-2xl font-semibold">{t('health.title')}</h1>
       {me && !allowed && <ErrorNote>{t('admin.denied')}</ErrorNote>}
       <nav aria-label={t('nav.admin')} className="flex gap-4 text-sm">
-        <Link href="/settings/audit" className="underline">
+        <Link href="/settings#audit" className="underline">
           {t('nav.audit')}
         </Link>
         <Link href="/admin/transfer" className="underline">

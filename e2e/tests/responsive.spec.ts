@@ -7,7 +7,7 @@ import { createPrisma } from '@flowtest/db';
  */
 const PASSWORD = 'correct horse battery';
 const WIDTHS = [320, 375, 430, 768, 1024, 1280, 1440, 1920];
-const PAGES = ['/', '/projects', '/settings', '/settings/members', '/recorder'];
+const PAGES = ['/', '/projects', '/settings', '/recorder'];
 
 const STATE = 'test-results/owner-state.json';
 test.use({ storageState: STATE });

@@ -12,9 +12,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
-  Users,
   Webhook,
-  ScrollText,
   type LucideIcon,
 } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n';
@@ -22,6 +20,8 @@ import type { MessageKey } from '@/lib/i18n';
 export type NavItem = {
   label: MessageKey;
   icon: LucideIcon;
+  /** The icon's own colour. Each is readable on the dark sidebar and on the light active row. */
+  color: string;
   /** A fixed page, or the part of a project's address after /projects/<id>. */
   href?: string;
   project?: { path: string; section: string };
@@ -37,39 +37,51 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
   {
     label: 'nav.group.work',
     items: [
-      { label: 'nav.dashboard', icon: LayoutDashboard, href: '/', match: (p) => p === '/' },
+      {
+        label: 'nav.dashboard',
+        color: '#3f76e4',
+        icon: LayoutDashboard,
+        href: '/',
+        match: (p) => p === '/',
+      },
       {
         label: 'nav.projects',
+        color: '#a17317',
         icon: FolderKanban,
         href: '/projects',
         match: (p) => p === '/projects',
       },
       {
         label: 'nav.testSuites',
+        color: '#288a7a',
         icon: Layers,
         project: { path: '/suites', section: 'suites' },
         match: (p) => inProject(p, 'suites'),
       },
       {
         label: 'nav.testCases',
+        color: '#b66435',
         icon: FileText,
         project: { path: '', section: 'cases' },
         match: (p) => /^\/projects\/[^/]+$/.test(p) || inProject(p, 'tests'),
       },
       {
         label: 'nav.testGroups',
+        color: '#945fdd',
         icon: Blocks,
         project: { path: '/step-groups', section: 'groups' },
         match: (p) => inProject(p, 'step-groups'),
       },
       {
         label: 'nav.dataTables',
+        color: '#16869c',
         icon: Table2,
         project: { path: '/data-tables', section: 'data' },
         match: (p) => inProject(p, 'data-tables'),
       },
       {
         label: 'nav.runs',
+        color: '#288a49',
         icon: BarChart3,
         project: { path: '/runs', section: 'runs' },
         match: (p) =>
@@ -77,30 +89,35 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
       },
       {
         label: 'nav.reports',
+        color: '#6c6cea',
         icon: FileBarChart,
         project: { path: '/reports', section: 'reports' },
         match: (p) => inProject(p, 'reports'),
       },
       {
         label: 'nav.recorder',
+        color: '#cd515b',
         icon: Radio,
         href: '/recorder',
         match: (p) => p === '/recorder' || inProject(p, 'record'),
       },
       {
         label: 'nav.apiTesting',
+        color: '#618a28',
         icon: Webhook,
         project: { path: '/import', section: 'api' },
         match: (p) => inProject(p, 'import'),
       },
       {
         label: 'nav.aiGenerator',
+        color: '#b54ad9',
         icon: Sparkles,
         project: { path: '/ai/new-test', section: 'ai' },
         match: (p) => inProject(p, 'ai'),
       },
       {
         label: 'nav.integrations',
+        color: '#cb4d82',
         icon: Plug,
         project: { path: '/integrations', section: 'integrations' },
         match: (p) => inProject(p, 'integrations'),
@@ -111,25 +128,16 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
     label: 'nav.group.workspace',
     items: [
       {
-        label: 'nav.members',
-        icon: Users,
-        href: '/settings/members',
-        match: (p) => p.startsWith('/settings/members'),
-      },
-      {
-        label: 'nav.audit',
-        icon: ScrollText,
-        href: '/settings/audit',
-        match: (p) => p.startsWith('/settings/audit'),
-      },
-      {
         label: 'nav.settings',
+        color: '#3580b6',
         icon: Settings,
         href: '/settings',
-        match: (p) => p === '/settings',
+        match: (p) =>
+          p === '/settings' || p.startsWith('/settings/members') || p.startsWith('/settings/audit'),
       },
       {
         label: 'nav.ai',
+        color: '#db1fbb',
         icon: Sparkles,
         href: '/settings/ai',
         match: (p) => p.startsWith('/settings/ai'),
@@ -137,6 +145,7 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
       },
       {
         label: 'nav.admin',
+        color: '#d8465e',
         icon: ShieldCheck,
         href: '/admin',
         match: (p) => p.startsWith('/admin'),

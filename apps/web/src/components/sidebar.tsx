@@ -78,7 +78,11 @@ export function SidebarContent({
                             : 'hover:bg-sidebar-hover hover:text-white'
                         } ${collapsed ? 'justify-center' : ''}`}
                       >
-                        <Icon aria-hidden className="size-[18px] shrink-0" />
+                        <Icon
+                          aria-hidden
+                          className="size-[18px] shrink-0"
+                          style={{ color: i.color }}
+                        />
                         {!collapsed && <span className="truncate">{t(i.label)}</span>}
                       </Link>
                       {collapsed && (
