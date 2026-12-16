@@ -150,6 +150,7 @@ export const AUDIT_ACTIONS = [
   'step_group.updated',
   'step_group.archived',
   'step_group.unarchived',
+  'step_group.deleted',
   'step_group.version_saved',
   'step_group.version_restored',
   'data_table.created',

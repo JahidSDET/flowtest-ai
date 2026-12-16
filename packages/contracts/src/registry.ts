@@ -902,6 +902,14 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'stepGroupId', body: L.UpdateStepGroupSchema, ok: L.StepGroupSummarySchema },
   );
   route(
+    'delete',
+    '/api/v1/step-groups/{stepGroupId}',
+    'deleteStepGroup',
+    'Delete a test steps group (refused while a test or group still uses it)',
+    'step-groups',
+    { params: 'stepGroupId', status: 204 },
+  );
+  route(
     'post',
     '/api/v1/step-groups/{stepGroupId}/archive',
     'archiveStepGroup',

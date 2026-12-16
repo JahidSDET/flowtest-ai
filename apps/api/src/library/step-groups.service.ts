@@ -262,6 +262,57 @@ export class StepGroupsService {
     return summary;
   }
 
+  /**
+   * Deletes a group for good, with its history. Refused while any test, or another group, still
+   * runs it (in its current version), because removing it would break them. Says which ones.
+   */
+  async delete(userId: string, id: string) {
+    const { group, project } = await this.lib.stepGroup(userId, id, 'tests.write', true);
+    const users: string[] = [];
+    const tests = await this.prisma.testCase.findMany({
+      where: { projectId: group.projectId },
+      select: { id: true, name: true, currentVersion: true },
+    });
+    const versions = await this.prisma.testVersion.findMany({
+      where: { OR: tests.map((x) => ({ testCaseId: x.id, version: x.currentVersion })) },
+      select: { testCaseId: true, definition: true },
+    });
+    const byTest = new Map(versions.map((v) => [v.testCaseId, v.definition]));
+    for (const x of tests) {
+      const def = byTest.get(x.id);
+      if (def && stepGroupsUsed(migrateDefinition(def).steps).includes(id)) users.push(x.name);
+    }
+    const others = await this.prisma.stepGroup.findMany({
+      where: { projectId: group.projectId, id: { not: id } },
+      select: { id: true, name: true, currentVersion: true },
+    });
+    const otherVersions = await this.prisma.stepGroupVersion.findMany({
+      where: { OR: others.map((g) => ({ stepGroupId: g.id, version: g.currentVersion })) },
+      select: { stepGroupId: true, definition: true },
+    });
+    const otherDef = new Map(otherVersions.map((v) => [v.stepGroupId, v.definition]));
+    for (const g of others) {
+      const def = otherDef.get(g.id);
+      if (def && stepGroupsUsed(this.read(def).steps).includes(id)) users.push(g.name);
+    }
+    if (users.length > 0) {
+      const shown = users.slice(0, 5).join(', ');
+      const more = users.length > 5 ? ` and ${users.length - 5} more` : '';
+      throw new ConflictException(
+        `This test steps group is still used by ${shown}${more}. Remove it from them first, then delete it.`,
+      );
+    }
+    await this.prisma.stepGroup.delete({ where: { id } });
+    await this.audit.record({
+      action: 'step_group.deleted',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'step_group',
+      resourceId: id,
+      metadata: { name: group.name },
+    });
+  }
+
   // ---- versions ----
   async listVersions(userId: string, id: string) {
     await this.lib.stepGroup(userId, id, 'content.read');

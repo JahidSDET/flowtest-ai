@@ -164,6 +164,29 @@ describe.skipIf(!hasDb)('step groups, data tables and export (needs DATABASE_URL
       expect(indirect.status).toBe(422);
     });
 
+    it('can be deleted, but not while a test or another group still uses them', async () => {
+      const { qa, viewer, projectId } = await world();
+      const g = await makeGroup(qa, projectId, 'Sign in', [goto('s1')]);
+      const outer = await makeGroup(qa, projectId, 'Outer', [useGroup('o1', g.id)]);
+      const test = await makeTest(qa, projectId, 'Checkout', def([useGroup('u1', g.id)]));
+      await viewer.delete(`/api/v1/step-groups/${g.id}`).expect(403);
+      const blocked = await qa.delete(`/api/v1/step-groups/${g.id}`);
+      expect(blocked.status).toBe(409);
+      expect(blocked.body.message ?? blocked.text).toMatch(/Checkout/);
+      expect(blocked.body.message ?? blocked.text).toMatch(/Outer/);
+      // Take the group out of both users, then it can go.
+      await qa
+        .post(`/api/v1/tests/${test.id}/versions`)
+        .send({ definition: def([goto('t1')]), baseVersion: test.currentVersion })
+        .expect(201);
+      await qa
+        .post(`/api/v1/step-groups/${outer.id}/versions`)
+        .send({ definition: def([goto('o2')]), baseVersion: 1 })
+        .expect(201);
+      await qa.delete(`/api/v1/step-groups/${g.id}`).expect(204);
+      await qa.get(`/api/v1/step-groups/${g.id}`).expect(404);
+    });
+
     it('cannot be used by a test from another project', async () => {
       const { qa, projectId } = await world();
       const other = (await qa.post('/api/v1/projects').send({ name: 'Other' }).expect(201)).body.id;

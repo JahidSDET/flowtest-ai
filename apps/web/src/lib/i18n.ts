@@ -503,10 +503,14 @@ const en = {
   'groups.create': 'Create test steps group',
   'groups.empty': 'No test steps groups yet. Create one for steps you repeat, such as signing in.',
   'groups.stepCount': '{n} steps',
-  'groups.showArchived': 'Show archived test steps groups',
   'groups.archivedBadge': 'Archived',
   'groups.back': 'All test steps groups',
-  'groups.archive': 'Archive test steps group',
+  'groups.delete': 'Delete test steps group',
+  'groups.deleteTitle': 'Delete the test steps group "{name}"?',
+  'groups.deleteWarning':
+    'This deletes the group and its saved versions for good. If a test or another group still uses it, nothing is deleted: you will be told which ones, and can remove the group from them first.',
+  'groups.deleteConfirm': 'Yes, delete group',
+  'groups.deleted': 'Test steps group deleted.',
   'groups.unarchive': 'Unarchive test steps group',
   'groups.newestNote':
     'Tests always use the newest saved version of a test steps group, so saving here changes every test that uses it.',
