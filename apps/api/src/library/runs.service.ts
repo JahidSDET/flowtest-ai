@@ -1,17 +1,18 @@
 import {
   Inject,
   Injectable,
+  ConflictException,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { RUN_QUEUE, type RunJob } from '@flowtest/server-kit';
+import { RUN_QUEUE, type RunJob, type StorageDriver } from '@flowtest/server-kit';
 import type { PrismaClient } from '@flowtest/db';
 import type * as C from '@flowtest/contracts';
 import { isFinishedRun, suiteRunStatus } from '@flowtest/contracts';
 import type { z } from 'zod';
 import { QueueService } from '../common/queue.service.js';
 import { AuditService } from '../common/audit.service.js';
-import { ENV, PRISMA } from '../common/tokens.js';
+import { ENV, PRISMA, STORAGE } from '../common/tokens.js';
 import type { Env } from '../config.js';
 import { AccessService } from '../accounts/access.service.js';
 import { LibraryAccess } from './library-access.service.js';
@@ -34,7 +35,52 @@ export class RunsService {
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(AccessService) private readonly access: AccessService,
+    @Inject(STORAGE) private readonly storage: StorageDriver,
   ) {}
+
+  /**
+   * Deletes finished executions for good: results, step data, the report (it is built from the
+   * run, so it goes too) and the stored screenshots and traces. Running ones must be cancelled first.
+   * A suite run left with no executions is removed as well.
+   */
+  async deleteMany(userId: string, projectId: string, input: z.output<typeof C.DeleteRunsSchema>) {
+    const { project } = await this.lib.project(userId, projectId, 'tests.write', true);
+    const ids = [...new Set(input.runIds)];
+    const runs = await this.prisma.run.findMany({
+      where: { projectId, id: { in: ids } },
+      select: { id: true, status: true, suiteRunId: true },
+    });
+    if (runs.length !== ids.length)
+      throw new NotFoundException(
+        'Some of the selected executions were not found in this project.',
+      );
+    const active = runs.filter((r) => !isFinishedRun(r.status)).length;
+    if (active > 0)
+      throw new ConflictException(
+        `${active} of the selected executions are still queued or running. Cancel them or wait for them to finish, then delete.`,
+      );
+    const files = await this.prisma.artifact.findMany({
+      where: { runId: { in: ids } },
+      select: { id: true, storageKey: true },
+    });
+    await this.prisma.artifact.deleteMany({ where: { id: { in: files.map((f) => f.id) } } });
+    await this.prisma.run.deleteMany({ where: { projectId, id: { in: ids } } });
+    for (const f of files) await this.storage.remove(f.storageKey).catch(() => undefined);
+    const suiteRunIds = [...new Set(runs.map((r) => r.suiteRunId).filter((x): x is string => !!x))];
+    for (const suiteRunId of suiteRunIds) {
+      const left = await this.prisma.run.count({ where: { suiteRunId } });
+      if (left === 0) await this.prisma.suiteRun.deleteMany({ where: { id: suiteRunId } });
+    }
+    await this.audit.record({
+      action: 'run.deleted',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'project',
+      resourceId: projectId,
+      metadata: { count: String(ids.length) },
+    });
+    return { deleted: ids.length };
+  }
 
   private async view(id: string) {
     const r = await this.prisma.run.findUniqueOrThrow({ where: { id }, include: runInclude });

@@ -151,6 +151,11 @@ export const RunDetailSchema = RunSchema.extend({
 
 export const RunListSchema = z.object({ items: z.array(RunSchema) });
 
+export const DeleteRunsSchema = z.object({
+  runIds: z.array(z.string()).min(1, 'Choose at least one execution.').max(100),
+});
+export const DeleteRunsResultSchema = z.object({ deleted: z.number().int() });
+
 export const RunHistoryQuerySchema = z.object({
   status: RunStatusSchema.optional(),
   testId: z.string().optional(),

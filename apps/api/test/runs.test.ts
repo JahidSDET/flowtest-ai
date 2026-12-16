@@ -151,6 +151,57 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect(audit.map((a) => a.action).sort()).toEqual(['run.cancelled', 'run.started']);
   });
 
+  it('deletes finished executions with their files, refuses active ones, and needs write access', async () => {
+    const { owner, viewer, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test', isDefault: true })
+      .expect(201);
+    const test = await makeTest(owner, projectId, [goto]);
+    const first = (await owner.post(`/api/v1/tests/${test.id}/runs`).send({}).expect(201)).body;
+    const second = (
+      await owner.post(`/api/v1/tests/${test.id}/runs`).send({ idempotencyKey: 'two' }).expect(201)
+    ).body;
+    const url = `/api/v1/projects/${projectId}/runs/delete`;
+    // Queued runs cannot be deleted.
+    const blocked = await owner.post(url).send({ runIds: [first.id] });
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.message ?? blocked.text).toMatch(/still queued or running/);
+    await owner.post(`/api/v1/runs/${first.id}/cancel`).expect(200);
+    await owner.post(`/api/v1/runs/${second.id}/cancel`).expect(200);
+    await prisma.artifact.create({
+      data: {
+        projectId,
+        kind: 'screenshot',
+        runId: first.id,
+        storageKey: `runs/${first.id}/shot.png`,
+        contentType: 'image/png',
+        bytes: 3,
+      },
+    });
+    await viewer
+      .post(url)
+      .send({ runIds: [first.id] })
+      .expect(403);
+    await owner.post(url).send({ runIds: [] }).expect(422);
+    await owner
+      .post(url)
+      .send({ runIds: ['nope'] })
+      .expect(404);
+    const done = (
+      await owner
+        .post(url)
+        .send({ runIds: [first.id, second.id] })
+        .expect(200)
+    ).body;
+    expect(done).toEqual({ deleted: 2 });
+    expect(await prisma.run.count({ where: { projectId } })).toBe(0);
+    expect(await prisma.artifact.count({ where: { runId: first.id } })).toBe(0);
+    await owner.get(`/api/v1/runs/${first.id}`).expect(404);
+    const audit = await prisma.auditEvent.findMany({ where: { action: 'run.deleted' } });
+    expect(audit).toHaveLength(1);
+  });
+
   it('explains what is missing before queueing', async () => {
     const { owner, projectId } = await world();
     const test = await makeTest(owner, projectId, [goto]);
