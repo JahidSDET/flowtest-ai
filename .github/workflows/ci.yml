@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: flowtest
           POSTGRES_PASSWORD: flowtest
@@ -74,7 +74,7 @@ jobs:
     needs: check
     services:
       postgres:
-        image: postgres:16-alpine
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: flowtest
           POSTGRES_PASSWORD: flowtest
@@ -107,7 +107,7 @@ jobs:
     needs: check
     services:
       postgres:
-        image: postgres:16-alpine
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: flowtest
           POSTGRES_PASSWORD: flowtest
