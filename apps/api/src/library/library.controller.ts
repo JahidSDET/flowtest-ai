@@ -71,6 +71,11 @@ export class LibraryController {
   ) {
     return this.projects.update(u.id, id, b);
   }
+  @Delete('projects/:projectId')
+  @HttpCode(204)
+  async deleteProject(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {
+    await this.projects.remove(u.id, id);
+  }
   @Post('projects/:projectId/archive')
   @HttpCode(200)
   archiveProject(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {

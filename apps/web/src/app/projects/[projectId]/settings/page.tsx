@@ -1,7 +1,10 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { BROWSER_NAMES, VIEWPORTS } from '@flowtest/contracts';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -12,6 +15,10 @@ export default function Page() {
   const projectId = useProjectId();
   const project = useProject(projectId).data;
   const qc = useQueryClient();
+  const router = useRouter();
+  const toast = useToast();
+  const canDelete = useCan('projects.delete');
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const canWrite = useCan('projects.write');
   const canAi = useCan('ai.manage');
   const canArchive = useCan('projects.archive');
@@ -51,6 +58,18 @@ export default function Page() {
       : await api.POST('/api/v1/projects/{projectId}/archive', { params: { path: { projectId } } });
     if (res.error) return setError(errorMessage(res.error));
     await refresh();
+  }
+
+  async function deleteProject() {
+    setConfirmDelete(false);
+    setError(undefined);
+    const res = await api.DELETE('/api/v1/projects/{projectId}', {
+      params: { path: { projectId } },
+    });
+    if (res.error) return setError(errorMessage(res.error));
+    toast.success(t('projects.deleted'));
+    await qc.invalidateQueries({ queryKey: ['projects'] });
+    router.push('/projects');
   }
 
   return (
@@ -212,6 +231,27 @@ export default function Page() {
         ) : (
           <p className="text-sm text-muted">{t('projects.archiveOnlyAdmin')}</p>
         )}
+      </Card>
+      <Card>
+        <h2 className="mb-1 font-medium">{t('projects.deleteTitle')}</h2>
+        <p className="mb-3 text-sm text-muted">{t('projects.deleteHelp')}</p>
+        {canDelete ? (
+          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+            {t('projects.delete')}
+          </Button>
+        ) : (
+          <p className="text-sm text-muted">{t('projects.deleteOnlyAdmin')}</p>
+        )}
+        <ConfirmationDialog
+          open={confirmDelete}
+          danger
+          title={t('projects.deleteConfirmTitle', { name: project.name })}
+          confirmLabel={t('projects.deleteConfirm')}
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={deleteProject}
+        >
+          {t('projects.deleteWarning')}
+        </ConfirmationDialog>
       </Card>
     </div>
   );

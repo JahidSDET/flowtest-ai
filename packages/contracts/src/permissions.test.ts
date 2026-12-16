@@ -22,6 +22,8 @@ describe('permission matrix', () => {
     expect(can('QA_ENGINEER', 'tests.write')).toBe(true);
     expect(can('QA_ENGINEER', 'projects.write')).toBe(true);
     expect(can('QA_ENGINEER', 'projects.archive')).toBe(false);
+    expect(can('QA_ENGINEER', 'projects.delete')).toBe(false);
+    expect(can('ADMIN', 'projects.delete')).toBe(true);
     expect(can('QA_ENGINEER', 'secrets.view')).toBe(false);
     expect(can('QA_ENGINEER', 'members.manage')).toBe(false);
   });

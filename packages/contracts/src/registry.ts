@@ -285,6 +285,15 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'projectId', ok: L.ProjectSchema },
   );
 
+  route(
+    'delete',
+    '/api/v1/projects/{projectId}',
+    'deleteProject',
+    'Delete a project with everything in it (Admins and Owners)',
+    'projects',
+    { params: 'projectId', status: 204 },
+  );
+
   // ---- environments and variables ----
   route(
     'get',

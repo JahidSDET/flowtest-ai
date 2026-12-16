@@ -24,6 +24,7 @@ export default function Page() {
   const router = useRouter();
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmSuite, setConfirmSuite] = useState(false);
   const qc = useQueryClient();
   const project = useProject(projectId).data;
   const suites = useSuites(projectId).data ?? [];
@@ -192,6 +193,28 @@ export default function Page() {
   return (
     <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
       <ConfirmationDialog
+        open={confirmSuite}
+        danger
+        title={t('lib.deleteSuiteTitle', { name: currentSuite?.name ?? '' })}
+        confirmLabel={t('lib.deleteSuiteConfirm')}
+        onCancel={() => setConfirmSuite(false)}
+        onConfirm={async () => {
+          setConfirmSuite(false);
+          if (!currentSuite) return;
+          const ok = await run(() =>
+            api.DELETE('/api/v1/suites/{suiteId}', {
+              params: { path: { suiteId: currentSuite.id } },
+            }),
+          );
+          if (ok) {
+            toast.success(t('lib.suiteDeleted'));
+            setSuite('all');
+          }
+        }}
+      >
+        {t('lib.deleteSuiteWarning')}
+      </ConfirmationDialog>
+      <ConfirmationDialog
         open={confirmDelete}
         danger
         title={t('lib.deleteTitle', { n: String(selected.length) })}
@@ -254,17 +277,7 @@ export default function Page() {
               >
                 {t('lib.exportSuite')}
               </Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  if (confirm(t('lib.confirmDeleteSuite', { name: currentSuite.name })))
-                    run(() =>
-                      api.DELETE('/api/v1/suites/{suiteId}', {
-                        params: { path: { suiteId: currentSuite.id } },
-                      }),
-                    ).then(() => setSuite('all'));
-                }}
-              >
+              <Button variant="danger" onClick={() => setConfirmSuite(true)}>
                 {t('common.delete')}
               </Button>
             </div>

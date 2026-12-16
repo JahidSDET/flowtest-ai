@@ -268,6 +268,28 @@ test('deleting a test asks first, warns about the history, and removes it for go
   await page.close();
 });
 
+test('deleting a suite or a project warns first; QA cannot delete a project', async () => {
+  const page = await open(qa, `/projects/${projectId}`);
+  const made = await page.request.post(`/api/v1/projects/${projectId}/suites`, {
+    data: { name: 'Throwaway suite' },
+  });
+  expect(made.status()).toBe(201);
+  await page.reload();
+  await page
+    .getByRole('button', { name: /Throwaway suite/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText(/test cases are NOT deleted/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Yes, delete suite' }).click();
+  await expect(page.getByText('Suite deleted. Its tests were kept.')).toBeVisible();
+  await page.goto(`/projects/${projectId}/settings`);
+  await expect(page.getByRole('button', { name: 'Delete project' })).toHaveCount(0);
+  await expect(page.getByText('Only Admins and Owners can delete a project.')).toBeVisible();
+  await page.close();
+});
+
 test('the QA Engineer cannot archive projects, open Admin or reveal secrets', async () => {
   const page = await open(qa, '/admin');
   await expect(page.getByText(/for Admins and Owners/)).toBeVisible();
