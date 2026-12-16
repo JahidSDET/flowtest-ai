@@ -4,7 +4,10 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@/lib/i18n';
 
-const SlotContext = createContext<{ slot: HTMLElement | null; setSlot: (el: HTMLElement | null) => void }>({
+const SlotContext = createContext<{
+  slot: HTMLElement | null;
+  setSlot: (el: HTMLElement | null) => void;
+}>({
   slot: null,
   setSlot: () => undefined,
 });
@@ -48,7 +51,10 @@ export function RightContextPanel({ title, children }: { title: string; children
           />
         </button>
       </h2>
-      <div id="context-panel-body" className={`space-y-4 px-5 pb-5 xl:block ${open ? 'block' : 'hidden'}`}>
+      <div
+        id="context-panel-body"
+        className={`space-y-4 px-5 pb-5 xl:block ${open ? 'block' : 'hidden'}`}
+      >
         {children}
       </div>
     </section>,

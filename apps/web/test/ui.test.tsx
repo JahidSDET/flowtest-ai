@@ -190,6 +190,8 @@ describe('navigation', () => {
       ['/projects', 'nav.projects'],
       ['/projects/abc', 'nav.testCases'],
       ['/projects/abc/runs/xyz', 'nav.runs'],
+      ['/projects/abc/suites', 'nav.testSuites'],
+      ['/projects/abc/reports', 'nav.reports'],
       ['/projects/abc/import', 'nav.apiTesting'],
       ['/projects/abc/ai/new-test', 'nav.aiGenerator'],
       ['/settings/members', 'nav.members'],

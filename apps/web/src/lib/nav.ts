@@ -1,5 +1,7 @@
 import {
   BarChart3,
+  FileBarChart,
+  Layers,
   FolderKanban,
   LayoutDashboard,
   ListChecks,
@@ -51,11 +53,23 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
           inProject(p, 'data-tables'),
       },
       {
+        label: 'nav.testSuites',
+        icon: Layers,
+        project: { path: '/suites', section: 'suites' },
+        match: (p) => inProject(p, 'suites'),
+      },
+      {
         label: 'nav.runs',
         icon: BarChart3,
         project: { path: '/runs', section: 'runs' },
         match: (p) =>
           inProject(p, 'runs') || inProject(p, 'suite-runs') || inProject(p, 'schedules'),
+      },
+      {
+        label: 'nav.reports',
+        icon: FileBarChart,
+        project: { path: '/reports', section: 'reports' },
+        match: (p) => inProject(p, 'reports'),
       },
       {
         label: 'nav.recorder',
@@ -131,7 +145,9 @@ export function navHref(item: NavItem, projectId: string | null): string {
 
 export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }> = {
   tests: { path: '', title: 'nav.testCases' },
+  suites: { path: '/suites', title: 'nav.testSuites' },
   runs: { path: '/runs', title: 'nav.runs' },
+  reports: { path: '/reports', title: 'nav.reports' },
   api: { path: '/import', title: 'nav.apiTesting' },
   ai: { path: '/ai/new-test', title: 'nav.aiGenerator' },
   integrations: { path: '/integrations', title: 'nav.integrations' },

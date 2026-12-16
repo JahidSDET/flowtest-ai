@@ -105,3 +105,38 @@ test('a forged cross-site change is refused by the server even with a valid sess
   });
   expect(forged.status()).toBe(403);
 });
+
+test('Test cases, Test suites, Test runs and Reports are separate pages with their own navigation entry', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/projects');
+  await page
+    .getByRole('link', { name: /Sample project/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/projects\/[^/]+$/);
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const [label, url] of [
+    ['Test suites', /\/suites$/],
+    ['Test runs', /\/runs$/],
+    ['Reports', /\/reports$/],
+    ['Test cases', /\/projects\/[^/]+$/],
+  ] as const) {
+    await nav.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(url);
+    await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    const m = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ]);
+    expect(m[0]).toBeLessThanOrEqual(m[1]!);
+  }
+  // A suite opens its tests on the Test cases page.
+  await nav.getByRole('link', { name: 'Test suites', exact: true }).click();
+  await page.getByRole('link', { name: 'Open tests' }).first().click();
+  await expect(page).toHaveURL(/\?suite=/);
+});

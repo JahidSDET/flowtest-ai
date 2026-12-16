@@ -28,7 +28,11 @@ export function DataTable<T>({
   if (rows.length === 0 && empty) return <>{empty}</>;
   const primary = columns.find((c) => c.primary) ?? columns[0]!;
   const hide = (c: Column<T>) =>
-    c.hideBelow === 'lg' ? 'hidden lg:table-cell' : c.hideBelow === 'md' ? 'hidden md:table-cell' : '';
+    c.hideBelow === 'lg'
+      ? 'hidden lg:table-cell'
+      : c.hideBelow === 'md'
+        ? 'hidden md:table-cell'
+        : '';
   return (
     <>
       <div className="hidden overflow-hidden rounded-card border border-border bg-surface shadow-card md:block">

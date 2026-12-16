@@ -14,7 +14,12 @@ export function StackedBars({
   const slot = W / Math.max(1, data.length);
   return (
     <>
-      <svg viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={names.caption} className="mx-auto max-h-56 w-full">
+      <svg
+        viewBox={`0 0 ${W} ${H + 18}`}
+        role="img"
+        aria-label={names.caption}
+        className="mx-auto max-h-56 w-full"
+      >
         {data.map((d, i) => {
           const x = i * slot + slot * 0.2;
           const w = slot * 0.6;

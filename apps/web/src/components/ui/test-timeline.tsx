@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import { StatusBadge, type Tone } from '@/components/ui/status-badge';
 
-export type TimelineItem = { id: string; title: string; detail?: ReactNode; when: string; tone?: Tone; toneLabel?: string };
+export type TimelineItem = {
+  id: string;
+  title: string;
+  detail?: ReactNode;
+  when: string;
+  tone?: Tone;
+  toneLabel?: string;
+};
 
 /** A vertical list of events, newest first, each with a time and an optional status word. */
 export function TestTimeline({ items, label }: { items: TimelineItem[]; label: string }) {
