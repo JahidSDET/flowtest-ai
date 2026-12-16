@@ -57,16 +57,16 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         match: (p) => /^\/projects\/[^/]+$/.test(p) || inProject(p, 'tests'),
       },
       {
-        label: 'nav.dataTables',
-        icon: Table2,
-        project: { path: '/data-tables', section: 'data' },
-        match: (p) => inProject(p, 'data-tables'),
-      },
-      {
         label: 'nav.testGroups',
         icon: Blocks,
         project: { path: '/step-groups', section: 'groups' },
         match: (p) => inProject(p, 'step-groups'),
+      },
+      {
+        label: 'nav.dataTables',
+        icon: Table2,
+        project: { path: '/data-tables', section: 'data' },
+        match: (p) => inProject(p, 'data-tables'),
       },
       {
         label: 'nav.runs',
