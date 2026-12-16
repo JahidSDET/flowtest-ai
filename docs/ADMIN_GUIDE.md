@@ -72,9 +72,9 @@ Use it to move a starter kit between installs, to seed a new client, or to keep 
 
 Set `SMTP_URL` and `SMTP_FROM` in `.env`, then `docker compose up -d`. Used for run notifications. Invitation and reset links are always available to copy by hand.
 
-## AI help (optional, off by default)
+## AI help
 
-AI help (arriving in steps through Phase 3) is off until an Owner or Admin turns it on under Settings, then AI. Each project must also allow it in its own settings. It uses your own account with the AI service (Anthropic, or any OpenAI-compatible service such as a local Ollama server), so FlowTest adds no fee and keeps no AI account of its own. The API key is stored encrypted and is moved by `rotate-key.sh` like other secrets. Secrets and passwords are removed before anything is sent, screenshots are never sent unless you allow it, and every call appears in the usage list with a monthly call and token limit. To forbid AI on an install entirely, set `AI_DISABLED=true` in `.env`.
+There is no AI section inside FlowTest. Claude connects from outside through the connector (see "Access for CI and Claude"), so the AI account, its key and its usage stay with the client's own Claude plan. Older installs keep their stored AI settings in the database but nothing reads them.
 
 ## Importing API descriptions from an address
 

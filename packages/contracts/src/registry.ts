@@ -11,7 +11,6 @@ import * as OA from './openapi.js';
 import * as DB from './dashboards.js';
 import * as I from './integrations.js';
 import * as O from './overview.js';
-import * as AI from './ai.js';
 import * as G from './git.js';
 
 /** Add each new endpoint here. This registry is the single source for OpenAPI and the typed client. */
@@ -1264,81 +1263,6 @@ export function buildRegistry(): OpenAPIRegistry {
     'Create or update a suite with a starter API test for each operation. Edited tests are kept.',
     'tests',
     { params: 'projectId', body: OA.ImportOpenApiSchema, ok: OA.OpenApiResultSchema },
-  );
-  route(
-    'get',
-    '/api/v1/projects/{projectId}/ai/status',
-    'getProjectAiStatus',
-    'Can AI help be used in this project right now?',
-    'ai',
-    { params: 'projectId', ok: AI.AiStatusSchema },
-  );
-  route(
-    'post',
-    '/api/v1/projects/{projectId}/ai/generate-test',
-    'generateTestWithAi',
-    'Write test steps from a plain-language description. Nothing is saved.',
-    'ai',
-    { params: 'projectId', body: AI.GenerateTestSchema, ok: AI.GeneratedTestSchema },
-  );
-  route(
-    'post',
-    '/api/v1/tests/{testId}/ai/rewrite-step',
-    'rewriteStepWithAi',
-    'Suggest a replacement for one step from a plain-language instruction. Nothing is saved.',
-    'ai',
-    { params: 'testId', body: AI.RewriteStepSchema, ok: AI.RewrittenStepSchema },
-  );
-  route(
-    'post',
-    '/api/v1/runs/{runId}/ai/explain',
-    'explainFailureWithAi',
-    'Explain why a step failed and suggest a fix. Nothing is saved.',
-    'ai',
-    { params: 'runId', body: AI.ExplainFailureSchema, ok: AI.FailureExplanationSchema },
-  );
-  route(
-    'post',
-    '/api/v1/suite-runs/{suiteRunId}/ai/group-failures',
-    'groupFailuresWithAi',
-    'Group the failed tests of a suite run by likely cause',
-    'ai',
-    { params: 'suiteRunId', ok: AI.FailureGroupsSchema },
-  );
-  route(
-    'post',
-    '/api/v1/projects/{projectId}/ai/ask',
-    'askAiAssistant',
-    'Ask a question about a test or run, answered from what you can already see',
-    'ai',
-    { params: 'projectId', body: AI.AskAssistantSchema, ok: AI.AssistantAnswerSchema },
-  );
-  route('get', '/api/v1/settings/ai', 'getAiSettings', 'AI settings for this install', 'ai', {
-    ok: AI.AiSettingsSchema,
-  });
-  route(
-    'put',
-    '/api/v1/settings/ai',
-    'updateAiSettings',
-    'Change AI settings. AI stays off until an Owner or Admin turns it on.',
-    'ai',
-    { body: AI.UpdateAiSettingsSchema, ok: AI.AiSettingsSchema },
-  );
-  route(
-    'post',
-    '/api/v1/settings/ai/test',
-    'testAiConnection',
-    'Send a short fixed message to check the saved AI settings. No project data is sent.',
-    'ai',
-    { ok: AI.AiTestResultSchema },
-  );
-  route(
-    'get',
-    '/api/v1/settings/ai/usage',
-    'getAiUsage',
-    'AI calls and tokens used this month',
-    'ai',
-    { ok: AI.AiUsageSchema },
   );
 
   return registry;

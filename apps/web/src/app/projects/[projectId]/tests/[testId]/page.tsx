@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AI_DRAFT_NOTE } from '@flowtest/contracts';
+import { CLAUDE_DRAFT_NOTE } from '@flowtest/contracts';
 import {
   CURRENT_SCHEMA_VERSION,
   canonicalJson,
@@ -22,8 +22,6 @@ import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { LiveRecorder } from '@/components/live-recorder';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
-import { AiRewrite } from '@/components/ai-rewrite';
-import { useAiStatus } from '@/lib/ai';
 import { t } from '@/lib/i18n';
 import {
   suiteOptions,
@@ -71,7 +69,6 @@ export default function Page() {
     retry: false,
   });
   const data = test.data;
-  const aiStatus = useAiStatus(projectId).data;
   const firstVersion = useQuery({
     queryKey: ['version-note', testId, data?.currentVersion],
     enabled: data?.currentVersion === 1,
@@ -79,7 +76,7 @@ export default function Page() {
       (await api.GET('/api/v1/tests/{testId}/versions', { params: { path: { testId } } })).data
         ?.items[0]?.note ?? null,
   });
-  const aiDraft = data?.currentVersion === 1 && firstVersion.data === AI_DRAFT_NOTE;
+  const claudeDraft = data?.currentVersion === 1 && firstVersion.data === CLAUDE_DRAFT_NOTE;
   // Screenshots saved when the test was recorded, by step.
   const shots = useQuery({
     queryKey: ['test-screenshots', testId],
@@ -276,9 +273,9 @@ export default function Page() {
           {note}
         </p>
       )}
-      {aiDraft && (
+      {claudeDraft && (
         <p role="status" className="rounded-md border border-border bg-surface px-3 py-2 text-sm">
-          {t('aiTest.banner')}
+          {t('test.claudeDraft')}
         </p>
       )}
       {!canWrite && <p className="text-sm text-muted">{t('test.readOnly')}</p>}
@@ -401,14 +398,6 @@ export default function Page() {
                     : undefined
                 }
               />
-              {editable && aiStatus?.available && (
-                <AiRewrite
-                  testId={testId}
-                  steps={steps}
-                  groupNames={new Map(groups.map((g) => [g.id, g.name]))}
-                  onApply={setSteps}
-                />
-              )}
               {used.length > 0 && (
                 <p className="mt-3 text-xs text-muted">
                   {t('test.usesVariables', { names: used.join(', ') })}

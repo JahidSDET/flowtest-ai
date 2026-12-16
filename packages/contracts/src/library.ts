@@ -19,8 +19,6 @@ export const ProjectSchema = z.object({
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']),
   /** False means recorders save the steps only, with no screenshot for each one. */
   captureScreenshots: z.boolean(),
-  /** True when AI help is allowed in this project. It also needs AI turned on for the install. */
-  aiEnabled: z.boolean(),
   /** What runs do when a step's best locator finds nothing: off, suggest, or heal and carry on. */
   selfHealing: z.enum(['off', 'suggest', 'heal']),
   createdAt: Iso,
@@ -37,8 +35,6 @@ export const CreateProjectSchema = z.object({
 });
 export const UpdateProjectSchema = z.object({
   captureScreenshots: z.boolean().optional(),
-  /** Owner or Admin only. */
-  aiEnabled: z.boolean().optional(),
   selfHealing: z.enum(['off', 'suggest', 'heal']).optional(),
   defaultBrowser: z.enum(['chromium', 'firefox', 'webkit']).optional(),
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),

@@ -59,9 +59,9 @@ Commit it to your own Git repository; it runs in any CI without FlowTest.
 - One test, one purpose. Use step groups for shared parts.
 - If a step fails because a button changed, edit that step's target and save; you do not re-record the test.
 
-## AI help
+## Working with Claude
 
-When your admin has turned AI help on for the project, you can: describe a test in words on "Describe a test with AI" (the result is a draft that you review and save); change one step with words in the test editor; press "Explain this failure" on a failed step of a run, which gives a likely cause and sometimes a change you can save as a new version; press "Group failures by cause" on a suite run with several failures; and ask a question about a test or a run. AI only suggests. Nothing changes until you save, and suggestions can be wrong. Passwords and secrets are removed before anything is sent. Screenshots are not sent to the AI in this version, even when an admin allows screenshots.
+To write, change and run tests by talking to Claude, ask your admin for the connector (Settings, then Connect to Claude). Claude saves tests as drafts: read every step and run the test once before you rely on it.
 
 ## API tests
 

@@ -19,7 +19,7 @@ describe('command palette helpers', () => {
     const admin = paletteActions(null)
       .filter((a) => a.adminOnly)
       .map((a) => a.id);
-    expect(admin).toEqual(['go-ai', 'go-health', 'go-transfer']);
+    expect(admin).toEqual(['go-health', 'go-transfer']);
   });
   it('matches when every typed word is present, in any order', () => {
     expect(matchesQuery('Start recording create', 'rec start')).toBe(true);

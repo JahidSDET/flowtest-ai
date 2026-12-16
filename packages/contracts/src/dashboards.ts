@@ -13,7 +13,6 @@ export const WIDGETS = [
   { id: 'failuresByCause', title: 'Failures by cause', kind: 'table' },
   { id: 'apiResponseTimes', title: 'API response times', kind: 'table' },
   { id: 'scheduleStatus', title: 'Schedules', kind: 'table' },
-  { id: 'aiUsage', title: 'AI usage', kind: 'stat', adminOnly: true },
 ] as const;
 export type WidgetId = (typeof WIDGETS)[number]['id'];
 export const WidgetIdSchema = z.enum(WIDGETS.map((w) => w.id) as [WidgetId, ...WidgetId[]]);

@@ -6,7 +6,6 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
-import { useAiStatus } from '@/lib/ai';
 import { DeleteTestDialog } from '@/components/delete-test';
 import { HealedLocators } from '@/components/healed-locators';
 import { api } from '@/lib/api';
@@ -31,7 +30,6 @@ export default function Page() {
   const suites = useSuites(projectId).data ?? [];
   const tags = useTags(projectId).data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
-  const aiStatus = useAiStatus(projectId).data;
 
   const [suite, setSuite] = useState<string>(initialSuite); // all | none | <suite id>
   const [q, setQ] = useState('');
@@ -229,14 +227,6 @@ export default function Page() {
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
         <HealedLocators projectId={projectId} />
-        {canWrite && aiStatus?.available && (
-          <Link
-            href={`/projects/${projectId}/ai/new-test`}
-            className="inline-block rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium hover:bg-background"
-          >
-            {t('aiTest.link')}
-          </Link>
-        )}
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-48 flex-1">
             <Field label={t('lib.search')} value={q} onChange={(e) => setQ(e.target.value)} />

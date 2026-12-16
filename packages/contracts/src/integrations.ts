@@ -33,6 +33,9 @@ export const CreatedApiTokenSchema = ApiTokenSchema.extend({
   token: z.string(),
 });
 
+/** Version note on a test Claude created through the connector. The editor shows a "please review" banner while it is the only version. */
+export const CLAUDE_DRAFT_NOTE = 'Written by Claude. Review before relying on it.';
+
 // ---- notification channels ----
 export const NOTIFICATION_KINDS = ['WEBHOOK', 'EMAIL'] as const;
 export const NOTIFICATION_FORMATS = ['JSON', 'SLACK'] as const;

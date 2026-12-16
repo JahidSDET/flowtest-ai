@@ -108,7 +108,7 @@ describe.skipIf(!hasDb)('dashboards (needs DATABASE_URL)', () => {
     const first = (await owner.get('/api/v1/dashboard/layout').expect(200)).body;
     expect(first.source).toBe('builtin');
     expect(first.widgets.length).toBeGreaterThan(3);
-    expect(first.available.map((a: { id: string }) => a.id)).toContain('aiUsage');
+    expect(first.available.map((a: { id: string }) => a.id)).toContain('healedLocators');
 
     const org = (
       await owner
@@ -174,7 +174,7 @@ describe.skipIf(!hasDb)('dashboards (needs DATABASE_URL)', () => {
       '120 ms',
     ]);
     expect((await get('scheduleStatus')).rows).toEqual([]);
-    expect((await get('aiUsage')).kind).toBe('stat');
+    await owner.get('/api/v1/dashboard/widgets/aiUsage').expect(404);
     // Filters narrow the data; an unknown project or widget is not found.
     expect((await get('recentRuns', '?days=7')).rows).toHaveLength(3);
     await owner.get('/api/v1/dashboard/widgets/recentRuns?projectId=nope').expect(404);
