@@ -957,7 +957,6 @@ const en = {
   'aiRewrite.useHelp': 'It changes the steps on this page. Save the test to keep it.',
   'nav.group.work': 'Testing',
   'nav.group.workspace': 'Workspace',
-  'nav.testCases': 'Test cases',
   'nav.runs': 'Test runs',
   'nav.apiTesting': 'API testing',
   'nav.aiGenerator': 'AI test generator',
@@ -1022,9 +1021,9 @@ const en = {
   'dash2.by': 'in {project}, by {author}',
   'dash2.byUnknown': 'in {project}',
   'dash2.latestRun': 'Latest run',
-  'suites.tab': 'Suites',
+  'suites.tab': 'Suites & tests',
   'reports.tab': 'Reports',
-  'nav.testSuites': 'Test suites',
+  'nav.testSuites': 'Test suites & cases',
   'nav.reports': 'Reports',
   'suites.intro':
     'A suite groups tests so you can run them together. Open one to edit its tests, or run it here.',
@@ -1045,6 +1044,9 @@ const en = {
   'reports.runs': 'Runs',
   'reports.suiteRuns': 'Recent suite runs',
   'reports.openSuiteRun': 'Open this suite run',
+  'suites.noTests': 'No tests here yet.',
+  'suites.unsorted': 'Not in a suite',
+  'suites.manage': 'Manage tests (search, filter, add, move)',
 } as const;
 
 export type MessageKey = keyof typeof en;

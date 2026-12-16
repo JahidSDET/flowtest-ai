@@ -5,7 +5,7 @@
 - Tokens: `packages/ui/src/tokens.css` (palette, status colours, radii 8 / 16 / 22 px, shadows). Light and dark. Client branding still changes only `--ft-primary`.
 - Shared parts: `apps/web/src/components/ui/` (page-header, metric-card, status-badge, data-table, execution-card, test-timeline, test-result-row, chart-card, bar-chart, empty-state, skeleton, confirm-dialog, toast, popover, responsive-drawer, right-context-panel, search-input, filter-bar).
 - Shell: `sidebar.tsx` (dark, collapsible, tooltips, drawer on phones), `app-header.tsx`, `workspace-switcher.tsx`, `shell.tsx`.
-- Navigation: `lib/nav.ts`. Test cases, Test suites, Test runs and Reports are separate pages (suites: `/projects/<id>/suites`, reports: `/projects/<id>/reports`). Areas inside a project open the current project, or `/p/<area>` to pick one.
+- Navigation: `lib/nav.ts`. Test cases live inside Test suites (`/projects/<id>/suites`); Test runs and Reports are separate pages (suites: `/projects/<id>/suites`, reports: `/projects/<id>/reports`). Areas inside a project open the current project, or `/p/<area>` to pick one.
 - Charts are plain SVG with a text summary. Motion is CSS only and stops under `prefers-reduced-motion`. No Framer Motion or DOMPurify: nothing renders untrusted HTML.
 - No mock data: the dashboard uses the real `/api/v1/dashboard`, which now also returns `failedLast7Days`, `readyTests`, `runsByDay` and `recentRuns`.
 
