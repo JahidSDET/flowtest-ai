@@ -2,10 +2,11 @@ import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
+import type { StorageDriver } from '@flowtest/server-kit';
 import { AccessService } from '../accounts/access.service.js';
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
-import { PRISMA } from '../common/tokens.js';
+import { PRISMA, STORAGE } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 
 type ProjectRow = {
@@ -31,6 +32,7 @@ export class ProjectsService {
     @Inject(AccessService) private readonly access: AccessService,
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(STORAGE) private readonly storage: StorageDriver,
   ) {}
 
   private async counts(projectIds: string[]) {
@@ -178,5 +180,24 @@ export class ProjectsService {
       metadata: { name: project.name },
     });
     return this.one(updated);
+  }
+
+  /** Delete for good: tests, runs, results, schedules, environments and stored files. Callers confirm first. */
+  async remove(userId: string, projectId: string) {
+    const { project } = await this.lib.project(userId, projectId, 'projects.delete');
+    const files = await this.prisma.artifact.findMany({
+      where: { projectId },
+      select: { storageKey: true },
+    });
+    await this.prisma.project.delete({ where: { id: projectId } });
+    for (const f of files) await this.storage.remove(f.storageKey).catch(() => undefined);
+    await this.audit.record({
+      action: 'project.deleted',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'project',
+      resourceId: projectId,
+      metadata: { name: project.name },
+    });
   }
 }

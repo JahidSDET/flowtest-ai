@@ -2,18 +2,53 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { Layers, Play } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronRight, Layers, Play } from 'lucide-react';
 import { Button, ErrorNote, Field } from '@/components/form';
 import { EmptyState } from '@/components/ui/empty-state';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
-import { t } from '@/lib/i18n';
+import { t, type MessageKey } from '@/lib/i18n';
 import { suiteOptions, useProject, useProjectId, useSuites } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
-/** Suites on their own: what is in each one, run it, add a new one. Editing tests happens on the Test cases page. */
+/** The tests of one suite (or the ones in no suite), loaded when the group is opened. */
+function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId: string }) {
+  const q = useQuery({
+    queryKey: ['suite-tests', projectId, suiteId],
+    queryFn: async () => {
+      const res = await api.GET('/api/v1/projects/{projectId}/tests', {
+        params: { path: { projectId }, query: { suiteId, archived: 'exclude', limit: 100 } },
+      });
+      if (!res.data) throw new Error(errorMessage(res.error));
+      return res.data.items;
+    },
+  });
+  if (q.isPending) return <p className="text-sm text-muted">{t('common.loading')}</p>;
+  if (q.isError) return <ErrorNote>{t('common.tryAgain')}</ErrorNote>;
+  if (q.data.length === 0) return <p className="text-sm text-muted">{t('suites.noTests')}</p>;
+  return (
+    <ul className="divide-y divide-border">
+      {q.data.map((x) => (
+        <li key={x.id} className="flex items-center justify-between gap-3 py-2">
+          <Link
+            href={`/projects/${projectId}/tests/${x.id}`}
+            className="min-w-0 break-words text-sm font-medium underline"
+          >
+            {x.name}
+          </Link>
+          <StatusBadge tone={x.status === 'READY' ? 'ok' : 'neutral'}>
+            {t(`status.${x.status}` as MessageKey)}
+          </StatusBadge>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Suites with their test cases inside: what is in each one, run it, add a new one. Editing tests happens on the Test cases page. */
 export default function Page() {
   const projectId = useProjectId();
   const router = useRouter();
@@ -65,38 +100,47 @@ export default function Page() {
           {canWrite ? t('suites.emptyHint') : t('suites.emptyViewer')}
         </EmptyState>
       )}
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {options.map((o) => {
-          const s = byId.get(o.id)!;
+      <ul className="space-y-3">
+        {[...options, { id: 'none', label: t('suites.unsorted') }].map((o) => {
+          const s = byId.get(o.id);
+          const count = s?.testCount;
           return (
-            <li
-              key={s.id}
-              className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
-            >
-              <div className="min-w-0">
-                <p className="break-words font-medium">{o.label}</p>
-                <p className="text-sm text-muted">
-                  {t('dash.testCount', { n: String(s.testCount) })}
-                </p>
-              </div>
-              <div className="mt-auto flex flex-wrap gap-2">
-                <Link
-                  href={`/projects/${projectId}?suite=${s.id}`}
-                  className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
-                >
-                  {t('suites.open')}
-                </Link>
-                {canRun && (
-                  <Button
-                    onClick={() => runSuite(s.id)}
-                    disabled={busy === s.id || s.testCount === 0}
-                  >
-                    <span className="inline-flex items-center gap-1.5">
-                      <Play aria-hidden className="size-4" /> {t('runs.suiteRun')}
+            <li key={o.id} className="rounded-card border border-border bg-surface shadow-card">
+              <details>
+                <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight
+                    aria-hidden
+                    className="size-4 shrink-0 transition-transform [details[open]_&]:rotate-90"
+                  />
+                  <span className="min-w-0 flex-1 break-words font-medium">{o.label}</span>
+                  {count !== undefined && (
+                    <span className="text-sm text-muted">
+                      {t('dash.testCount', { n: String(count) })}
                     </span>
-                  </Button>
-                )}
-              </div>
+                  )}
+                </summary>
+                <div className="space-y-3 border-t border-border px-4 py-3">
+                  <SuiteTests projectId={projectId} suiteId={o.id} />
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/projects/${projectId}?suite=${o.id}`}
+                      className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
+                    >
+                      {t('suites.manage')}
+                    </Link>
+                    {canRun && s && (
+                      <Button
+                        onClick={() => runSuite(o.id)}
+                        disabled={busy === o.id || s.testCount === 0}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Play aria-hidden className="size-4" /> {t('runs.suiteRun')}
+                        </span>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </details>
             </li>
           );
         })}

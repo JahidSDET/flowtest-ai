@@ -15,14 +15,10 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const base = `/projects/${projectId}`;
   const tabs = [
     {
-      href: base,
-      label: t('tab.tests'),
-      active: path === base || path.startsWith(`${base}/tests`),
-    },
-    {
       href: `${base}/suites`,
       label: t('suites.tab'),
-      active: path.startsWith(`${base}/suites`),
+      active:
+        path === base || path.startsWith(`${base}/suites`) || path.startsWith(`${base}/tests`),
     },
     {
       href: `${base}/record`,

@@ -8,6 +8,7 @@ import {
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { Prisma, PrismaClient } from '@flowtest/db';
+import type { StorageDriver } from '@flowtest/server-kit';
 import {
   CURRENT_SCHEMA_VERSION,
   canonicalJson,
@@ -17,7 +18,7 @@ import {
 } from '@flowtest/test-format';
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
-import { PRISMA } from '../common/tokens.js';
+import { PRISMA, STORAGE } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 
@@ -51,6 +52,7 @@ export class TestsService {
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(StepGroupsService) private readonly groups: StepGroupsService,
+    @Inject(STORAGE) private readonly storage: StorageDriver,
   ) {}
 
   private summary(t: TestRow) {
@@ -289,6 +291,31 @@ export class TestsService {
     return summary;
   }
 
+  /** Files (screenshots, traces) of the tests and of all their runs; removed from storage best effort. */
+  private async removeFiles(testIds: string[]) {
+    const files = await this.prisma.artifact.findMany({
+      where: { OR: [{ testCaseId: { in: testIds } }, { run: { testCaseId: { in: testIds } } }] },
+      select: { id: true, storageKey: true },
+    });
+    await this.prisma.artifact.deleteMany({ where: { id: { in: files.map((f) => f.id) } } });
+    for (const f of files) await this.storage.remove(f.storageKey).catch(() => undefined);
+  }
+
+  /** Delete for good, with versions, runs, results and schedules. Callers confirm first. */
+  async remove(userId: string, id: string) {
+    const { test, project } = await this.lib.test(userId, id, 'tests.write', true);
+    await this.removeFiles([id]);
+    await this.prisma.testCase.delete({ where: { id } });
+    await this.audit.record({
+      action: 'test.deleted',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'test',
+      resourceId: id,
+      metadata: { name: test.name, projectId: project.id },
+    });
+  }
+
   async reorder(userId: string, projectId: string, input: z.output<typeof C.ReorderSchema>) {
     await this.lib.project(userId, projectId, 'tests.write', true);
     const suiteId = input.parentId ?? null;
@@ -326,6 +353,10 @@ export class TestsService {
           where,
           data: { archivedAt: input.action === 'archive' ? new Date() : null },
         });
+        break;
+      case 'delete':
+        await this.removeFiles(ids);
+        await this.prisma.testCase.deleteMany({ where });
         break;
       case 'setStatus':
         if (!input.status) throw new UnprocessableEntityException('Choose a status.');

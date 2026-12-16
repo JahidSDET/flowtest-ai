@@ -217,7 +217,7 @@ export const SaveVersionResultSchema = z.object({
 });
 export const BulkTestsSchema = z.object({
   testIds: z.array(z.string()).min(1, 'Select at least one test.').max(200),
-  action: z.enum(['archive', 'unarchive', 'move', 'setStatus', 'addTag', 'removeTag']),
+  action: z.enum(['archive', 'unarchive', 'delete', 'move', 'setStatus', 'addTag', 'removeTag']),
   suiteId: z.string().nullable().optional(),
   status: TestStatusSchema.optional(),
   tagId: z.string().optional(),

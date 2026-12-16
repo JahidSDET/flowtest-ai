@@ -285,6 +285,15 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'projectId', ok: L.ProjectSchema },
   );
 
+  route(
+    'delete',
+    '/api/v1/projects/{projectId}',
+    'deleteProject',
+    'Delete a project with everything in it (Admins and Owners)',
+    'projects',
+    { params: 'projectId', status: 204 },
+  );
+
   // ---- environments and variables ----
   route(
     'get',
@@ -800,6 +809,14 @@ export function buildRegistry(): OpenAPIRegistry {
     'Change name, status, suite or tags',
     'tests',
     { params: 'testId', body: L.UpdateTestSchema, ok: L.TestSummarySchema },
+  );
+  route(
+    'delete',
+    '/api/v1/tests/{testId}',
+    'deleteTest',
+    'Delete a test with its versions and run history',
+    'tests',
+    { params: 'testId', status: 204 },
   );
   route('post', '/api/v1/tests/{testId}/archive', 'archiveTest', 'Archive a test', 'tests', {
     params: 'testId',

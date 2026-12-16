@@ -384,6 +384,56 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       expect(await list()).toHaveLength(1);
     });
 
+    it('deletes a test for good, with its history, for people who may write', async () => {
+      const { qa, viewer, owner, orgId, projectId } = await world();
+      const t = await makeTest(qa, projectId, 'Doomed');
+      const keep = await makeTest(qa, projectId, 'Kept');
+      await viewer.delete(`/api/v1/tests/${t.id}`).expect(403);
+      await qa.delete(`/api/v1/tests/${t.id}`).expect(204);
+      await qa.get(`/api/v1/tests/${t.id}`).expect(404);
+      await qa.delete(`/api/v1/tests/${t.id}`).expect(404);
+      const list = (
+        await qa.get(`/api/v1/projects/${projectId}/tests?archived=include`).expect(200)
+      ).body.items;
+      expect(list.map((i: { id: string }) => i.id)).toEqual([keep.id]);
+      const audit = await owner
+        .get(`/api/v1/organizations/${orgId}/audit-events?limit=100`)
+        .expect(200);
+      expect(audit.body.items.some((e: { action: string }) => e.action === 'test.deleted')).toBe(
+        true,
+      );
+      const a = await makeTest(qa, projectId, 'B1');
+      const b = await makeTest(qa, projectId, 'B2');
+      await viewer
+        .post(`/api/v1/projects/${projectId}/tests/bulk`)
+        .send({ testIds: [a.id, b.id], action: 'delete' })
+        .expect(403);
+      await qa
+        .post(`/api/v1/projects/${projectId}/tests/bulk`)
+        .send({ testIds: [a.id, b.id], action: 'delete' })
+        .expect(200);
+      await qa.get(`/api/v1/tests/${a.id}`).expect(404);
+      await qa.get(`/api/v1/tests/${keep.id}`).expect(200);
+    });
+
+    it('deleting a suite keeps its tests; only Admins and Owners delete projects', async () => {
+      const { qa, admin, owner, viewer, projectId } = await world();
+      const suite = (
+        await qa.post(`/api/v1/projects/${projectId}/suites`).send({ name: 'Folder' }).expect(201)
+      ).body;
+      const t = await makeTest(qa, projectId, 'Inside');
+      await qa.patch(`/api/v1/tests/${t.id}`).send({ suiteId: suite.id }).expect(200);
+      await viewer.delete(`/api/v1/suites/${suite.id}`).expect(403);
+      await qa.delete(`/api/v1/suites/${suite.id}`).expect(204);
+      expect((await qa.get(`/api/v1/tests/${t.id}`).expect(200)).body.suiteId).toBeNull();
+
+      await qa.delete(`/api/v1/projects/${projectId}`).expect(403);
+      await viewer.delete(`/api/v1/projects/${projectId}`).expect(403);
+      await admin.delete(`/api/v1/projects/${projectId}`).expect(204);
+      await owner.get(`/api/v1/projects/${projectId}`).expect(404);
+      await owner.get(`/api/v1/tests/${t.id}`).expect(404);
+    });
+
     it('runs bulk actions inside one project only', async () => {
       const { qa, owner, projectId } = await world();
       const suite = (

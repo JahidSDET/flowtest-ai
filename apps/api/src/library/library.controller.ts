@@ -71,6 +71,11 @@ export class LibraryController {
   ) {
     return this.projects.update(u.id, id, b);
   }
+  @Delete('projects/:projectId')
+  @HttpCode(204)
+  async deleteProject(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {
+    await this.projects.remove(u.id, id);
+  }
   @Post('projects/:projectId/archive')
   @HttpCode(200)
   archiveProject(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {
@@ -244,6 +249,11 @@ export class LibraryController {
     @Body(new ZodPipe(C.UpdateTestSchema)) b: Out<typeof C.UpdateTestSchema>,
   ) {
     return this.tests.update(u.id, id, b);
+  }
+  @Delete('tests/:testId')
+  @HttpCode(204)
+  async deleteTest(@CurrentUser() u: AuthUser, @Param('testId') id: string) {
+    await this.tests.remove(u.id, id);
   }
   @Post('tests/:testId/archive')
   @HttpCode(200)

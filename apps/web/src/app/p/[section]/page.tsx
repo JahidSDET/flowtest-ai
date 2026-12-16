@@ -22,7 +22,8 @@ export default function ProjectPicker() {
   });
   const projects = q.data?.projects ?? [];
   useEffect(() => {
-    if (target && projects.length === 1) router.replace(`/projects/${projects[0]!.id}${target.path}`);
+    if (target && projects.length === 1)
+      router.replace(`/projects/${projects[0]!.id}${target.path}`);
   }, [target, projects, router]);
 
   if (!target) return <EmptyState title={t('picker.unknown')} />;

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,6 +17,8 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { RunButton, RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { AiRewrite } from '@/components/ai-rewrite';
 import { useAiStatus } from '@/lib/ai';
@@ -45,6 +47,9 @@ export default function Page() {
   const project = useProject(projectId).data;
   const suites = useSuites(projectId).data ?? [];
   const tags = useTags(projectId).data ?? [];
+  const router = useRouter();
+  const toast = useToast();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const canWrite = useCan('tests.write') && !project?.archived;
   const [tab, setTab] = useState<'steps' | 'code' | 'runs' | 'history'>('steps');
   const groups = useStepGroups(projectId).data ?? [];
@@ -195,14 +200,23 @@ export default function Page() {
     await refresh();
   }
 
-  async function toggleArchive() {
-    if (!data) return;
+  async function unarchive() {
     setError(undefined);
-    const res = data.archived
-      ? await api.POST('/api/v1/tests/{testId}/unarchive', { params: { path: { testId } } })
-      : await api.POST('/api/v1/tests/{testId}/archive', { params: { path: { testId } } });
+    const res = await api.POST('/api/v1/tests/{testId}/unarchive', {
+      params: { path: { testId } },
+    });
     if (res.error) return setError(errorMessage(res.error));
     await refresh();
+  }
+
+  async function deleteTest() {
+    setConfirmDelete(false);
+    setError(undefined);
+    const res = await api.DELETE('/api/v1/tests/{testId}', { params: { path: { testId } } });
+    if (res.error) return setError(errorMessage(res.error));
+    toast.success(t('test.deleted'));
+    await qc.invalidateQueries({ queryKey: ['tests', projectId] });
+    router.push(`/projects/${projectId}`);
   }
 
   if (test.isError) return <ErrorNote>{(test.error as Error).message}</ErrorNote>;
@@ -436,9 +450,26 @@ export default function Page() {
 
       {canWrite && (
         <div>
-          <Button variant="plain" onClick={toggleArchive}>
-            {data.archived ? t('test.unarchive') : t('test.archive')}
+          {data.archived && (
+            <>
+              <Button variant="plain" onClick={unarchive}>
+                {t('test.unarchive')}
+              </Button>{' '}
+            </>
+          )}
+          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+            {t('test.delete')}
           </Button>{' '}
+          <ConfirmationDialog
+            open={confirmDelete}
+            danger
+            title={t('test.deleteTitle', { name: data.name })}
+            confirmLabel={t('lib.deleteConfirm')}
+            onCancel={() => setConfirmDelete(false)}
+            onConfirm={deleteTest}
+          >
+            {t('lib.deleteWarning')}
+          </ConfirmationDialog>
           <Link href={`/projects/${projectId}`} className="text-sm underline">
             {t('tab.tests')}
           </Link>

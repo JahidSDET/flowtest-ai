@@ -4,7 +4,6 @@ import {
   Layers,
   FolderKanban,
   LayoutDashboard,
-  ListChecks,
   Plug,
   Radio,
   Settings,
@@ -43,20 +42,15 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         match: (p) => p === '/projects',
       },
       {
-        label: 'nav.testCases',
-        icon: ListChecks,
-        project: { path: '', section: 'tests' },
-        match: (p) =>
-          /^\/projects\/[^/]+$/.test(p) ||
-          inProject(p, 'tests') ||
-          inProject(p, 'step-groups') ||
-          inProject(p, 'data-tables'),
-      },
-      {
         label: 'nav.testSuites',
         icon: Layers,
         project: { path: '/suites', section: 'suites' },
-        match: (p) => inProject(p, 'suites'),
+        match: (p) =>
+          /^\/projects\/[^/]+$/.test(p) ||
+          inProject(p, 'suites') ||
+          inProject(p, 'tests') ||
+          inProject(p, 'step-groups') ||
+          inProject(p, 'data-tables'),
       },
       {
         label: 'nav.runs',
@@ -144,7 +138,6 @@ export function navHref(item: NavItem, projectId: string | null): string {
 }
 
 export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }> = {
-  tests: { path: '', title: 'nav.testCases' },
   suites: { path: '/suites', title: 'nav.testSuites' },
   runs: { path: '/runs', title: 'nav.runs' },
   reports: { path: '/reports', title: 'nav.reports' },

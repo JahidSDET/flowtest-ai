@@ -121,6 +121,16 @@ const en = {
   'projects.archiveTitle': 'Archive this project',
   'projects.archiveHelp':
     'Archived projects are hidden and read-only. Nothing is deleted, and you can unarchive it any time.',
+  'projects.deleteTitle': 'Delete this project',
+  'projects.deleteHelp':
+    'Deleting removes the project for good, with everything in it. If you only want it out of the way, archive it instead.',
+  'projects.delete': 'Delete project',
+  'projects.deleteOnlyAdmin': 'Only Admins and Owners can delete a project.',
+  'projects.deleteConfirmTitle': 'Delete the project "{name}"?',
+  'projects.deleteWarning':
+    'This permanently deletes the project together with all its test cases, suites, versions, runs and reports, environments and variables, schedules, recordings and stored screenshots and traces. It cannot be undone.',
+  'projects.deleteConfirm': 'Yes, delete project',
+  'projects.deleted': 'Project deleted.',
   'projects.archive': 'Archive project',
   'projects.unarchive': 'Unarchive project',
   'projects.archiveOnlyAdmin': 'Only Admins and Owners can archive or unarchive a project.',
@@ -170,7 +180,6 @@ const en = {
   'lib.newSuite': 'New suite',
   'lib.addSuite': 'Add suite',
   'lib.renameSuite': 'Rename',
-  'lib.confirmDeleteSuite': 'Remove the suite {name}? Its tests and suites move up one level.',
   'lib.newTest': 'New test',
   'lib.testName': 'Test name',
   'lib.createTest': 'Create test',
@@ -182,7 +191,17 @@ const en = {
   'lib.setStatus': 'Set status…',
   'lib.addTag': 'Add tag…',
   'lib.removeTag': 'Remove tag…',
-  'lib.archiveSelected': 'Archive',
+  'lib.deleteSuiteTitle': 'Delete the suite "{name}"?',
+  'lib.deleteSuiteWarning':
+    'Only the suite folder is deleted. Its test cases are NOT deleted: they move up one level (or to "Not in a suite"), and so do any suites inside it. This cannot be undone.',
+  'lib.deleteSuiteConfirm': 'Yes, delete suite',
+  'lib.suiteDeleted': 'Suite deleted. Its tests were kept.',
+  'lib.deleteSelected': 'Delete',
+  'lib.deleteTitle': 'Delete {n} selected tests?',
+  'lib.deleteWarning':
+    'This permanently deletes the tests together with their saved versions, run history, results and schedules. It cannot be undone.',
+  'lib.deleteConfirm': 'Yes, delete',
+  'lib.deleted': 'Deleted {n} tests.',
   'lib.unarchiveSelected': 'Unarchive',
   'lib.selectAll': 'Select all tests on this page',
   'lib.selectOne': 'Select {name}',
@@ -258,7 +277,9 @@ const en = {
   'test.diffRemoved': 'Removed since then',
   'test.diffChanged': 'Changed since then',
   'test.by': 'by {name}',
-  'test.archive': 'Archive test',
+  'test.delete': 'Delete test',
+  'test.deleteTitle': 'Delete "{name}"?',
+  'test.deleted': 'Test deleted.',
   'test.unarchive': 'Unarchive test',
   'test.archivedNote': 'This test is archived. Unarchive it to edit.',
   'test.readOnly':
@@ -957,7 +978,6 @@ const en = {
   'aiRewrite.useHelp': 'It changes the steps on this page. Save the test to keep it.',
   'nav.group.work': 'Testing',
   'nav.group.workspace': 'Workspace',
-  'nav.testCases': 'Test cases',
   'nav.runs': 'Test runs',
   'nav.apiTesting': 'API testing',
   'nav.aiGenerator': 'AI test generator',
@@ -1022,9 +1042,9 @@ const en = {
   'dash2.by': 'in {project}, by {author}',
   'dash2.byUnknown': 'in {project}',
   'dash2.latestRun': 'Latest run',
-  'suites.tab': 'Suites',
+  'suites.tab': 'Suites & tests',
   'reports.tab': 'Reports',
-  'nav.testSuites': 'Test suites',
+  'nav.testSuites': 'Test suites & cases',
   'nav.reports': 'Reports',
   'suites.intro':
     'A suite groups tests so you can run them together. Open one to edit its tests, or run it here.',
@@ -1045,6 +1065,9 @@ const en = {
   'reports.runs': 'Runs',
   'reports.suiteRuns': 'Recent suite runs',
   'reports.openSuiteRun': 'Open this suite run',
+  'suites.noTests': 'No tests here yet.',
+  'suites.unsorted': 'Not in a suite',
+  'suites.manage': 'Manage tests (search, filter, add, move)',
 } as const;
 
 export type MessageKey = keyof typeof en;

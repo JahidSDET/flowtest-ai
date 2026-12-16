@@ -5,6 +5,8 @@ import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { TEST_STATUSES } from '@flowtest/contracts';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/components/ui/toast';
 import { useAiStatus } from '@/lib/ai';
 import { HealedLocators } from '@/components/healed-locators';
 import { downloadZip } from '@/lib/export';
@@ -20,6 +22,9 @@ export default function Page() {
   const initialSuite = useSearchParams().get('suite') ?? 'all'; // from the Suites page
   const projectId = useProjectId();
   const router = useRouter();
+  const toast = useToast();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmSuite, setConfirmSuite] = useState(false);
   const qc = useQueryClient();
   const project = useProject(projectId).data;
   const suites = useSuites(projectId).data ?? [];
@@ -120,7 +125,7 @@ export default function Page() {
       setNewTag('');
   }
   async function bulk(body: {
-    action: 'archive' | 'unarchive' | 'move' | 'setStatus' | 'addTag' | 'removeTag';
+    action: 'delete' | 'unarchive' | 'move' | 'setStatus' | 'addTag' | 'removeTag';
     suiteId?: string | null;
     status?: Status;
     tagId?: string;
@@ -132,8 +137,10 @@ export default function Page() {
           body: { testIds: selected, ...body },
         }),
       )
-    )
+    ) {
+      if (body.action === 'delete') toast.success(t('lib.deleted', { n: String(selected.length) }));
       setSelected([]);
+    }
   }
   async function reorder(ids: string[]) {
     await run(() =>
@@ -185,6 +192,41 @@ export default function Page() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
+      <ConfirmationDialog
+        open={confirmSuite}
+        danger
+        title={t('lib.deleteSuiteTitle', { name: currentSuite?.name ?? '' })}
+        confirmLabel={t('lib.deleteSuiteConfirm')}
+        onCancel={() => setConfirmSuite(false)}
+        onConfirm={async () => {
+          setConfirmSuite(false);
+          if (!currentSuite) return;
+          const ok = await run(() =>
+            api.DELETE('/api/v1/suites/{suiteId}', {
+              params: { path: { suiteId: currentSuite.id } },
+            }),
+          );
+          if (ok) {
+            toast.success(t('lib.suiteDeleted'));
+            setSuite('all');
+          }
+        }}
+      >
+        {t('lib.deleteSuiteWarning')}
+      </ConfirmationDialog>
+      <ConfirmationDialog
+        open={confirmDelete}
+        danger
+        title={t('lib.deleteTitle', { n: String(selected.length) })}
+        confirmLabel={t('lib.deleteConfirm')}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={async () => {
+          setConfirmDelete(false);
+          await bulk({ action: 'delete' });
+        }}
+      >
+        {t('lib.deleteWarning')}
+      </ConfirmationDialog>
       <aside className="space-y-4">
         <Card className="space-y-2 !p-3">
           <h2 className="px-2 text-sm font-medium">{t('lib.suites')}</h2>
@@ -235,17 +277,7 @@ export default function Page() {
               >
                 {t('lib.exportSuite')}
               </Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  if (confirm(t('lib.confirmDeleteSuite', { name: currentSuite.name })))
-                    run(() =>
-                      api.DELETE('/api/v1/suites/{suiteId}', {
-                        params: { path: { suiteId: currentSuite.id } },
-                      }),
-                    ).then(() => setSuite('all'));
-                }}
-              >
+              <Button variant="danger" onClick={() => setConfirmSuite(true)}>
                 {t('common.delete')}
               </Button>
             </div>
@@ -465,8 +497,8 @@ export default function Page() {
                 </select>
               </>
             )}
-            <Button variant="plain" onClick={() => bulk({ action: 'archive' })}>
-              {t('lib.archiveSelected')}
+            <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+              {t('lib.deleteSelected')}
             </Button>
             {archived && (
               <Button variant="plain" onClick={() => bulk({ action: 'unarchive' })}>

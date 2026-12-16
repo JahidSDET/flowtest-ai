@@ -106,7 +106,7 @@ test('a forged cross-site change is refused by the server even with a valid sess
   expect(forged.status()).toBe(403);
 });
 
-test('Test cases, Test suites, Test runs and Reports are separate pages with their own navigation entry', async ({
+test('Test suites hold the test cases; Test runs and Reports are separate pages', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -117,11 +117,12 @@ test('Test cases, Test suites, Test runs and Reports are separate pages with the
     .click();
   await expect(page).toHaveURL(/\/projects\/[^/]+$/);
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  // There is no separate Test cases entry any more.
+  await expect(nav.getByRole('link', { name: 'Test cases', exact: true })).toHaveCount(0);
   for (const [label, url] of [
-    ['Test suites', /\/suites$/],
+    ['Test suites & cases', /\/suites$/],
     ['Test runs', /\/runs$/],
     ['Reports', /\/reports$/],
-    ['Test cases', /\/projects\/[^/]+$/],
   ] as const) {
     await nav.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(url);
@@ -135,8 +136,14 @@ test('Test cases, Test suites, Test runs and Reports are separate pages with the
     ]);
     expect(m[0]).toBeLessThanOrEqual(m[1]!);
   }
-  // A suite opens its tests on the Test cases page.
-  await nav.getByRole('link', { name: 'Test suites', exact: true }).click();
-  await page.getByRole('link', { name: 'Open tests' }).first().click();
+  // A suite opens to show its test cases; "Manage tests" goes to the full list for that suite.
+  await nav.getByRole('link', { name: 'Test suites & cases', exact: true }).click();
+  await page.getByText('Not in a suite').click();
+  await expect(page.getByRole('link', { name: 'Manage tests' }).first()).toBeVisible();
+  await page.getByRole('link', { name: 'Manage tests' }).first().click();
   await expect(page).toHaveURL(/\?suite=/);
+  await expect(nav.getByRole('link', { name: 'Test suites & cases', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 });
