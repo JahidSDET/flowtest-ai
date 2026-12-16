@@ -202,7 +202,9 @@ export default function Page() {
 
   async function unarchive() {
     setError(undefined);
-    const res = await api.POST('/api/v1/tests/{testId}/unarchive', { params: { path: { testId } } });
+    const res = await api.POST('/api/v1/tests/{testId}/unarchive', {
+      params: { path: { testId } },
+    });
     if (res.error) return setError(errorMessage(res.error));
     await refresh();
   }

@@ -392,8 +392,9 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       await qa.delete(`/api/v1/tests/${t.id}`).expect(204);
       await qa.get(`/api/v1/tests/${t.id}`).expect(404);
       await qa.delete(`/api/v1/tests/${t.id}`).expect(404);
-      const list = (await qa.get(`/api/v1/projects/${projectId}/tests?archived=include`).expect(200))
-        .body.items;
+      const list = (
+        await qa.get(`/api/v1/projects/${projectId}/tests?archived=include`).expect(200)
+      ).body.items;
       expect(list.map((i: { id: string }) => i.id)).toEqual([keep.id]);
       const audit = await owner
         .get(`/api/v1/organizations/${orgId}/audit-events?limit=100`)
