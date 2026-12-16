@@ -26,10 +26,10 @@ export default function Page() {
   async function create(e: FormEvent) {
     e.preventDefault();
     setError(undefined);
-    // A table needs at least one key; "value" is a starting point you can rename inside the table.
+    // A table needs at least one key; "key" is a starting point you can rename inside the table.
     const res = await api.POST('/api/v1/projects/{projectId}/data-tables', {
       params: { path: { projectId } },
-      body: { name, columns: ['value'], rows: [] },
+      body: { name, columns: ['key'], rows: [] },
     });
     if (!res.data) return setError(errorMessage(res.error));
     setName('');
