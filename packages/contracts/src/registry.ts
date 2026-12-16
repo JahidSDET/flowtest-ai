@@ -444,6 +444,14 @@ export function buildRegistry(): OpenAPIRegistry {
     'runs',
     { params: 'projectId', query: U.RunHistoryQuerySchema, ok: U.RunHistorySchema },
   );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/runs/delete',
+    'deleteRuns',
+    'Delete finished executions with their results, report data and screenshots',
+    'runs',
+    { params: 'projectId', body: U.DeleteRunsSchema, ok: U.DeleteRunsResultSchema },
+  );
   registry.registerPath({
     method: 'get',
     path: '/api/v1/runs/{runId}/events',

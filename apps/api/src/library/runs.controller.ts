@@ -74,6 +74,15 @@ export class RunsController {
   ) {
     return this.runs.history(u.id, projectId, q);
   }
+  @Post('projects/:projectId/runs/delete')
+  @HttpCode(200)
+  deleteRuns(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.DeleteRunsSchema)) b: ReturnType<typeof C.DeleteRunsSchema.parse>,
+  ) {
+    return this.runs.deleteMany(u.id, projectId, b);
+  }
   @Post('suites/:suiteId/runs')
   @RateLimit(30)
   startSuite(

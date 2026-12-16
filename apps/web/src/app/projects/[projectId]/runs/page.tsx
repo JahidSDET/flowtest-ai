@@ -2,11 +2,13 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { RUN_STATUSES, type RunStatus } from '@flowtest/contracts';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { RunButton } from '@/components/run-panel';
+import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/components/ui/toast';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -108,6 +110,11 @@ export default function Page() {
   const router = useRouter();
   const [status, setStatus] = useState<RunStatus | ''>('');
   const [picked, setPicked] = useState<string[]>([]);
+  const qc = useQueryClient();
+  const toast = useToast();
+  const canDelete = useCan('tests.write');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string>();
   const q = useInfiniteQuery({
     queryKey: ['project-runs', projectId, status],
     initialPageParam: undefined as string | undefined,
@@ -130,6 +137,24 @@ export default function Page() {
         : false,
   });
   const runs = q.data?.pages.flatMap((p) => p.items) ?? [];
+  async function deleteSelected() {
+    setConfirmDelete(false);
+    setDeleteError(undefined);
+    const res = await api.POST('/api/v1/projects/{projectId}/runs/delete', {
+      params: { path: { projectId } },
+      body: { runIds: picked },
+    });
+    if (!res.data) return setDeleteError(errorMessage(res.error));
+    toast.success(t('runs.deleted', { n: String(res.data.deleted) }));
+    setPicked([]);
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ['project-runs', projectId] }),
+      qc.invalidateQueries({ queryKey: ['runs'] }),
+      qc.invalidateQueries({ queryKey: ['project-report', projectId] }),
+      qc.invalidateQueries({ queryKey: ['run-report'] }),
+      qc.invalidateQueries({ queryKey: ['dashboard'] }),
+    ]);
+  }
   return (
     <div className="space-y-4">
       <StartRun projectId={projectId} />
@@ -163,7 +188,23 @@ export default function Page() {
         {picked.length !== 2 && (
           <span className="text-xs text-muted">{t('runs.compareNeedTwo')}</span>
         )}
+        {canDelete && picked.length > 0 && (
+          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+            {t('runs.deleteSelected', { n: String(picked.length) })}
+          </Button>
+        )}
       </div>
+      <ErrorNote>{deleteError}</ErrorNote>
+      <ConfirmationDialog
+        open={confirmDelete}
+        danger
+        title={t('runs.deleteTitle', { n: String(picked.length) })}
+        confirmLabel={t('runs.deleteConfirm')}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={deleteSelected}
+      >
+        {t('runs.deleteWarning')}
+      </ConfirmationDialog>
       <Card>
         {!q.isLoading && runs.length === 0 && (
           <p className="text-sm text-muted">{t('runs.historyEmpty')}</p>
@@ -173,14 +214,10 @@ export default function Page() {
             <li key={r.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
               <input
                 type="checkbox"
-                aria-label={t('runs.compare')}
+                aria-label={t('runs.pickOne', { name: r.testName })}
                 checked={picked.includes(r.id)}
                 onChange={(e) =>
-                  setPicked(
-                    e.target.checked
-                      ? [...picked, r.id].slice(-2)
-                      : picked.filter((x) => x !== r.id),
-                  )
+                  setPicked(e.target.checked ? [...picked, r.id] : picked.filter((x) => x !== r.id))
                 }
               />
               <RunStatusBadge status={r.status} />

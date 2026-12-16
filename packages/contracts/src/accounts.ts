@@ -159,6 +159,7 @@ export const AUDIT_ACTIONS = [
   'export.created',
   'run.started',
   'run.cancelled',
+  'run.deleted',
   'suite_run.started',
   'api_token.created',
   'api_token.revoked',
