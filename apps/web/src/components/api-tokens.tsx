@@ -102,8 +102,9 @@ export function ApiTokens({ orgId }: { orgId: string }) {
         <fieldset className="basis-full text-sm">
           <legend className="mb-1 font-medium">{t('tok.scopes')}</legend>
           {SCOPES.map((s) => (
-            <label key={s} className="mr-4 inline-flex items-center gap-1.5">
+            <label key={s} className="flex min-h-8 items-center gap-2">
               <input
+                className="h-6 w-6"
                 type="checkbox"
                 checked={scopes.includes(s)}
                 onChange={(e) =>
@@ -119,8 +120,9 @@ export function ApiTokens({ orgId }: { orgId: string }) {
             <legend className="mb-1 font-medium">{t('tok.projects')}</legend>
             <p className="mb-1 text-xs text-muted">{t('tok.allProjects')}</p>
             {projects.data!.map((p) => (
-              <label key={p.id} className="mr-4 inline-flex items-center gap-1.5">
+              <label key={p.id} className="flex min-h-8 items-center gap-2">
                 <input
+                  className="h-6 w-6"
                   type="checkbox"
                   checked={projectIds.includes(p.id)}
                   onChange={(e) =>
