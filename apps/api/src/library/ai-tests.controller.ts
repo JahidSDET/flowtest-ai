@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, UseGuards } from '@nestjs/common';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
@@ -6,8 +6,10 @@ import { AiAnalysisService } from './ai-analysis.service.js';
 import { OpenApiImportService } from './openapi-import.service.js';
 import { ApiTryService } from './api-try.service.js';
 import { AiTestsService } from './ai-tests.service.js';
+import { RateLimit, RateLimitGuard } from '../common/rate-limit.guard.js';
 
 @Controller()
+@UseGuards(RateLimitGuard)
 export class AiTestsController {
   constructor(
     @Inject(AiTestsService) private readonly ai: AiTestsService,
@@ -17,6 +19,7 @@ export class AiTestsController {
   ) {}
 
   @Post('projects/:projectId/openapi/preview')
+  @RateLimit(20)
   @HttpCode(200)
   previewOpenApi(
     @CurrentUser() u: AuthUser,
@@ -27,6 +30,7 @@ export class AiTestsController {
   }
 
   @Post('projects/:projectId/openapi/import')
+  @RateLimit(20)
   @HttpCode(200)
   importOpenApi(
     @CurrentUser() u: AuthUser,
@@ -37,6 +41,7 @@ export class AiTestsController {
   }
 
   @Post('projects/:projectId/api-requests/send')
+  @RateLimit(60)
   @HttpCode(200)
   sendApi(
     @CurrentUser() u: AuthUser,
@@ -47,6 +52,7 @@ export class AiTestsController {
   }
 
   @Post('runs/:runId/ai/explain')
+  @RateLimit(30)
   @HttpCode(200)
   explain(
     @CurrentUser() u: AuthUser,
@@ -56,11 +62,13 @@ export class AiTestsController {
     return this.analysis.explain(u.id, runId, b);
   }
   @Post('suite-runs/:suiteRunId/ai/group-failures')
+  @RateLimit(30)
   @HttpCode(200)
   group(@CurrentUser() u: AuthUser, @Param('suiteRunId') id: string) {
     return this.analysis.groupFailures(u.id, id);
   }
   @Post('projects/:projectId/ai/ask')
+  @RateLimit(30)
   @HttpCode(200)
   ask(
     @CurrentUser() u: AuthUser,
@@ -75,6 +83,7 @@ export class AiTestsController {
     return this.ai.status(u.id, projectId);
   }
   @Post('projects/:projectId/ai/generate-test')
+  @RateLimit(30)
   @HttpCode(200)
   generate(
     @CurrentUser() u: AuthUser,
@@ -84,6 +93,7 @@ export class AiTestsController {
     return this.ai.generate(u.id, projectId, b);
   }
   @Post('tests/:testId/ai/rewrite-step')
+  @RateLimit(30)
   @HttpCode(200)
   rewrite(
     @CurrentUser() u: AuthUser,

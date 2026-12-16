@@ -38,7 +38,13 @@ export const UpdateMeSchema = z.object({ name: Name });
 
 export const UpdateOrganizationSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
-  logo: z.string().url().max(500).nullable().optional(),
+  logo: z
+    .string()
+    .url()
+    .max(500)
+    .refine((v) => /^https?:\/\//i.test(v), 'Use a logo address that starts with https://.')
+    .nullable()
+    .optional(),
   accentColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, 'Use a color like #2563eb.')

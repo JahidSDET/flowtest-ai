@@ -1,5 +1,6 @@
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { isMetadataAddress, isPrivateAddress } from '@flowtest/server-kit';
 import { Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { CURRENT_SCHEMA_VERSION, type Step } from '@flowtest/test-format';
 import type * as C from '@flowtest/contracts';
@@ -17,27 +18,6 @@ const IMPORTED = 'Imported from OpenAPI';
 const UPDATED = 'Updated from OpenAPI';
 const PREFIX = 'openapi:';
 const MAX_BYTES = 5_000_000;
-
-/** True for addresses on the machine itself or a private network. */
-export function isPrivateAddress(ip: string): boolean {
-  const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1] ?? (isIP(ip) === 4 ? ip : undefined);
-  if (v4) {
-    const [a, b] = v4.split('.').map(Number) as [number, number];
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127)
-    );
-  }
-  const x = ip.toLowerCase();
-  return (
-    x === '::1' || x === '::' || x.startsWith('fc') || x.startsWith('fd') || x.startsWith('fe80')
-  );
-}
 
 @Injectable()
 export class OpenApiImportService {
@@ -62,21 +42,24 @@ export class OpenApiImportService {
       throw new UnprocessableEntityException(
         'Only http:// and https:// addresses can be imported.',
       );
-    if (!this.env.OPENAPI_ALLOW_PRIVATE_URLS) {
-      const host = url.hostname.replace(/^\[|\]$/g, '');
-      let addrs: string[];
-      try {
-        addrs = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address);
-      } catch {
-        throw new UnprocessableEntityException(
-          'That address could not be found. Check the spelling, or paste the file instead.',
-        );
-      }
-      if (addrs.some(isPrivateAddress))
-        throw new UnprocessableEntityException(
-          'That address is on a private network, which imports block by default. Paste the file instead, or ask whoever runs this install to set OPENAPI_ALLOW_PRIVATE_URLS=true.',
-        );
+    const host = url.hostname.replace(/^\[|\]$/g, '');
+    let addrs: string[];
+    try {
+      addrs = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address);
+    } catch {
+      throw new UnprocessableEntityException(
+        'That address could not be found. Check the spelling, or paste the file instead.',
+      );
     }
+    // The cloud metadata service is never reachable, even when private addresses are allowed.
+    if (addrs.some(isMetadataAddress))
+      throw new UnprocessableEntityException(
+        'That address is in a range used by cloud metadata services, which imports never reach. Paste the file instead.',
+      );
+    if (!this.env.OPENAPI_ALLOW_PRIVATE_URLS && addrs.some(isPrivateAddress))
+      throw new UnprocessableEntityException(
+        'That address is on a private network, which imports block by default. Paste the file instead, or ask whoever runs this install to set OPENAPI_ALLOW_PRIVATE_URLS=true.',
+      );
     let res: globalThis.Response;
     try {
       res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15_000) });

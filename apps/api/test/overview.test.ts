@@ -167,6 +167,68 @@ describe.skipIf(!hasDb)(
           version: 2,
           authorName: 'QA_ENGINEER',
         });
+        // New for the redesigned dashboard: real aggregates, no invented numbers.
+        expect(res.body.totals).toMatchObject({ failedLast7Days: 0, runsLast7Days: 0 });
+        expect(res.body.runsByDay).toHaveLength(7);
+        expect(res.body.recentRuns).toEqual([]);
+      });
+    });
+
+    describe('request hardening', () => {
+      it('refuses a data-changing request that comes from another website, even with a valid session', async () => {
+        const { qa } = await world();
+        const res = await qa
+          .post('/api/v1/projects')
+          .set('Origin', 'https://evil.example')
+          .send({ name: 'Forged' })
+          .expect(403);
+        expect(res.body.error.message).toMatch(/another website/);
+        const list = await qa.get('/api/v1/projects').expect(200);
+        expect(JSON.stringify(list.body)).not.toContain('Forged');
+        // The same call from the install's own address works.
+        await qa.post('/api/v1/projects').set('Origin', ORIGIN).send({ name: 'Real' }).expect(201);
+      });
+
+      it('sends hardening headers and keeps API answers out of caches', async () => {
+        const { qa } = await world();
+        const res = await qa.get('/api/v1/dashboard').expect(200);
+        expect(res.headers['x-content-type-options']).toBe('nosniff');
+        expect(res.headers['cache-control']).toBe('no-store');
+      });
+
+      it('never lets an environment point at the cloud metadata service', async () => {
+        const { qa } = await world();
+        const p = await project(qa, 'Shop');
+        for (const baseUrl of [
+          'http://169.254.169.254/latest/meta-data',
+          'http://metadata.google.internal',
+          'http://user:secret@example.com',
+        ]) {
+          const res = await qa
+            .post(`/api/v1/projects/${p}/environments`)
+            .send({ name: 'Bad', baseUrl })
+            .expect(422);
+          expect(res.body.error.message.length).toBeGreaterThan(10);
+        }
+        await qa
+          .post(`/api/v1/projects/${p}/environments`)
+          .send({ name: 'Staging', baseUrl: 'https://staging.example.com' })
+          .expect(201);
+        // Changing an existing environment is checked too.
+        const envs = await qa.get(`/api/v1/projects/${p}/environments`).expect(200);
+        await qa
+          .patch(`/api/v1/environments/${envs.body.items[0].id}`)
+          .send({ baseUrl: 'http://169.254.169.254' })
+          .expect(422);
+      });
+
+      it('rate limits search and answers in plain words', async () => {
+        const { viewer } = await world();
+        let last = 200;
+        for (let i = 0; i < 125 && last === 200; i++) {
+          last = (await viewer.get('/api/v1/search').query({ q: 'a' })).status;
+        }
+        expect(last).toBe(429);
       });
     });
 

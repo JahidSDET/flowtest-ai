@@ -42456,14 +42456,109 @@
                         },
                         "passedLast7Days": {
                           "type": "number"
+                        },
+                        "failedLast7Days": {
+                          "type": "number"
+                        },
+                        "readyTests": {
+                          "type": "number"
                         }
                       },
                       "required": [
                         "projects",
                         "tests",
                         "runsLast7Days",
-                        "passedLast7Days"
+                        "passedLast7Days",
+                        "failedLast7Days",
+                        "readyTests"
                       ]
+                    },
+                    "runsByDay": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "passed": {
+                            "type": "number"
+                          },
+                          "failed": {
+                            "type": "number"
+                          },
+                          "other": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "passed",
+                          "failed",
+                          "other"
+                        ]
+                      }
+                    },
+                    "recentRuns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "type": "string"
+                          },
+                          "testName": {
+                            "type": "string"
+                          },
+                          "environmentName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "browser": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "QUEUED",
+                              "RUNNING",
+                              "PASSED",
+                              "FAILED",
+                              "ERROR",
+                              "CANCELLED",
+                              "TIMED_OUT"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "durationMs": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "projectId",
+                          "projectName",
+                          "testName",
+                          "environmentName",
+                          "browser",
+                          "status",
+                          "createdAt",
+                          "durationMs"
+                        ]
+                      }
                     },
                     "projects": {
                       "type": "array",
@@ -42563,6 +42658,8 @@
                   },
                   "required": [
                     "totals",
+                    "runsByDay",
+                    "recentRuns",
                     "projects",
                     "recentChanges"
                   ]

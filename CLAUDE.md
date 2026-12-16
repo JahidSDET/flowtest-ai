@@ -17,6 +17,8 @@ One reusable platform for every client install. Ask of every change: can the nex
 - Strict TypeScript. No `any` without a comment explaining why.
 - Packages depend inward only: apps use packages, packages never import apps.
 - New endpoint: add it to `packages/contracts/src/registry.ts`, run `pnpm gen`, then implement it in the API. Generated `openapi.json` and `schema.ts` are committed; CI fails if they are stale.
+- UI is built from the shared parts in `apps/web/src/components/ui` (PageHeader, MetricCard, StatusBadge, DataTable, ConfirmationDialog, toasts, RightContextPanel) and the tokens in `packages/ui`; do not restyle pages one by one. Untrusted text is only ever rendered as React text, links and image addresses go through `safeUrl`.
+- Anything that makes the server reach a user-supplied address goes through `checkTarget` in `packages/server-kit` (SSRF policy).
 - All UI strings go through `t()` in `apps/web/src/lib/i18n.ts`. Plain language; errors say how to fix the problem.
 - The browser only talks to its own origin; Caddy (or the Next.js rewrite in dev) routes `/api/*` to the API.
 - Never commit `.env`, secrets or client data.

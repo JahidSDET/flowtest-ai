@@ -36,6 +36,11 @@ export type RunStatus = 'PASSED' | 'FAILED' | 'ERROR' | 'CANCELLED' | 'TIMED_OUT
 export interface RunTestInput {
   test: Pick<ExportTest, 'name' | 'definition'> & { dataTable?: ExportDataTable | null };
   baseUrl: string;
+  /**
+   * Asked before the browser or an API step reaches an address, and again after each redirect.
+   * Returns null to allow it, or a plain-language reason to refuse.
+   */
+  checkUrl?: (url: string) => Promise<string | null>;
   /** Every variable the test can use, secrets included. They exist only inside the worker. */
   variables: Record<string, string>;
   /** Secret values, replaced by *** in every error message. */
@@ -270,6 +275,7 @@ async function perform(
         variables: vars,
         secrets: ctx.secrets,
         timeoutMs: timeout,
+        ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
       });
       ctx.lastApi = ex;
       ctx.apiRecord = ex.record;
@@ -371,6 +377,7 @@ async function perform(
 
 interface Ctx {
   baseUrl: string;
+  checkUrl?: ((url: string) => Promise<string | null>) | undefined;
   secrets: string[];
   /** The response of the latest API request, for checks that follow it. */
   lastApi?: ApiExchange | undefined;
@@ -393,6 +400,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   const stepGroupName = (id: string) => groups.get(id)?.name;
   const ctx: Ctx = {
     baseUrl: input.baseUrl,
+    checkUrl: input.checkUrl,
     secrets: input.secretValues,
     healing: input.healing ?? 'heal',
     healAfterMs: input.healAfterMs ?? 4000,
@@ -448,6 +456,16 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
             ...(input.viewport ? { viewport: input.viewport } : {}),
           })
         : undefined;
+      const guard = input.checkUrl;
+      if (context && guard) {
+        // Block anything the policy refuses, including redirects and sub-requests to other hosts.
+        await context.route('**/*', async (route) => {
+          const url = route.request().url();
+          if (!/^https?:/i.test(url)) return route.continue();
+          const why = await guard(url).catch(() => 'The address could not be checked.');
+          return why ? route.abort('blockedbyclient') : route.continue();
+        });
+      }
       const traceMode = context ? (input.trace ?? 'failed') : 'off';
       if (context && traceMode !== 'off')
         await context.tracing.start({ screenshots: true, snapshots: true }).catch(() => undefined);

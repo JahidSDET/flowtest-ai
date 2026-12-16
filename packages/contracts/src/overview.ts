@@ -8,7 +8,28 @@ export const DashboardSchema = z.object({
     tests: z.number(),
     runsLast7Days: z.number(),
     passedLast7Days: z.number(),
+    /** Runs that ended FAILED, ERROR or TIMED_OUT in the last 7 days. */
+    failedLast7Days: z.number(),
+    /** Tests whose status is Ready (not Draft or Deprecated). */
+    readyTests: z.number(),
   }),
+  /** Runs per day for the last 7 days, oldest first. Days are UTC. */
+  runsByDay: z.array(
+    z.object({ date: z.string(), passed: z.number(), failed: z.number(), other: z.number() }),
+  ),
+  recentRuns: z.array(
+    z.object({
+      id: z.string(),
+      projectId: z.string(),
+      projectName: z.string(),
+      testName: z.string(),
+      environmentName: z.string().nullable(),
+      browser: z.string(),
+      status: RunStatusSchema,
+      createdAt: z.string(),
+      durationMs: z.number().nullable(),
+    }),
+  ),
   projects: z.array(
     z.object({
       id: z.string(),

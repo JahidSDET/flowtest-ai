@@ -3,7 +3,9 @@ import { toNodeHandler } from 'better-auth/node';
 import { Logger } from 'nestjs-pino';
 import { buildOpenApiDocument } from '@flowtest/contracts';
 import { HttpExceptionFilter } from './common/http-exception.filter.js';
-import { AUTH } from './common/tokens.js';
+import { apiHeaders, csrfGuard, trustedOrigins } from './common/csrf.js';
+import { AUTH, ENV } from './common/tokens.js';
+import type { Env } from './config.js';
 import type { Auth } from './auth/auth.factory.js';
 
 /** Shared by main.ts and tests so both run the same app. Create the app with `bodyParser: false`. */
@@ -13,6 +15,12 @@ export async function configureApp(app: INestApplication): Promise<void> {
   const http = app.getHttpAdapter();
   const express = http.getInstance() as import('express').Express;
   express.set('trust proxy', 1); // Caddy sits in front; use the real client address for rate limits
+  express.use(apiHeaders);
+  try {
+    express.use(csrfGuard(trustedOrigins(app.get<Env>(ENV, { strict: false }))));
+  } catch {
+    /* small test modules have no ENV */
+  }
   // Better Auth reads the raw request itself, so it is mounted before the JSON body parser.
   let auth: Auth | undefined;
   try {

@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Breadcrumbs } from '@/components/breadcrumbs';
+import { PageHeader } from '@/components/ui/page-header';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { ErrorNote } from '@/components/form';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
@@ -63,29 +64,31 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   if (!project.data) return <p className="text-muted">{t('common.loading')}</p>;
   return (
     <div className="space-y-4">
-      <Breadcrumbs
-        items={[
+      <PageHeader
+        title={project.data.name}
+        description={project.data.description ?? undefined}
+        crumbs={[
           { label: t('nav.dashboard'), href: '/' },
           { label: t('nav.projects'), href: '/projects' },
           { label: project.data.name },
         ]}
+        actions={
+          project.data.archived && (
+            <StatusBadge tone="neutral">{t('projects.archivedBadge')}</StatusBadge>
+          )
+        }
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">{project.data.name}</h1>
-        {project.data.archived && (
-          <span className="rounded-full border border-border px-2 py-0.5 text-xs">
-            {t('projects.archivedBadge')}
-          </span>
-        )}
-      </div>
       {project.data.archived && <p className="text-sm text-muted">{t('projects.archivedNote')}</p>}
-      <nav aria-label="Project" className="flex gap-1 border-b border-border">
+      <nav
+        aria-label="Project"
+        className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0"
+      >
         {tabs.map((x) => (
           <Link
             key={x.href}
             href={x.href}
             aria-current={x.active ? 'page' : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${x.active ? 'border-primary font-medium' : 'border-transparent text-muted hover:text-foreground'}`}
+            className={`-mb-px flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-sm ${x.active ? 'border-primary font-medium' : 'border-transparent text-muted hover:text-text'}`}
           >
             {x.label}
           </Link>

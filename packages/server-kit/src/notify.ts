@@ -1,3 +1,4 @@
+import { checkTarget, type TargetPolicy } from './targets.js';
 import { createHmac } from 'node:crypto';
 import nodemailer from 'nodemailer';
 
@@ -71,19 +72,32 @@ export function webhookBody(c: Channel, n: RunNotice): string {
 }
 
 /** Posts to a web address. Signed with HMAC-SHA256 when the channel has a secret. */
-export async function sendWebhook(c: Channel, n: RunNotice): Promise<SendResult> {
+export async function sendWebhook(
+  c: Channel,
+  n: RunNotice,
+  policy: TargetPolicy = { blockPrivate: false },
+): Promise<SendResult> {
   const body = webhookBody(c, n);
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (c.secret)
     headers['X-FlowTest-Signature'] =
       `sha256=${createHmac('sha256', c.secret).update(body).digest('hex')}`;
+  const check = await checkTarget(c.target, policy);
+  if (!check.ok) return { ok: false, message: check.reason };
   try {
     const res = await fetch(c.target, {
       method: 'POST',
       headers,
       body,
+      // A receiver that redirects could point this server at an address that was never checked.
+      redirect: 'manual',
       signal: AbortSignal.timeout(10_000),
     });
+    if (res.status >= 300 && res.status < 400)
+      return {
+        ok: false,
+        message: 'The receiver answered with a redirect. Use the final web address instead.',
+      };
     return res.ok
       ? { ok: true, message: `Delivered (${res.status}).` }
       : {
@@ -134,4 +148,5 @@ export const send = (
   c: Channel,
   n: RunNotice,
   env: { SMTP_URL?: string | undefined; SMTP_FROM?: string | undefined },
-) => (c.kind === 'EMAIL' ? sendEmail(c, n, env) : sendWebhook(c, n));
+  policy?: TargetPolicy,
+) => (c.kind === 'EMAIL' ? sendEmail(c, n, env) : sendWebhook(c, n, policy));

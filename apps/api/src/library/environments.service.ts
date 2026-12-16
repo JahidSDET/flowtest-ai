@@ -10,8 +10,9 @@ import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
-import type { SecretBox } from '@flowtest/server-kit';
-import { PRISMA, SECRET_BOX } from '../common/tokens.js';
+import { checkTarget, type SecretBox } from '@flowtest/server-kit';
+import type { Env } from '../config.js';
+import { ENV, PRISMA, SECRET_BOX } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 
 type EnvRow = { id: string; projectId: string; name: string; baseUrl: string; isDefault: boolean };
@@ -48,6 +49,7 @@ export class EnvironmentsService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(SECRET_BOX) private readonly box: SecretBox,
+    @Inject(ENV) private readonly env: Env,
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
@@ -62,12 +64,23 @@ export class EnvironmentsService {
     return { items: rows.map(envShape) };
   }
 
+  /** Refuses addresses no test should reach (cloud metadata, and private networks when the install blocks them). */
+  private async assertTarget(address: string) {
+    const check = await checkTarget(address, {
+      blockPrivate: this.env.BLOCK_PRIVATE_TARGETS,
+      allowHosts: this.env.TARGET_ALLOW_HOSTS,
+      resolve: false,
+    });
+    if (!check.ok) throw new UnprocessableEntityException(check.reason);
+  }
+
   async createEnvironment(
     userId: string,
     projectId: string,
     input: z.output<typeof C.CreateEnvironmentSchema>,
   ) {
     const { project } = await this.lib.project(userId, projectId, 'environments.manage', true);
+    await this.assertTarget(input.baseUrl);
     try {
       const env = await this.prisma.$transaction(async (tx) => {
         const hasAny = (await tx.environment.count({ where: { projectId } })) > 0;
@@ -108,6 +121,7 @@ export class EnvironmentsService {
         'A project needs a default environment. Make another environment the default instead.',
       );
     }
+    if (input.baseUrl !== undefined) await this.assertTarget(input.baseUrl);
     try {
       const updated = await this.prisma.$transaction(async (tx) => {
         if (input.isDefault) {

@@ -14,12 +14,13 @@ export const RateLimit = (perMinute: number) => SetMetadata('rateLimit', perMinu
 
 @Injectable()
 export class RateLimitGuard implements CanActivate {
-  private hits = new Map<string, number[]>();
+  /** Shared by every guard instance, so one counter covers a route however it is wired. */
+  private static readonly hits = new Map<string, number[]>();
   constructor(@Inject(Reflector) private readonly reflector: Reflector) {}
 
   /** Forget all counters (used by tests). */
   reset(): void {
-    this.hits.clear();
+    RateLimitGuard.hits.clear();
   }
 
   canActivate(ctx: ExecutionContext): boolean {
@@ -29,15 +30,16 @@ export class RateLimitGuard implements CanActivate {
     ]);
     if (!max) return true;
     const req = ctx.switchToHttp().getRequest<Request>();
-    const key = `${req.ip}:${req.method}:${req.route?.path ?? req.path}`;
+    const who = (req as { authUser?: { id: string } }).authUser?.id ?? req.ip;
+    const key = `${who}:${req.method}:${req.route?.path ?? req.path}`;
     const now = Date.now();
-    const recent = (this.hits.get(key) ?? []).filter((t) => now - t < 60_000);
+    const recent = (RateLimitGuard.hits.get(key) ?? []).filter((t) => now - t < 60_000);
     if (recent.length >= max) {
       throw new HttpException('Too many attempts. Wait a minute and try again.', 429);
     }
     recent.push(now);
-    this.hits.set(key, recent);
-    if (this.hits.size > 10_000) this.hits.clear();
+    RateLimitGuard.hits.set(key, recent);
+    if (RateLimitGuard.hits.size > 10_000) RateLimitGuard.hits.clear();
     return true;
   }
 }

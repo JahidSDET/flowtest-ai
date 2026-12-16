@@ -1,3 +1,4 @@
+import { trustedOrigins } from '../common/csrf.js';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import type { PrismaClient } from '@flowtest/db';
@@ -12,10 +13,7 @@ export type AuthHooks = {
 };
 
 export function createAuth(prisma: PrismaClient, env: Env, hooks: AuthHooks) {
-  const origins = [env.APP_URL, ...env.TRUSTED_ORIGINS.split(',').map((s) => s.trim())].filter(
-    Boolean,
-  );
-  if (env.NODE_ENV !== 'production') origins.push('http://localhost:3000', 'http://localhost:8080');
+  const origins = trustedOrigins(env);
   return betterAuth({
     appName: 'FlowTest',
     baseURL: env.APP_URL,
@@ -48,7 +46,11 @@ export function createAuth(prisma: PrismaClient, env: Env, hooks: AuthHooks) {
         '/reset-password': { window: 60, max: 10 },
       },
     },
-    advanced: { ipAddress: { ipAddressHeaders: ['x-forwarded-for'] } },
+    advanced: {
+      ipAddress: { ipAddressHeaders: ['x-forwarded-for'] },
+      // Cookies the browser's scripts cannot read, and never sent along with cross-site requests.
+      defaultCookieAttributes: { httpOnly: true, sameSite: 'lax' },
+    },
     databaseHooks: {
       session: { create: { after: async (session) => hooks.onSignIn(session.userId) } },
     },

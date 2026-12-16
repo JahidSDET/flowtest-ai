@@ -78,6 +78,52 @@ export class OverviewService {
           select: { projectId: true, status: true },
         })
       : [];
+    const [recent, window, ready] = await Promise.all([
+      this.prisma.run.findMany({
+        where: { project: { ...org, archivedAt: null } },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        select: {
+          id: true,
+          status: true,
+          browser: true,
+          createdAt: true,
+          startedAt: true,
+          finishedAt: true,
+          project: { select: { id: true, name: true } },
+          testCase: { select: { name: true } },
+          environment: { select: { name: true } },
+        },
+      }),
+      // Capped so one very busy week cannot make the dashboard slow.
+      this.prisma.run.findMany({
+        where: { project: org, createdAt: { gte: since } },
+        select: { createdAt: true, status: true },
+        take: 20_000,
+      }),
+      this.prisma.testCase.count({
+        where: { archivedAt: null, status: 'READY', project: { ...org, archivedAt: null } },
+      }),
+    ]);
+    const days = new Map<string, { passed: number; failed: number; other: number }>();
+    for (let i = 6; i >= 0; i--) {
+      days.set(new Date(Date.now() - i * DAY).toISOString().slice(0, 10), {
+        passed: 0,
+        failed: 0,
+        other: 0,
+      });
+    }
+    for (const r of window) {
+      const d = days.get(r.createdAt.toISOString().slice(0, 10));
+      if (!d) continue;
+      if (r.status === 'PASSED') d.passed++;
+      else if (r.status === 'FAILED' || r.status === 'ERROR' || r.status === 'TIMED_OUT')
+        d.failed++;
+      else d.other++;
+    }
+    const failed7 = window.filter((r) =>
+      ['FAILED', 'ERROR', 'TIMED_OUT'].includes(r.status),
+    ).length;
     const authors = await this.prisma.user.findMany({
       where: { id: { in: versions.map((v) => v.createdById).filter((x): x is string => !!x) } },
       select: { id: true, name: true },
@@ -107,7 +153,22 @@ export class OverviewService {
         tests: items.reduce((n, p) => n + p.testCount, 0),
         runsLast7Days: runs7,
         passedLast7Days: passed7,
+        failedLast7Days: failed7,
+        readyTests: ready,
       },
+      runsByDay: [...days].map(([date, v]) => ({ date, ...v })),
+      recentRuns: recent.map((r) => ({
+        id: r.id,
+        projectId: r.project.id,
+        projectName: r.project.name,
+        testName: r.testCase.name,
+        environmentName: r.environment?.name ?? null,
+        browser: r.browser,
+        status: r.status,
+        createdAt: r.createdAt.toISOString(),
+        durationMs:
+          r.startedAt && r.finishedAt ? r.finishedAt.getTime() - r.startedAt.getTime() : null,
+      })),
       projects: items.sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt)),
       recentChanges: versions.map((v) => ({
         testId: v.testCase.id,

@@ -1,5 +1,6 @@
 import { createApi } from './api.js';
 import { Recorder, explain, type Store } from './recorder.js';
+import { rejectMessage } from './messages.js';
 import type { Msg, Session } from './types.js';
 
 const KEY = 'session';
@@ -120,6 +121,11 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender) {
 }
 
 chrome.runtime.onMessage.addListener((msg: Msg, sender, sendResponse) => {
+  const why = rejectMessage(msg, sender, chrome.runtime.id);
+  if (why) {
+    sendResponse({ error: 'That message was refused.' });
+    return false;
+  }
   handle(msg, sender).then(sendResponse, (e: unknown) => sendResponse({ error: explain(e) }));
   return true; // the answer is sent later
 });

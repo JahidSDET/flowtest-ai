@@ -43,6 +43,21 @@ const EnvSchema = z
       .string()
       .optional()
       .transform((v) => /^(1|true|yes)$/i.test(v?.trim() ?? '')),
+    /** Shared or hosted installs: refuse test targets on localhost and private networks. Cloud metadata is always refused. */
+    BLOCK_PRIVATE_TARGETS: z
+      .string()
+      .optional()
+      .transform((v) => /^(1|true|yes)$/i.test(v?.trim() ?? '')),
+    /** Comma-separated hosts that stay allowed when BLOCK_PRIVATE_TARGETS is on (example.com also allows www.example.com). */
+    TARGET_ALLOW_HOSTS: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((h) => h.trim().toLowerCase())
+          .filter(Boolean),
+      ),
     /** Lets "import from a web address" reach private network addresses (localhost, 10.x, 192.168.x). Off by default. */
     OPENAPI_ALLOW_PRIVATE_URLS: z
       .string()

@@ -1,5 +1,6 @@
 import { ApiSendError, sendApiRequest, saveFromResponse } from '@flowtest/playwright-adapter';
 import { StepSchema } from '@flowtest/test-format';
+import { targetGuard, type TargetPolicy } from '@flowtest/server-kit';
 import { z } from 'zod';
 
 const Input = z.object({
@@ -10,7 +11,7 @@ const Input = z.object({
 });
 
 /** The quick "Send" in the editor: one request, from the worker's network, nothing stored. */
-export async function trySendApi(raw: unknown) {
+export async function trySendApi(raw: unknown, policy: TargetPolicy) {
   const input = Input.parse(raw);
   const step = input.step;
   if (step.type !== 'apiRequest') throw new Error('Send an API request step.');
@@ -21,6 +22,7 @@ export async function trySendApi(raw: unknown) {
       variables,
       secrets: input.secrets,
       timeoutMs: 20_000,
+      checkUrl: targetGuard(policy),
     });
     const saved: Record<string, string> = {};
     let error: string | null = null;

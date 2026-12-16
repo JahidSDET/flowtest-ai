@@ -52,6 +52,21 @@ const EnvSchema = z.object({
         .map((h) => h.trim().toLowerCase())
         .filter(Boolean),
     ),
+  /** Refuse test targets on localhost and private networks (cloud metadata is always refused). */
+  BLOCK_PRIVATE_TARGETS: z
+    .string()
+    .optional()
+    .transform((v) => /^(1|true|yes)$/i.test(v?.trim() ?? '')),
+  /** Hosts that stay allowed when BLOCK_PRIVATE_TARGETS is on. */
+  TARGET_ALLOW_HOSTS: z
+    .string()
+    .default('')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((h) => h.trim().toLowerCase())
+        .filter(Boolean),
+    ),
   /** Set to false to watch the browser on a desktop (development only). */
   HEADLESS: z
     .enum(['true', 'false'])

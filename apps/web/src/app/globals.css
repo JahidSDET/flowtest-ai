@@ -11,6 +11,29 @@
   --color-muted: var(--ft-muted);
   --color-primary: var(--ft-primary);
   --color-primary-contrast: var(--ft-primary-contrast);
+  --color-soft: var(--ft-surface-soft);
+  --color-sidebar: var(--ft-sidebar);
+  --color-sidebar-text: var(--ft-sidebar-text);
+  --color-sidebar-muted: var(--ft-sidebar-muted);
+  --color-sidebar-hover: var(--ft-sidebar-hover);
+  --color-sidebar-border: var(--ft-sidebar-border);
+  --color-accent: var(--ft-accent);
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --color-ok: var(--ft-ok);
+  --color-ok-soft: var(--ft-ok-soft);
+  --color-warn: var(--ft-warn);
+  --color-warn-soft: var(--ft-warn-soft);
+  --color-bad: var(--ft-bad);
+  --color-bad-soft: var(--ft-bad-soft);
+  --color-info: var(--ft-info);
+  --color-info-soft: var(--ft-info-soft);
+  --color-neutral-soft: var(--ft-neutral-soft);
+  --radius-control: var(--ft-radius-control);
+  --radius-card: var(--ft-radius-card);
+  --radius-panel: var(--ft-radius-panel);
+  --shadow-card: var(--ft-shadow-card);
+  --shadow-pop: var(--ft-shadow-pop);
 }
 
 body {
@@ -20,4 +43,42 @@ body {
 :focus-visible {
   outline: 2px solid var(--ft-focus);
   outline-offset: 2px;
+}
+
+body {
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* Touch-friendly controls on small screens. */
+@media (pointer: coarse) {
+  button,
+  [role='button'],
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: 44px;
+  }
+}
+@keyframes ft-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes ft-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.ft-pop {
+  animation: ft-pop 0.14s ease-out;
+}
+
+select {
+  min-height: 2.5rem;
 }

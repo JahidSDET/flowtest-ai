@@ -122,92 +122,94 @@ export default function Page() {
       {!manage && <p className="text-sm text-muted">{t('members.viewOnly')}</p>}
 
       <Card>
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="text-muted">
-              <th className="py-2">{t('common.name')}</th>
-              <th>{t('common.email')}</th>
-              <th>{t('common.role')}</th>
-              {manage && <th>{t('common.actions')}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {members.data?.map((m) => {
-              const isMe = m.userId === me.user.id;
-              return (
-                <tr key={m.id} className="border-t border-border">
-                  <td className="py-2">{m.name}</td>
-                  <td>{m.email}</td>
-                  <td>
-                    {manage && myRole && !isMe && canChangeMemberRole(myRole, m.role, m.role) ? (
-                      <select
-                        aria-label={`${t('common.role')}: ${m.name}`}
-                        value={m.role}
-                        className="rounded-md border border-border bg-surface px-2 py-1"
-                        onChange={(e) =>
-                          run.mutate(() =>
-                            api.PATCH('/api/v1/members/{memberId}', {
-                              params: { path: { memberId: m.id } },
-                              body: { role: e.target.value as Role },
-                            }),
-                          )
-                        }
-                      >
-                        {ROLES.filter((r) => canChangeMemberRole(myRole, m.role, r)).map((r) => (
-                          <option key={r} value={r}>
-                            {t(`role.${r}`)}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      t(`role.${m.role}`)
-                    )}
-                  </td>
-                  {manage && (
-                    <td className="space-x-2 py-1">
-                      {myRole && !isMe && canRemoveMember(myRole, m.role) && (
-                        <>
-                          <Button
-                            variant="plain"
-                            onClick={() =>
-                              run.mutate(async () => {
-                                const res = await api.POST(
-                                  '/api/v1/members/{memberId}/reset-link',
-                                  { params: { path: { memberId: m.id } } },
-                                );
-                                if (res.data)
-                                  setLink({
-                                    title: t('members.resetLinkReady', { name: m.name }),
-                                    link: res.data.link,
-                                  });
-                                return res;
-                              })
-                            }
-                          >
-                            {t('members.resetLink')}
-                          </Button>
-                          <Button
-                            variant="danger"
-                            onClick={() => {
-                              if (confirm(t('members.confirmRemove', { name: m.name })))
-                                run.mutate(() =>
-                                  api.DELETE('/api/v1/members/{memberId}', {
-                                    params: { path: { memberId: m.id } },
-                                  }),
-                                );
-                            }}
-                          >
-                            {t('common.remove')}
-                          </Button>
-                        </>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('nav.members')}>
+          <table className="w-full min-w-[34rem] text-left text-sm">
+            <thead>
+              <tr className="text-muted">
+                <th className="py-2">{t('common.name')}</th>
+                <th>{t('common.email')}</th>
+                <th>{t('common.role')}</th>
+                {manage && <th>{t('common.actions')}</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {members.data?.map((m) => {
+                const isMe = m.userId === me.user.id;
+                return (
+                  <tr key={m.id} className="border-t border-border">
+                    <td className="py-2">{m.name}</td>
+                    <td>{m.email}</td>
+                    <td>
+                      {manage && myRole && !isMe && canChangeMemberRole(myRole, m.role, m.role) ? (
+                        <select
+                          aria-label={`${t('common.role')}: ${m.name}`}
+                          value={m.role}
+                          className="rounded-md border border-border bg-surface px-2 py-1"
+                          onChange={(e) =>
+                            run.mutate(() =>
+                              api.PATCH('/api/v1/members/{memberId}', {
+                                params: { path: { memberId: m.id } },
+                                body: { role: e.target.value as Role },
+                              }),
+                            )
+                          }
+                        >
+                          {ROLES.filter((r) => canChangeMemberRole(myRole, m.role, r)).map((r) => (
+                            <option key={r} value={r}>
+                              {t(`role.${r}`)}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        t(`role.${m.role}`)
                       )}
                     </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    {manage && (
+                      <td className="space-x-2 py-1">
+                        {myRole && !isMe && canRemoveMember(myRole, m.role) && (
+                          <>
+                            <Button
+                              variant="plain"
+                              onClick={() =>
+                                run.mutate(async () => {
+                                  const res = await api.POST(
+                                    '/api/v1/members/{memberId}/reset-link',
+                                    { params: { path: { memberId: m.id } } },
+                                  );
+                                  if (res.data)
+                                    setLink({
+                                      title: t('members.resetLinkReady', { name: m.name }),
+                                      link: res.data.link,
+                                    });
+                                  return res;
+                                })
+                              }
+                            >
+                              {t('members.resetLink')}
+                            </Button>
+                            <Button
+                              variant="danger"
+                              onClick={() => {
+                                if (confirm(t('members.confirmRemove', { name: m.name })))
+                                  run.mutate(() =>
+                                    api.DELETE('/api/v1/members/{memberId}', {
+                                      params: { path: { memberId: m.id } },
+                                    }),
+                                  );
+                              }}
+                            >
+                              {t('common.remove')}
+                            </Button>
+                          </>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </Card>
 
       {manage && myRole && (

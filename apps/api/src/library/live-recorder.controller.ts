@@ -1,4 +1,16 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Post, Req, Res } from '@nestjs/common';
+import { RateLimit, RateLimitGuard } from '../common/rate-limit.guard.js';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
@@ -8,10 +20,12 @@ import { LiveRecorderService } from './live-recorder.service.js';
 type Out<T extends { parse: (x: unknown) => unknown }> = ReturnType<T['parse']>;
 
 @Controller()
+@UseGuards(RateLimitGuard)
 export class LiveRecorderController {
   constructor(@Inject(LiveRecorderService) private readonly live: LiveRecorderService) {}
 
   @Post('projects/:projectId/live-recordings')
+  @RateLimit(10)
   start(
     @CurrentUser() u: AuthUser,
     @Param('projectId') projectId: string,

@@ -247,7 +247,10 @@ export class IntegrationsService {
       target: row.target,
       secret: row.secret ? this.secrets.decrypt(row.secret) : null,
     };
-    const result = await send(channel, notice, process.env);
+    const result = await send(channel, notice, process.env, {
+      blockPrivate: this.env.BLOCK_PRIVATE_TARGETS,
+      allowHosts: this.env.TARGET_ALLOW_HOSTS,
+    });
     await this.prisma.notificationChannel.update({
       where: { id },
       data: {

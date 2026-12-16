@@ -3,9 +3,28 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
-import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { RunStatusBadge } from '@/components/run-status';
+import { StackedBars } from '@/components/ui/bar-chart';
+import { ChartCard } from '@/components/ui/chart-card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ExecutionCard } from '@/components/ui/execution-card';
+import { MetricCard } from '@/components/ui/metric-card';
+import { PageHeader } from '@/components/ui/page-header';
+import { RightContextPanel } from '@/components/ui/right-context-panel';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
+import { TestTimeline } from '@/components/ui/test-timeline';
+import { timeAgo, weekday } from '@/lib/time';
+import {
+  CheckCircle2,
+  FlaskConical,
+  FolderKanban,
+  ListChecks,
+  PlayCircle,
+  Radio,
+  Rocket,
+  XCircle,
+} from 'lucide-react';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useCan, useMe } from '@/lib/session';
@@ -50,84 +69,205 @@ export default function DashboardPage() {
     queryFn: async () => (await api.GET('/api/v1/dashboard')).data,
   });
   const d = q.data;
+  const runs7 = d?.totals.runsLast7Days ?? 0;
+  const passRate = runs7 ? Math.round(((d?.totals.passedLast7Days ?? 0) / runs7) * 100) : null;
+  const week = d?.runsByDay ?? [];
+  const sum = (k: 'passed' | 'failed' | 'other') => week.reduce((n, x) => n + x[k], 0);
 
   return (
-    <div className="max-w-5xl space-y-5">
-      <Breadcrumbs items={[{ label: t('nav.dashboard') }]} />
-      <h1 className="text-2xl font-semibold">
-        {me?.organization
-          ? t('dash.welcome', { name: me.organization.name })
-          : t('dashboard.title')}
-      </h1>
+    <>
+      <PageHeader
+        title={
+          me?.organization
+            ? t('dash.welcome', { name: me.organization.name })
+            : t('dashboard.title')
+        }
+        description={t('dash2.subtitle')}
+        actions={
+          canWrite && (
+            <>
+              <Link
+                href="/recorder"
+                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
+              >
+                <Radio aria-hidden className="size-4" /> {t('dash2.record')}
+              </Link>
+              <Link
+                href="/projects"
+                className="inline-flex min-h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-medium text-primary-contrast hover:brightness-90"
+              >
+                <FolderKanban aria-hidden className="size-4" /> {t('dash2.newProject')}
+              </Link>
+            </>
+          )
+        }
+      />
       {q.isError && <ErrorNote>{t('dash.error')}</ErrorNote>}
-      {!d && !q.isError && <p className="text-muted">{t('common.loading')}</p>}
+      {!d && !q.isError && <LoadingSkeleton label={t('common.loading')} rows={4} />}
       {d && (
-        <>
+        <div className="space-y-6">
           <GetStarted />
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {(
-              [
-                ['dash.projects', d.totals.projects],
-                ['dash.tests', d.totals.tests],
-                ['dash.runs7', d.totals.runsLast7Days],
-                ['dash.passed7', d.totals.passedLast7Days],
-              ] as const
-            ).map(([label, n]) => (
-              <li key={label}>
-                <Card className="!p-4">
-                  <dl>
-                    <dt className="text-xs text-muted">{t(label)}</dt>
-                    <dd className="text-2xl font-semibold">{n}</dd>
-                  </dl>
-                </Card>
-              </li>
-            ))}
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+            <li>
+              <MetricCard
+                label={t('dash2.m.projects')}
+                value={d.totals.projects}
+                icon={<FolderKanban aria-hidden className="size-4" />}
+              />
+            </li>
+            <li>
+              <MetricCard
+                label={t('dash2.m.tests')}
+                value={d.totals.tests}
+                icon={<ListChecks aria-hidden className="size-4" />}
+              />
+            </li>
+            <li>
+              <MetricCard
+                label={t('dash2.m.runs')}
+                value={runs7}
+                icon={<PlayCircle aria-hidden className="size-4" />}
+                tone="info"
+                hint={runs7 ? undefined : t('dash2.m.noRuns')}
+              />
+            </li>
+            <li>
+              <MetricCard
+                label={t('dash2.m.passed')}
+                value={d.totals.passedLast7Days}
+                icon={<CheckCircle2 aria-hidden className="size-4" />}
+                tone="ok"
+                hint={
+                  passRate === null ? undefined : t('dash2.m.passRate', { n: String(passRate) })
+                }
+              />
+            </li>
+            <li>
+              <MetricCard
+                label={t('dash2.m.failed')}
+                value={d.totals.failedLast7Days}
+                icon={<XCircle aria-hidden className="size-4" />}
+                tone={d.totals.failedLast7Days ? 'bad' : 'neutral'}
+              />
+            </li>
+            <li>
+              <MetricCard
+                label={t('dash2.m.ready')}
+                value={d.totals.readyTests}
+                icon={<FlaskConical aria-hidden className="size-4" />}
+                hint={t('dash2.m.readyHint', {
+                  n: String(d.totals.readyTests),
+                  total: String(d.totals.tests),
+                })}
+              />
+            </li>
           </ul>
+
+          <div className="grid gap-6 lg:grid-cols-5">
+            <div className="lg:col-span-2">
+              <ChartCard
+                title={t('dash2.overview')}
+                summary={t('dash2.overviewSummary', {
+                  passed: String(sum('passed')),
+                  failed: String(sum('failed')),
+                  other: String(sum('other')),
+                })}
+              >
+                <StackedBars
+                  data={week.map((x) => ({ ...x, label: weekday(x.date) }))}
+                  names={{
+                    passed: t('dash2.passed'),
+                    failed: t('dash2.failed'),
+                    other: t('dash2.other'),
+                    caption: t('dash2.overview'),
+                  }}
+                />
+              </ChartCard>
+            </div>
+            <section aria-labelledby="dash-runs" className="min-w-0 space-y-3 lg:col-span-3">
+              <div className="flex items-center justify-between">
+                <h2 id="dash-runs" className="font-semibold">
+                  {t('dash2.recentRuns')}
+                </h2>
+              </div>
+              {d.recentRuns.length === 0 ? (
+                <EmptyState
+                  icon={<PlayCircle aria-hidden className="size-5" />}
+                  title={t('dash2.noRuns')}
+                >
+                  {t('dash2.noRunsHint')}
+                </EmptyState>
+              ) : (
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {d.recentRuns.map((r) => (
+                    <li key={r.id} className="min-w-0">
+                      <ExecutionCard
+                        href={`/projects/${r.projectId}/runs/${r.id}`}
+                        testName={r.testName}
+                        projectName={r.projectName}
+                        environment={r.environmentName}
+                        browser={r.browser}
+                        status={r.status}
+                        when={timeAgo(r.createdAt)}
+                        durationMs={r.durationMs}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
 
           {d.projects.length > 0 && <DashboardWidgets projects={d.projects} />}
 
           {d.projects.length === 0 ? (
-            <Card>
-              <h2 className="font-medium">{t('dash.emptyTitle')}</h2>
-              <p className="mt-1 text-sm text-muted">
-                {canWrite ? t('dash.emptyHint') : t('projects.emptyViewer')}
-              </p>
-              {canWrite && (
-                <Link
-                  href="/projects"
-                  className="mt-3 inline-block rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-contrast"
-                >
-                  {t('dash.createProject')}
-                </Link>
-              )}
-            </Card>
+            <EmptyState
+              icon={<Rocket aria-hidden className="size-5" />}
+              title={t('dash.emptyTitle')}
+              action={
+                canWrite && (
+                  <Link
+                    href="/projects"
+                    className="inline-block rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-contrast"
+                  >
+                    {t('dash.createProject')}
+                  </Link>
+                )
+              }
+            >
+              {canWrite ? t('dash.emptyHint') : t('projects.emptyViewer')}
+            </EmptyState>
           ) : (
-            <section aria-labelledby="dash-projects" className="space-y-2">
-              <h2 id="dash-projects" className="font-medium">
-                {t('nav.projects')}
+            <section aria-labelledby="dash-projects" className="space-y-3">
+              <h2 id="dash-projects" className="font-semibold">
+                {t('dash2.projects')}
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {d.projects.map((p) => (
                   <li key={p.id}>
                     <Link
                       href={`/projects/${p.id}`}
-                      className="block h-full rounded-lg border border-border bg-surface p-4 hover:bg-background"
+                      className="block h-full rounded-card border border-border bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                     >
-                      <span className="block font-medium">{p.name}</span>
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="min-w-0 break-words font-medium">{p.name}</span>
+                        {p.lastRunStatus ? (
+                          <RunStatusBadge status={p.lastRunStatus} />
+                        ) : (
+                          <span className="whitespace-nowrap text-xs text-muted">
+                            {t('dash2.neverRun')}
+                          </span>
+                        )}
+                      </span>
                       {p.description && (
                         <span className="mt-1 line-clamp-2 block text-sm text-muted">
                           {p.description}
                         </span>
                       )}
-                      <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                      <span className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                         <span>{t('dash.testCount', { n: String(p.testCount) })}</span>
                         <span>{t('dash.suiteCount', { n: String(p.suiteCount) })}</span>
-                        {p.lastRunStatus && <RunStatusBadge status={p.lastRunStatus} />}
-                      </span>
-                      <span className="mt-1 block text-xs text-muted">
-                        {t('dash.changed', {
-                          when: new Date(p.lastActivityAt).toLocaleString(),
-                        })}
+                        <span>{t('dash.changed', { when: timeAgo(p.lastActivityAt) })}</span>
                       </span>
                     </Link>
                   </li>
@@ -135,38 +275,27 @@ export default function DashboardPage() {
               </ul>
             </section>
           )}
-
-          {d.recentChanges.length > 0 && (
-            <Card>
-              <h2 className="mb-2 font-medium">{t('dash.recent')}</h2>
-              <ul className="divide-y divide-border text-sm">
-                {d.recentChanges.map((c) => (
-                  <li
-                    key={`${c.testId}-${c.version}`}
-                    className="flex flex-wrap justify-between gap-2 py-2"
-                  >
-                    <span>
-                      <Link
-                        href={`/projects/${c.projectId}/tests/${c.testId}`}
-                        className="font-medium underline"
-                      >
-                        {c.testName}
-                      </Link>{' '}
-                      <span className="text-muted">
-                        {t('dash.recentIn', { project: c.projectName, version: String(c.version) })}
-                      </span>
-                    </span>
-                    <span className="text-xs text-muted">
-                      {c.authorName ? `${c.authorName} · ` : ''}
-                      {new Date(c.at).toLocaleString()}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-        </>
+        </div>
       )}
-    </div>
+      {d && (
+        <RightContextPanel title={t('dash2.panelTitle')}>
+          {d.recentChanges.length === 0 ? (
+            <p className="text-sm text-muted">{t('dash2.activityNone')}</p>
+          ) : (
+            <TestTimeline
+              label={t('dash2.activity')}
+              items={d.recentChanges.map((c) => ({
+                id: `${c.testId}-${c.version}`,
+                title: t('dash2.saved', { v: String(c.version), name: c.testName }),
+                detail: c.authorName
+                  ? t('dash2.by', { project: c.projectName, author: c.authorName })
+                  : t('dash2.byUnknown', { project: c.projectName }),
+                when: timeAgo(c.at),
+              }))}
+            />
+          )}
+        </RightContextPanel>
+      )}
+    </>
   );
 }

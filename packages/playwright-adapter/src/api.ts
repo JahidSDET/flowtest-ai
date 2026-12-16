@@ -45,6 +45,8 @@ export interface SendOptions {
   variables: Record<string, string>;
   secrets: string[];
   timeoutMs: number;
+  /** Returns null to allow an address or a reason to refuse it. Asked for the first address and every redirect. */
+  checkUrl?: (url: string) => Promise<string | null>;
 }
 
 /** Sends one API request step. Throws a plain-language error when nothing came back. */
@@ -120,13 +122,31 @@ export async function sendApiRequest(
   const started = Date.now();
   let res: Response;
   try {
-    res = await fetch(url, {
-      method: step.method,
-      headers,
-      ...(body !== undefined ? { body } : {}),
-      redirect: 'follow',
-      signal: AbortSignal.timeout(Math.max(1, opts.timeoutMs)),
-    });
+    // Redirects are followed by hand so every hop can be checked against the address policy.
+    let target = url;
+    let method: string = step.method;
+    let payload = body;
+    for (let hop = 0; ; hop++) {
+      const refused = await opts.checkUrl?.(target.toString());
+      if (refused) throw new Error(refused);
+      res = await fetch(target, {
+        method,
+        headers,
+        ...(payload !== undefined ? { body: payload } : {}),
+        redirect: 'manual',
+        signal: AbortSignal.timeout(Math.max(1, opts.timeoutMs)),
+      });
+      const next = res.headers.get('location');
+      if (res.status < 300 || res.status >= 400 || !next) break;
+      if (hop >= 5) throw new Error('too many redirects');
+      target = new URL(next, target);
+      if (target.protocol !== 'http:' && target.protocol !== 'https:')
+        throw new Error('the server redirected to an address that is not http or https');
+      if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === 'POST')) {
+        method = 'GET';
+        payload = undefined;
+      }
+    }
   } catch (e) {
     const timedOut = e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError');
     const why = timedOut
