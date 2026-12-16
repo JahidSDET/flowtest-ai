@@ -188,8 +188,8 @@ describe('navigation', () => {
     for (const [path, label] of [
       ['/', 'nav.dashboard'],
       ['/projects', 'nav.projects'],
-      ['/projects/abc', 'nav.testSuites'],
-      ['/projects/abc/tests/t1', 'nav.testSuites'],
+      ['/projects/abc', 'nav.testCases'],
+      ['/projects/abc/tests/t1', 'nav.testCases'],
       ['/projects/abc/runs/xyz', 'nav.runs'],
       ['/projects/abc/suites', 'nav.testSuites'],
       ['/projects/abc/reports', 'nav.reports'],

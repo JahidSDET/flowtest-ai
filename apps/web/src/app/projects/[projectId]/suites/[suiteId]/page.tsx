@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { DeleteSuiteButton } from '@/components/delete-suite';
 import { ErrorNote } from '@/components/form';
-import { SuiteTests } from '@/components/suite-tests';
+import { AddSuiteTest, SuiteTests } from '@/components/suite-tests';
+import { RenameSuite } from '@/components/rename-suite';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId, useSuites } from '@/lib/library';
 import { useCan } from '@/lib/session';
@@ -30,12 +31,7 @@ export default function Page() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="break-words text-xl font-semibold">{title}</h2>
         <div className="flex flex-wrap gap-2">
-          <Link
-            href={`${base}?suite=${suiteId}`}
-            className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
-          >
-            {t('suites.manage')}
-          </Link>
+          {canWrite && suite && <RenameSuite projectId={projectId} suite={suite} />}
           {canWrite && suite && (
             <DeleteSuiteButton
               projectId={projectId}
@@ -45,10 +41,18 @@ export default function Page() {
           )}
         </div>
       </div>
-      <h3 className="text-sm font-medium text-muted">{t('suites.cases')}</h3>
+      <h3 className="text-sm font-medium text-muted">
+        {t('suites.cases')}
+        {suite && ` (${suite.testCount})`}
+      </h3>
       <div className="rounded-card border border-border bg-surface px-4 py-2 shadow-card">
         <SuiteTests projectId={projectId} suiteId={suiteId} />
       </div>
+      {canWrite && (
+        <div className="rounded-card border border-border bg-surface p-4 shadow-card">
+          <AddSuiteTest projectId={projectId} suiteId={suiteId} />
+        </div>
+      )}
     </div>
   );
 }

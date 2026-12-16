@@ -25,7 +25,8 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const config = is('environments') || is('settings');
   const tabs = library
     ? [
-        tab('suites', 'suites.tab', path === base || is('suites') || is('tests')),
+        tab('suites', 'suites.tab'),
+        { href: base, label: t('cases.tab'), active: path === base || is('tests') },
         tab('data-tables', 'tab.dataTables'),
       ]
     : execution
