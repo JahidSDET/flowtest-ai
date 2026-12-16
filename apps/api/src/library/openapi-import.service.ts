@@ -1,7 +1,12 @@
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { isMetadataAddress, isPrivateAddress } from '@flowtest/server-kit';
-import { Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { CURRENT_SCHEMA_VERSION, type Step } from '@flowtest/test-format';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
@@ -181,13 +186,23 @@ export class OpenApiImportService {
         steps: stepsFor(op, ids) as Step[],
       };
       if (!have) {
-        const t = await this.tests.create(userId, projectId, {
-          name: op.key,
-          description: op.summary || undefined,
-          suiteId,
-          definition,
-          note: IMPORTED,
-        });
+        let t;
+        try {
+          t = await this.tests.create(userId, projectId, {
+            name: op.key,
+            description: op.summary || undefined,
+            suiteId,
+            definition,
+            note: IMPORTED,
+          });
+        } catch (e) {
+          // A test with this name already exists in the project: leave it alone and report it.
+          if (e instanceof ConflictException) {
+            result.kept.push(op.key);
+            continue;
+          }
+          throw e;
+        }
         await this.prisma.testCase.update({
           where: { id: t.id },
           data: { sourceKey: PREFIX + op.key, sourceHash: op.hash },

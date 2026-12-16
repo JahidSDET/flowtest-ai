@@ -11,6 +11,7 @@ import { migrateDefinition } from '@flowtest/test-format';
 import { AccessService } from '../accounts/access.service.js';
 import { AuditService } from '../common/audit.service.js';
 import { ENV, PRISMA, SECRET_BOX } from '../common/tokens.js';
+import { nameKey } from '../common/unique-name.js';
 import type { Env } from '../config.js';
 import { countOnOlderKey } from '../cli/rotate.js';
 
@@ -422,7 +423,7 @@ export class OverviewService {
           where: { organizationId: m.organizationId },
           select: { name: true },
         })
-      ).map((p) => p.name),
+      ).map((p) => nameKey(p.name)),
     );
     const renamed: string[] = [];
     let tests = 0;
@@ -432,11 +433,11 @@ export class OverviewService {
       async (tx) => {
         for (const p of bundle.projects) {
           let name = p.name;
-          for (let n = 1; taken.has(name); n++) {
+          for (let n = 1; taken.has(nameKey(name)); n++) {
             name = `${p.name} (imported${n > 1 ? ` ${n}` : ''})`;
           }
           if (name !== p.name) renamed.push(name);
-          taken.add(name);
+          taken.add(nameKey(name));
 
           const project = await tx.project.create({
             data: {

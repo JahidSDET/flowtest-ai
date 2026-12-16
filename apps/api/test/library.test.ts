@@ -122,6 +122,14 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       expect(list.body.items.map((p: { name: string }) => p.name)).toEqual(['Webshop']);
       await qa.post('/api/v1/projects').send({ name: '  ' }).expect(422);
     });
+    it('refuses project names that differ only by case or spaces', async () => {
+      const { qa, projectId } = await world();
+      await qa.post('/api/v1/projects').send({ name: '  shop ' }).expect(409);
+      const other = (await qa.post('/api/v1/projects').send({ name: 'Other' }).expect(201)).body;
+      await qa.patch(`/api/v1/projects/${other.id}`).send({ name: 'SHOP' }).expect(409);
+      // Changing only the case of its own name is fine.
+      await qa.patch(`/api/v1/projects/${projectId}`).send({ name: 'SHOP' }).expect(200);
+    });
     it('viewers cannot create or edit, qa cannot archive, admins can', async () => {
       const { viewer, qa, admin, projectId } = await world();
       await viewer.get(`/api/v1/projects/${projectId}`).expect(200);
@@ -323,6 +331,24 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       expect(suites.find((s: { id: string }) => s.id === c.id).parentId).toBe(a.id);
       expect(suites.find((s: { id: string }) => s.id === a.id).testCount).toBe(1);
       await viewer.post(`/api/v1/projects/${projectId}/suites`).send({ name: 'x' }).expect(403);
+    });
+
+    it('refuses duplicate suite and test case names, ignoring case and spaces', async () => {
+      const { qa, projectId } = await world();
+      const suites = `/api/v1/projects/${projectId}/suites`;
+      const a = (await qa.post(suites).send({ name: 'Checkout' }).expect(201)).body;
+      await qa.post(suites).send({ name: ' checkout ' }).expect(409);
+      const b = (await qa.post(suites).send({ name: 'Cart' }).expect(201)).body;
+      await qa.patch(`/api/v1/suites/${b.id}`).send({ name: 'CHECKOUT' }).expect(409);
+      await qa.patch(`/api/v1/suites/${a.id}`).send({ name: 'CHECKOUT' }).expect(200);
+      const t = await makeTest(qa, projectId, 'Pay by card');
+      await qa
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name: 'pay  by CARD' })
+        .expect(409);
+      const u = await makeTest(qa, projectId, 'Pay by cash', { suiteId: a.id });
+      await qa.patch(`/api/v1/tests/${u.id}`).send({ name: 'PAY BY CARD' }).expect(409);
+      await qa.patch(`/api/v1/tests/${t.id}`).send({ name: 'Pay By Card' }).expect(200);
     });
 
     it('creates tests as version 1, searches, filters, tags and paginates', async () => {

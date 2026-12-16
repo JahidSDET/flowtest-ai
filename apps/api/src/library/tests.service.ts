@@ -19,6 +19,7 @@ import {
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
 import { PRISMA, STORAGE } from '../common/tokens.js';
+import { assertNameFree } from '../common/unique-name.js';
 import { LibraryAccess } from './library-access.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 
@@ -187,8 +188,22 @@ export class TestsService {
   }
 
   // ---- writing ----
+  /** Test case names are unique in a project, ignoring case and extra spaces (archived ones too). */
+  private async assertNameFree(projectId: string, name: string, exceptId?: string) {
+    const rows = await this.prisma.testCase.findMany({
+      where: { projectId, ...(exceptId && { id: { not: exceptId } }) },
+      select: { name: true },
+    });
+    assertNameFree(
+      name,
+      rows.map((r) => r.name),
+      'This project already has a test case with that name. Choose a different name.',
+    );
+  }
+
   async create(userId: string, projectId: string, input: z.output<typeof C.CreateTestSchema>) {
     const { project } = await this.lib.project(userId, projectId, 'tests.write', true);
+    await this.assertNameFree(projectId, input.name);
     await this.assertSuite(projectId, input.suiteId);
     const tagIds = [...new Set(input.tagIds ?? [])];
     await this.assertTags(projectId, tagIds);
@@ -235,6 +250,9 @@ export class TestsService {
 
   async update(userId: string, id: string, input: z.output<typeof C.UpdateTestSchema>) {
     const { test, project } = await this.lib.test(userId, id, 'tests.write', true);
+    if (input.name !== undefined && input.name !== test.name) {
+      await this.assertNameFree(test.projectId, input.name, id);
+    }
     const suiteChanged = input.suiteId !== undefined && input.suiteId !== test.suiteId;
     if (suiteChanged) await this.assertSuite(test.projectId, input.suiteId);
     const tagIds = input.tagIds ? [...new Set(input.tagIds)] : undefined;
