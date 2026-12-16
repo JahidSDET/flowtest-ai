@@ -30,7 +30,6 @@ export default function Page() {
   const suites = useSuites(projectId).data ?? [];
   const tags = useTags(projectId).data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
-  const canRun = useCan('runs.start') && !project?.archived;
   const aiStatus = useAiStatus(projectId).data;
 
   const [suite, setSuite] = useState<string>(initialSuite); // all | none | <suite id>
@@ -235,22 +234,6 @@ export default function Page() {
             {suiteBtn('none', t('lib.noSuite'))}
             {tree(null, 0)}
           </ul>
-          {canRun && currentSuite && (
-            <div className="px-2">
-              <Button
-                onClick={async () => {
-                  const res = await api.POST('/api/v1/suites/{suiteId}/runs', {
-                    params: { path: { suiteId: currentSuite.id } },
-                    body: {},
-                  });
-                  if (!res.data) return setError(errorMessage(res.error));
-                  router.push(`/projects/${projectId}/suite-runs/${res.data.id}`);
-                }}
-              >
-                {t('runs.suiteRun')}
-              </Button>
-            </div>
-          )}
           {canWrite && currentSuite && (
             <div className="flex flex-wrap gap-2 px-2">
               <Button
