@@ -1,6 +1,9 @@
 import { z } from './zod.js';
 
-// ---- API tokens (for CI) ----
+// ---- API tokens (for CI jobs and the Claude connector) ----
+export const TOKEN_SCOPES = ['run', 'read', 'write'] as const;
+export type TokenScope = (typeof TOKEN_SCOPES)[number];
+
 export const ApiTokenSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -10,10 +13,20 @@ export const ApiTokenSchema = z.object({
   createdAt: z.string(),
   lastUsedAt: z.string().nullable(),
   revoked: z.boolean(),
+  /** "run" starts and reads runs, "read" looks at projects, tests and results, "write" also changes tests and suites. */
+  scopes: z.array(z.enum(TOKEN_SCOPES)),
+  /** Empty means every project of the organization. */
+  projectIds: z.array(z.string()),
 });
 export const ApiTokenListSchema = z.object({ items: z.array(ApiTokenSchema) });
 export const CreateApiTokenSchema = z.object({
   name: z.string().trim().min(1, 'Enter a name, for example "GitHub Actions".').max(80),
+  scopes: z
+    .array(z.enum(TOKEN_SCOPES))
+    .min(1, 'Choose at least one thing the token may do.')
+    .default(['run']),
+  /** Leave empty for every project, or list the projects this token may touch. */
+  projectIds: z.array(z.string()).max(200).default([]),
 });
 export const CreatedApiTokenSchema = ApiTokenSchema.extend({
   /** Copy it now: it cannot be shown again. */

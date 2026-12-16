@@ -625,7 +625,7 @@ model NotificationChannel {
   @@index([projectId])
 }
 
-/// Lets a CI job start and read runs. Only a hash is stored; the token is shown once when created.
+/// Lets a CI job or a connector (Claude) act for a person, within its scopes. Only a hash is stored; the token is shown once when created.
 model ApiToken {
   id             String       @id @default(uuid())
   organizationId String
@@ -634,6 +634,11 @@ model ApiToken {
   /// First characters of the token, so people can tell tokens apart.
   prefix         String
   tokenHash      String       @unique
+  /// What the token may do: "run" (start and read runs, the CI default), "read" (look at projects, tests and
+  /// results) and "write" (create and change tests and suites, also lets it read).
+  scopes         String[]     @default(["run"])
+  /// Empty means every project of the organization; otherwise only these.
+  projectIds     String[]     @default([])
   /// Acts with this person's role.
   createdById    String
   createdAt      DateTime     @default(now())

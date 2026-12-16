@@ -48,6 +48,8 @@ export class IntegrationsService {
       createdAt: t.createdAt.toISOString(),
       lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
       revoked: t.revokedAt !== null,
+      scopes: t.scopes as C.TokenScope[],
+      projectIds: t.projectIds,
     };
   }
 
@@ -67,6 +69,13 @@ export class IntegrationsService {
 
   async createToken(userId: string, orgId: string, input: z.output<typeof C.CreateApiTokenSchema>) {
     await this.access.requireRoleFor(userId, orgId, 'org.settings', NO_ORG);
+    if (input.projectIds.length > 0) {
+      const found = await this.prisma.project.count({
+        where: { id: { in: input.projectIds }, organizationId: orgId },
+      });
+      if (found !== new Set(input.projectIds).size)
+        throw new UnprocessableEntityException('One of the chosen projects was not found.');
+    }
     const token = `ft_${randomBytes(24).toString('base64url')}`;
     const row = await this.prisma.apiToken.create({
       data: {
@@ -75,6 +84,8 @@ export class IntegrationsService {
         prefix: token.slice(0, 9),
         tokenHash: createHash('sha256').update(token).digest('hex'),
         createdById: userId,
+        scopes: [...new Set(input.scopes)],
+        projectIds: [...new Set(input.projectIds)],
       },
     });
     await this.audit.record({
@@ -83,6 +94,7 @@ export class IntegrationsService {
       actorUserId: userId,
       resourceType: 'api_token',
       resourceId: row.id,
+      metadata: { scopes: row.scopes.join(','), projects: row.projectIds.length },
     });
     const me = await this.prisma.user.findUnique({ where: { id: userId }, select: { name: true } });
     return { ...this.tokenView(row, new Map([[userId, me?.name ?? '']])), token };

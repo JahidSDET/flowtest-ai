@@ -372,6 +372,68 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect((await owner.get(url).expect(200)).body.items).toEqual([]);
   });
 
+  it('scoped API tokens read or write only what they are given, inside their projects', async () => {
+    const { owner, projectId, orgId } = await world();
+    const other = (await owner.post('/api/v1/projects').send({ name: 'Blog' }).expect(201)).body
+      .id as string;
+    const test = await makeTest(owner, projectId, [goto]);
+    const otherTest = await makeTest(owner, other, [goto]);
+    const mint = async (body: object) =>
+      (await owner.post(`/api/v1/organizations/${orgId}/api-tokens`).send(body).expect(201))
+        .body as {
+        token: string;
+        scopes: string[];
+      };
+    const reader = await mint({ name: 'read', scopes: ['read'] });
+    expect(reader.scopes).toEqual(['read']);
+    const rd = { Authorization: `Bearer ${reader.token}` };
+    const projects = (await request(http()).get('/api/v1/projects').set(rd).expect(200)).body;
+    expect(projects.items).toHaveLength(2);
+    await request(http()).get(`/api/v1/tests/${test.id}`).set(rd).expect(200);
+    await request(http())
+      .post(`/api/v1/projects/${projectId}/tests`)
+      .set(rd)
+      .send({ name: 'No', definition: def([goto]) })
+      .expect(403);
+    await request(http()).post(`/api/v1/tests/${test.id}/runs`).set(rd).send({}).expect(403);
+
+    const writer = await mint({ name: 'write', scopes: ['write'], projectIds: [projectId] });
+    const wr = { Authorization: `Bearer ${writer.token}` };
+    const created = (
+      await request(http())
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .set(wr)
+        .send({ name: 'From Claude', definition: def([goto]) })
+        .expect(201)
+    ).body;
+    await request(http()).delete(`/api/v1/tests/${created.id}`).set(wr).expect(403);
+    // limited to one project: the other one and its tests do not exist for this token
+    expect(
+      (await request(http()).get('/api/v1/projects').set(wr).expect(200)).body.items.map(
+        (p: { id: string }) => p.id,
+      ),
+    ).toEqual([projectId]);
+    await request(http()).get(`/api/v1/tests/${otherTest.id}`).set(wr).expect(404);
+    await request(http())
+      .post(`/api/v1/projects/${other}/tests`)
+      .set(wr)
+      .send({ name: 'No', definition: def([goto]) })
+      .expect(404);
+    await request(http())
+      .post(`/api/v1/organizations/${orgId}/api-tokens`)
+      .set(wr)
+      .send({ name: 'sneaky' })
+      .expect(403);
+    await owner
+      .post(`/api/v1/organizations/${orgId}/api-tokens`)
+      .send({ name: 'bad', scopes: ['read'], projectIds: ['nope'] })
+      .expect(422);
+    await owner
+      .post(`/api/v1/organizations/${orgId}/api-tokens`)
+      .send({ name: 'bad', scopes: [] })
+      .expect(422);
+  });
+
   it('API tokens start and read runs only; channels validate and hide secrets; reports download', async () => {
     const { owner, viewer, projectId, orgId } = await world();
     await owner

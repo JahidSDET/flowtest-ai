@@ -80,12 +80,19 @@ export class ProjectsService {
     return this.shape(p, await this.counts([p.id]));
   }
 
-  async list(userId: string, q: z.output<typeof C.ProjectListQuerySchema>) {
+  /** `token` is set for API tokens: they see only their own organization and, if limited, their projects. */
+  async list(
+    userId: string,
+    q: z.output<typeof C.ProjectListQuerySchema>,
+    token?: { organizationId: string; projectIds: string[] },
+  ) {
     const m = await this.access.organizationOf(userId);
+    if (token && token.organizationId !== m.organizationId) return { items: [] };
     const status = q.status ?? 'active';
     const rows = await this.prisma.project.findMany({
       where: {
         organizationId: m.organizationId,
+        ...(token && token.projectIds.length > 0 && { id: { in: token.projectIds } }),
         ...(status === 'active' && { archivedAt: null }),
         ...(status === 'archived' && { archivedAt: { not: null } }),
         ...(q.q && { name: { contains: q.q, mode: 'insensitive' as const } }),

@@ -50,7 +50,7 @@ export class LibraryController {
     @CurrentUser() u: AuthUser,
     @Query(new ZodPipe(C.ProjectListQuerySchema)) q: Out<typeof C.ProjectListQuerySchema>,
   ) {
-    return this.projects.list(u.id, q);
+    return this.projects.list(u.id, q, u.token);
   }
   @Post('projects')
   createProject(

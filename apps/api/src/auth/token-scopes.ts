@@ -1,0 +1,57 @@
+import type { TokenScope } from '@flowtest/contracts';
+
+/**
+ * What an API token may call. A token acts as the person who made it, so their role still applies on top;
+ * this only narrows it. "write" includes "read".
+ */
+export type Target =
+  | { kind: 'none' }
+  | { kind: 'project'; id: string }
+  | { kind: 'test' | 'suite' | 'run' | 'suiteRun'; id: string };
+
+const ID = '([^/]+)';
+const RUN_ID = new RegExp(`^/(runs|suite-runs)/${ID}(/(events|cancel|report))?$`);
+
+/** The scopes that allow this call, or an empty list when no token may make it. */
+export function scopesFor(method: string, path: string): TokenScope[] {
+  const m = method.toUpperCase();
+  const get = m === 'GET';
+  // Starting and reading runs: the original CI behaviour.
+  if (/^\/(tests|suites)\/[^/]+\/runs$/.test(path)) return get ? ['run', 'read'] : ['run'];
+  if (RUN_ID.test(path)) return get ? ['run', 'read'] : path.endsWith('/cancel') ? ['run'] : [];
+  if (/^\/projects\/[^/]+\/runs$/.test(path)) return get ? ['run', 'read'] : [];
+  if (get) {
+    if (path === '/projects') return ['read'];
+    if (/^\/projects\/[^/]+$/.test(path)) return ['read'];
+    if (/^\/projects\/[^/]+\/(suites|tests|environments|tags|step-groups|data-tables)$/.test(path))
+      return ['read'];
+    if (/^\/tests\/[^/]+(\/versions(\/\d+)?)?$/.test(path)) return ['read'];
+    return [];
+  }
+  if (m === 'POST' && /^\/projects\/[^/]+\/(suites|tests)$/.test(path)) return ['write'];
+  if (m === 'PATCH' && /^\/(suites|tests)\/[^/]+$/.test(path)) return ['write'];
+  if (m === 'POST' && /^\/tests\/[^/]+\/versions$/.test(path)) return ['write'];
+  return [];
+}
+
+/** Which project a call is about, so a token limited to some projects cannot reach others. */
+export function targetOf(path: string): Target {
+  let r = /^\/projects\/([^/]+)/.exec(path);
+  if (r) return { kind: 'project', id: r[1]! };
+  r = /^\/tests\/([^/]+)/.exec(path);
+  if (r) return { kind: 'test', id: r[1]! };
+  r = /^\/suites\/([^/]+)/.exec(path);
+  if (r) return { kind: 'suite', id: r[1]! };
+  r = /^\/runs\/([^/]+)/.exec(path);
+  if (r) return { kind: 'run', id: r[1]! };
+  r = /^\/suite-runs\/([^/]+)/.exec(path);
+  if (r) return { kind: 'suiteRun', id: r[1]! };
+  return { kind: 'none' };
+}
+
+export function allows(granted: readonly string[], method: string, path: string): boolean {
+  const need = scopesFor(method, path);
+  const have = new Set(granted);
+  if (have.has('write')) have.add('read');
+  return need.some((s) => have.has(s));
+}

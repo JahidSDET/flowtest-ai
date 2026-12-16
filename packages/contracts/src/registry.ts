@@ -523,7 +523,7 @@ export function buildRegistry(): OpenAPIRegistry {
     'post',
     '/api/v1/organizations/{orgId}/api-tokens',
     'createApiToken',
-    'Create an API token. It can start and read runs only, and is shown once.',
+    'Create an API token for a CI job or the Claude connector, with the scopes and projects you choose. Shown once.',
     'integrations',
     { params: 'orgId', body: I.CreateApiTokenSchema, ok: I.CreatedApiTokenSchema, status: 201 },
   );
