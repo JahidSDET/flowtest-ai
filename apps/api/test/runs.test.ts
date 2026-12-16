@@ -113,11 +113,12 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
       .id as string;
     return { owner, viewer, projectId, orgId };
   }
+  let testCount = 0;
   const makeTest = async (a: Agent, projectId: string, steps: object[]) =>
     (
       await a
         .post(`/api/v1/projects/${projectId}/tests`)
-        .send({ name: 'Login', definition: def(steps) })
+        .send({ name: `Login ${++testCount}`, definition: def(steps) })
         .expect(201)
     ).body as { id: string; currentVersion: number };
 

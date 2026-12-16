@@ -6,6 +6,7 @@ import type { StorageDriver } from '@flowtest/server-kit';
 import { AccessService } from '../accounts/access.service.js';
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
+import { assertNameFree } from '../common/unique-name.js';
 import { PRISMA, STORAGE } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 
@@ -100,9 +101,23 @@ export class ProjectsService {
     return this.one(project);
   }
 
+  /** Project names are unique in the organization, ignoring case and extra spaces (archived ones too). */
+  private async assertNameFree(organizationId: string, name: string, exceptId?: string) {
+    const rows = await this.prisma.project.findMany({
+      where: { organizationId, ...(exceptId && { id: { not: exceptId } }) },
+      select: { name: true },
+    });
+    assertNameFree(
+      name,
+      rows.map((r) => r.name),
+      NAME_TAKEN,
+    );
+  }
+
   async create(userId: string, input: z.output<typeof C.CreateProjectSchema>) {
     const m = await this.access.organizationOf(userId);
     this.access.assertCan(m.role, 'projects.write');
+    await this.assertNameFree(m.organizationId, input.name);
     try {
       const project = await this.prisma.project.create({
         data: {
@@ -135,6 +150,9 @@ export class ProjectsService {
       true,
     );
     if (input.aiEnabled !== undefined) this.access.assertCan(membership.role, 'ai.manage');
+    if (input.name !== undefined && input.name !== project.name) {
+      await this.assertNameFree(project.organizationId, input.name, projectId);
+    }
     try {
       const updated = await this.prisma.project.update({
         where: { id: projectId },
