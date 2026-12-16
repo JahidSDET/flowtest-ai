@@ -7,10 +7,38 @@ import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
 
-type Row = Record<string, string>;
-const cellClass = 'w-full min-w-28 rounded border border-border bg-surface px-2 py-1 text-sm';
+/** One line of the editor: a key (the variable name) and its values, one per line of text. */
+type Pair = { key: string; values: string };
 
-/** Keys are the columns, key values are the rows. Everything saves with one button. */
+const inputClass = 'w-full rounded border border-border bg-surface px-2 py-1.5 text-sm';
+
+/** Turns the stored columns and rows into Key / Values lines. Nothing is lost for existing tables. */
+export function toPairs(columns: string[], rows: Record<string, string>[]): Pair[] {
+  return columns.map((key) => {
+    const list = rows.map((r) => r[key] ?? '');
+    while (list.length > 0 && list[list.length - 1] === '') list.pop();
+    return { key, values: list.join('\n') };
+  });
+}
+
+/** The other way: key i becomes column i, and the nth value of every key makes row n. */
+export function fromPairs(pairs: Pair[]): { columns: string[]; rows: Record<string, string>[] } {
+  const used = pairs.filter((p) => p.key.trim() !== '');
+  const columns = used.map((p) => p.key.trim());
+  const lists = used.map((p) =>
+    p.values
+      .split('\n')
+      .map((v) => v.trim())
+      .filter((v) => v !== ''),
+  );
+  const count = Math.max(0, ...lists.map((l) => l.length));
+  const rows = Array.from({ length: count }, (_, i) =>
+    Object.fromEntries(columns.map((c, ci) => [c, lists[ci]![i] ?? ''])),
+  );
+  return { columns, rows };
+}
+
+/** A simple grid: Key on the left, its values on the right. One Save button. */
 export function TableEditor({
   id,
   canWrite,
@@ -38,17 +66,14 @@ export function TableEditor({
     retry: false,
   });
   const [name, setName] = useState('');
-  const [columns, setColumns] = useState<string[]>([]);
-  const [rows, setRows] = useState<Row[]>([]);
-  const [newColumn, setNewColumn] = useState('');
+  const [pairs, setPairs] = useState<Pair[]>([]);
   const [dirty, setDirty] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const data = table.data;
   useEffect(() => {
     if (!data) return;
     setName(data.name);
-    setColumns(data.columns);
-    setRows(data.rows);
+    setPairs(toPairs(data.columns, data.rows));
     setDirty(false);
   }, [data]);
 
@@ -57,9 +82,13 @@ export function TableEditor({
     setDirty(true);
     onNote(undefined);
   };
+  const change = (i: number, patch: Partial<Pair>) =>
+    edit(() => setPairs(pairs.map((p, pi) => (pi === i ? { ...p, ...patch } : p))));
 
   async function save() {
     onError(undefined);
+    const { columns, rows } = fromPairs(pairs);
+    if (columns.length === 0) return onError(t('tables.needKey'));
     const res = await api.PATCH('/api/v1/data-tables/{dataTableId}', {
       params: { path: { dataTableId: id } },
       body: { name, columns, rows },
@@ -93,70 +122,43 @@ export function TableEditor({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr>
-              {columns.map((c, ci) => (
-                <th key={ci} className="p-1 text-left align-bottom">
-                  <div className="flex items-center gap-1">
-                    <input
-                      aria-label={t('tables.columns')}
-                      className={`${cellClass} font-medium`}
-                      value={c}
-                      readOnly={!canWrite}
-                      onChange={(e) =>
-                        edit(() => {
-                          const next = e.target.value;
-                          setColumns(columns.map((x, i) => (i === ci ? next : x)));
-                          setRows(rows.map((r) => renameKey(r, c, next)));
-                        })
-                      }
-                    />
-                    {canWrite && (
-                      <Button
-                        variant="danger"
-                        aria-label={t('tables.removeColumn', { name: c })}
-                        disabled={columns.length === 1}
-                        onClick={() =>
-                          edit(() => {
-                            setColumns(columns.filter((_, i) => i !== ci));
-                            setRows(rows.map((r) => dropKey(r, c)));
-                          })
-                        }
-                      >
-                        ×
-                      </Button>
-                    )}
-                  </div>
-                </th>
-              ))}
-              {canWrite && <th />}
+            <tr className="text-left text-muted">
+              <th className="w-1/3 p-1 font-medium">{t('tables.keyHeading')}</th>
+              <th className="p-1 font-medium">{t('tables.valuesHeading')}</th>
+              {canWrite && <th className="w-10" />}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, ri) => (
-              <tr key={ri}>
-                {columns.map((c, ci) => (
-                  <td key={ci} className="p-1">
-                    <input
-                      aria-label={t('tables.cell', { column: c, n: String(ri + 1) })}
-                      className={cellClass}
-                      value={r[c] ?? ''}
-                      readOnly={!canWrite}
-                      onChange={(e) =>
-                        edit(() =>
-                          setRows(
-                            rows.map((x, i) => (i === ri ? { ...x, [c]: e.target.value } : x)),
-                          ),
-                        )
-                      }
-                    />
-                  </td>
-                ))}
+            {pairs.map((p, i) => (
+              <tr key={i} className="align-top">
+                <td className="p-1">
+                  <input
+                    aria-label={t('tables.keyLabel', { n: String(i + 1) })}
+                    className={inputClass}
+                    value={p.key}
+                    placeholder={t('tables.keyPlaceholder')}
+                    readOnly={!canWrite}
+                    onChange={(e) => change(i, { key: e.target.value })}
+                  />
+                </td>
+                <td className="p-1">
+                  <textarea
+                    aria-label={t('tables.valuesLabel', { key: p.key || String(i + 1) })}
+                    className={inputClass}
+                    rows={Math.min(6, Math.max(2, p.values.split('\n').length))}
+                    value={p.values}
+                    placeholder={t('tables.valuesPlaceholder')}
+                    readOnly={!canWrite}
+                    onChange={(e) => change(i, { values: e.target.value })}
+                  />
+                </td>
                 {canWrite && (
                   <td className="p-1">
                     <Button
                       variant="danger"
-                      aria-label={t('tables.removeRow', { n: String(ri + 1) })}
-                      onClick={() => edit(() => setRows(rows.filter((_, i) => i !== ri)))}
+                      aria-label={t('tables.removeKey', { n: String(i + 1) })}
+                      disabled={pairs.length === 1}
+                      onClick={() => edit(() => setPairs(pairs.filter((_, pi) => pi !== i)))}
                     >
                       ×
                     </Button>
@@ -166,40 +168,15 @@ export function TableEditor({
             ))}
           </tbody>
         </table>
-        {rows.length === 0 && <p className="mt-2 text-sm text-muted">{t('tables.noRows')}</p>}
+        <p className="mt-2 text-xs text-muted">{t('tables.valuesHint')}</p>
       </div>
       {canWrite && (
-        <div className="flex flex-wrap items-end gap-3">
-          <Button
-            variant="plain"
-            onClick={() =>
-              edit(() => setRows([...rows, Object.fromEntries(columns.map((c) => [c, '']))]))
-            }
-          >
-            {t('tables.addRow')}
-          </Button>
-          <div className="flex items-end gap-2">
-            <Field
-              label={t('tables.newColumnName')}
-              value={newColumn}
-              onChange={(e) => setNewColumn(e.target.value)}
-            />
-            <Button
-              variant="plain"
-              disabled={!newColumn.trim()}
-              onClick={() =>
-                edit(() => {
-                  const c = newColumn.trim();
-                  setColumns([...columns, c]);
-                  setRows(rows.map((r) => ({ ...r, [c]: '' })));
-                  setNewColumn('');
-                })
-              }
-            >
-              {t('tables.addColumn')}
-            </Button>
-          </div>
-        </div>
+        <Button
+          variant="plain"
+          onClick={() => edit(() => setPairs([...pairs, { key: '', values: '' }]))}
+        >
+          {t('tables.addKey')}
+        </Button>
       )}
       {canWrite && (
         <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
@@ -224,12 +201,4 @@ export function TableEditor({
       )}
     </div>
   );
-}
-
-/** Renames one key of a row without changing the order of the others. */
-function renameKey(row: Row, from: string, to: string): Row {
-  return Object.fromEntries(Object.entries(row).map(([k, v]) => [k === from ? to : k, v]));
-}
-function dropKey(row: Row, key: string): Row {
-  return Object.fromEntries(Object.entries(row).filter(([k]) => k !== key));
 }
