@@ -387,7 +387,6 @@ const en = {
   'openapi.kept': 'Kept as you edited them',
   'openapi.removed': 'No longer in the file (not deleted)',
   'openapi.open': 'Open the test library',
-  'openapi.link': 'Import an API description',
   'step.type.apiRequest': 'Send an API request',
   'step.type.apiAssert': 'Check the API response',
   'api.method': 'Method',

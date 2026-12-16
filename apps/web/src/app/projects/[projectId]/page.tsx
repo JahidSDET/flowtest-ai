@@ -188,6 +188,11 @@ export default function Page() {
       .filter((s) => s.parentId === parentId)
       .flatMap((s) => [suiteBtn(s.id, s.name, s.testCount, depth), ...tree(s.id, depth + 1)]);
   const currentSuite = suites.find((s) => s.id === suite);
+  // Opened from a suite's "Manage tests": list only that suite and its children.
+  const scopedSuite =
+    initialSuite !== 'all' && initialSuite !== 'none'
+      ? suites.find((s) => s.id === initialSuite)
+      : undefined;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
@@ -230,9 +235,18 @@ export default function Page() {
         <Card className="space-y-2 !p-3">
           <h2 className="px-2 text-sm font-medium">{t('lib.suites')}</h2>
           <ul>
-            {suiteBtn('all', t('lib.allTests'))}
-            {suiteBtn('none', t('lib.noSuite'))}
-            {tree(null, 0)}
+            {scopedSuite ? (
+              <>
+                {suiteBtn(scopedSuite.id, scopedSuite.name, scopedSuite.testCount, 0)}
+                {tree(scopedSuite.id, 1)}
+              </>
+            ) : (
+              <>
+                {suiteBtn('all', t('lib.allTests'))}
+                {suiteBtn('none', t('lib.noSuite'))}
+                {tree(null, 0)}
+              </>
+            )}
           </ul>
           {canWrite && currentSuite && (
             <div className="flex flex-wrap gap-2 px-2">
@@ -332,14 +346,6 @@ export default function Page() {
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
         <HealedLocators projectId={projectId} />
-        {canWrite && (
-          <Link
-            href={`/projects/${projectId}/import`}
-            className="mr-2 inline-block rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium hover:bg-background"
-          >
-            {t('openapi.link')}
-          </Link>
-        )}
         {canWrite && aiStatus?.available && (
           <Link
             href={`/projects/${projectId}/ai/new-test`}
