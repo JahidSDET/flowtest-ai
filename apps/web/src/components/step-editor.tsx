@@ -349,7 +349,7 @@ export function StepEditor({
   return (
     <div className="space-y-3">
       {steps.length === 0 && <p className="text-sm text-muted">{t('test.noSteps')}</p>}
-      {canPick && stepGroups.length === 0 && steps.length > 1 && (
+      {canPick && picked.length === 0 && steps.length > 1 && (
         <p className="text-xs text-muted">{t('step.groupHint')}</p>
       )}
       {canPick && picked.length > 0 && (

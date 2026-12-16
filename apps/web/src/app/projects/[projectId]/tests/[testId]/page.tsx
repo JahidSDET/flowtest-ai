@@ -99,7 +99,6 @@ export default function Page() {
     name: string;
     description: string;
     status: string;
-    suiteId: string;
     tagIds: string[];
   }>();
   useEffect(() => {
@@ -110,7 +109,6 @@ export default function Page() {
       name: data.name,
       description: data.description ?? '',
       status: data.status,
-      suiteId: data.suiteId ?? '',
       tagIds: data.tags.map((x) => x.id),
     });
     // Only when the saved version or the record itself changes.
@@ -156,7 +154,22 @@ export default function Page() {
       qc.invalidateQueries({ queryKey: ['test', testId] }),
       qc.invalidateQueries({ queryKey: ['versions', testId] }),
       qc.invalidateQueries({ queryKey: ['tests', projectId] }),
+      qc.invalidateQueries({ queryKey: ['suites', projectId] }),
+      qc.invalidateQueries({ queryKey: ['suite-tests', projectId] }),
     ]);
+
+  /** Puts this test case in a suite (or takes it out) right away; no need to press Save details. */
+  async function moveToSuite(suiteId: string) {
+    setError(undefined);
+    setNote(undefined);
+    const res = await api.PATCH('/api/v1/tests/{testId}', {
+      params: { path: { testId } },
+      body: { suiteId: suiteId || null },
+    });
+    if (res.error) return setError(errorMessage(res.error));
+    toast.success(suiteId ? t('test.addedToSuite') : t('test.removedFromSuite'));
+    await refresh();
+  }
 
   async function saveDetails(e: FormEvent) {
     e.preventDefault();
@@ -169,7 +182,6 @@ export default function Page() {
         name: details.name,
         description: details.description || null,
         status: details.status as 'DRAFT' | 'READY' | 'DEPRECATED',
-        suiteId: details.suiteId || null,
         tagIds: details.tagIds,
       },
     });
@@ -291,9 +303,9 @@ export default function Page() {
               {t('test.suite')}
               <select
                 className={selectClass}
-                value={details.suiteId}
+                value={data.suiteId ?? ''}
                 disabled={!editable}
-                onChange={(e) => setDetails({ ...details, suiteId: e.target.value })}
+                onChange={(e) => void moveToSuite(e.target.value)}
               >
                 <option value="">{t('test.noSuite')}</option>
                 {suiteOptions(suites).map((s) => (
@@ -302,6 +314,20 @@ export default function Page() {
                   </option>
                 ))}
               </select>
+              <span className="mt-1 block text-xs font-normal text-muted">
+                {t('test.suiteHint')}
+                {data.suiteId && (
+                  <>
+                    {' '}
+                    <Link
+                      href={`/projects/${projectId}/suites/${data.suiteId}`}
+                      className="underline"
+                    >
+                      {t('test.openSuite')}
+                    </Link>
+                  </>
+                )}
+              </span>
             </label>
           </div>
           {tags.length > 0 && (
