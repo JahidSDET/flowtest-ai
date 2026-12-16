@@ -5,6 +5,7 @@ import { can } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ApiTokens } from '@/components/api-tokens';
+import { ConnectToClaude } from '@/components/connect-claude';
 import { AuditCard } from '@/components/audit-card';
 import { MembersCard } from '@/components/members-card';
 import { RunHealth } from '@/components/run-health';
@@ -81,6 +82,7 @@ export default function Page() {
           {me.organization && me.role !== null && can(me.role, 'audit.view') && (
             <>
               <RunHealth orgId={me.organization.id} />
+              <ConnectToClaude orgId={me.organization.id} />
               <ApiTokens orgId={me.organization.id} />
             </>
           )}
