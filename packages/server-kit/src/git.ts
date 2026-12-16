@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { createHash, generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -27,14 +27,42 @@ export class HandEditedError extends GitError {
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
-/** A new ed25519 key pair: the private key (PEM) is kept secret; the public key goes into the repository's deploy keys. */
+/** A new ed25519 key pair: the private key (OpenSSH format) is kept secret; the public key goes into the repository's deploy keys. */
 export function generateDeployKey(comment = 'flowtest'): { privateKey: string; publicKey: string } {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
-  const raw = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
-  const str = (b: Buffer) => Buffer.concat([Buffer.from([0, 0, 0, b.length]), b]);
-  const blob = Buffer.concat([str(Buffer.from('ssh-ed25519')), str(raw)]);
+  const pub = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
+  const seed = privateKey.export({ format: 'der', type: 'pkcs8' }).subarray(-32);
+  const u32 = (n: number) =>
+    Buffer.from([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+  const str = (b: Buffer | string) => {
+    const buf = typeof b === 'string' ? Buffer.from(b) : b;
+    return Buffer.concat([u32(buf.length), buf]);
+  };
+  const blob = Buffer.concat([str('ssh-ed25519'), str(pub)]);
+  // The OpenSSH private key format (every ssh version reads it, unlike PKCS#8 for ed25519).
+  const check = randomBytes(4);
+  let inner = Buffer.concat([
+    check,
+    check,
+    str('ssh-ed25519'),
+    str(pub),
+    str(Buffer.concat([seed, pub])),
+    str(comment),
+  ]);
+  const pad = (8 - (inner.length % 8)) % 8;
+  inner = Buffer.concat([inner, Buffer.from(Array.from({ length: pad }, (_, i) => i + 1))]);
+  const body = Buffer.concat([
+    Buffer.from('openssh-key-v1\0'),
+    str('none'),
+    str('none'),
+    str(''),
+    u32(1),
+    str(blob),
+    str(inner),
+  ]);
+  const lines = body.toString('base64').match(/.{1,70}/g) ?? [];
   return {
-    privateKey: privateKey.export({ format: 'pem', type: 'pkcs8' }) as string,
+    privateKey: `-----BEGIN OPENSSH PRIVATE KEY-----\n${lines.join('\n')}\n-----END OPENSSH PRIVATE KEY-----\n`,
     publicKey: `ssh-ed25519 ${blob.toString('base64')} ${comment}`,
   };
 }

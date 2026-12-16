@@ -150,10 +150,10 @@ describe('git push', () => {
 });
 
 describe('git helpers', () => {
-  it('makes an OpenSSH public key and a PEM private key', () => {
+  it('makes an OpenSSH public and private key', () => {
     const k = generateDeployKey('flowtest-shop');
     expect(k.publicKey).toMatch(/^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI\S+ flowtest-shop$/);
-    expect(k.privateKey).toContain('BEGIN PRIVATE KEY');
+    expect(k.privateKey).toContain('BEGIN OPENSSH PRIVATE KEY');
     const dir = mkdtempSync(join(tmpdir(), 'ft-key-'));
     writeFileSync(join(dir, 'k'), k.privateKey, { mode: 0o600 });
     // ssh-keygen can read the private key and derives the same public key
