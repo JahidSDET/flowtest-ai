@@ -48,6 +48,14 @@ export const FinishRecordingResultSchema = z.object({
   missingVariables: z.array(z.string()),
 });
 
+export const AddRecordingToTestSchema = z.object({ testId: z.string() });
+export const AddRecordingToTestResultSchema = z.object({
+  /** The recorded steps, to append to the steps being edited. Nothing is saved to the test yet. */
+  steps: z.array(StepSchema),
+  /** Variables the steps use ({{name}}) that the project does not have yet. */
+  missingVariables: z.array(z.string()),
+});
+
 export const ArtifactSchema = z.object({
   id: z.string(),
   stepId: z.string().nullable(),

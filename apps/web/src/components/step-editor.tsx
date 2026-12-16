@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   LOCATOR_KINDS,
   STEP_TYPES,
@@ -10,8 +10,16 @@ import {
   type Target,
 } from '@flowtest/test-format';
 import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields';
+import { DataValuePicker } from '@/components/data-value-picker';
 import { Button, Field } from '@/components/form';
 import { t, type MessageKey } from '@/lib/i18n';
+
+/** The data table chosen for the test, so values can be swapped for its columns. */
+export type DataColumns = {
+  hasTable: boolean;
+  columns: string[];
+  onCreateColumn?: (name: string, sample: string) => Promise<string | undefined>;
+};
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 const isCheck = (s: string) => s.startsWith('assert') || s === 'apiAssert';
@@ -119,9 +127,11 @@ function StepFields({
   groups,
   groupHref,
   projectId,
+  data,
 }: {
   step: Step;
   onChange: (s: Step) => void;
+  data?: DataColumns;
   disabled?: boolean;
   groups: GroupChoice[];
   groupHref?: (id: string) => string;
@@ -194,6 +204,17 @@ function StepFields({
           disabled={disabled}
         />
       )}
+      {(step.type === 'fill' || step.type === 'assertValue') && data && (
+        <DataValuePicker
+          value={step.value}
+          onChange={(value) => set({ value })}
+          columns={data.columns}
+          hasTable={data.hasTable}
+          hint={step.target.description}
+          disabled={disabled}
+          onCreateColumn={data.onCreateColumn}
+        />
+      )}
       {step.type === 'setVariable' && (
         <Field
           label={t('step.varName')}
@@ -208,6 +229,17 @@ function StepFields({
           value={step.option}
           onChange={(e) => set({ option: e.target.value })}
           disabled={disabled}
+        />
+      )}
+      {step.type === 'select' && data && (
+        <DataValuePicker
+          value={step.option}
+          onChange={(option) => set({ option })}
+          columns={data.columns}
+          hasTable={data.hasTable}
+          hint={step.target.description}
+          disabled={disabled}
+          onCreateColumn={data.onCreateColumn}
         />
       )}
       {step.type === 'check' && (
@@ -285,6 +317,8 @@ export function StepEditor({
   groupHref,
   projectId,
   onMakeGroup,
+  beforeAdd,
+  data,
 }: {
   steps: Step[];
   onChange: (steps: Step[]) => void;
@@ -298,6 +332,9 @@ export function StepEditor({
   projectId?: string;
   /** Saves the given steps as a new test group and returns its id. Without it, steps cannot be picked for a group. */
   onMakeGroup?: (name: string, steps: Step[]) => Promise<string | undefined>;
+  /** Shown in front of the add-step controls, e.g. a Record steps button. */
+  beforeAdd?: ReactNode;
+  data?: DataColumns;
 }) {
   const [open, setOpen] = useState<string>();
   const [picked, setPicked] = useState<string[]>([]);
@@ -496,6 +533,7 @@ export function StepEditor({
                   groups={stepGroups}
                   groupHref={groupHref}
                   projectId={projectId}
+                  data={data}
                   onChange={(next) => onChange(steps.map((x) => (x.id === s.id ? next : x)))}
                 />
               </div>
@@ -505,6 +543,7 @@ export function StepEditor({
       </ol>
       {!readOnly && (
         <div className="flex flex-wrap items-end gap-2">
+          {beforeAdd}
           <label className="block text-sm font-medium">
             {t('test.addStep')}
             <select

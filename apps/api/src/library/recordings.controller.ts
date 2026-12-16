@@ -62,6 +62,15 @@ export class RecordingsController {
   ) {
     return this.recordings.finish(u.id, id, b);
   }
+  @Post('recordings/:recordingId/add-to-test')
+  @HttpCode(200)
+  addToTest(
+    @CurrentUser() u: AuthUser,
+    @Param('recordingId') id: string,
+    @Body(new ZodPipe(C.AddRecordingToTestSchema)) b: Out<typeof C.AddRecordingToTestSchema>,
+  ) {
+    return this.recordings.addToTest(u.id, id, b.testId);
+  }
   @Post('recordings/:recordingId/discard')
   @HttpCode(200)
   discard(@CurrentUser() u: AuthUser, @Param('recordingId') id: string) {

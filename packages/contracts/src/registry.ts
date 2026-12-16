@@ -703,6 +703,18 @@ export function buildRegistry(): OpenAPIRegistry {
   );
   route(
     'post',
+    '/api/v1/recordings/{recordingId}/add-to-test',
+    'addRecordingToTest',
+    'End the recording and hand its steps to a test being edited; the test is saved by the editor',
+    'recordings',
+    {
+      params: 'recordingId',
+      body: R.AddRecordingToTestSchema,
+      ok: R.AddRecordingToTestResultSchema,
+    },
+  );
+  route(
+    'post',
     '/api/v1/recordings/{recordingId}/discard',
     'discardRecording',
     'Throw a recording away',

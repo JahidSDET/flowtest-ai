@@ -234,6 +234,80 @@ export class RecordingsService {
     return this.finished(test.id, project.id);
   }
 
+  /**
+   * Ends a live recording and returns its steps for a test that is open in the editor.
+   * The editor appends them and saves the version itself, so unsaved edits are never overwritten.
+   * Calling it again for the same test returns the same steps.
+   */
+  async addToTest(userId: string, id: string, testId: string) {
+    const { rec, project } = await this.own(userId, id, false);
+    const { test } = await this.lib.test(userId, testId, 'tests.write', true);
+    if (test.projectId !== rec.projectId) {
+      throw new BadRequestException('That test is in a different project than the recording.');
+    }
+    if (rec.status === 'DISCARDED') {
+      throw new ConflictException('This recording was discarded, so its steps are gone.');
+    }
+    if (rec.status === 'FINISHED' && rec.testCaseId !== testId) {
+      throw new ConflictException('This recording already became another test.');
+    }
+    const events = await this.prisma.recordingEvent.findMany({
+      where: { recordingId: id },
+      orderBy: { seq: 'asc' },
+    });
+    const { definition } = buildDraft(
+      events.map((e) =>
+        e.op === 'undo'
+          ? { seq: e.seq, op: 'undo' as const }
+          : { seq: e.seq, op: 'add' as const, step: e.step },
+      ),
+    );
+    if (definition.steps.length === 0) {
+      throw new BadRequestException(
+        'Nothing was recorded yet. Click through your flow first, then stop the recording.',
+      );
+    }
+    if (rec.status === 'RECORDING') {
+      const claimed = await this.prisma.recording.updateMany({
+        where: { id, status: 'RECORDING' },
+        data: { status: 'FINISHED', finishedAt: new Date(), testCaseId: testId },
+      });
+      if (claimed.count === 1) {
+        const keep = new Set(definition.steps.map((s) => s.id));
+        const shots = await this.prisma.artifact.findMany({ where: { recordingId: id } });
+        for (const a of shots) {
+          if (a.stepId && keep.has(a.stepId)) {
+            await this.prisma.artifact.update({
+              where: { id: a.id },
+              data: { testCaseId: testId },
+            });
+          } else {
+            await this.storage.remove(a.storageKey);
+            await this.prisma.artifact.delete({ where: { id: a.id } });
+          }
+        }
+        await this.audit.record({
+          action: 'recording.finished',
+          organizationId: project.organizationId,
+          actorUserId: userId,
+          resourceType: 'recording',
+          resourceId: id,
+          metadata: { testId, steps: definition.steps.length },
+        });
+      }
+    }
+    const used = variablesUsed(definition.steps);
+    const have = new Set(
+      (
+        await this.prisma.variable.findMany({
+          where: { projectId: rec.projectId },
+          select: { key: true },
+        })
+      ).map((v) => v.key),
+    );
+    return { steps: definition.steps, missingVariables: used.filter((k) => !have.has(k)) };
+  }
+
   private async finished(testId: string, projectId: string) {
     const version = await this.prisma.testVersion.findFirst({
       where: { testCaseId: testId },

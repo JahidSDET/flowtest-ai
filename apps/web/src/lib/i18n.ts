@@ -679,6 +679,25 @@ const en = {
   'rec.hint':
     'Click inside the page, then click and type as you normally would. Passwords are never saved; the step keeps a {{password}} variable.',
   'rec.save': 'Stop and save test',
+  'rec.addToTest': 'Stop and add to this test',
+  'data.use': 'Or use data from the table:',
+  'data.choose': 'Pick a column…',
+  'data.newColumn': 'New column from this value…',
+  'data.linked': 'From data: {name}',
+  'data.useFixed': 'Use a fixed value',
+  'data.pickTableFirst': 'Pick a data table above to fill this from your data.',
+  'data.newColumnName': 'Name of the new column',
+  'data.createColumn': 'Create column and use it',
+  'data.createHint':
+    'The current value is copied into every row of this column. Change the rows later in the data table.',
+  'data.badName': 'Use letters, numbers and underscores, and start with a letter.',
+  'data.nameTaken': 'The table already has a column with this name. Pick it from the list instead.',
+  'test.record': 'Record steps',
+  'test.recordHint':
+    'Opens a browser on the right. Click and type there and the steps appear on the left. This browser runs on the FlowTest server, so it cannot reach sites that need your VPN or your own login.',
+  'test.recordAdded': '{n} recorded steps were added at the end. Press Save steps to keep them.',
+  'test.recordMissing': 'Add these variables in the project’s Settings before running: {names}.',
+  'test.recordBack': 'Back to the test',
   'rec.saving': 'Saving…',
   'rec.discard': 'Discard',
   'rec.closed':
