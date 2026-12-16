@@ -8,8 +8,8 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { useAiStatus } from '@/lib/ai';
+import { DeleteTestDialog } from '@/components/delete-test';
 import { HealedLocators } from '@/components/healed-locators';
-import { downloadZip } from '@/lib/export';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
 import { suiteOptions, useProject, useProjectId, useSuites, useTags } from '@/lib/library';
@@ -19,12 +19,15 @@ const selectClass = 'rounded-md border border-border bg-surface px-3 py-2 text-s
 type Status = (typeof TEST_STATUSES)[number];
 
 export default function Page() {
-  const initialSuite = useSearchParams().get('suite') ?? 'all'; // from the Suites page
+  const initialSuite = useSearchParams().get('suite') ?? 'all'; // a link from a suite page
   const projectId = useProjectId();
   const router = useRouter();
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmSuite, setConfirmSuite] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string }>();
+  const [newSuiteId, setNewSuiteId] = useState(
+    initialSuite !== 'all' && initialSuite !== 'none' ? initialSuite : '',
+  );
   const qc = useQueryClient();
   const project = useProject(projectId).data;
   const suites = useSuites(projectId).data ?? [];
@@ -39,7 +42,6 @@ export default function Page() {
   const [archived, setArchived] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [newName, setNewName] = useState('');
-  const [newSuite, setNewSuite] = useState('');
   const [newTag, setNewTag] = useState('');
   const [error, setError] = useState<string>();
   const [dragId, setDragId] = useState<string>();
@@ -71,6 +73,7 @@ export default function Page() {
   // Drag and drop only makes sense inside one suite with nothing filtered out.
   const canReorder = canWrite && suite !== 'all' && !q && !status && !tagId && !archived;
   const options = suiteOptions(suites);
+  const suiteNames = new Map(suites.map((x) => [x.id, x.name]));
 
   const refresh = () =>
     Promise.all([
@@ -93,23 +96,11 @@ export default function Page() {
     setError(undefined);
     const res = await api.POST('/api/v1/projects/{projectId}/tests', {
       params: { path: { projectId } },
-      body: { name: newName, suiteId: suite !== 'all' && suite !== 'none' ? suite : null },
+      body: { name: newName, suiteId: newSuiteId || null },
     });
     if (res.error || !res.data) return setError(errorMessage(res.error));
     await refresh();
     router.push(`/projects/${projectId}/tests/${res.data.id}`);
-  }
-  async function addSuite(e: FormEvent) {
-    e.preventDefault();
-    if (
-      await run(() =>
-        api.POST('/api/v1/projects/{projectId}/suites', {
-          params: { path: { projectId } },
-          body: { name: newSuite, parentId: suite !== 'all' && suite !== 'none' ? suite : null },
-        }),
-      )
-    )
-      setNewSuite('');
   }
   async function addTag(e: FormEvent) {
     e.preventDefault();
@@ -167,52 +158,16 @@ export default function Page() {
   const toggle = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
-  const suiteBtn = (id: string, label: string, count?: number, depth = 0) => (
-    <li key={id} style={{ paddingLeft: depth * 12 }}>
-      <button
-        type="button"
-        aria-current={suite === id ? 'true' : undefined}
-        onClick={() => {
-          setSuite(id);
-          setSelected([]);
-        }}
-        className={`flex w-full justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-background ${suite === id ? 'bg-background font-medium' : ''}`}
-      >
-        <span>{label}</span>
-        {count !== undefined && <span className="text-muted">{count}</span>}
-      </button>
-    </li>
-  );
-  const tree = (parentId: string | null, depth: number): React.ReactNode[] =>
-    suites
-      .filter((s) => s.parentId === parentId)
-      .flatMap((s) => [suiteBtn(s.id, s.name, s.testCount, depth), ...tree(s.id, depth + 1)]);
-  const currentSuite = suites.find((s) => s.id === suite);
-
   return (
     <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
-      <ConfirmationDialog
-        open={confirmSuite}
-        danger
-        title={t('lib.deleteSuiteTitle', { name: currentSuite?.name ?? '' })}
-        confirmLabel={t('lib.deleteSuiteConfirm')}
-        onCancel={() => setConfirmSuite(false)}
-        onConfirm={async () => {
-          setConfirmSuite(false);
-          if (!currentSuite) return;
-          const ok = await run(() =>
-            api.DELETE('/api/v1/suites/{suiteId}', {
-              params: { path: { suiteId: currentSuite.id } },
-            }),
-          );
-          if (ok) {
-            toast.success(t('lib.suiteDeleted'));
-            setSuite('all');
-          }
+      <DeleteTestDialog
+        projectId={projectId}
+        target={deleteTarget}
+        onClose={() => {
+          setDeleteTarget(undefined);
+          setSelected([]);
         }}
-      >
-        {t('lib.deleteSuiteWarning')}
-      </ConfirmationDialog>
+      />
       <ConfirmationDialog
         open={confirmDelete}
         danger
@@ -227,59 +182,6 @@ export default function Page() {
         {t('lib.deleteWarning')}
       </ConfirmationDialog>
       <aside className="space-y-4">
-        <Card className="space-y-2 !p-3">
-          <h2 className="px-2 text-sm font-medium">{t('lib.suites')}</h2>
-          <ul>
-            {suiteBtn('all', t('lib.allTests'))}
-            {suiteBtn('none', t('lib.noSuite'))}
-            {tree(null, 0)}
-          </ul>
-          {canWrite && currentSuite && (
-            <div className="flex flex-wrap gap-2 px-2">
-              <Button
-                variant="plain"
-                onClick={() => {
-                  const name = prompt(t('lib.renameSuite'), currentSuite.name);
-                  if (name)
-                    run(() =>
-                      api.PATCH('/api/v1/suites/{suiteId}', {
-                        params: { path: { suiteId: currentSuite.id } },
-                        body: { name },
-                      }),
-                    );
-                }}
-              >
-                {t('lib.renameSuite')}
-              </Button>
-              <Button
-                variant="plain"
-                onClick={async () => {
-                  const msg = await downloadZip(`/api/v1/suites/${currentSuite.id}/export`, {});
-                  if (msg) alert(msg);
-                }}
-              >
-                {t('lib.exportSuite')}
-              </Button>
-              <Button variant="danger" onClick={() => setConfirmSuite(true)}>
-                {t('common.delete')}
-              </Button>
-            </div>
-          )}
-          {canWrite && (
-            <form onSubmit={addSuite} className="space-y-2 px-2 pt-2">
-              <Field
-                label={t('lib.newSuite')}
-                value={newSuite}
-                onChange={(e) => setNewSuite(e.target.value)}
-                required
-              />
-              <Button type="submit" variant="plain">
-                {t('lib.addSuite')}
-              </Button>
-            </form>
-          )}
-        </Card>
-
         <Card className="space-y-2 !p-3">
           <h2 className="px-2 text-sm font-medium">{t('lib.tags')}</h2>
           <ul className="flex flex-wrap gap-2 px-2">
@@ -332,14 +234,6 @@ export default function Page() {
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
         <HealedLocators projectId={projectId} />
-        {canWrite && (
-          <Link
-            href={`/projects/${projectId}/import`}
-            className="mr-2 inline-block rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium hover:bg-background"
-          >
-            {t('openapi.link')}
-          </Link>
-        )}
         {canWrite && aiStatus?.available && (
           <Link
             href={`/projects/${projectId}/ai/new-test`}
@@ -352,6 +246,25 @@ export default function Page() {
           <div className="min-w-48 flex-1">
             <Field label={t('lib.search')} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
+          <label className="block text-sm font-medium">
+            {t('cases.suite')}
+            <select
+              className={`${selectClass} mt-1 block`}
+              value={suite}
+              onChange={(e) => {
+                setSuite(e.target.value);
+                setSelected([]);
+              }}
+            >
+              <option value="all">{t('lib.allTests')}</option>
+              <option value="none">{t('lib.noSuite')}</option>
+              {options.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="block text-sm font-medium">
             {t('lib.status')}
             <select
@@ -404,6 +317,21 @@ export default function Page() {
                   required
                 />
               </div>
+              <label className="block text-sm font-medium sm:w-56">
+                {t('cases.parentSuite')}
+                <select
+                  className={`${selectClass} mt-1 block w-full`}
+                  value={newSuiteId}
+                  onChange={(e) => setNewSuiteId(e.target.value)}
+                >
+                  <option value="">{t('lib.noSuite')}</option>
+                  {options.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <Button type="submit">{t('lib.createTest')}</Button>
             </form>
           </Card>
@@ -515,9 +443,12 @@ export default function Page() {
                     </th>
                   )}
                   <th className="px-2 py-2">{t('common.name')}</th>
+                  <th>{t('cases.id')}</th>
+                  <th>{t('cases.suite')}</th>
                   <th>{t('lib.status')}</th>
                   <th>{t('lib.tags')}</th>
                   <th>{t('lib.updated')}</th>
+                  <th className="w-40 pr-2 text-right">{t('cases.actions')}</th>
                   {canReorder && <th className="w-24" />}
                 </tr>
               </thead>
@@ -554,6 +485,21 @@ export default function Page() {
                         </span>
                       )}
                     </td>
+                    <td className="font-mono text-xs text-muted" title={i.id}>
+                      {i.id.slice(0, 8)}
+                    </td>
+                    <td>
+                      {i.suiteId && suiteNames.get(i.suiteId) ? (
+                        <Link
+                          href={`/projects/${projectId}/suites/${i.suiteId}`}
+                          className="hover:underline"
+                        >
+                          {suiteNames.get(i.suiteId)}
+                        </Link>
+                      ) : (
+                        <span className="text-muted">{t('lib.noSuite')}</span>
+                      )}
+                    </td>
                     <td>{t(`status.${i.status}` as MessageKey)}</td>
                     <td>
                       <span className="flex flex-wrap gap-1">
@@ -568,6 +514,24 @@ export default function Page() {
                       </span>
                     </td>
                     <td className="text-muted">{new Date(i.updatedAt).toLocaleDateString()}</td>
+                    <td className="space-x-1 whitespace-nowrap pr-2 text-right">
+                      <Link
+                        href={`/projects/${projectId}/tests/${i.id}`}
+                        className="inline-flex min-h-9 items-center rounded-control px-2 text-sm font-medium underline"
+                        aria-label={`${t('common.edit')}: ${i.name}`}
+                      >
+                        {t('common.edit')}
+                      </Link>
+                      {canWrite && (
+                        <Button
+                          variant="danger"
+                          aria-label={`${t('common.delete')}: ${i.name}`}
+                          onClick={() => setDeleteTarget({ id: i.id, name: i.name })}
+                        >
+                          {t('common.delete')}
+                        </Button>
+                      )}
+                    </td>
                     {canReorder && (
                       <td className="space-x-1 pr-2">
                         <Button

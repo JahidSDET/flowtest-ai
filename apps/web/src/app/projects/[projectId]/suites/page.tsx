@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FileText, Layers } from 'lucide-react';
 import { Button, ErrorNote, Field } from '@/components/form';
 import { DeleteSuiteButton } from '@/components/delete-suite';
+import { RenameSuite } from '@/components/rename-suite';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
@@ -75,7 +76,8 @@ export default function Page() {
                 )}
               </Link>
               {canWrite && s && (
-                <div className="border-t border-border p-2 text-right">
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-2">
+                  <RenameSuite projectId={projectId} suite={s} />
                   <DeleteSuiteButton projectId={projectId} suite={s} />
                 </div>
               )}
