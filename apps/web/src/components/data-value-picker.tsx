@@ -12,8 +12,8 @@ export function suggestColumn(hint: string | undefined, taken: string[]): string
   const base =
     (hint ?? '')
       .replace(/[^A-Za-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '')
-      .replace(/^[0-9]+/, '')
+      .replace(/^[0-9_]+/, '')
+      .replace(/_+$/, '')
       .toLowerCase()
       .slice(0, 40) || 'value';
   let name = base;
