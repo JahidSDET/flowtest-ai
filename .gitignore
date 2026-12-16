@@ -20,3 +20,6 @@ deploy/install/backups/
 deploy/install/keys/
 deploy/install/certs/
 .e2e-storage/
+
+# Connector bundle copied at build time
+apps/web/public/flowtest-mcp.mjs

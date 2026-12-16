@@ -769,6 +769,26 @@ const en = {
     'The file reads an API token from a secret named FLOWTEST_TOKEN. An Owner or Admin creates tokens under Settings. A token can only start and read runs.',
   'int.ciCopy': 'Copy',
   'int.ciCopied': 'Copied',
+  'claude.title': 'Connect to Claude',
+  'claude.intro':
+    'Let Claude Code or Claude Desktop list your projects, write tests, run them and read the results. It runs on your computer and calls FlowTest with a token you control. It cannot delete anything or change members and settings.',
+  'claude.step1': '1. Download the connector (one file, needs Node 22 or newer on your computer).',
+  'claude.download': 'Download flowtest-mcp.mjs',
+  'claude.step2': '2. Create a token for it. It can look at projects, write tests and start runs.',
+  'claude.address': 'Address of FlowTest from your computer',
+  'claude.addressHint':
+    'The address you open FlowTest at in a browser, for example https://flowtest.example.com.',
+  'claude.create': 'Create connector token',
+  'claude.step3': '3. Add it to Claude Code. Run this in a terminal (the token is shown once):',
+  'claude.desktop': 'Claude Desktop: add this under "mcpServers" in its settings file:',
+  'claude.step4':
+    '4. Optional: add the Playwright browser tool so Claude can look at the real site before it writes a test.',
+  'claude.try': 'Then ask Claude: "List my FlowTest projects."',
+  'claude.safety':
+    'Use a test account and a clean browser profile with the browser tool. FlowTest blocks risky addresses only for its own runs.',
+  'claude.copy': 'Copy',
+  'claude.copied': 'Copied',
+  'claude.tokenName': 'Claude connector, {date}',
   'tok.title': 'API tokens',
   'tok.intro':
     'A token lets a CI job or Claude act for you, only for the things you tick. It can never change members or settings, and it cannot delete anything.',
