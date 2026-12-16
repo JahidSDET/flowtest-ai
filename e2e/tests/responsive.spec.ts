@@ -122,6 +122,7 @@ test('Test suites and Test cases are separate pages; Test Execution and Reports 
     ['Test suites', /\/suites$/],
     ['Test cases', /\/projects\/[^/]+$/],
     ['Test steps group', /\/step-groups$/],
+    ['Data tables', /\/data-tables$/],
     ['Test Execution', /\/runs$/],
     ['Reports', /\/reports$/],
   ] as const) {
