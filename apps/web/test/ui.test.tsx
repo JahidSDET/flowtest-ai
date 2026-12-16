@@ -196,7 +196,8 @@ describe('navigation', () => {
       ['/projects/abc/reports', 'nav.reports'],
       ['/projects/abc/import', 'nav.apiTesting'],
       ['/projects/abc/ai/new-test', 'nav.aiGenerator'],
-      ['/settings/members', 'nav.members'],
+      ['/settings/members', 'nav.settings'],
+      ['/settings/audit', 'nav.settings'],
       ['/settings', 'nav.settings'],
     ] as const) {
       const hits = all.filter((i) => i.match(path)).map((i) => i.label);
