@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BROWSER_NAMES, VIEWPORTS, isFinishedRun } from '@flowtest/contracts';
 import { Button, Card, ErrorNote } from '@/components/form';
@@ -26,7 +26,16 @@ export function useTestRuns(testId: string) {
 }
 
 /** Run button, with the browser choice, for the top of a test page. */
-export function RunButton({ projectId, testId }: { projectId: string; testId: string }) {
+export function RunButton({
+  projectId,
+  testId,
+  leading,
+}: {
+  projectId: string;
+  testId: string;
+  /** Shown first on the same line, such as a test picker. With no testId, Run stays disabled. */
+  leading?: ReactNode;
+}) {
   const router = useRouter();
   const qc = useQueryClient();
   const canRun = useCan('runs.start');
@@ -44,6 +53,7 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
   const [error, setError] = useState<string>();
   if (!canRun) return null;
   async function start() {
+    if (!testId) return;
     setBusy(true);
     setError(undefined);
     const res = await api.POST('/api/v1/tests/{testId}/runs', {
@@ -65,6 +75,7 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
+        {leading}
         <label className="text-sm">
           <span className="sr-only">{t('runs.browser')}</span>
           <select
@@ -79,7 +90,7 @@ export function RunButton({ projectId, testId }: { projectId: string; testId: st
             ))}
           </select>
         </label>
-        <Button onClick={start} disabled={busy}>
+        <Button onClick={start} disabled={busy || !testId}>
           {busy ? t('runs.starting') : t('runs.runTest')}
         </Button>
         <span className="text-xs text-muted">{t('runs.savedNote')}</span>

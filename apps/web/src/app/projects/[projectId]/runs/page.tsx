@@ -78,20 +78,25 @@ function StartRun({ projectId }: { projectId: string }) {
       </Card>
       <Card className="space-y-3">
         <h2 className="font-medium">{t('exec.testTitle')}</h2>
-        <select
-          aria-label={t('exec.pickTest')}
-          className={selectClass}
-          value={testId}
-          onChange={(e) => setTestId(e.target.value)}
-        >
-          <option value="">{t('exec.pickTest')}</option>
-          {(tests.data ?? []).map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}
-            </option>
-          ))}
-        </select>
-        {testId && <RunButton key={testId} projectId={projectId} testId={testId} />}
+        <RunButton
+          projectId={projectId}
+          testId={testId}
+          leading={
+            <select
+              aria-label={t('exec.pickTest')}
+              className={`${selectClass} min-w-48 max-w-full`}
+              value={testId}
+              onChange={(e) => setTestId(e.target.value)}
+            >
+              <option value="">{t('exec.pickTest')}</option>
+              {(tests.data ?? []).map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          }
+        />
       </Card>
       <h2 className="pt-2 font-medium">{t('exec.historyTitle')}</h2>
     </div>
