@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, ErrorNote, Field } from '@/components/form';
 import { DeleteTestDialog } from '@/components/delete-test';
@@ -61,45 +61,6 @@ export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId:
         ))}
       </ul>
     </>
-  );
-}
-
-/** Adds a new test case straight into this suite, then opens it so steps can be added. */
-export function AddSuiteTest({ projectId, suiteId }: { projectId: string; suiteId: string }) {
-  const qc = useQueryClient();
-  const toast = useToast();
-  const [name, setName] = useState('');
-  const [error, setError] = useState<string>();
-  async function add(e: FormEvent) {
-    e.preventDefault();
-    setError(undefined);
-    const res = await api.POST('/api/v1/projects/{projectId}/tests', {
-      params: { path: { projectId } },
-      body: { name, suiteId: suiteId === 'none' ? null : suiteId },
-    });
-    if (res.error || !res.data) return setError(errorMessage(res.error));
-    setName('');
-    toast.success(t('suites.caseAdded'));
-    await Promise.all([
-      qc.invalidateQueries({ queryKey: ['suite-tests', projectId] }),
-      qc.invalidateQueries({ queryKey: ['tests', projectId] }),
-      qc.invalidateQueries({ queryKey: ['suites', projectId] }),
-    ]);
-  }
-  return (
-    <form onSubmit={add} className="flex flex-wrap items-end gap-3">
-      <div className="min-w-64 flex-1">
-        <Field
-          label={t('suites.newCase')}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={120}
-          required
-        />
-      </div>
-      <Button type="submit">{t('suites.addCase')}</Button>
-      <ErrorNote>{error}</ErrorNote>
-    </form>
   );
 }
 

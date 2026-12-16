@@ -143,7 +143,8 @@ test('Test suites and Test cases are separate pages; Test Execution and Reports 
   await page.getByRole('link', { name: /Not in a suite/ }).click();
   await expect(page).toHaveURL(/\/suites\/none$/);
   await expect(page.getByRole('button', { name: /^Run/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Add test case' })).toBeVisible();
+  // Inside Test suites you see only that section: no Test cases or Data tables tabs.
+  await expect(page.getByRole('navigation', { name: 'Project' })).toHaveCount(0);
   // The Test cases page lists every case with its suite and an Edit and Delete action.
   await nav.getByRole('link', { name: 'Test cases', exact: true }).click();
   await expect(page.getByRole('columnheader', { name: 'Test suite' })).toBeVisible();

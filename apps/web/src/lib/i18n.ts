@@ -1052,11 +1052,10 @@ const en = {
   'dash2.by': 'in {project}, by {author}',
   'dash2.byUnknown': 'in {project}',
   'dash2.latestRun': 'Latest run',
-  'suites.tab': 'Test suites',
-  'cases.tab': 'Test cases',
   'reports.tab': 'Reports',
   'nav.testSuites': 'Test suites',
   'nav.testCases': 'Test cases',
+  'nav.dataTables': 'Data tables',
   'nav.reports': 'Reports',
   'suites.intro':
     'A suite groups test cases. Open a suite to see and edit its test cases. To run them, go to Test Execution.',
@@ -1108,13 +1107,10 @@ const en = {
   'cases.id': 'ID',
   'cases.actions': 'Actions',
   'suites.renamed': 'Suite renamed.',
-  'suites.newCase': 'New test case name',
-  'suites.addCase': 'Add test case',
   'suites.addExisting': 'Add existing test cases',
   'suites.addSelected': 'Add {n} selected to this suite',
   'suites.addedMany': '{n} test cases are now in this suite.',
   'suites.nothingToAdd': 'Every matching test case is already in this suite.',
-  'suites.caseAdded': 'Test case added to this suite.',
 } as const;
 
 export type MessageKey = keyof typeof en;
