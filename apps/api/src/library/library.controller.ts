@@ -245,6 +245,11 @@ export class LibraryController {
   ) {
     return this.tests.update(u.id, id, b);
   }
+  @Delete('tests/:testId')
+  @HttpCode(204)
+  async deleteTest(@CurrentUser() u: AuthUser, @Param('testId') id: string) {
+    await this.tests.remove(u.id, id);
+  }
   @Post('tests/:testId/archive')
   @HttpCode(200)
   archiveTest(@CurrentUser() u: AuthUser, @Param('testId') id: string) {

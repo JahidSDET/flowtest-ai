@@ -801,6 +801,14 @@ export function buildRegistry(): OpenAPIRegistry {
     'tests',
     { params: 'testId', body: L.UpdateTestSchema, ok: L.TestSummarySchema },
   );
+  route(
+    'delete',
+    '/api/v1/tests/{testId}',
+    'deleteTest',
+    'Delete a test with its versions and run history',
+    'tests',
+    { params: 'testId', status: 204 },
+  );
   route('post', '/api/v1/tests/{testId}/archive', 'archiveTest', 'Archive a test', 'tests', {
     params: 'testId',
     ok: L.TestSummarySchema,

@@ -235,6 +235,7 @@ test('the Viewer sees everything read-only and cannot reach the Admin pages', as
   await expect(page.getByRole('heading', { name: 'Customer can sign in' })).toBeVisible();
   await expect(page.getByText(/only QA Engineers, Admins and Owners can change it/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save as new version' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Delete test' })).toHaveCount(0);
   const denied = await page.request.post(`/api/v1/projects/${projectId}/tests`, {
     data: { name: 'Nope' },
   });
@@ -244,6 +245,26 @@ test('the Viewer sees everything read-only and cannot reach the Admin pages', as
   await expect(page.getByText(/for Admins and Owners/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
   expect((await page.request.get('/api/v1/admin/bundle')).status()).toBe(403);
+  await page.close();
+});
+
+test('deleting a test asks first, warns about the history, and removes it for good', async () => {
+  const page = await open(qa, `/projects/${projectId}`);
+  const made = await page.request.post(`/api/v1/projects/${projectId}/tests`, {
+    data: { name: 'Throwaway check' },
+  });
+  expect(made.status()).toBe(201);
+  const id = (await made.json()).id as string;
+  await page.goto(`/projects/${projectId}/tests/${id}`);
+  await page.getByRole('button', { name: 'Delete test' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText(/permanently deletes the tests/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  expect((await page.request.get(`/api/v1/tests/${id}`)).status()).toBe(200);
+  await page.getByRole('button', { name: 'Delete test' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Yes, delete' }).click();
+  await expect(page).toHaveURL(new RegExp(`/projects/${projectId}$`));
+  expect((await page.request.get(`/api/v1/tests/${id}`)).status()).toBe(404);
   await page.close();
 });
 
