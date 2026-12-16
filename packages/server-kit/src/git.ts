@@ -87,6 +87,8 @@ function git(args: string[], run: Run, timeoutMs = 120_000): Promise<string> {
         fail(new GitError(explain(text, (err as { killed?: boolean }).killed === true)));
       },
     );
+    // git may exit before reading its input (a failed command); that is reported by the exit code, not a broken pipe
+    child.stdin?.on('error', () => undefined);
     child.stdin?.end(run.input ?? '');
   });
 }
