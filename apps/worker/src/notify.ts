@@ -26,6 +26,10 @@ async function deliver(deps: Deps, projectId: string, notice: RunNotice) {
       },
       notice,
       deps.env,
+      {
+        blockPrivate: deps.env.BLOCK_PRIVATE_TARGETS,
+        allowHosts: deps.env.TARGET_ALLOW_HOSTS,
+      },
     ).catch((e: unknown) => ({
       ok: false,
       message: e instanceof Error ? e.message : 'Sending failed.',

@@ -49,7 +49,9 @@ async function accessible(page: Page, name: string) {
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   for (const v of result.violations) {
-    violations.push(`${name}: ${v.id} (${v.impact}) ${v.nodes.length}x ${v.help}`);
+    violations.push(
+      `${name}: ${v.id} (${v.impact}) ${v.nodes.length}x ${v.help} [${v.nodes[0]?.target.join(' ')}] ${v.nodes[0]?.html.slice(0, 160)}`,
+    );
   }
 }
 
@@ -298,7 +300,7 @@ test('Admin pages: system health, import and export, branding', async () => {
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   const primary = await page.evaluate(() =>
     getComputedStyle(
-      document.querySelector('nav[aria-label="Main"]')!.parentElement!,
+      document.querySelector('nav[aria-label="Main navigation"]')!.closest('[style]')!,
     ).getPropertyValue('--ft-primary'),
   );
   expect(primary.trim()).toBe('#0f766e');

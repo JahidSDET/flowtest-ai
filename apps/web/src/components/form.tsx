@@ -14,7 +14,7 @@ export function Field({
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
+        className="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm placeholder:text-muted"
         {...input}
       />
       {hint && (
@@ -32,15 +32,15 @@ export function Button({
   ...p
 }: { variant?: 'primary' | 'plain' | 'danger' } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const styles = {
-    primary: 'bg-primary text-primary-contrast',
-    plain: 'border border-border bg-surface hover:bg-background',
-    danger: 'border border-border bg-surface text-red-700 dark:text-red-400 hover:bg-background',
+    primary: 'bg-primary text-primary-contrast shadow-sm hover:brightness-90',
+    plain: 'border border-border bg-surface hover:bg-soft',
+    danger: 'border border-border bg-surface text-bad hover:bg-bad-soft',
   }[variant];
   return (
     <button
       type="button"
       {...p}
-      className={`rounded-md px-3 py-2 text-sm font-medium disabled:opacity-50 ${styles} ${className}`}
+      className={`min-h-10 rounded-control px-4 py-2 text-sm font-medium transition-transform active:scale-[0.98] disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 ${styles} ${className}`}
     />
   );
 }
@@ -50,7 +50,7 @@ export function ErrorNote({ children }: { children?: ReactNode }) {
   return (
     <p
       role="alert"
-      className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+      className="rounded-control border border-bad/40 bg-bad-soft px-3 py-2 text-sm text-bad"
     >
       {children}
     </p>
@@ -59,7 +59,9 @@ export function ErrorNote({ children }: { children?: ReactNode }) {
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border border-border bg-surface p-5 ${className}`}>
+    <section
+      className={`rounded-card border border-border bg-surface p-5 shadow-card ${className}`}
+    >
       {children}
     </section>
   );

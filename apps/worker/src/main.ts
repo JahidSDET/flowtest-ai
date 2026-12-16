@@ -10,6 +10,7 @@ import {
   type ScheduleJob,
   SecretBox,
   defaultStorageDir,
+  checkTarget,
   liveToken,
   startQueue,
   type RunJob,
@@ -50,14 +51,24 @@ async function main() {
   const liveServer = createLiveServer(
     live,
     liveToken(env.ENCRYPTION_KEY),
-    (url) =>
-      inspectPage({
+    async (url) => {
+      const check = await checkTarget(url, {
+        blockPrivate: env.BLOCK_PRIVATE_TARGETS,
+        allowHosts: env.TARGET_ALLOW_HOSTS,
+      });
+      if (!check.ok) throw new Error(check.reason);
+      return inspectPage({
         url,
         allowedHosts: env.LIVE_ALLOWED_HOSTS,
         headless: env.HEADLESS,
         ...(env.FLOWTEST_BROWSER_PATH ? { executablePath: env.FLOWTEST_BROWSER_PATH } : {}),
+      });
+    },
+    (raw) =>
+      trySendApi(raw, {
+        blockPrivate: env.BLOCK_PRIVATE_TARGETS,
+        allowHosts: env.TARGET_ALLOW_HOSTS,
       }),
-    trySendApi,
   );
   liveServer.listen(env.LIVE_PORT, () => log.info({ port: env.LIVE_PORT }, 'recorder ready'));
   const sweep = async () => {

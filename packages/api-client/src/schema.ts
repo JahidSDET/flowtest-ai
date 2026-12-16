@@ -18180,7 +18180,27 @@ export interface operations {
                             tests: number;
                             runsLast7Days: number;
                             passedLast7Days: number;
+                            failedLast7Days: number;
+                            readyTests: number;
                         };
+                        runsByDay: {
+                            date: string;
+                            passed: number;
+                            failed: number;
+                            other: number;
+                        }[];
+                        recentRuns: {
+                            id: string;
+                            projectId: string;
+                            projectName: string;
+                            testName: string;
+                            environmentName: string | null;
+                            browser: string;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                            createdAt: string;
+                            durationMs: number | null;
+                        }[];
                         projects: {
                             id: string;
                             name: string;

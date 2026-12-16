@@ -9,7 +9,9 @@ import {
   Query,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
+import { RateLimit, RateLimitGuard } from '../common/rate-limit.guard.js';
 import type { Request, Response } from 'express';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
@@ -18,6 +20,7 @@ import { HealingService } from './healing.service.js';
 import { RunsService } from './runs.service.js';
 
 @Controller()
+@UseGuards(RateLimitGuard)
 export class RunsController {
   constructor(
     @Inject(RunsService) private readonly runs: RunsService,
@@ -40,6 +43,7 @@ export class RunsController {
   }
 
   @Post('tests/:testId/runs')
+  @RateLimit(60)
   start(
     @CurrentUser() u: AuthUser,
     @Param('testId') testId: string,
@@ -71,6 +75,7 @@ export class RunsController {
     return this.runs.history(u.id, projectId, q);
   }
   @Post('suites/:suiteId/runs')
+  @RateLimit(30)
   startSuite(
     @CurrentUser() u: AuthUser,
     @Param('suiteId') suiteId: string,

@@ -1,11 +1,24 @@
-import { Body, Controller, Delete, Get, Inject, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { DashboardService } from './dashboard.service.js';
 import { OverviewService } from './overview.service.js';
+import { RateLimit, RateLimitGuard } from '../common/rate-limit.guard.js';
 
 @Controller()
+@UseGuards(RateLimitGuard)
 export class OverviewController {
   constructor(
     @Inject(OverviewService) private readonly overview: OverviewService,
@@ -49,6 +62,7 @@ export class OverviewController {
   }
 
   @Get('search')
+  @RateLimit(120)
   search(
     @CurrentUser() u: AuthUser,
     @Query(new ZodPipe(C.SearchQuerySchema)) q: ReturnType<typeof C.SearchQuerySchema.parse>,
@@ -62,11 +76,13 @@ export class OverviewController {
   }
 
   @Get('admin/bundle')
+  @RateLimit(10)
   exportBundle(@CurrentUser() u: AuthUser) {
     return this.overview.exportBundle(u.id);
   }
 
   @Post('admin/bundle')
+  @RateLimit(10)
   importBundle(
     @CurrentUser() u: AuthUser,
     @Body(new ZodPipe(C.BundleSchema)) body: ReturnType<typeof C.BundleSchema.parse>,

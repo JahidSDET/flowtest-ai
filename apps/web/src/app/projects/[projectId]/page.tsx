@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { TEST_STATUSES } from '@flowtest/contracts';
@@ -17,6 +17,7 @@ const selectClass = 'rounded-md border border-border bg-surface px-3 py-2 text-s
 type Status = (typeof TEST_STATUSES)[number];
 
 export default function Page() {
+  const initialSuite = useSearchParams().get('suite') ?? 'all'; // from the Suites page
   const projectId = useProjectId();
   const router = useRouter();
   const qc = useQueryClient();
@@ -27,7 +28,7 @@ export default function Page() {
   const canRun = useCan('runs.start') && !project?.archived;
   const aiStatus = useAiStatus(projectId).data;
 
-  const [suite, setSuite] = useState<string>('all'); // all | none | <suite id>
+  const [suite, setSuite] = useState<string>(initialSuite); // all | none | <suite id>
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<Status | ''>('');
   const [tagId, setTagId] = useState('');

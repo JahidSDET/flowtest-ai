@@ -8,7 +8,7 @@ import {
   type RunOutcome,
 } from '@flowtest/playwright-adapter';
 import { VIEWPORT_SIZES } from '@flowtest/contracts';
-import type { SecretBox, StorageDriver } from '@flowtest/server-kit';
+import { targetGuard, type SecretBox, type StorageDriver } from '@flowtest/server-kit';
 import { migrateDefinition, stepGroupsUsed } from '@flowtest/test-format';
 import type { WorkerEnv } from './config.js';
 import { notifyFinished } from './notify.js';
@@ -217,11 +217,21 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
         });
       },
     };
+    const guard = targetGuard({
+      blockPrivate: deps.env.BLOCK_PRIVATE_TARGETS,
+      allowHosts: deps.env.TARGET_ALLOW_HOSTS,
+    });
+    const base = p.run.environment?.baseUrl;
+    if (base) {
+      const refused = await guard(base);
+      if (refused) throw new Error(refused);
+    }
     const attemptOnce = () =>
       runTest(
         {
           test: { name: p.run.testCase.name, definition: p.definition, dataTable: p.dataTable },
           baseUrl: p.run.environment?.baseUrl ?? '',
+          checkUrl: guard,
           variables: p.variables,
           secretValues: p.secretValues,
           stepGroups: p.stepGroups,

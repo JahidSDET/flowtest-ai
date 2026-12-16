@@ -51,6 +51,8 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
       AI_DISABLED: ${AI_DISABLED:-}
       OPENAPI_ALLOW_PRIVATE_URLS: ${OPENAPI_ALLOW_PRIVATE_URLS:-}
+      BLOCK_PRIVATE_TARGETS: ${BLOCK_PRIVATE_TARGETS:-}
+      TARGET_ALLOW_HOSTS: ${TARGET_ALLOW_HOSTS:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LICENSE_KEY: ${LICENSE_KEY:-}
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
@@ -90,6 +92,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       RETENTION_DAYS: ${RETENTION_DAYS:-30}
       WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+      BLOCK_PRIVATE_TARGETS: ${BLOCK_PRIVATE_TARGETS:-}
+      TARGET_ALLOW_HOSTS: ${TARGET_ALLOW_HOSTS:-}
     depends_on:
       migrate: { condition: service_completed_successfully }
     volumes: [storage:/data/storage]
