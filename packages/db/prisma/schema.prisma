@@ -212,6 +212,8 @@ model Project {
 
   @@unique([organizationId, name])
   @@index([organizationId, archivedAt])
+  gitConnection GitConnection?
+  gitPushes     GitPushRecord[]
 }
 
 model Environment {
@@ -685,4 +687,52 @@ model DashboardLayout {
   updatedAt      DateTime @updatedAt
 
   @@unique([organizationId, userId])
+}
+
+/// Where a project's Playwright script is pushed. One-way: FlowTest never reads from the repository.
+model GitConnection {
+  id             String   @id @default(uuid())
+  projectId      String   @unique
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// "github" adds pull request and branch helpers; "generic" is any Git server.
+  provider       String
+  url            String
+  /// The branch pushes go to, or the base of the pull request.
+  branch         String   @default("main")
+  /// Folder inside the repository that FlowTest owns and replaces on every push.
+  folder         String   @default("playwright")
+  /// "direct" or "pullRequest": what the push form starts with.
+  defaultMode    String   @default("direct")
+  /// "token" (HTTPS) or "deployKey" (SSH).
+  authKind       String
+  username       String?
+  /// Encrypted with SecretBox: the access token, or the private key of a deploy key.
+  secret         String?
+  /// OpenSSH public key to add to the repository as a deploy key with write access.
+  publicKey      String?
+  /// sha256 of every file written by the last push (path to hash): detects files edited by hand in Git.
+  lastFileHashes Json     @default("{}")
+  createdById    String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+/// One row per push attempt.
+model GitPushRecord {
+  id             String   @id @default(uuid())
+  projectId      String
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId         String
+  mode           String
+  branch         String
+  commit         String?
+  files          Int      @default(0)
+  tests          Int      @default(0)
+  pullRequestUrl String?
+  /// "ok", "nochange" or "failed".
+  status         String
+  message        String?
+  createdAt      DateTime @default(now())
+
+  @@index([projectId, createdAt])
 }

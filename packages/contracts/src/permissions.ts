@@ -17,6 +17,8 @@ const MATRIX = {
   'content.read': ['OWNER', 'ADMIN', 'QA_ENGINEER', 'VIEWER'],
   'audit.view': ['OWNER', 'ADMIN'],
   'ai.manage': ['OWNER', 'ADMIN'],
+  'git.manage': ['OWNER', 'ADMIN'],
+  'git.push': ['OWNER', 'ADMIN', 'QA_ENGINEER'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Action = keyof typeof MATRIX;

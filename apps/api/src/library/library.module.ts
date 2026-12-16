@@ -34,6 +34,8 @@ import { ProjectsService } from './projects.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
+import { GitController } from '../git/git.controller.js';
+import { GitService } from '../git/git.service.js';
 
 @Module({
   imports: [AccountsModule, AiModule],
@@ -46,6 +48,7 @@ import { TestsService } from './tests.service.js';
     IntegrationsController,
     OverviewController,
     AiTestsController,
+    GitController,
   ],
   providers: [
     LibraryAccess,
@@ -67,6 +70,7 @@ import { TestsService } from './tests.service.js';
     DashboardService,
     SchedulesService,
     IntegrationsService,
+    GitService,
     ReportsService,
     OverviewService,
     QueueService,

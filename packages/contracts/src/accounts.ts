@@ -173,5 +173,9 @@ export const AUDIT_ACTIONS = [
   'bundle.imported',
   'ai.settings_updated',
   'ai.connection_tested',
+  'git.connected',
+  'git.disconnected',
+  'git.pushed',
+  'git.push_failed',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
