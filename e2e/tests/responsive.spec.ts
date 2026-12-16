@@ -122,6 +122,7 @@ test('Test suites hold the test cases; Test Execution and Reports are separate p
   await expect(nav.getByRole('link', { name: 'Test cases', exact: true })).toHaveCount(0);
   for (const [label, url] of [
     ['Test suites & cases', /\/suites$/],
+    ['Test groups', /\/step-groups$/],
     ['Test Execution', /\/runs$/],
     ['Reports', /\/reports$/],
   ] as const) {
@@ -154,7 +155,7 @@ test('Test suites hold the test cases; Test Execution and Reports are separate p
   await nav.getByRole('link', { name: 'Test Execution', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Run a suite' })).toBeVisible();
   const tabs = page.getByRole('navigation', { name: 'Project' });
-  await expect(tabs.getByRole('link', { name: 'Step groups' })).toHaveCount(0);
+  await expect(tabs.getByRole('link', { name: 'Test groups' })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: /Suites/ })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: 'Schedules' })).toBeVisible();
   // Two finished executions, put straight into the database (no browser worker in this suite).

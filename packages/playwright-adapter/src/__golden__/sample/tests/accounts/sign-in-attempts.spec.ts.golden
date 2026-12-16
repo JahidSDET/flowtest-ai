@@ -13,7 +13,7 @@ const rows: Vars[] = [
 for (const [index, row] of rows.entries()) {
   test(`Sign-in attempts (row ${index + 1})`, async ({ page }) => {
     const vars: Vars = { ...baseVars(), ...row };
-    // Run the step group "Sign in"
+    // Run the test group "Sign in"
     await runSignIn(page, vars);
     // Check that the element #message contains "{{expected}}"
     await expect(page.locator('#message')).toContainText(vars.expected);

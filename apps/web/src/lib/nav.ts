@@ -1,6 +1,7 @@
 import {
   BarChart3,
   FileBarChart,
+  Blocks,
   Layers,
   FolderKanban,
   LayoutDashboard,
@@ -49,8 +50,13 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
           /^\/projects\/[^/]+$/.test(p) ||
           inProject(p, 'suites') ||
           inProject(p, 'tests') ||
-          inProject(p, 'step-groups') ||
           inProject(p, 'data-tables'),
+      },
+      {
+        label: 'nav.testGroups',
+        icon: Blocks,
+        project: { path: '/step-groups', section: 'groups' },
+        match: (p) => inProject(p, 'step-groups'),
       },
       {
         label: 'nav.runs',
@@ -139,6 +145,7 @@ export function navHref(item: NavItem, projectId: string | null): string {
 
 export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }> = {
   suites: { path: '/suites', title: 'nav.testSuites' },
+  groups: { path: '/step-groups', title: 'nav.testGroups' },
   runs: { path: '/runs', title: 'nav.runs' },
   reports: { path: '/reports', title: 'nav.reports' },
   api: { path: '/import', title: 'nav.apiTesting' },

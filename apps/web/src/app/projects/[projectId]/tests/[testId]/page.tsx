@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AI_DRAFT_NOTE, TEST_STATUSES } from '@flowtest/contracts';
 import {
+  CURRENT_SCHEMA_VERSION,
   canonicalJson,
   diffDefinitions,
   variablesUsed,
@@ -388,6 +389,26 @@ export default function Page() {
                 steps.some((s) => s.type === 'useStepGroup' && s.stepGroupId === g.id),
             )}
             groupHref={(id) => `/projects/${projectId}/step-groups/${id}`}
+            onMakeGroup={
+              editable
+                ? async (name, groupSteps) => {
+                    setError(undefined);
+                    const res = await api.POST('/api/v1/projects/{projectId}/step-groups', {
+                      params: { path: { projectId } },
+                      body: {
+                        name,
+                        definition: { schemaVersion: CURRENT_SCHEMA_VERSION, steps: groupSteps },
+                      },
+                    });
+                    if (!res.data) {
+                      setError(errorMessage(res.error));
+                      return undefined;
+                    }
+                    await qc.invalidateQueries({ queryKey: ['step-groups', projectId] });
+                    return res.data.id;
+                  }
+                : undefined
+            }
           />
           {editable && aiStatus?.available && (
             <AiRewrite
