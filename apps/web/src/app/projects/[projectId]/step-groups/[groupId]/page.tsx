@@ -104,12 +104,11 @@ export default function Page() {
     setNote(t('test.restored', { n: String(res.data.version.version) }));
     await refresh();
   }
-  async function toggleArchive() {
-    if (!data) return;
-    const path = { params: { path: { stepGroupId: groupId } } };
-    const res = data.archived
-      ? await api.POST('/api/v1/step-groups/{stepGroupId}/unarchive', path)
-      : await api.POST('/api/v1/step-groups/{stepGroupId}/archive', path);
+  // Archiving is no longer offered. A group that was archived earlier can still be brought back.
+  async function unarchive() {
+    const res = await api.POST('/api/v1/step-groups/{stepGroupId}/unarchive', {
+      params: { path: { stepGroupId: groupId } },
+    });
     if (res.error) return setError(errorMessage(res.error));
     await refresh();
   }
@@ -221,9 +220,9 @@ export default function Page() {
       </Card>
 
       <div>
-        {canWrite && (
-          <Button variant="plain" onClick={toggleArchive}>
-            {data.archived ? t('groups.unarchive') : t('groups.archive')}
+        {canWrite && data.archived && (
+          <Button variant="plain" onClick={unarchive}>
+            {t('groups.unarchive')}
           </Button>
         )}{' '}
         <Link href={`/projects/${projectId}/step-groups`} className="text-sm underline">

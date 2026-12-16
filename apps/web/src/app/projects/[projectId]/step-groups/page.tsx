@@ -15,8 +15,7 @@ export default function Page() {
   const qc = useQueryClient();
   const project = useProject(projectId).data;
   const canWrite = useCan('tests.write') && !project?.archived;
-  const [showArchived, setShowArchived] = useState(false);
-  const groups = useStepGroups(projectId, showArchived ? 'include' : 'exclude');
+  const groups = useStepGroups(projectId, 'include');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState<string>();
@@ -40,14 +39,6 @@ export default function Page() {
       <ErrorNote>{error}</ErrorNote>
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
         <Card>
-          <label className="mb-3 flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={showArchived}
-              onChange={(e) => setShowArchived(e.target.checked)}
-            />
-            {t('groups.showArchived')}
-          </label>
           {groups.data?.length === 0 && <p className="text-sm text-muted">{t('groups.empty')}</p>}
           <ul className="divide-y divide-border">
             {groups.data?.map((g) => (
