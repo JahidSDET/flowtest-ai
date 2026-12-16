@@ -8,6 +8,7 @@ import { Button, ErrorNote, Field } from '@/components/form';
 import { EmptyState } from '@/components/ui/empty-state';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
+import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -63,6 +64,7 @@ export default function Page() {
   const [parentId, setParentId] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState<string>();
+  const [doomed, setDoomed] = useState<{ id: string; name: string }>();
   const options = suiteOptions(suites);
   const byId = new Map(suites.map((s) => [s.id, s]));
 
@@ -77,6 +79,18 @@ export default function Page() {
     setName('');
     toast.success(t('suites.added'));
     await qc.invalidateQueries({ queryKey: ['suites', projectId] });
+  }
+  async function deleteSuite(id: string) {
+    setDoomed(undefined);
+    setError(undefined);
+    const res = await api.DELETE('/api/v1/suites/{suiteId}', { params: { path: { suiteId: id } } });
+    if (res.error) return setError(errorMessage(res.error));
+    toast.success(t('lib.suiteDeleted'));
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ['suites', projectId] }),
+      qc.invalidateQueries({ queryKey: ['suite-tests', projectId] }),
+      qc.invalidateQueries({ queryKey: ['tests', projectId] }),
+    ]);
   }
   async function runSuite(id: string) {
     setError(undefined);
@@ -100,6 +114,16 @@ export default function Page() {
           {canWrite ? t('suites.emptyHint') : t('suites.emptyViewer')}
         </EmptyState>
       )}
+      <ConfirmationDialog
+        open={!!doomed}
+        danger
+        title={t('lib.deleteSuiteTitle', { name: doomed?.name ?? '' })}
+        confirmLabel={t('lib.deleteSuiteConfirm')}
+        onCancel={() => setDoomed(undefined)}
+        onConfirm={() => doomed && deleteSuite(doomed.id)}
+      >
+        {t('lib.deleteSuiteWarning')}
+      </ConfirmationDialog>
       <ul className="space-y-3">
         {[...options, { id: 'none', label: t('suites.unsorted') }].map((o) => {
           const s = byId.get(o.id);
@@ -128,6 +152,14 @@ export default function Page() {
                     >
                       {t('suites.manage')}
                     </Link>
+                    {canWrite && s && (
+                      <Button
+                        variant="danger"
+                        onClick={() => setDoomed({ id: s.id, name: s.name })}
+                      >
+                        {t('lib.deleteSuite')}
+                      </Button>
+                    )}
                     {canRun && s && (
                       <Button
                         onClick={() => runSuite(o.id)}

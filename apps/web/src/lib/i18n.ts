@@ -191,6 +191,7 @@ const en = {
   'lib.setStatus': 'Set status…',
   'lib.addTag': 'Add tag…',
   'lib.removeTag': 'Remove tag…',
+  'lib.deleteSuite': 'Delete suite',
   'lib.deleteSuiteTitle': 'Delete the suite "{name}"?',
   'lib.deleteSuiteWarning':
     'Only the suite folder is deleted. Its test cases are NOT deleted: they move up one level (or to "Not in a suite"), and so do any suites inside it. This cannot be undone.',

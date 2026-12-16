@@ -138,7 +138,7 @@ test('Test suites hold the test cases; Test runs and Reports are separate pages'
   }
   // A suite opens to show its test cases; "Manage tests" goes to the full list for that suite.
   await nav.getByRole('link', { name: 'Test suites & cases', exact: true }).click();
-  await page.getByText('Not in a suite').click();
+  await page.getByText('Not in a suite', { exact: true }).click();
   await expect(page.getByRole('link', { name: 'Manage tests' }).first()).toBeVisible();
   await page.getByRole('link', { name: 'Manage tests' }).first().click();
   await expect(page).toHaveURL(/\?suite=/);

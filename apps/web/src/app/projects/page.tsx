@@ -6,11 +6,16 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
+import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/components/ui/toast';
 import { errorMessage, useCan } from '@/lib/session';
 
 export default function Page() {
   const qc = useQueryClient();
   const canWrite = useCan('projects.write');
+  const canDelete = useCan('projects.delete');
+  const toast = useToast();
+  const [doomed, setDoomed] = useState<{ id: string; name: string }>();
   const [showArchived, setShowArchived] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -79,6 +84,27 @@ export default function Page() {
       {projects.data && projects.data.length === 0 && (
         <p className="text-muted">{canWrite ? t('projects.empty') : t('projects.emptyViewer')}</p>
       )}
+      <ConfirmationDialog
+        open={!!doomed}
+        danger
+        title={t('projects.deleteConfirmTitle', { name: doomed?.name ?? '' })}
+        confirmLabel={t('projects.deleteConfirm')}
+        onCancel={() => setDoomed(undefined)}
+        onConfirm={async () => {
+          const id = doomed?.id;
+          setDoomed(undefined);
+          if (!id) return;
+          setError(undefined);
+          const res = await api.DELETE('/api/v1/projects/{projectId}', {
+            params: { path: { projectId: id } },
+          });
+          if (res.error) return setError(errorMessage(res.error));
+          toast.success(t('projects.deleted'));
+          await qc.invalidateQueries({ queryKey: ['projects'] });
+        }}
+      >
+        {t('projects.deleteWarning')}
+      </ConfirmationDialog>
       <ul className="grid gap-3 sm:grid-cols-2">
         {projects.data?.map((p) => (
           <li key={p.id}>
@@ -104,6 +130,13 @@ export default function Page() {
                 })}
               </span>
             </Link>
+            {canDelete && (
+              <div className="mt-1 text-right">
+                <Button variant="danger" onClick={() => setDoomed({ id: p.id, name: p.name })}>
+                  {t('projects.delete')}
+                </Button>
+              </div>
+            )}
           </li>
         ))}
       </ul>
