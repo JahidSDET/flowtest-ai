@@ -237,6 +237,40 @@ describe.skipIf(!hasDb)('recorder API (needs DATABASE_URL)', () => {
       .expect(409);
   });
 
+  it('hands a recording to an open test without saving it, and only once', async () => {
+    const { qa, viewer, projectId } = await world();
+    const made = await qa
+      .post(`/api/v1/projects/${projectId}/tests`)
+      .send({ name: 'Existing test' })
+      .expect(201);
+    const testId = made.body.id as string;
+    const rec = await start(qa, projectId);
+    await qa.post(`/api/v1/recordings/${rec.id}/events`).send({ events: loginFlow }).expect(200);
+    await qa
+      .put(`/api/v1/recordings/${rec.id}/screenshots/a1`)
+      .set('Content-Type', 'image/png')
+      .send(PNG)
+      .expect(200);
+
+    const first = await qa
+      .post(`/api/v1/recordings/${rec.id}/add-to-test`)
+      .send({ testId })
+      .expect(200);
+    expect(first.body.steps).toHaveLength(5);
+    expect(first.body.missingVariables).toEqual(['password']);
+    // Nothing was saved: the editor does that. Asking again gives the same steps.
+    const again = await qa
+      .post(`/api/v1/recordings/${rec.id}/add-to-test`)
+      .send({ testId })
+      .expect(200);
+    expect(again.body.steps).toEqual(first.body.steps);
+    const test = (await qa.get(`/api/v1/tests/${testId}`).expect(200)).body;
+    expect(test.currentVersion).toBe(1);
+    // The recording is spent: it cannot become another test, and read-only roles cannot use it.
+    await qa.post(`/api/v1/recordings/${rec.id}/finish`).send({}).expect(200);
+    await viewer.post(`/api/v1/recordings/${rec.id}/add-to-test`).send({ testId }).expect(404);
+  });
+
   it('applies undo and reports a gap in the sequence', async () => {
     const { qa, projectId } = await world();
     const rec = await start(qa, projectId);

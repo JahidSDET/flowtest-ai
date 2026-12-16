@@ -19,6 +19,7 @@ import { RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import { LiveRecorder } from '@/components/live-recorder';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { AiRewrite } from '@/components/ai-rewrite';
@@ -53,6 +54,7 @@ export default function Page() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const canWrite = useCan('tests.write') && !project?.archived;
   const [tab, setTab] = useState<'steps' | 'code' | 'runs' | 'history'>('steps');
+  const [recording, setRecording] = useState(false);
   const groups = useStepGroups(projectId).data ?? [];
   const tables = useDataTables(projectId).data ?? [];
   const variableKeys = useVariableKeys(projectId).data ?? [];
@@ -187,6 +189,25 @@ export default function Page() {
     await refresh();
   }
 
+  /** Adds a column to the chosen data table, with the current value copied into every row. */
+  async function createColumn(name: string, sample: string): Promise<string | undefined> {
+    const table = await api.GET('/api/v1/data-tables/{dataTableId}', {
+      params: { path: { dataTableId } },
+    });
+    if (!table.data) return errorMessage(table.error);
+    const rows = table.data.rows.length > 0 ? table.data.rows : [{}];
+    const res = await api.PATCH('/api/v1/data-tables/{dataTableId}', {
+      params: { path: { dataTableId } },
+      body: {
+        columns: [...table.data.columns, name],
+        rows: rows.map((r) => ({ ...r, [name]: sample })),
+      },
+    });
+    if (res.error) return errorMessage(res.error);
+    await qc.invalidateQueries({ queryKey: ['data-tables', projectId] });
+    return undefined;
+  }
+
   async function saveSteps() {
     if (!data) return;
     setError(undefined);
@@ -263,7 +284,9 @@ export default function Page() {
       {!canWrite && <p className="text-sm text-muted">{t('test.readOnly')}</p>}
       {data.archived && <p className="text-sm text-muted">{t('test.archivedNote')}</p>}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+      <div
+        className={`grid gap-4 ${recording ? '' : 'xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start'}`}
+      >
         <div className="min-w-0 space-y-4">
           <div role="tablist" className="flex gap-1 border-b border-border">
             {(['steps', 'code', 'runs', 'history'] as const).map((k) => (
@@ -290,9 +313,29 @@ export default function Page() {
 
           {tab === 'runs' && <RunHistory projectId={projectId} testId={testId} />}
 
-          {tab === 'steps' && (
+          {tab === 'steps' && recording && (
+            <Card>
+              <LiveRecorder
+                projectId={projectId}
+                testId={testId}
+                onCancel={() => setRecording(false)}
+                onAdded={(added, missing) => {
+                  setSteps((cur) => [...cur, ...added]);
+                  setRecording(false);
+                  toast.success(t('test.recordAdded', { n: String(added.length) }));
+                  if (missing.length > 0)
+                    setNote(t('test.recordMissing', { names: missing.join(', ') }));
+                }}
+              />
+              <Button variant="plain" className="mt-3" onClick={() => setRecording(false)}>
+                {t('test.recordBack')}
+              </Button>
+            </Card>
+          )}
+          {tab === 'steps' && !recording && (
             <Card>
               <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
+              {editable && <p className="mb-3 text-xs text-muted">{t('test.recordHint')}</p>}
               <label className="mb-4 block max-w-md text-sm font-medium">
                 {t('test.dataTable')}
                 <select
@@ -313,6 +356,16 @@ export default function Page() {
                 </span>
               </label>
               <StepEditor
+                data={{
+                  hasTable: !!dataTableId,
+                  columns: tables.find((x) => x.id === dataTableId)?.columns ?? [],
+                  onCreateColumn: editable ? createColumn : undefined,
+                }}
+                beforeAdd={
+                  editable ? (
+                    <Button onClick={() => setRecording(true)}>{t('test.record')}</Button>
+                  ) : undefined
+                }
                 projectId={projectId}
                 steps={steps}
                 onChange={setSteps}
@@ -438,7 +491,7 @@ export default function Page() {
             </div>
           )}
         </div>
-        <Card className="xl:sticky xl:top-4">
+        <Card className={`xl:sticky xl:top-4 ${recording ? 'hidden' : ''}`}>
           <h3 className="mb-3 font-medium">{t('test.details')}</h3>
           <form onSubmit={saveDetails} className="space-y-3">
             <Field
