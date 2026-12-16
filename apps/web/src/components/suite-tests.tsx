@@ -5,9 +5,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, ErrorNote, Field } from '@/components/form';
 import { DeleteTestDialog } from '@/components/delete-test';
 import { useToast } from '@/components/ui/toast';
-import { StatusBadge } from '@/components/ui/status-badge';
 import { api } from '@/lib/api';
-import { t, type MessageKey } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { errorMessage, useCan } from '@/lib/session';
 
 /** The tests of one suite (or the ones in no suite), loaded when the group is opened. */
@@ -44,9 +43,6 @@ export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId:
               {x.name}
             </Link>
             <span className="flex items-center gap-2">
-              <StatusBadge tone={x.status === 'READY' ? 'ok' : 'neutral'}>
-                {t(`status.${x.status}` as MessageKey)}
-              </StatusBadge>
               {canWrite && (
                 <Button
                   variant="danger"

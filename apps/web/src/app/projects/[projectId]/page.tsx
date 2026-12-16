@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { TEST_STATUSES } from '@flowtest/contracts';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
@@ -11,12 +10,11 @@ import { useAiStatus } from '@/lib/ai';
 import { DeleteTestDialog } from '@/components/delete-test';
 import { HealedLocators } from '@/components/healed-locators';
 import { api } from '@/lib/api';
-import { t, type MessageKey } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { suiteOptions, useProject, useProjectId, useSuites, useTags } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
 const selectClass = 'rounded-md border border-border bg-surface px-3 py-2 text-sm';
-type Status = (typeof TEST_STATUSES)[number];
 
 export default function Page() {
   const initialSuite = useSearchParams().get('suite') ?? 'all'; // a link from a suite page
@@ -37,7 +35,6 @@ export default function Page() {
 
   const [suite, setSuite] = useState<string>(initialSuite); // all | none | <suite id>
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState<Status | ''>('');
   const [tagId, setTagId] = useState('');
   const [archived, setArchived] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -46,7 +43,7 @@ export default function Page() {
   const [error, setError] = useState<string>();
   const [dragId, setDragId] = useState<string>();
 
-  const filters = { suite, q, status, tagId, archived };
+  const filters = { suite, q, tagId, archived };
   const tests = useInfiniteQuery({
     queryKey: ['tests', projectId, filters],
     initialPageParam: undefined as string | undefined,
@@ -56,7 +53,6 @@ export default function Page() {
           path: { projectId },
           query: {
             ...(q && { q }),
-            ...(status && { status }),
             ...(tagId && { tagId }),
             ...(suite !== 'all' && { suiteId: suite }),
             archived: archived ? 'include' : 'exclude',
@@ -71,7 +67,7 @@ export default function Page() {
   });
   const items = tests.data?.pages.flatMap((p) => p.items) ?? [];
   // Drag and drop only makes sense inside one suite with nothing filtered out.
-  const canReorder = canWrite && suite !== 'all' && !q && !status && !tagId && !archived;
+  const canReorder = canWrite && suite !== 'all' && !q && !tagId && !archived;
   const options = suiteOptions(suites);
   const suiteNames = new Map(suites.map((x) => [x.id, x.name]));
 
@@ -115,9 +111,8 @@ export default function Page() {
       setNewTag('');
   }
   async function bulk(body: {
-    action: 'delete' | 'unarchive' | 'move' | 'setStatus' | 'addTag' | 'removeTag';
+    action: 'delete' | 'unarchive' | 'move' | 'addTag' | 'removeTag';
     suiteId?: string | null;
-    status?: Status;
     tagId?: string;
   }) {
     if (
@@ -266,21 +261,6 @@ export default function Page() {
             </select>
           </label>
           <label className="block text-sm font-medium">
-            {t('lib.status')}
-            <select
-              className={`${selectClass} mt-1 block`}
-              value={status}
-              onChange={(e) => setStatus(e.target.value as Status | '')}
-            >
-              <option value="">{t('lib.anyStatus')}</option>
-              {TEST_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`status.${s}` as MessageKey)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-sm font-medium">
             {t('lib.tag')}
             <select
               className={`${selectClass} mt-1 block`}
@@ -359,21 +339,6 @@ export default function Page() {
                 </option>
               ))}
             </select>
-            <select
-              aria-label={t('lib.setStatus')}
-              className={selectClass}
-              value=""
-              onChange={(e) =>
-                e.target.value && bulk({ action: 'setStatus', status: e.target.value as Status })
-              }
-            >
-              <option value="">{t('lib.setStatus')}</option>
-              {TEST_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`status.${s}` as MessageKey)}
-                </option>
-              ))}
-            </select>
             {tags.length > 0 && (
               <>
                 <select
@@ -421,7 +386,7 @@ export default function Page() {
 
         {tests.isSuccess && items.length === 0 && (
           <p className="text-muted">
-            {q || status || tagId || archived ? t('lib.emptyFiltered') : t('lib.empty')}
+            {q || tagId || archived ? t('lib.emptyFiltered') : t('lib.empty')}
           </p>
         )}
         {items.length > 0 && (
@@ -445,7 +410,6 @@ export default function Page() {
                   <th className="px-2 py-2">{t('common.name')}</th>
                   <th>{t('cases.id')}</th>
                   <th>{t('cases.suite')}</th>
-                  <th>{t('lib.status')}</th>
                   <th>{t('lib.tags')}</th>
                   <th>{t('lib.updated')}</th>
                   <th className="w-40 pr-2 text-right">{t('cases.actions')}</th>
@@ -500,7 +464,6 @@ export default function Page() {
                         <span className="text-muted">{t('lib.noSuite')}</span>
                       )}
                     </td>
-                    <td>{t(`status.${i.status}` as MessageKey)}</td>
                     <td>
                       <span className="flex flex-wrap gap-1">
                         {i.tags.map((tag) => (
