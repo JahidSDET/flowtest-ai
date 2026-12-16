@@ -300,8 +300,9 @@ export default function Page() {
             </p>
             <fieldset className="space-y-1">
               {(['direct', 'pullRequest'] as const).map((m) => (
-                <label key={m} className="flex items-center gap-2">
+                <label key={m} className="flex min-h-8 items-center gap-2">
                   <input
+                    className="h-6 w-6"
                     type="radio"
                     name="git-push-mode"
                     checked={(mode ?? conn.defaultMode) === m}
