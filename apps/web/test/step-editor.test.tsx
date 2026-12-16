@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Step } from '@flowtest/test-format';
@@ -73,11 +73,11 @@ describe('StepEditor: insert, duplicate and groups', () => {
         stepGroups={[{ id: 'grp', name: 'Sign in' }]}
       />,
     );
-    expect(screen.getByText('Run the step group "Sign in"')).toBeTruthy();
-    expect(screen.getByRole('option', { name: 'Run a step group' })).toBeTruthy();
+    expect(screen.getByText('Run the test group "Sign in"')).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Run a test group' })).toBeTruthy();
     unmount();
     render(<Harness />);
-    expect(screen.queryByRole('option', { name: 'Run a step group' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Run a test group' })).toBeNull();
   });
 });
 
@@ -102,5 +102,40 @@ describe('suiteOptions', () => {
       { ...base, id: 'a', parentId: null, name: 'Checkout' },
     ]);
     expect(opts.map((o) => o.label)).toEqual(['Checkout', '— Payments']);
+  });
+});
+
+describe('StepEditor: make a test group from steps', () => {
+  it('clubs the ticked steps into one group step and passes them to be saved', async () => {
+    const saved: { name: string; ids: string[] }[] = [];
+    function H() {
+      const [steps, setSteps] = useState<Step[]>([
+        { id: 'a', type: 'navigate', url: '/one' },
+        { id: 'b', type: 'navigate', url: '/two' },
+        { id: 'c', type: 'navigate', url: '/three' },
+      ]);
+      return (
+        <>
+          <StepEditor
+            steps={steps}
+            onChange={setSteps}
+            onMakeGroup={async (name, picked) => {
+              saved.push({ name, ids: picked.map((p) => p.id) });
+              return 'g1';
+            }}
+          />
+          <output data-testid="types">{steps.map((x) => x.type).join(',')}</output>
+        </>
+      );
+    }
+    render(<H />);
+    fireEvent.click(screen.getByLabelText('Pick step 1 for a test group'));
+    fireEvent.click(screen.getByLabelText('Pick step 3 for a test group'));
+    fireEvent.change(screen.getByLabelText(/Name the test group/), { target: { value: 'Login' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Make test group' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('types').textContent).toBe('useStepGroup,navigate'),
+    );
+    expect(saved).toEqual([{ name: 'Login', ids: ['a', 'c'] }]);
   });
 });

@@ -348,9 +348,9 @@ async function perform(
       return;
     case 'useStepGroup': {
       const group = ctx.groups.get(step.stepGroupId);
-      if (!group) throw new Error('This step group no longer exists. Replace or remove the step.');
+      if (!group) throw new Error('This test group no longer exists. Replace or remove the step.');
       if (depth > 10)
-        throw new Error(`The step group "${group.name}" runs itself. Remove that step.`);
+        throw new Error(`The test group "${group.name}" runs itself. Remove that step.`);
       for (const inner of group.steps) {
         await ctx.checkStop();
         try {
@@ -365,7 +365,7 @@ async function perform(
           );
         } catch (e) {
           if (e instanceof Stop) throw e;
-          throw new Error(`In step group "${group.name}": ${explainError(e, inner, timeout)}`, {
+          throw new Error(`In test group "${group.name}": ${explainError(e, inner, timeout)}`, {
             cause: e,
           });
         }
@@ -555,7 +555,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
             }
             rowStatus = 'FAILED';
             rowError = mask(
-              e instanceof Error && e.message.startsWith('In step group')
+              e instanceof Error && e.message.startsWith('In test group')
                 ? e.message
                 : explainError(e, step, stepTimeout),
               input.secretValues,

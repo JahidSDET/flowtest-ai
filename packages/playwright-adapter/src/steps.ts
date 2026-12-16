@@ -90,7 +90,7 @@ function body(s: Step, ctx: StepContext): string[] {
       return [`await expect(${locatorCode(s.target)}).toHaveValue(${expr(s.value)});`];
     case 'useStepGroup': {
       const fn = ctx.groupFn(s.stepGroupId);
-      return fn ? [`await ${fn}(page, vars);`] : [`// Step group not found: ${s.stepGroupId}`];
+      return fn ? [`await ${fn}(page, vars);`] : [`// Test group not found: ${s.stepGroupId}`];
     }
     case 'setVariable':
       return [`vars.${s.name} = ${expr(s.value)};`];

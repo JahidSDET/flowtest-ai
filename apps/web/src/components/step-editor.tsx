@@ -284,6 +284,7 @@ export function StepEditor({
   stepGroups = [],
   groupHref,
   projectId,
+  onMakeGroup,
 }: {
   steps: Step[];
   onChange: (steps: Step[]) => void;
@@ -295,8 +296,13 @@ export function StepEditor({
   groupHref?: (id: string) => string;
   /** Lets an API step try its request. Without it the "Send" button is hidden. */
   projectId?: string;
+  /** Saves the given steps as a new test group and returns its id. Without it, steps cannot be picked for a group. */
+  onMakeGroup?: (name: string, steps: Step[]) => Promise<string | undefined>;
 }) {
   const [open, setOpen] = useState<string>();
+  const [picked, setPicked] = useState<string[]>([]);
+  const [groupName, setGroupName] = useState('');
+  const [groupBusy, setGroupBusy] = useState(false);
   const [adding, setAdding] = useState<StepType>('click');
   const [dragging, setDragging] = useState<number>();
   const [over, setOver] = useState<number>();
@@ -321,10 +327,50 @@ export function StepEditor({
     insertAt(i + 1, copy);
   };
   const choices = [...(stepGroups.length ? (['useStepGroup'] as StepType[]) : []), ...ACTIONS];
+  const canPick = !!onMakeGroup && !readOnly;
+  async function makeGroup() {
+    if (!onMakeGroup || !groupName.trim()) return;
+    const chosen = steps.filter((s) => picked.includes(s.id));
+    setGroupBusy(true);
+    const id = await onMakeGroup(groupName.trim(), chosen);
+    setGroupBusy(false);
+    if (!id) return;
+    const first = steps.findIndex((s) => picked.includes(s.id));
+    const next: Step[] = [];
+    steps.forEach((s, i) => {
+      if (i === first) next.push({ id: newId(), type: 'useStepGroup', stepGroupId: id } as Step);
+      if (!picked.includes(s.id)) next.push(s);
+    });
+    onChange(next);
+    setPicked([]);
+    setGroupName('');
+  }
 
   return (
     <div className="space-y-3">
       {steps.length === 0 && <p className="text-sm text-muted">{t('test.noSteps')}</p>}
+      {canPick && stepGroups.length === 0 && steps.length > 1 && (
+        <p className="text-xs text-muted">{t('step.groupHint')}</p>
+      )}
+      {canPick && picked.length > 0 && (
+        <div className="flex flex-wrap items-end gap-2 rounded-md border border-border bg-soft p-3 text-sm">
+          <label className="block flex-1 font-medium">
+            {t('step.groupNameLabel', { n: String(picked.length) })}
+            <input
+              className={`${selectClass} mt-1 block w-full`}
+              value={groupName}
+              maxLength={80}
+              onChange={(e) => setGroupName(e.target.value)}
+            />
+          </label>
+          <Button onClick={makeGroup} disabled={groupBusy || !groupName.trim()}>
+            {t('step.makeGroup')}
+          </Button>
+          <Button variant="plain" onClick={() => setPicked([])}>
+            {t('common.cancel')}
+          </Button>
+        </div>
+      )}
       <ol className="space-y-2">
         {steps.map((s, i) => (
           <li
@@ -361,6 +407,18 @@ export function StepEditor({
                   >
                     ⠿
                   </span>
+                )}
+                {canPick && (
+                  <input
+                    type="checkbox"
+                    aria-label={t('step.pickForGroup', { n: String(i + 1) })}
+                    checked={picked.includes(s.id)}
+                    onChange={(e) =>
+                      setPicked(
+                        e.target.checked ? [...picked, s.id] : picked.filter((x) => x !== s.id),
+                      )
+                    }
+                  />
                 )}
                 <span className="text-muted">{i + 1}.</span>
                 {screenshots?.[s.id] && (

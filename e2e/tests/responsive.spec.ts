@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { createPrisma } from '@flowtest/db';
 
 /**
  * Layout checks on the real app (runs after the journey, which leaves a signed-up Owner behind):
@@ -106,7 +107,7 @@ test('a forged cross-site change is refused by the server even with a valid sess
   expect(forged.status()).toBe(403);
 });
 
-test('Test suites hold the test cases; Execution and Reports are separate pages', async ({
+test('Test suites hold the test cases; Test Execution and Reports are separate pages', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -121,7 +122,8 @@ test('Test suites hold the test cases; Execution and Reports are separate pages'
   await expect(nav.getByRole('link', { name: 'Test cases', exact: true })).toHaveCount(0);
   for (const [label, url] of [
     ['Test suites & cases', /\/suites$/],
-    ['Execution', /\/runs$/],
+    ['Test groups', /\/step-groups$/],
+    ['Test Execution', /\/runs$/],
     ['Reports', /\/reports$/],
   ] as const) {
     await nav.getByRole('link', { name: label, exact: true }).click();
@@ -150,10 +152,69 @@ test('Test suites hold the test cases; Execution and Reports are separate pages'
     'page',
   );
   // Execution is the one place to start runs, and shows no suite or test case tabs.
-  await nav.getByRole('link', { name: 'Execution', exact: true }).click();
+  await nav.getByRole('link', { name: 'Test Execution', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Run a suite' })).toBeVisible();
   const tabs = page.getByRole('navigation', { name: 'Project' });
-  await expect(tabs.getByRole('link', { name: 'Step groups' })).toHaveCount(0);
+  await expect(tabs.getByRole('link', { name: 'Test groups' })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: /Suites/ })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: 'Schedules' })).toBeVisible();
+  // Two finished executions, put straight into the database (no browser worker in this suite).
+  const prisma = createPrisma();
+  const pid = page.url().match(/\/projects\/([^/?]+)/)![1]!;
+  const version = await prisma.testVersion.findFirstOrThrow({
+    where: { testCase: { projectId: pid } },
+    include: { testCase: true },
+  });
+  for (const [status, ago] of [
+    ['PASSED', 120_000],
+    ['FAILED', 60_000],
+  ] as const) {
+    const at = new Date(Date.now() - ago);
+    await prisma.run.create({
+      data: {
+        projectId: version.testCase.projectId,
+        testCaseId: version.testCaseId,
+        testVersionId: version.id,
+        status,
+        attempts: 1,
+        createdAt: at,
+        startedAt: at,
+        finishedAt: new Date(at.getTime() + 2000),
+        results: {
+          create: {
+            status,
+            durationMs: 2000,
+            steps: {
+              create: [
+                { position: 0, description: 'Open the page', status: 'PASSED', durationMs: 800 },
+                {
+                  position: 1,
+                  description: 'Click "Sign in"',
+                  status: status === 'PASSED' ? 'PASSED' : 'FAILED',
+                  durationMs: 900,
+                  error: status === 'PASSED' ? null : 'Could not find the Sign in button',
+                },
+              ],
+            },
+          },
+        },
+      },
+    });
+  }
+  await prisma.$disconnect();
+  // Reports shows only reports: executions newest first, each opening its own report.
+  await page.goto(`/projects/${pid}/reports`);
+  await expect(page.getByRole('navigation', { name: 'Project' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Executions' })).toBeVisible();
+  await page
+    .getByRole('link', { name: /Open report/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/reports\/[^/]+$/);
+  await expect(page.getByText('Started', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Failed/ }).click();
+  await expect(page.getByText('Could not find the Sign in button')).toBeVisible();
+  await expect(page.getByText('Open the page')).toHaveCount(0);
+  await expect(page.getByText('Click "Sign in"')).toBeVisible();
+  await expect(page.getByRole('link', { name: /All executions/ })).toBeVisible();
 });

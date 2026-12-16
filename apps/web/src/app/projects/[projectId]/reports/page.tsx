@@ -1,8 +1,10 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3 } from 'lucide-react';
 import { RunStatusBadge } from '@/components/run-status';
+import { Button } from '@/components/form';
 import { ReportLinks } from '@/components/report-links';
 import { DataTable } from '@/components/ui/data-table';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -17,6 +19,7 @@ import { CheckCircle2, ListChecks, XCircle } from 'lucide-react';
 /** Results of the last 100 runs, by test, and report downloads for suite runs (run pages have their own). */
 export default function Page() {
   const projectId = useProjectId();
+  const [shown, setShown] = useState(10);
   const q = useQuery({
     queryKey: ['project-report', projectId],
     queryFn: async () => {
@@ -89,6 +92,37 @@ export default function Page() {
           />
         </li>
       </ul>
+      <section aria-labelledby="rep-exec" className="space-y-2">
+        <h2 id="rep-exec" className="font-semibold">
+          {t('reports.executions')}
+        </h2>
+        <p className="text-sm text-muted">{t('reports.executionsHint')}</p>
+        <ul className="divide-y divide-border rounded-card border border-border bg-surface shadow-card">
+          {runs.slice(0, shown).map((r) => (
+            <li key={r.id}>
+              <Link
+                href={`/projects/${projectId}/reports/${r.id}`}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-soft"
+              >
+                <RunStatusBadge status={r.status} />
+                <span className="min-w-0 break-words font-medium">{r.testName}</span>
+                <span className="text-muted">
+                  {new Date(r.startedAt ?? r.createdAt).toLocaleString()}
+                </span>
+                <span className="text-muted">
+                  {r.browser} · {r.environmentName ?? '-'}
+                </span>
+                <span className="ml-auto underline">{t('reports.openReport')}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {shown < runs.length && (
+          <Button variant="plain" onClick={() => setShown(shown + 10)}>
+            {t('reports.showMore')}
+          </Button>
+        )}
+      </section>
       <section aria-labelledby="rep-tests" className="space-y-2">
         <h2 id="rep-tests" className="font-semibold">
           {t('reports.byTest')}
