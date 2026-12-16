@@ -192,6 +192,7 @@ describe('navigation', () => {
       ['/projects/abc/tests/t1', 'nav.testCases'],
       ['/projects/abc/runs/xyz', 'nav.runs'],
       ['/projects/abc/suites', 'nav.testSuites'],
+      ['/projects/abc/data-tables', 'nav.dataTables'],
       ['/projects/abc/reports', 'nav.reports'],
       ['/projects/abc/import', 'nav.apiTesting'],
       ['/projects/abc/ai/new-test', 'nav.aiGenerator'],

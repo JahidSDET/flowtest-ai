@@ -23,12 +23,10 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const library = path === base || is('suites') || is('tests') || is('data-tables');
   const execution = is('runs') || is('suite-runs') || is('schedules');
   const config = is('environments') || is('settings');
+  // The library sections (suites, test cases, data tables) are reached from the sidebar, so they
+  // show no tab bar: inside one, you see only that section.
   const tabs = library
-    ? [
-        tab('suites', 'suites.tab'),
-        { href: base, label: t('cases.tab'), active: path === base || is('tests') },
-        tab('data-tables', 'tab.dataTables'),
-      ]
+    ? []
     : execution
       ? [tab('runs', 'exec.tab', is('runs') || is('suite-runs')), tab('schedules', 'sched.tab')]
       : config
