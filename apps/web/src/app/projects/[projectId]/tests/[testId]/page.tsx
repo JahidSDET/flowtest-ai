@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AI_DRAFT_NOTE, TEST_STATUSES } from '@flowtest/contracts';
+import { AI_DRAFT_NOTE } from '@flowtest/contracts';
 import {
   CURRENT_SCHEMA_VERSION,
   canonicalJson,
@@ -23,7 +23,7 @@ import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { AiRewrite } from '@/components/ai-rewrite';
 import { useAiStatus } from '@/lib/ai';
-import { t, type MessageKey } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import {
   suiteOptions,
   useDataTables,
@@ -98,7 +98,6 @@ export default function Page() {
   const [details, setDetails] = useState<{
     name: string;
     description: string;
-    status: string;
     tagIds: string[];
   }>();
   useEffect(() => {
@@ -108,7 +107,6 @@ export default function Page() {
     setDetails({
       name: data.name,
       description: data.description ?? '',
-      status: data.status,
       tagIds: data.tags.map((x) => x.id),
     });
     // Only when the saved version or the record itself changes.
@@ -181,7 +179,6 @@ export default function Page() {
       body: {
         name: details.name,
         description: details.description || null,
-        status: details.status as 'DRAFT' | 'READY' | 'DEPRECATED',
         tagIds: details.tagIds,
       },
     });
@@ -237,7 +234,7 @@ export default function Page() {
   const editable = canWrite && !data.archived;
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="space-y-4">
       <Breadcrumbs
         items={[
           { label: t('nav.dashboard'), href: '/' },
@@ -249,8 +246,7 @@ export default function Page() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">{data.name}</h2>
         <span className="text-sm text-muted">
-          {t('lib.version', { n: String(data.currentVersion) })} ·{' '}
-          {t(`status.${data.status}` as MessageKey)}
+          {t('lib.version', { n: String(data.currentVersion) })}
         </span>
       </div>
       <ErrorNote>{error}</ErrorNote>
@@ -267,260 +263,255 @@ export default function Page() {
       {!canWrite && <p className="text-sm text-muted">{t('test.readOnly')}</p>}
       {data.archived && <p className="text-sm text-muted">{t('test.archivedNote')}</p>}
 
-      <Card>
-        <h3 className="mb-3 font-medium">{t('test.details')}</h3>
-        <form onSubmit={saveDetails} className="space-y-3">
-          <Field
-            label={t('test.name')}
-            value={details.name}
-            onChange={(e) => setDetails({ ...details, name: e.target.value })}
-            readOnly={!editable}
-            required
-          />
-          <Field
-            label={t('test.description')}
-            value={details.description}
-            onChange={(e) => setDetails({ ...details, description: e.target.value })}
-            readOnly={!editable}
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm font-medium">
-              {t('lib.status')}
-              <select
-                className={selectClass}
-                value={details.status}
-                disabled={!editable}
-                onChange={(e) => setDetails({ ...details, status: e.target.value })}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+        <div className="min-w-0 space-y-4">
+          <div role="tablist" className="flex gap-1 border-b border-border">
+            {(['steps', 'code', 'runs', 'history'] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={tab === k}
+                onClick={() => setTab(k)}
+                className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
               >
-                {TEST_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`status.${s}` as MessageKey)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-sm font-medium">
-              {t('test.suite')}
-              <select
-                className={selectClass}
-                value={data.suiteId ?? ''}
-                disabled={!editable}
-                onChange={(e) => void moveToSuite(e.target.value)}
-              >
-                <option value="">{t('test.noSuite')}</option>
-                {suiteOptions(suites).map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-              <span className="mt-1 block text-xs font-normal text-muted">
-                {t('test.suiteHint')}
-                {data.suiteId && (
-                  <>
-                    {' '}
-                    <Link
-                      href={`/projects/${projectId}/suites/${data.suiteId}`}
-                      className="underline"
-                    >
-                      {t('test.openSuite')}
-                    </Link>
-                  </>
+                {t(
+                  k === 'steps'
+                    ? 'test.steps'
+                    : k === 'code'
+                      ? 'test.code'
+                      : k === 'runs'
+                        ? 'runs.tab'
+                        : 'test.history',
                 )}
-              </span>
-            </label>
+              </button>
+            ))}
           </div>
-          {tags.length > 0 && (
-            <fieldset className="flex flex-wrap gap-3" disabled={!editable}>
-              <legend className="mb-1 text-sm font-medium">{t('lib.tags')}</legend>
-              {tags.map((tag) => (
-                <label key={tag.id} className="flex items-center gap-1 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={details.tagIds.includes(tag.id)}
-                    onChange={(e) =>
-                      setDetails({
-                        ...details,
-                        tagIds: e.target.checked
-                          ? [...details.tagIds, tag.id]
-                          : details.tagIds.filter((x) => x !== tag.id),
-                      })
-                    }
-                  />
-                  {tag.name}
-                </label>
-              ))}
-            </fieldset>
+
+          {tab === 'runs' && <RunHistory projectId={projectId} testId={testId} />}
+
+          {tab === 'steps' && (
+            <Card>
+              <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
+              <label className="mb-4 block max-w-md text-sm font-medium">
+                {t('test.dataTable')}
+                <select
+                  className={selectClass}
+                  value={dataTableId}
+                  disabled={!editable}
+                  onChange={(e) => setDataTableId(e.target.value)}
+                >
+                  <option value="">{t('test.noDataTable')}</option>
+                  {tables.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name} ({t('tables.rowCount', { n: String(x.rowCount) })})
+                    </option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-xs font-normal text-muted">
+                  {t('test.dataTableHint')}
+                </span>
+              </label>
+              <StepEditor
+                projectId={projectId}
+                steps={steps}
+                onChange={setSteps}
+                readOnly={!editable}
+                screenshots={shots.data}
+                stepGroups={groups.filter(
+                  (g) =>
+                    !g.archived ||
+                    steps.some((s) => s.type === 'useStepGroup' && s.stepGroupId === g.id),
+                )}
+                groupHref={(id) => `/projects/${projectId}/step-groups/${id}`}
+                onMakeGroup={
+                  editable
+                    ? async (name, groupSteps) => {
+                        setError(undefined);
+                        const res = await api.POST('/api/v1/projects/{projectId}/step-groups', {
+                          params: { path: { projectId } },
+                          body: {
+                            name,
+                            definition: {
+                              schemaVersion: CURRENT_SCHEMA_VERSION,
+                              steps: groupSteps,
+                            },
+                          },
+                        });
+                        if (!res.data) {
+                          setError(errorMessage(res.error));
+                          return undefined;
+                        }
+                        await qc.invalidateQueries({ queryKey: ['step-groups', projectId] });
+                        return res.data.id;
+                      }
+                    : undefined
+                }
+              />
+              {editable && aiStatus?.available && (
+                <AiRewrite
+                  testId={testId}
+                  steps={steps}
+                  groupNames={new Map(groups.map((g) => [g.id, g.name]))}
+                  onApply={setSteps}
+                />
+              )}
+              {used.length > 0 && (
+                <p className="mt-3 text-xs text-muted">
+                  {t('test.usesVariables', { names: used.join(', ') })}
+                </p>
+              )}
+              {undefinedVars.length > 0 && (
+                <p role="status" className="mt-1 text-xs text-red-700 dark:text-red-400">
+                  {t('test.variablesMissing', {
+                    names: undefinedVars.map((v) => `{{${v}}}`).join(', '),
+                  })}
+                </p>
+              )}
+              {editable && (
+                <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-border pt-4">
+                  <div className="min-w-64 flex-1">
+                    <Field
+                      label={t('test.versionNote')}
+                      value={versionNote}
+                      onChange={(e) => setVersionNote(e.target.value)}
+                      maxLength={300}
+                    />
+                  </div>
+                  <Button onClick={saveSteps} disabled={!dirty}>
+                    {t('test.saveSteps')}
+                  </Button>
+                  {dirty && <span className="pb-2 text-sm text-muted">{t('test.unsaved')}</span>}
+                  {!dirty && <span className="pb-2 text-xs text-muted">{t('test.stepsKeys')}</span>}
+                </div>
+              )}
+            </Card>
           )}
-          {editable && <Button type="submit">{t('test.saveDetails')}</Button>}
-        </form>
-      </Card>
-
-      <div role="tablist" className="flex gap-1 border-b border-border">
-        {(['steps', 'code', 'runs', 'history'] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={tab === k}
-            onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
-          >
-            {t(
-              k === 'steps'
-                ? 'test.steps'
-                : k === 'code'
-                  ? 'test.code'
-                  : k === 'runs'
-                    ? 'runs.tab'
-                    : 'test.history',
-            )}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'runs' && <RunHistory projectId={projectId} testId={testId} />}
-
-      {tab === 'steps' && (
-        <Card>
-          <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
-          <label className="mb-4 block max-w-md text-sm font-medium">
-            {t('test.dataTable')}
-            <select
-              className={selectClass}
-              value={dataTableId}
-              disabled={!editable}
-              onChange={(e) => setDataTableId(e.target.value)}
-            >
-              <option value="">{t('test.noDataTable')}</option>
-              {tables.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name} ({t('tables.rowCount', { n: String(x.rowCount) })})
-                </option>
-              ))}
-            </select>
-            <span className="mt-1 block text-xs font-normal text-muted">
-              {t('test.dataTableHint')}
-            </span>
-          </label>
-          <StepEditor
-            projectId={projectId}
-            steps={steps}
-            onChange={setSteps}
-            readOnly={!editable}
-            screenshots={shots.data}
-            stepGroups={groups.filter(
-              (g) =>
-                !g.archived ||
-                steps.some((s) => s.type === 'useStepGroup' && s.stepGroupId === g.id),
-            )}
-            groupHref={(id) => `/projects/${projectId}/step-groups/${id}`}
-            onMakeGroup={
-              editable
-                ? async (name, groupSteps) => {
-                    setError(undefined);
-                    const res = await api.POST('/api/v1/projects/{projectId}/step-groups', {
-                      params: { path: { projectId } },
-                      body: {
-                        name,
-                        definition: { schemaVersion: CURRENT_SCHEMA_VERSION, steps: groupSteps },
-                      },
-                    });
-                    if (!res.data) {
-                      setError(errorMessage(res.error));
-                      return undefined;
-                    }
-                    await qc.invalidateQueries({ queryKey: ['step-groups', projectId] });
-                    return res.data.id;
-                  }
-                : undefined
-            }
-          />
-          {editable && aiStatus?.available && (
-            <AiRewrite
+          {tab === 'code' && (
+            <Card>
+              <CodeView
+                target={{ kind: 'test', id: testId }}
+                projectId={projectId}
+                unsaved={dirty}
+              />
+            </Card>
+          )}
+          {tab === 'history' && (
+            <History
               testId={testId}
-              steps={steps}
-              groupNames={new Map(groups.map((g) => [g.id, g.name]))}
-              onApply={setSteps}
+              current={data.definition}
+              currentVersion={data.currentVersion}
+              canRestore={editable}
+              onError={setError}
+              onChanged={async (msg) => {
+                setNote(msg);
+                await refresh();
+              }}
             />
           )}
-          {used.length > 0 && (
-            <p className="mt-3 text-xs text-muted">
-              {t('test.usesVariables', { names: used.join(', ') })}
-            </p>
-          )}
-          {undefinedVars.length > 0 && (
-            <p role="status" className="mt-1 text-xs text-red-700 dark:text-red-400">
-              {t('test.variablesMissing', {
-                names: undefinedVars.map((v) => `{{${v}}}`).join(', '),
-              })}
-            </p>
-          )}
-          {editable && (
-            <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-border pt-4">
-              <div className="min-w-64 flex-1">
-                <Field
-                  label={t('test.versionNote')}
-                  value={versionNote}
-                  onChange={(e) => setVersionNote(e.target.value)}
-                  maxLength={300}
-                />
-              </div>
-              <Button onClick={saveSteps} disabled={!dirty}>
-                {t('test.saveSteps')}
-              </Button>
-              {dirty && <span className="pb-2 text-sm text-muted">{t('test.unsaved')}</span>}
-              {!dirty && <span className="pb-2 text-xs text-muted">{t('test.stepsKeys')}</span>}
+
+          {canWrite && (
+            <div>
+              {data.archived && (
+                <>
+                  <Button variant="plain" onClick={unarchive}>
+                    {t('test.unarchive')}
+                  </Button>{' '}
+                </>
+              )}
+              <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+                {t('test.delete')}
+              </Button>{' '}
+              <ConfirmationDialog
+                open={confirmDelete}
+                danger
+                title={t('test.deleteTitle', { name: data.name })}
+                confirmLabel={t('lib.deleteConfirm')}
+                onCancel={() => setConfirmDelete(false)}
+                onConfirm={deleteTest}
+              >
+                {t('lib.deleteWarning')}
+              </ConfirmationDialog>
+              <Link href={`/projects/${projectId}`} className="text-sm underline">
+                {t('tab.tests')}
+              </Link>
             </div>
           )}
-        </Card>
-      )}
-      {tab === 'code' && (
-        <Card>
-          <CodeView target={{ kind: 'test', id: testId }} projectId={projectId} unsaved={dirty} />
-        </Card>
-      )}
-      {tab === 'history' && (
-        <History
-          testId={testId}
-          current={data.definition}
-          currentVersion={data.currentVersion}
-          canRestore={editable}
-          onError={setError}
-          onChanged={async (msg) => {
-            setNote(msg);
-            await refresh();
-          }}
-        />
-      )}
-
-      {canWrite && (
-        <div>
-          {data.archived && (
-            <>
-              <Button variant="plain" onClick={unarchive}>
-                {t('test.unarchive')}
-              </Button>{' '}
-            </>
-          )}
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-            {t('test.delete')}
-          </Button>{' '}
-          <ConfirmationDialog
-            open={confirmDelete}
-            danger
-            title={t('test.deleteTitle', { name: data.name })}
-            confirmLabel={t('lib.deleteConfirm')}
-            onCancel={() => setConfirmDelete(false)}
-            onConfirm={deleteTest}
-          >
-            {t('lib.deleteWarning')}
-          </ConfirmationDialog>
-          <Link href={`/projects/${projectId}`} className="text-sm underline">
-            {t('tab.tests')}
-          </Link>
         </div>
-      )}
+        <Card className="xl:sticky xl:top-4">
+          <h3 className="mb-3 font-medium">{t('test.details')}</h3>
+          <form onSubmit={saveDetails} className="space-y-3">
+            <Field
+              label={t('test.name')}
+              value={details.name}
+              onChange={(e) => setDetails({ ...details, name: e.target.value })}
+              readOnly={!editable}
+              required
+            />
+            <Field
+              label={t('test.description')}
+              value={details.description}
+              onChange={(e) => setDetails({ ...details, description: e.target.value })}
+              readOnly={!editable}
+            />
+            <div>
+              <label className="block text-sm font-medium">
+                {t('test.suite')}
+                <select
+                  className={selectClass}
+                  value={data.suiteId ?? ''}
+                  disabled={!editable}
+                  onChange={(e) => void moveToSuite(e.target.value)}
+                >
+                  <option value="">{t('test.noSuite')}</option>
+                  {suiteOptions(suites).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-xs font-normal text-muted">
+                  {t('test.suiteHint')}
+                  {data.suiteId && (
+                    <>
+                      {' '}
+                      <Link
+                        href={`/projects/${projectId}/suites/${data.suiteId}`}
+                        className="underline"
+                      >
+                        {t('test.openSuite')}
+                      </Link>
+                    </>
+                  )}
+                </span>
+              </label>
+            </div>
+            {tags.length > 0 && (
+              <fieldset className="flex flex-wrap gap-3" disabled={!editable}>
+                <legend className="mb-1 text-sm font-medium">{t('lib.tags')}</legend>
+                {tags.map((tag) => (
+                  <label key={tag.id} className="flex items-center gap-1 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={details.tagIds.includes(tag.id)}
+                      onChange={(e) =>
+                        setDetails({
+                          ...details,
+                          tagIds: e.target.checked
+                            ? [...details.tagIds, tag.id]
+                            : details.tagIds.filter((x) => x !== tag.id),
+                        })
+                      }
+                    />
+                    {tag.name}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            {editable && <Button type="submit">{t('test.saveDetails')}</Button>}
+          </form>
+        </Card>
+      </div>
     </div>
   );
 }
