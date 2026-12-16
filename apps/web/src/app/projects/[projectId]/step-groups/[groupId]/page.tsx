@@ -1,12 +1,14 @@
 'use client';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { canonicalJson, type Step } from '@flowtest/test-format';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { StepEditor } from '@/components/step-editor';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useProject, useStepGroups } from '@/lib/library';
@@ -15,6 +17,9 @@ import { errorMessage, useCan } from '@/lib/session';
 export default function Page() {
   const { projectId, groupId } = useParams<{ projectId: string; groupId: string }>();
   const qc = useQueryClient();
+  const router = useRouter();
+  const toast = useToast();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const project = useProject(projectId).data;
   const others = useStepGroups(projectId, 'exclude').data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
@@ -103,6 +108,17 @@ export default function Page() {
     if (!res.data) return setError(errorMessage(res.error));
     setNote(t('test.restored', { n: String(res.data.version.version) }));
     await refresh();
+  }
+  async function deleteGroup() {
+    setConfirmDelete(false);
+    setError(undefined);
+    const res = await api.DELETE('/api/v1/step-groups/{stepGroupId}', {
+      params: { path: { stepGroupId: groupId } },
+    });
+    if (res.error) return setError(errorMessage(res.error));
+    toast.success(t('groups.deleted'));
+    await qc.invalidateQueries({ queryKey: ['step-groups', projectId] });
+    router.push(`/projects/${projectId}/step-groups`);
   }
   // Archiving is no longer offered. A group that was archived earlier can still be brought back.
   async function unarchive() {
@@ -225,6 +241,21 @@ export default function Page() {
             {t('groups.unarchive')}
           </Button>
         )}{' '}
+        {canWrite && (
+          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+            {t('groups.delete')}
+          </Button>
+        )}{' '}
+        <ConfirmationDialog
+          open={confirmDelete}
+          danger
+          title={t('groups.deleteTitle', { name: data.name })}
+          confirmLabel={t('groups.deleteConfirm')}
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={deleteGroup}
+        >
+          {t('groups.deleteWarning')}
+        </ConfirmationDialog>{' '}
         <Link href={`/projects/${projectId}/step-groups`} className="text-sm underline">
           {t('groups.back')}
         </Link>

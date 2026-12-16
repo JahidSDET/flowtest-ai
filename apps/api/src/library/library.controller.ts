@@ -323,6 +323,11 @@ export class LibraryController {
   ) {
     return this.groups.update(u.id, id, b);
   }
+  @Delete('step-groups/:stepGroupId')
+  @HttpCode(204)
+  async deleteStepGroup(@CurrentUser() u: AuthUser, @Param('stepGroupId') id: string) {
+    await this.groups.delete(u.id, id);
+  }
   @Post('step-groups/:stepGroupId/archive')
   @HttpCode(200)
   archiveStepGroup(@CurrentUser() u: AuthUser, @Param('stepGroupId') id: string) {
