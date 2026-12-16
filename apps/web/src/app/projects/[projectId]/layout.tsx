@@ -13,59 +13,28 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
   const project = useProject(projectId);
   const base = `/projects/${projectId}`;
-  const tabs = [
-    {
-      href: `${base}/suites`,
-      label: t('suites.tab'),
-      active:
-        path === base || path.startsWith(`${base}/suites`) || path.startsWith(`${base}/tests`),
-    },
-    {
-      href: `${base}/record`,
-      label: t('rec.tab'),
-      active: path.startsWith(`${base}/record`),
-    },
-    {
-      href: `${base}/runs`,
-      label: t('runs.history'),
-      active: path.startsWith(`${base}/runs`) || path.startsWith(`${base}/suite-runs`),
-    },
-    {
-      href: `${base}/reports`,
-      label: t('reports.tab'),
-      active: path.startsWith(`${base}/reports`),
-    },
-    {
-      href: `${base}/schedules`,
-      label: t('sched.tab'),
-      active: path.startsWith(`${base}/schedules`),
-    },
-    {
-      href: `${base}/integrations`,
-      label: t('int.tab'),
-      active: path.startsWith(`${base}/integrations`),
-    },
-    {
-      href: `${base}/step-groups`,
-      label: t('tab.stepGroups'),
-      active: path.startsWith(`${base}/step-groups`),
-    },
-    {
-      href: `${base}/data-tables`,
-      label: t('tab.dataTables'),
-      active: path.startsWith(`${base}/data-tables`),
-    },
-    {
-      href: `${base}/environments`,
-      label: t('tab.environments'),
-      active: path.startsWith(`${base}/environments`),
-    },
-    {
-      href: `${base}/settings`,
-      label: t('tab.settings'),
-      active: path.startsWith(`${base}/settings`),
-    },
-  ];
+  const is = (sub: string) => path.startsWith(`${base}/${sub}`);
+  const tab = (sub: string, label: Parameters<typeof t>[0], active = is(sub)) => ({
+    href: `${base}/${sub}`,
+    label: t(label),
+    active,
+  });
+  // Each section shows only its own tabs, never the other sections'.
+  const library =
+    path === base || is('suites') || is('tests') || is('step-groups') || is('data-tables');
+  const execution = is('runs') || is('suite-runs') || is('schedules');
+  const config = is('environments') || is('settings');
+  const tabs = library
+    ? [
+        tab('suites', 'suites.tab', path === base || is('suites') || is('tests')),
+        tab('step-groups', 'tab.stepGroups'),
+        tab('data-tables', 'tab.dataTables'),
+      ]
+    : execution
+      ? [tab('runs', 'exec.tab', is('runs') || is('suite-runs')), tab('schedules', 'sched.tab')]
+      : config
+        ? [tab('environments', 'tab.environments'), tab('settings', 'tab.settings')]
+        : [];
   if (project.isError) return <ErrorNote>{t('lib.projectMissing')}</ErrorNote>;
   if (!project.data) return <p className="text-muted">{t('common.loading')}</p>;
   return (
@@ -79,27 +48,39 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
           { label: project.data.name },
         ]}
         actions={
-          project.data.archived && (
-            <StatusBadge tone="neutral">{t('projects.archivedBadge')}</StatusBadge>
-          )
+          <>
+            {project.data.archived && (
+              <StatusBadge tone="neutral">{t('projects.archivedBadge')}</StatusBadge>
+            )}
+            {!config && (
+              <Link
+                href={`${base}/settings`}
+                className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
+              >
+                {t('tab.settings')}
+              </Link>
+            )}
+          </>
         }
       />
       {project.data.archived && <p className="text-sm text-muted">{t('projects.archivedNote')}</p>}
-      <nav
-        aria-label="Project"
-        className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0"
-      >
-        {tabs.map((x) => (
-          <Link
-            key={x.href}
-            href={x.href}
-            aria-current={x.active ? 'page' : undefined}
-            className={`-mb-px flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-sm ${x.active ? 'border-primary font-medium' : 'border-transparent text-muted hover:text-text'}`}
-          >
-            {x.label}
-          </Link>
-        ))}
-      </nav>
+      {tabs.length > 0 && (
+        <nav
+          aria-label="Project"
+          className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0"
+        >
+          {tabs.map((x) => (
+            <Link
+              key={x.href}
+              href={x.href}
+              aria-current={x.active ? 'page' : undefined}
+              className={`-mb-px flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-sm ${x.active ? 'border-primary font-medium' : 'border-transparent text-muted hover:text-text'}`}
+            >
+              {x.label}
+            </Link>
+          ))}
+        </nav>
+      )}
       {children}
     </div>
   );

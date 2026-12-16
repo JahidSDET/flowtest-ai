@@ -2,15 +2,101 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { Play } from 'lucide-react';
 import { RUN_STATUSES, type RunStatus } from '@flowtest/contracts';
-import { Button, Card } from '@/components/form';
+import { Button, Card, ErrorNote } from '@/components/form';
+import { RunButton } from '@/components/run-panel';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
-import { useProjectId } from '@/lib/library';
+import { useProject, useProjectId, useSuites } from '@/lib/library';
+import { errorMessage, useCan } from '@/lib/session';
 
 const selectClass = 'rounded-md border border-border bg-surface px-3 py-2 text-sm';
+
+/** The one place to start runs: a whole suite, or a single test case. */
+function StartRun({ projectId }: { projectId: string }) {
+  const router = useRouter();
+  const project = useProject(projectId).data;
+  const canRun = useCan('runs.start') && !project?.archived;
+  const suites = (useSuites(projectId).data ?? []).filter((s) => s.testCount > 0);
+  const [testId, setTestId] = useState('');
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState<string>();
+  const tests = useQuery({
+    queryKey: ['exec-tests', projectId],
+    queryFn: async () => {
+      const res = await api.GET('/api/v1/projects/{projectId}/tests', {
+        params: { path: { projectId }, query: { archived: 'exclude', limit: 100 } },
+      });
+      return res.data?.items ?? [];
+    },
+  });
+  if (!canRun) return null;
+  async function runSuite(id: string) {
+    setError(undefined);
+    setBusy(id);
+    const res = await api.POST('/api/v1/suites/{suiteId}/runs', {
+      params: { path: { suiteId: id } },
+      body: {},
+    });
+    setBusy(undefined);
+    if (!res.data) return setError(errorMessage(res.error));
+    router.push(`/projects/${projectId}/suite-runs/${res.data.id}`);
+  }
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted">{t('exec.intro')}</p>
+      <ErrorNote>{error}</ErrorNote>
+      <Card className="space-y-3">
+        <h2 className="font-medium">{t('exec.suitesTitle')}</h2>
+        {suites.length === 0 ? (
+          <p className="text-sm text-muted">{t('exec.noSuites')}</p>
+        ) : (
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {suites.map((s) => (
+              <li
+                key={s.id}
+                className="flex items-center justify-between gap-2 rounded-card border border-border p-3"
+              >
+                <span className="min-w-0 break-words text-sm">
+                  <span className="font-medium">{s.name}</span>
+                  <span className="block text-muted">
+                    {t('dash.testCount', { n: String(s.testCount) })}
+                  </span>
+                </span>
+                <Button onClick={() => runSuite(s.id)} disabled={busy === s.id}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Play aria-hidden className="size-4" /> {t('runs.suiteRun')}
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      <Card className="space-y-3">
+        <h2 className="font-medium">{t('exec.testTitle')}</h2>
+        <select
+          aria-label={t('exec.pickTest')}
+          className={selectClass}
+          value={testId}
+          onChange={(e) => setTestId(e.target.value)}
+        >
+          <option value="">{t('exec.pickTest')}</option>
+          {(tests.data ?? []).map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+        {testId && <RunButton key={testId} projectId={projectId} testId={testId} />}
+      </Card>
+      <h2 className="pt-2 font-medium">{t('exec.historyTitle')}</h2>
+    </div>
+  );
+}
 
 export default function Page() {
   const projectId = useProjectId();
@@ -41,6 +127,7 @@ export default function Page() {
   const runs = q.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <div className="space-y-4">
+      <StartRun projectId={projectId} />
       <label className="block text-sm font-medium">
         {t('runs.filterStatus')}{' '}
         <select

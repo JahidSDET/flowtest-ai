@@ -1,68 +1,30 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Layers, Play } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { FileText, Layers } from 'lucide-react';
 import { Button, ErrorNote, Field } from '@/components/form';
+import { DeleteSuiteButton } from '@/components/delete-suite';
 import { EmptyState } from '@/components/ui/empty-state';
-import { StatusBadge } from '@/components/ui/status-badge';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
-import { t, type MessageKey } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { suiteOptions, useProject, useProjectId, useSuites } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
-/** The tests of one suite (or the ones in no suite), loaded when the group is opened. */
-function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId: string }) {
-  const q = useQuery({
-    queryKey: ['suite-tests', projectId, suiteId],
-    queryFn: async () => {
-      const res = await api.GET('/api/v1/projects/{projectId}/tests', {
-        params: { path: { projectId }, query: { suiteId, archived: 'exclude', limit: 100 } },
-      });
-      if (!res.data) throw new Error(errorMessage(res.error));
-      return res.data.items;
-    },
-  });
-  if (q.isPending) return <p className="text-sm text-muted">{t('common.loading')}</p>;
-  if (q.isError) return <ErrorNote>{t('common.tryAgain')}</ErrorNote>;
-  if (q.data.length === 0) return <p className="text-sm text-muted">{t('suites.noTests')}</p>;
-  return (
-    <ul className="divide-y divide-border">
-      {q.data.map((x) => (
-        <li key={x.id} className="flex items-center justify-between gap-3 py-2">
-          <Link
-            href={`/projects/${projectId}/tests/${x.id}`}
-            className="min-w-0 break-words text-sm font-medium underline"
-          >
-            {x.name}
-          </Link>
-          <StatusBadge tone={x.status === 'READY' ? 'ok' : 'neutral'}>
-            {t(`status.${x.status}` as MessageKey)}
-          </StatusBadge>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Suites with their test cases inside: what is in each one, run it, add a new one. Editing tests happens on the Test cases page. */
+/** Suites as cards. Open one to see its test cases. Running tests happens under Execution. */
 export default function Page() {
   const projectId = useProjectId();
-  const router = useRouter();
   const qc = useQueryClient();
   const toast = useToast();
   const project = useProject(projectId).data;
   const suitesQ = useSuites(projectId);
   const suites = suitesQ.data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
-  const canRun = useCan('runs.start') && !project?.archived;
   const [name, setName] = useState('');
   const [parentId, setParentId] = useState('');
   const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState<string>();
   const options = suiteOptions(suites);
   const byId = new Map(suites.map((s) => [s.id, s]));
 
@@ -78,17 +40,6 @@ export default function Page() {
     toast.success(t('suites.added'));
     await qc.invalidateQueries({ queryKey: ['suites', projectId] });
   }
-  async function runSuite(id: string) {
-    setError(undefined);
-    setBusy(id);
-    const res = await api.POST('/api/v1/suites/{suiteId}/runs', {
-      params: { path: { suiteId: id } },
-      body: {},
-    });
-    setBusy(undefined);
-    if (!res.data) return setError(errorMessage(res.error));
-    router.push(`/projects/${projectId}/suite-runs/${res.data.id}`);
-  }
 
   return (
     <div className="space-y-5">
@@ -100,47 +51,34 @@ export default function Page() {
           {canWrite ? t('suites.emptyHint') : t('suites.emptyViewer')}
         </EmptyState>
       )}
-      <ul className="space-y-3">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {[...options, { id: 'none', label: t('suites.unsorted') }].map((o) => {
           const s = byId.get(o.id);
-          const count = s?.testCount;
           return (
-            <li key={o.id} className="rounded-card border border-border bg-surface shadow-card">
-              <details>
-                <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                  <ChevronRight
-                    aria-hidden
-                    className="size-4 shrink-0 transition-transform [details[open]_&]:rotate-90"
-                  />
-                  <span className="min-w-0 flex-1 break-words font-medium">{o.label}</span>
-                  {count !== undefined && (
-                    <span className="text-sm text-muted">
-                      {t('dash.testCount', { n: String(count) })}
-                    </span>
-                  )}
-                </summary>
-                <div className="space-y-3 border-t border-border px-4 py-3">
-                  <SuiteTests projectId={projectId} suiteId={o.id} />
-                  <div className="flex flex-wrap gap-2">
-                    <Link
-                      href={`/projects/${projectId}?suite=${o.id}`}
-                      className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
-                    >
-                      {t('suites.manage')}
-                    </Link>
-                    {canRun && s && (
-                      <Button
-                        onClick={() => runSuite(o.id)}
-                        disabled={busy === o.id || s.testCount === 0}
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <Play aria-hidden className="size-4" /> {t('runs.suiteRun')}
-                        </span>
-                      </Button>
-                    )}
-                  </div>
+            <li
+              key={o.id}
+              className="flex min-w-0 flex-col rounded-card border border-border bg-surface shadow-card"
+            >
+              <Link
+                href={`/projects/${projectId}/suites/${o.id}`}
+                className="flex min-w-0 flex-1 flex-col gap-2 rounded-card p-4 hover:bg-soft"
+              >
+                <span className="inline-flex items-center gap-2 break-words font-medium">
+                  <Layers aria-hidden className="size-4 shrink-0 text-muted" />
+                  {o.label}
+                </span>
+                {s && (
+                  <span className="inline-flex items-center gap-1.5 text-sm text-muted">
+                    <FileText aria-hidden className="size-4" />
+                    {t('dash.testCount', { n: String(s.testCount) })}
+                  </span>
+                )}
+              </Link>
+              {canWrite && s && (
+                <div className="border-t border-border p-2 text-right">
+                  <DeleteSuiteButton projectId={projectId} suite={s} />
                 </div>
-              </details>
+              )}
             </li>
           );
         })}

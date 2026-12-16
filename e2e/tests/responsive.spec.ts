@@ -106,7 +106,7 @@ test('a forged cross-site change is refused by the server even with a valid sess
   expect(forged.status()).toBe(403);
 });
 
-test('Test suites hold the test cases; Test runs and Reports are separate pages', async ({
+test('Test suites hold the test cases; Execution and Reports are separate pages', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -121,7 +121,7 @@ test('Test suites hold the test cases; Test runs and Reports are separate pages'
   await expect(nav.getByRole('link', { name: 'Test cases', exact: true })).toHaveCount(0);
   for (const [label, url] of [
     ['Test suites & cases', /\/suites$/],
-    ['Test runs', /\/runs$/],
+    ['Execution', /\/runs$/],
     ['Reports', /\/reports$/],
   ] as const) {
     await nav.getByRole('link', { name: label, exact: true }).click();
@@ -136,14 +136,24 @@ test('Test suites hold the test cases; Test runs and Reports are separate pages'
     ]);
     expect(m[0]).toBeLessThanOrEqual(m[1]!);
   }
-  // A suite opens to show its test cases; "Manage tests" goes to the full list for that suite.
+  // Suites are cards; a suite opens to show its test cases. Nothing here runs tests.
   await nav.getByRole('link', { name: 'Test suites & cases', exact: true }).click();
-  await page.getByText('Not in a suite').click();
-  await expect(page.getByRole('link', { name: 'Manage tests' }).first()).toBeVisible();
-  await page.getByRole('link', { name: 'Manage tests' }).first().click();
+  await expect(page.getByRole('button', { name: /^Run/ })).toHaveCount(0);
+  await page.getByRole('link', { name: /Not in a suite/ }).click();
+  await expect(page).toHaveURL(/\/suites\/none$/);
+  await expect(page.getByRole('button', { name: /^Run/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Manage tests' })).toBeVisible();
+  await page.getByRole('link', { name: 'Manage tests' }).click();
   await expect(page).toHaveURL(/\?suite=/);
   await expect(nav.getByRole('link', { name: 'Test suites & cases', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
+  // Execution is the one place to start runs, and shows no suite or test case tabs.
+  await nav.getByRole('link', { name: 'Execution', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Run a suite' })).toBeVisible();
+  const tabs = page.getByRole('navigation', { name: 'Project' });
+  await expect(tabs.getByRole('link', { name: 'Step groups' })).toHaveCount(0);
+  await expect(tabs.getByRole('link', { name: /Suites/ })).toHaveCount(0);
+  await expect(tabs.getByRole('link', { name: 'Schedules' })).toBeVisible();
 });

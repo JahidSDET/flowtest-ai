@@ -14,7 +14,7 @@ import {
   type TestDefinition,
 } from '@flowtest/test-format';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { RunButton, RunHistory } from '@/components/run-panel';
+import { RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
@@ -251,7 +251,6 @@ export default function Page() {
           {t('aiTest.banner')}
         </p>
       )}
-      {!data.archived && <RunButton projectId={projectId} testId={testId} />}
       {!canWrite && <p className="text-sm text-muted">{t('test.readOnly')}</p>}
       {data.archived && <p className="text-sm text-muted">{t('test.archivedNote')}</p>}
 
