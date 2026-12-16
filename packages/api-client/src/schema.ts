@@ -676,7 +676,7 @@ export interface paths {
         /** API tokens for CI jobs */
         get: operations["listApiTokens"];
         put?: never;
-        /** Create an API token. It can start and read runs only, and is shown once. */
+        /** Create an API token for a CI job or the Claude connector, with the scopes and projects you choose. Shown once. */
         post: operations["createApiToken"];
         delete?: never;
         options?: never;
@@ -8434,6 +8434,8 @@ export interface operations {
                             createdAt: string;
                             lastUsedAt: string | null;
                             revoked: boolean;
+                            scopes: ("run" | "read" | "write")[];
+                            projectIds: string[];
                         }[];
                     };
                 };
@@ -8543,6 +8545,14 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
+                    /**
+                     * @default [
+                     *       "run"
+                     *     ]
+                     */
+                    scopes?: ("run" | "read" | "write")[];
+                    /** @default [] */
+                    projectIds?: string[];
                 };
             };
         };
@@ -8561,6 +8571,8 @@ export interface operations {
                         createdAt: string;
                         lastUsedAt: string | null;
                         revoked: boolean;
+                        scopes: ("run" | "read" | "write")[];
+                        projectIds: string[];
                         token: string;
                     };
                 };

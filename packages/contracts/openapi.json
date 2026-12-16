@@ -14252,6 +14252,23 @@
                           },
                           "revoked": {
                             "type": "boolean"
+                          },
+                          "scopes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "run",
+                                "read",
+                                "write"
+                              ]
+                            }
+                          },
+                          "projectIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           }
                         },
                         "required": [
@@ -14261,7 +14278,9 @@
                           "createdByName",
                           "createdAt",
                           "lastUsedAt",
-                          "revoked"
+                          "revoked",
+                          "scopes",
+                          "projectIds"
                         ]
                       }
                     }
@@ -14457,7 +14476,7 @@
       },
       "post": {
         "operationId": "createApiToken",
-        "summary": "Create an API token. It can start and read runs only, and is shown once.",
+        "summary": "Create an API token for a CI job or the Claude connector, with the scopes and projects you choose. Shown once.",
         "tags": [
           "integrations"
         ],
@@ -14482,6 +14501,29 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 80
+                  },
+                  "scopes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "run",
+                        "read",
+                        "write"
+                      ]
+                    },
+                    "minItems": 1,
+                    "default": [
+                      "run"
+                    ]
+                  },
+                  "projectIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 200,
+                    "default": []
                   }
                 },
                 "required": [
@@ -14526,6 +14568,23 @@
                     "revoked": {
                       "type": "boolean"
                     },
+                    "scopes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "run",
+                          "read",
+                          "write"
+                        ]
+                      }
+                    },
+                    "projectIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "token": {
                       "type": "string"
                     }
@@ -14538,6 +14597,8 @@
                     "createdAt",
                     "lastUsedAt",
                     "revoked",
+                    "scopes",
+                    "projectIds",
                     "token"
                   ]
                 }

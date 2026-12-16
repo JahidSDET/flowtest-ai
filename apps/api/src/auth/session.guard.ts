@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  NotFoundException,
   SetMetadata,
   UnauthorizedException,
   createParamDecorator,
@@ -15,8 +16,16 @@ import { createHash } from 'node:crypto';
 import { AUTH, PRISMA } from '../common/tokens.js';
 import type { PrismaClient } from '@flowtest/db';
 import type { Auth } from './auth.factory.js';
+import { takeToken } from './token-limit.js';
+import { allows, targetOf, type Target } from './token-scopes.js';
 
-export type AuthUser = { id: string; name: string; email: string };
+/** `token` is set when the call came with an API token: its organization and project limit. */
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string;
+  token?: { id: string; organizationId: string; projectIds: string[] };
+};
 type AuthedRequest = Request & { authUser?: AuthUser };
 
 export const IS_PUBLIC = 'isPublic';
@@ -53,8 +62,9 @@ export class SessionGuard implements CanActivate {
   }
 
   /**
-   * An API token works like its creator, but only for starting and reading runs, so a leaked CI
-   * token cannot change tests, members or settings.
+   * An API token works like its creator, but only within its scopes (see token-scopes.ts) and, when it lists
+   * projects, only inside them. A leaked CI token that has just the "run" scope cannot change tests,
+   * members or settings.
    */
   private async viaToken(req: AuthedRequest, token: string): Promise<boolean> {
     const row = await this.prisma.apiToken.findUnique({
@@ -63,20 +73,68 @@ export class SessionGuard implements CanActivate {
     if (!row || row.revokedAt)
       throw new UnauthorizedException('That API token is not valid. Create a new one in Settings.');
     const path = req.path.replace(/^\/api\/v1/, '');
-    const allowed =
-      /^\/(tests|suites)\/[^/]+\/runs$/.test(path) ||
-      /^\/(runs|suite-runs)\/[^/]+(\/(events|cancel|report))?$/.test(path) ||
-      /^\/projects\/[^/]+\/runs$/.test(path);
-    if (!allowed)
+    if (!allows(row.scopes, req.method, path))
       throw new ForbiddenException(
-        'API tokens can only start and read runs. Use a signed-in session for anything else.',
+        'This API token is not allowed to do that. Create a token with the right access in Settings, or use a signed-in session.',
       );
+    takeToken(row.id, req.method, path);
+    await this.checkProject(row, path);
     const user = await this.prisma.user.findUnique({ where: { id: row.createdById } });
     if (!user) throw new UnauthorizedException('The person who made this token no longer exists.');
     void this.prisma.apiToken
       .update({ where: { id: row.id }, data: { lastUsedAt: new Date() } })
       .catch(() => undefined);
-    req.authUser = { id: user.id, name: user.name, email: user.email };
+    req.authUser = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      token: { id: row.id, organizationId: row.organizationId, projectIds: row.projectIds },
+    };
     return true;
+  }
+
+  /** A token belongs to one organization and may be limited to some of its projects. */
+  private async checkProject(
+    row: { organizationId: string; projectIds: string[] },
+    path: string,
+  ): Promise<void> {
+    const target = targetOf(path);
+    if (target.kind === 'none') return; // lists are filtered by the controller
+    const project = await this.projectOf(target);
+    // A missing thing and one outside the token's reach answer the same, so ids cannot be probed.
+    if (
+      project &&
+      (project.organizationId !== row.organizationId ||
+        (row.projectIds.length > 0 && !row.projectIds.includes(project.id)))
+    ) {
+      throw new NotFoundException('That was not found, or this API token cannot reach it.');
+    }
+  }
+
+  private async projectOf(
+    t: Exclude<Target, { kind: 'none' }>,
+  ): Promise<{ id: string; organizationId: string } | null> {
+    const select = { project: { select: { id: true, organizationId: true } } } as const;
+    switch (t.kind) {
+      case 'project':
+        return this.prisma.project.findUnique({
+          where: { id: t.id },
+          select: { id: true, organizationId: true },
+        });
+      case 'test':
+        return (
+          (await this.prisma.testCase.findUnique({ where: { id: t.id }, select }))?.project ?? null
+        );
+      case 'suite':
+        return (
+          (await this.prisma.testSuite.findUnique({ where: { id: t.id }, select }))?.project ?? null
+        );
+      case 'run':
+        return (await this.prisma.run.findUnique({ where: { id: t.id }, select }))?.project ?? null;
+      case 'suiteRun':
+        return (
+          (await this.prisma.suiteRun.findUnique({ where: { id: t.id }, select }))?.project ?? null
+        );
+    }
   }
 }
