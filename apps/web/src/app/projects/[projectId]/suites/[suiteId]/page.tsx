@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { DeleteSuiteButton } from '@/components/delete-suite';
 import { ErrorNote } from '@/components/form';
-import { AddSuiteTest, SuiteTests } from '@/components/suite-tests';
+import { AddExistingTests, AddSuiteTest, SuiteTests } from '@/components/suite-tests';
 import { RenameSuite } from '@/components/rename-suite';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId, useSuites } from '@/lib/library';
@@ -51,6 +51,15 @@ export default function Page() {
       {canWrite && (
         <div className="rounded-card border border-border bg-surface p-4 shadow-card">
           <AddSuiteTest projectId={projectId} suiteId={suiteId} />
+          {suite && (
+            <div className="mt-4 border-t border-border pt-4">
+              <AddExistingTests
+                projectId={projectId}
+                suiteId={suiteId}
+                suiteNames={new Map((suitesQ.data ?? []).map((x) => [x.id, x.name]))}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

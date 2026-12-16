@@ -75,7 +75,7 @@ export function describeStep(
       return `Check that ${describeTarget(s.target)} has the value "${s.value}"`;
     case 'useStepGroup': {
       const name = names?.stepGroup?.(s.stepGroupId);
-      return name ? `Run the test group "${name}"` : 'Run a reusable test group';
+      return name ? `Run the test steps group "${name}"` : 'Run a reusable test steps group';
     }
     case 'setVariable':
       return `Set {{${s.name}}} to "${s.value}"`;

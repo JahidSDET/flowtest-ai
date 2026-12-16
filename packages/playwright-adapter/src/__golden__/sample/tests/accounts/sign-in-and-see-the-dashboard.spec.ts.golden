@@ -8,7 +8,7 @@ test('Sign in and see the dashboard', async ({ page }) => {
   const vars: Vars = baseVars();
   // Set {{password}} to "{{DEMO_PASSWORD}}"
   vars.password = vars.DEMO_PASSWORD;
-  // Run the test group "Sign in"
+  // Run the test steps group "Sign in"
   await runSignIn(page, vars);
   // Check that the address contains /dashboard
   await expect(page).toHaveURL(containing('/dashboard'));
