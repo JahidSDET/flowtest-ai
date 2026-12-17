@@ -13,6 +13,14 @@ Claude Code (or Claude Desktop) can list your projects, write tests, run them an
 
 The token is shown once. You can revoke it under **API tokens**; the connector stops working at once.
 
+## Without downloading anything (remote connector)
+
+FlowTest also answers MCP over HTTPS at `https://<your FlowTest>/api/v1/mcp`, so Claude Code needs no Node install and no file:
+
+`claude mcp add --transport http flowtest https://flowtest.example.com/api/v1/mcp --header "Authorization: Bearer ft_..."`
+
+It uses the same API token and the same limits as the local file: the endpoint has no powers of its own and passes every call to the normal API. It is stateless and sits under `/api`, so the proxy needs no change. Not yet available: sign-in with a consent screen (OAuth), which Claude on the web and the mobile apps need for a custom connector; until then use Claude Code or Claude Desktop.
+
 ## What Claude can do
 
 | Tool                                                                                                                | What it does                                             | Token scope |

@@ -54,6 +54,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
 
   const url = address.replace(/\/+$/, '');
   const claudeCode = `claude mcp add flowtest -e FLOWTEST_URL=${url} -e FLOWTEST_TOKEN=${token ?? ''} -- node flowtest-mcp.mjs`;
+  const remote = `claude mcp add --transport http flowtest ${url}/api/v1/mcp --header "Authorization: Bearer ${token ?? ''}"`;
   const desktop = JSON.stringify(
     {
       mcpServers: {
@@ -92,6 +93,9 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
         {token && (
           <>
             <p>{t('claude.step3')}</p>
+            <p>{t('claude.remote')}</p>
+            <Command text={remote} />
+            <p>{t('claude.local')}</p>
             <Command text={claudeCode} />
             <p>{t('claude.desktop')}</p>
             <Command text={desktop} />

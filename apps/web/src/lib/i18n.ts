@@ -844,6 +844,10 @@ const en = {
     'The address you open FlowTest at in a browser, for example https://flowtest.example.com.',
   'claude.create': 'Create connector token',
   'claude.step3': '3. Add it to Claude Code. Run this in a terminal (the token is shown once):',
+  'claude.remote':
+    'Easiest, for Claude Code: nothing to download and no Node needed. Paste this into a terminal (Claude on your computer must be able to open the address above):',
+  'claude.local':
+    'Or, if you downloaded the file above (it also works from a network that Claude cannot reach directly):',
   'claude.desktop': 'Claude Desktop: add this under "mcpServers" in its settings file:',
   'claude.step4':
     '4. Optional: add the Playwright browser tool so Claude can look at the real site before it writes a test.',

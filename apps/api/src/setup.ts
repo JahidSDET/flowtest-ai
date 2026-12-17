@@ -7,6 +7,7 @@ import { apiHeaders, csrfGuard, trustedOrigins } from './common/csrf.js';
 import { AUTH, ENV } from './common/tokens.js';
 import type { Env } from './config.js';
 import type { Auth } from './auth/auth.factory.js';
+import { mountMcp } from './mcp/mcp-http.js';
 
 /** Shared by main.ts and tests so both run the same app. Create the app with `bodyParser: false`. */
 export async function configureApp(app: INestApplication): Promise<void> {
@@ -38,6 +39,7 @@ export async function configureApp(app: INestApplication): Promise<void> {
     '/api/v1/recordings',
     expressLib.raw({ type: ['image/png', 'image/jpeg'], limit: '4mb' }),
   );
+  mountMcp(app, express);
   const doc = buildOpenApiDocument(process.env.APP_VERSION ?? '0.1.0');
   http.get('/api/v1/openapi.json', (_req: unknown, res: { json: (b: unknown) => void }) =>
     res.json(doc),
