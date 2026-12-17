@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { WIDGET_SIZES, type DashboardLayout, type WidgetData } from '@flowtest/contracts';
@@ -120,7 +121,7 @@ function Widget({ id, title, filters }: { id: string; title: string; filters: Fi
     <>
       <h3 className="mb-2 font-medium">{title}</h3>
       {q.isError && <ErrorNote>{(q.error as Error).message}</ErrorNote>}
-      {!q.data && !q.isError && <p className="text-sm text-muted">{t('common.loading')}</p>}
+      {!q.data && !q.isError && <LoadingSkeleton label={t('common.loading')} rows={2} />}
       {q.data && <Data data={q.data} />}
     </>
   );

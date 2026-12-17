@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight } from 'lucide-react';
@@ -69,7 +70,7 @@ export function AuditCard() {
               ))}
             </select>
           </div>
-          {log.isPending && <p className="text-sm text-muted">{t('common.loading')}</p>}
+          {log.isPending && <LoadingSkeleton label={t('common.loading')} rows={2} />}
           {log.isSuccess && rows.length === 0 && (
             <p className="text-sm text-muted">{t('common.noResults')}</p>
           )}

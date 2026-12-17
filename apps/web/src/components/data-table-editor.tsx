@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { Button, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { api } from '@/lib/api';
@@ -109,7 +110,7 @@ export function TableEditor({
 
   if (table.isError)
     return <p className="text-sm text-red-700">{(table.error as Error).message}</p>;
-  if (!data) return <p className="text-muted">{t('common.loading')}</p>;
+  if (!data) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
 
   return (
     <div className="space-y-4">
@@ -170,6 +171,28 @@ export function TableEditor({
         </table>
         <p className="mt-2 text-xs text-muted">{t('tables.valuesHint')}</p>
       </div>
+      {pairs.some((p) => p.key.trim()) && (
+        <div className="rounded-control border border-border bg-soft p-3">
+          <p className="mb-2 text-xs font-medium text-muted">{t('tables.previewTitle')}</p>
+          <ul className="flex flex-wrap gap-2">
+            {pairs
+              .filter((p) => p.key.trim())
+              .map((p, i) => (
+                <li
+                  key={i}
+                  className="rounded-control border border-border bg-surface px-2 py-1 text-xs"
+                >
+                  <code>{`{{${p.key.trim()}}}`}</code>{' '}
+                  <span className="text-muted">
+                    {t('tables.previewValues', {
+                      n: String(p.values.split('\n').filter((v) => v.trim()).length),
+                    })}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
       {canWrite && (
         <Button
           variant="plain"

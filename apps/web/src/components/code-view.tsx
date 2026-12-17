@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button, ErrorNote } from '@/components/form';
@@ -114,7 +115,7 @@ export default function CodeView({
           {t('code.download')}
         </Button>
       </div>
-      {preview.isLoading && <p className="text-sm text-muted">{t('code.loading')}</p>}
+      {preview.isLoading && <LoadingSkeleton label={t('code.loading')} rows={2} />}
       {(preview.data?.warnings.length ?? 0) > 0 && (
         <div className="rounded-md border border-border bg-background p-3 text-sm">
           <h4 className="font-medium">{t('code.warnings')}</h4>

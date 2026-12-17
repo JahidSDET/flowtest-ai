@@ -68,6 +68,24 @@ export default function Page() {
     setNote(t('settings.saved'));
     await qc.invalidateQueries({ queryKey: ['me'] });
   }
+  const isAdmin = !!me.organization && me.role !== null && can(me.role, 'audit.view');
+  const sections = [
+    ...(isAdmin
+      ? [
+          { id: 'sec-runs', label: t('settings.sec.runs') },
+          { id: 'sec-claude', label: t('settings.sec.claude') },
+          { id: 'sec-tokens', label: t('settings.sec.tokens') },
+        ]
+      : []),
+    { id: 'sec-integrations', label: t('settings.sec.integrations') },
+    { id: 'sec-profile', label: t('settings.sec.profile') },
+    ...(me.organization && canEditOrg
+      ? [{ id: 'sec-branding', label: t('settings.sec.branding') }]
+      : []),
+    ...(me.organization ? [{ id: 'sec-org', label: t('settings.sec.org') }] : []),
+    { id: 'sec-members', label: t('settings.sec.members') },
+    { id: 'sec-audit', label: t('settings.sec.audit') },
+  ];
   return (
     <div className="max-w-6xl space-y-4">
       <Breadcrumbs
@@ -80,16 +98,36 @@ export default function Page() {
           {note}
         </p>
       )}
+      <nav
+        aria-label={t('settings.jumpTo')}
+        className="sticky top-0 z-10 -mx-1 flex flex-wrap gap-1 rounded-card border border-border bg-surface/95 p-1.5 backdrop-blur"
+      >
+        {sections.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            className="rounded-control px-3 py-1.5 text-sm font-medium text-muted hover:bg-soft hover:text-text focus-visible:bg-soft"
+          >
+            {s.label}
+          </a>
+        ))}
+      </nav>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           {me.organization && me.role !== null && can(me.role, 'audit.view') && (
             <>
-              <RunHealth orgId={me.organization.id} />
-              <ConnectToClaude orgId={me.organization.id} />
-              <ApiTokens orgId={me.organization.id} />
+              <div id="sec-runs" className="scroll-mt-16">
+                <RunHealth orgId={me.organization.id} />
+              </div>
+              <div id="sec-claude" className="scroll-mt-16">
+                <ConnectToClaude orgId={me.organization.id} />
+              </div>
+              <div id="sec-tokens" className="scroll-mt-16">
+                <ApiTokens orgId={me.organization.id} />
+              </div>
             </>
           )}
-          <Card>
+          <Card className="scroll-mt-16" id="sec-integrations">
             <h2 className="mb-1 font-medium">{t('nav.integrations')}</h2>
             <p className="mb-3 text-sm text-muted">{t('int.cardHelp')}</p>
             <Link
@@ -99,7 +137,7 @@ export default function Page() {
               {t('int.open')}
             </Link>
           </Card>
-          <Card>
+          <Card className="scroll-mt-16" id="sec-profile">
             <h2 className="mb-3 font-medium">{t('settings.profile')}</h2>
             <form onSubmit={saveProfile} className="space-y-3">
               <Field
@@ -113,7 +151,7 @@ export default function Page() {
             </form>
           </Card>
           {me.organization && canEditOrg && (
-            <Card>
+            <Card className="scroll-mt-16" id="sec-branding">
               <h2 className="mb-1 font-medium">{t('brand.title')}</h2>
               <p className="mb-3 text-sm text-muted">{t('brand.intro')}</p>
               <form onSubmit={saveBranding} className="space-y-3">
@@ -165,7 +203,7 @@ export default function Page() {
             </Card>
           )}
           {me.organization && (
-            <Card>
+            <Card className="scroll-mt-16" id="sec-org">
               <h2 className="mb-3 font-medium">{t('settings.org')}</h2>
               <form onSubmit={saveOrg} className="space-y-3">
                 <Field
@@ -181,8 +219,12 @@ export default function Page() {
           )}
         </div>
         <div className="min-w-0 space-y-4">
-          <MembersCard />
-          <AuditCard />
+          <div id="sec-members" className="scroll-mt-16">
+            <MembersCard />
+          </div>
+          <div id="sec-audit" className="scroll-mt-16">
+            <AuditCard />
+          </div>
         </div>
       </div>
     </div>

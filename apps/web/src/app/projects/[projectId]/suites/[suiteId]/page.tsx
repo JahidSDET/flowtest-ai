@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { DeleteSuiteButton } from '@/components/delete-suite';
@@ -20,7 +21,7 @@ export default function Page() {
   const suite = suitesQ.data?.find((s) => s.id === suiteId);
   const unsorted = suiteId === 'none';
   if (suitesQ.data && !suite && !unsorted) return <ErrorNote>{t('suites.missing')}</ErrorNote>;
-  if (!suitesQ.data) return <p className="text-muted">{t('common.loading')}</p>;
+  if (!suitesQ.data) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   const title = suite?.name ?? t('suites.unsorted');
   const base = `/projects/${projectId}`;
   return (

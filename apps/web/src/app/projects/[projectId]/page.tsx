@@ -177,6 +177,7 @@ export default function Page() {
       <aside className="space-y-4">
         <Card className="space-y-2 !p-3">
           <h2 className="px-2 text-sm font-medium">{t('lib.tags')}</h2>
+          <p className="px-2 text-xs text-muted">{t('lib.tagsHint')}</p>
           <ul className="flex flex-wrap gap-2 px-2">
             {tags.map((tag) => (
               <li
@@ -227,54 +228,6 @@ export default function Page() {
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
         <HealedLocators projectId={projectId} />
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-48 flex-1">
-            <Field label={t('lib.search')} value={q} onChange={(e) => setQ(e.target.value)} />
-          </div>
-          <label className="block text-sm font-medium">
-            {t('cases.suite')}
-            <select
-              className={`${selectClass} mt-1 block`}
-              value={suite}
-              onChange={(e) => {
-                setSuite(e.target.value);
-                setSelected([]);
-              }}
-            >
-              <option value="all">{t('lib.allTests')}</option>
-              <option value="none">{t('lib.noSuite')}</option>
-              {options.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-sm font-medium">
-            {t('lib.tag')}
-            <select
-              className={`${selectClass} mt-1 block`}
-              value={tagId}
-              onChange={(e) => setTagId(e.target.value)}
-            >
-              <option value="">{t('lib.anyTag')}</option>
-              {tags.map((tag) => (
-                <option key={tag.id} value={tag.id}>
-                  {tag.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2 pb-2 text-sm">
-            <input
-              type="checkbox"
-              checked={archived}
-              onChange={(e) => setArchived(e.target.checked)}
-            />
-            {t('lib.showArchived')}
-          </label>
-        </div>
-
         {canWrite && (
           <Card className="!p-3">
             <form onSubmit={createTest} className="flex flex-wrap items-end gap-3">
@@ -306,6 +259,60 @@ export default function Page() {
             </form>
           </Card>
         )}
+
+        <Card className="!p-3">
+          <div
+            role="search"
+            aria-label={t('lib.filterBar')}
+            className="flex flex-wrap items-end gap-3"
+          >
+            <div className="min-w-48 flex-1">
+              <Field label={t('lib.search')} value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
+            <label className="block text-sm font-medium">
+              {t('cases.suite')}
+              <select
+                className={`${selectClass} mt-1 block`}
+                value={suite}
+                onChange={(e) => {
+                  setSuite(e.target.value);
+                  setSelected([]);
+                }}
+              >
+                <option value="all">{t('lib.allTests')}</option>
+                <option value="none">{t('lib.noSuite')}</option>
+                {options.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm font-medium">
+              {t('lib.tag')}
+              <select
+                className={`${selectClass} mt-1 block`}
+                value={tagId}
+                onChange={(e) => setTagId(e.target.value)}
+              >
+                <option value="">{t('lib.anyTag')}</option>
+                {tags.map((tag) => (
+                  <option key={tag.id} value={tag.id}>
+                    {tag.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 pb-2 text-sm">
+              <input
+                type="checkbox"
+                checked={archived}
+                onChange={(e) => setArchived(e.target.checked)}
+              />
+              {t('lib.showArchived')}
+            </label>
+          </div>
+        </Card>
 
         {selected.length > 0 && canWrite && (
           <Card className="flex flex-wrap items-center gap-2 !p-3" aria-live="polite">

@@ -59,7 +59,18 @@ export default function Page() {
   if (q.isPending) return <LoadingSkeleton label={t('common.loading')} />;
   if (runs.length === 0)
     return (
-      <EmptyState icon={<BarChart3 aria-hidden className="size-5" />} title={t('reports.empty')}>
+      <EmptyState
+        icon={<BarChart3 aria-hidden className="size-5" />}
+        title={t('reports.empty')}
+        action={
+          <Link
+            href={`/projects/${projectId}/runs`}
+            className="inline-block rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-contrast"
+          >
+            {t('reports.goRun')}
+          </Link>
+        }
+      >
         {t('reports.emptyHint')}
       </EmptyState>
     );

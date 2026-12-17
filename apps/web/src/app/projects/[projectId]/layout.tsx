@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -37,7 +38,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
           ]
         : [];
   if (project.isError) return <ErrorNote>{t('lib.projectMissing')}</ErrorNote>;
-  if (!project.data) return <p className="text-muted">{t('common.loading')}</p>;
+  if (!project.data) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   return (
     <div className="space-y-4">
       <PageHeader

@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -130,7 +131,7 @@ export default function Page() {
   }
 
   if (group.isError) return <ErrorNote>{t('groups.missing')}</ErrorNote>;
-  if (!data) return <p className="text-muted">{t('common.loading')}</p>;
+  if (!data) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   const editable = canWrite && !data.archived;
 
   return (

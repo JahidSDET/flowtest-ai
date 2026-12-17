@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -36,7 +37,7 @@ import { errorMessage, useCan } from '@/lib/session';
 
 // The code viewer is only needed on its own tab, so it loads when first opened.
 const CodeView = dynamic(() => import('@/components/code-view'), {
-  loading: () => <p className="text-sm text-muted">{t('code.loading')}</p>,
+  loading: () => <LoadingSkeleton label={t('code.loading')} rows={2} />,
 });
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
@@ -248,7 +249,7 @@ export default function Page() {
   }
 
   if (test.isError) return <ErrorNote>{(test.error as Error).message}</ErrorNote>;
-  if (!data || !details) return <p className="text-muted">{t('common.loading')}</p>;
+  if (!data || !details) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   const editable = canWrite && !data.archived;
 
   return (

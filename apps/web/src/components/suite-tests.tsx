@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,7 +24,7 @@ export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId:
       return res.data.items;
     },
   });
-  if (q.isPending) return <p className="text-sm text-muted">{t('common.loading')}</p>;
+  if (q.isPending) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   if (q.isError) return <ErrorNote>{t('common.tryAgain')}</ErrorNote>;
   if (q.data.length === 0) return <p className="py-2 text-sm text-muted">{t('suites.noTests')}</p>;
   return (
@@ -124,7 +125,7 @@ export function AddExistingTests({
         </Button>
       </div>
       <ErrorNote>{error}</ErrorNote>
-      {list.isPending && <p className="text-sm text-muted">{t('common.loading')}</p>}
+      {list.isPending && <LoadingSkeleton label={t('common.loading')} rows={2} />}
       {list.isError && <ErrorNote>{t('common.tryAgain')}</ErrorNote>}
       {list.isSuccess && candidates.length === 0 && (
         <p className="text-sm text-muted">{t('suites.nothingToAdd')}</p>
