@@ -5,6 +5,11 @@ on:
     paths: ['apps/**', 'packages/**', 'deploy/**', 'pnpm-lock.yaml']
   workflow_dispatch:
 
+# A newer push to main makes an older image build pointless: cancel it.
+concurrency:
+  group: publish-images
+  cancel-in-progress: true
+
 permissions:
   contents: read
   packages: write
@@ -12,6 +17,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       matrix:
         include:
