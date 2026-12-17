@@ -58,6 +58,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   memberships   Member[]
+  oauthGrants   OAuthGrant[]
 
   @@map("user")
 }
@@ -119,6 +120,7 @@ model Organization {
   settings    Json         @default("{}")
   createdAt   DateTime     @default(now())
   apiTokens   ApiToken[]
+  oauthGrants OAuthGrant[]
   members     Member[]
   invitations Invitation[]
   auditEvents AuditEvent[]
@@ -657,8 +659,105 @@ model ApiToken {
   /// The Claude connector tool behind the last call ("mcp/list_projects"), so Settings can show Claude really used it.
   lastClient     String?
   revokedAt      DateTime?
+  /// Set for short-lived access tokens issued by OAuth sign-in ("Connected apps"); null for tokens made in Settings.
+  oauthGrantId   String?
+  oauthGrant     OAuthGrant?  @relation(fields: [oauthGrantId], references: [id], onDelete: Cascade)
+  /// When the token stops working. Null means it works until revoked (tokens made in Settings).
+  expiresAt      DateTime?
 
   @@index([organizationId])
+  @@index([oauthGrantId])
+}
+
+/// An app that signs in to FlowTest with OAuth, such as Claude. Usually created by dynamic client registration
+/// (RFC 7591) the first time the app connects. Registering gives no access: a person must still approve it.
+model OAuthClient {
+  id               String         @id @default(uuid())
+  /// Public identifier the app sends as client_id.
+  clientId         String         @unique
+  /// SHA-256 of the client secret, only for apps that asked for one. Most apps (Claude) are public clients and use PKCE.
+  clientSecretHash String?
+  /// "none", "client_secret_post" or "client_secret_basic".
+  authMethod       String         @default("none")
+  /// Name the app gave itself. Shown on the consent screen as "calls itself", never trusted.
+  name             String
+  clientUri        String?
+  /// Exact addresses the sign-in may return to. Checked character for character (loopback ports excepted).
+  redirectUris     String[]
+  createdAt        DateTime       @default(now())
+  lastUsedAt       DateTime?
+  requests         OAuthRequest[]
+  grants           OAuthGrant[]
+}
+
+/// One sign-in attempt: made at /oauth/authorize, approved or denied on the consent screen, then traded once
+/// for tokens. Lives 10 minutes; its code lives 5 minutes and works once.
+model OAuthRequest {
+  /// Random, unguessable id used in the consent screen address.
+  id            String      @id
+  clientId      String
+  client        OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  redirectUri   String
+  state         String?
+  /// PKCE S256 challenge.
+  codeChallenge String
+  scopes        String[]
+  resource      String?
+  createdAt     DateTime    @default(now())
+  expiresAt     DateTime
+  decidedAt     DateTime?
+  decidedById   String?
+  /// What the person allowed, filled in when they approve. `scopes` then holds the allowed scopes.
+  organizationId String?
+  projectIds    String[]    @default([])
+  /// SHA-256 of the authorization code, set when approved.
+  codeHash      String?     @unique
+  codeExpiresAt DateTime?
+  codeUsedAt    DateTime?
+  grantId       String?
+
+  @@index([expiresAt])
+}
+
+/// What one person allowed one app: scopes and projects. Shown under "Connected apps"; revoking it ends every
+/// token the app holds.
+model OAuthGrant {
+  id             String              @id @default(uuid())
+  clientId       String
+  client         OAuthClient         @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  scopes         String[]
+  /// Empty means every project of the organization.
+  projectIds     String[]            @default([])
+  createdAt      DateTime            @default(now())
+  lastUsedAt     DateTime?
+  /// The app must ask again after this, however often it refreshes.
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  /// Why it ended: "user", "admin", "app", "refresh_reused", "code_reused".
+  revokedReason  String?
+  refreshTokens  OAuthRefreshToken[]
+  accessTokens   ApiToken[]
+
+  @@index([userId])
+  @@index([organizationId])
+}
+
+/// Long-lived token the app trades for a new access token. Each one works once (rotation); using a spent one
+/// again means it was copied, so the whole grant is revoked.
+model OAuthRefreshToken {
+  id        String     @id @default(uuid())
+  grantId   String
+  grant     OAuthGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  tokenHash String     @unique
+  createdAt DateTime   @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([grantId])
 }
 
 /// One row per call to an AI service, kept for usage limits and review. Prompt and answer text are only

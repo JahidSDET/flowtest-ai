@@ -5,6 +5,7 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
+import { ConnectedApps } from '@/components/connected-apps';
 
 function Command({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -150,7 +151,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
             </p>
           )}
         </div>
-        <h3 className="pt-2 font-medium">{t('claude.connected')}</h3>
+        <ConnectedApps canManageOthers />
         <p className="text-xs text-muted">{t('claude.connectedHint')}</p>
         <a href="#sec-tokens" className="inline-block underline">
           {t('claude.connectedLink')}

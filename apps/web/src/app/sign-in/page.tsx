@@ -5,6 +5,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { t } from '@/lib/i18n';
 import { authPost, useMe, useSetupStatus } from '@/lib/session';
+import { safeNext } from '@/lib/safe-next';
+
+/** After signing in, go back where the person came from (for example an app's consent screen). */
+const nextPath = () => safeNext(new URLSearchParams(window.location.search).get('next'));
 
 export default function SignInPage() {
   const router = useRouter();
@@ -18,7 +22,7 @@ export default function SignInPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (me.data) router.replace('/');
+    if (me.data) router.replace(nextPath());
     else if (setup.data && !setup.data.setupComplete) router.replace('/setup');
   }, [me.data, setup.data, router]);
 
@@ -33,7 +37,7 @@ export default function SignInPage() {
       return;
     }
     await qc.invalidateQueries();
-    router.replace('/');
+    router.replace(nextPath());
   }
   return (
     <Card>

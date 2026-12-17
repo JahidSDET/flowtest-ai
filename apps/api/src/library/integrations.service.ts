@@ -57,7 +57,8 @@ export class IntegrationsService {
   async listTokens(userId: string, orgId: string) {
     await this.access.requireRoleFor(userId, orgId, 'org.settings', NO_ORG);
     const rows = await this.prisma.apiToken.findMany({
-      where: { organizationId: orgId },
+      // Access tokens of connected apps are listed under Connected apps, not here.
+      where: { organizationId: orgId, oauthGrantId: null },
       orderBy: { createdAt: 'desc' },
     });
     const users = await this.prisma.user.findMany({
@@ -103,7 +104,7 @@ export class IntegrationsService {
 
   async revokeToken(userId: string, tokenId: string) {
     const row = await this.prisma.apiToken.findUnique({ where: { id: tokenId } });
-    if (!row) throw new NotFoundException('That API token was not found.');
+    if (!row || row.oauthGrantId) throw new NotFoundException('That API token was not found.');
     await this.access.requireRoleFor(userId, row.organizationId, 'org.settings', NO_ORG);
     await this.prisma.apiToken.update({ where: { id: tokenId }, data: { revokedAt: new Date() } });
     await this.audit.record({

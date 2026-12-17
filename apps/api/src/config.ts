@@ -68,6 +68,34 @@ const EnvSchema = z
       .string()
       .optional()
       .transform((v) => /^(1|true|yes)$/i.test(v?.trim() ?? '')),
+    /** "open" (default) lets apps such as Claude register themselves for OAuth sign-in; "off" stops new apps. A person must approve every app either way. */
+    OAUTH_REGISTRATION: z
+      .enum(['open', 'off'], { error: 'OAUTH_REGISTRATION must be open or off.' })
+      .default('open'),
+    /** Comma-separated hosts an app may return to after sign-in (for example claude.ai). Empty means any https address, loopback and app links. */
+    OAUTH_REDIRECT_HOSTS: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((h) => h.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    /** Return hosts shown as a known app on the consent screen. */
+    OAUTH_KNOWN_HOSTS: z
+      .string()
+      .default('claude.ai,claude.com')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((h) => h.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    /** Minutes an OAuth access token works before the app must refresh it. 5 to 1440. */
+    OAUTH_ACCESS_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
+    /** Days a connection lasts before the person must approve the app again. 1 to 365. */
+    OAUTH_GRANT_DAYS: z.coerce.number().int().min(1).max(365).default(90),
     /** Optional text kept for the health page: shows whether a license key is set. */
     LICENSE_KEY: z.string().optional(),
     /** 32 random bytes, base64. Encrypts secret test variables. Generate with: openssl rand -base64 32 */

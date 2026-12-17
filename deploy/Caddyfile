@@ -1,6 +1,13 @@
 # Same-origin routing: one host name per install. /api goes to NestJS, everything else to Next.js.
 {$SITE_ADDRESS::8080} {
 	encode gzip zstd
+	# OAuth discovery for apps such as Claude lives at the site root; the API answers it.
+	handle /.well-known/oauth-* {
+		reverse_proxy api:4000
+	}
+	handle /.well-known/openid-configuration {
+		reverse_proxy api:4000
+	}
 	handle /api/* {
 		reverse_proxy api:4000 {
 			# Server-Sent Events (live run progress) must not be buffered.

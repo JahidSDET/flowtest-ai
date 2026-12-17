@@ -598,6 +598,38 @@ export function buildRegistry(): OpenAPIRegistry {
   );
   route(
     'get',
+    '/api/v1/oauth/requests/{requestId}',
+    'getOAuthConsent',
+    'What an app asks to do, for the consent screen. Needs a signed-in session, not an API token.',
+    'integrations',
+    { params: 'requestId', ok: I.OAuthConsentSchema },
+  );
+  route(
+    'post',
+    '/api/v1/oauth/requests/{requestId}/decision',
+    'decideOAuthConsent',
+    'Allow or deny an app. Returns where to send the browser.',
+    'integrations',
+    { params: 'requestId', body: I.OAuthDecisionSchema, ok: I.OAuthDecisionResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/connected-apps',
+    'listConnectedApps',
+    'Apps you allowed to sign in (Owners and Admins also see everyone else in the organization)',
+    'integrations',
+    { ok: I.ConnectedAppListSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/connected-apps/{grantId}',
+    'revokeConnectedApp',
+    'Disconnect an app: every token it holds stops working at once',
+    'integrations',
+    { params: 'grantId', status: 204 },
+  );
+  route(
+    'get',
     '/api/v1/projects/{projectId}/notification-channels',
     'listNotificationChannels',
     'Where run results are sent',

@@ -19,7 +19,13 @@ FlowTest also answers MCP over HTTPS at `https://<your FlowTest>/api/v1/mcp`, so
 
 `claude mcp add --transport http flowtest https://flowtest.example.com/api/v1/mcp --header "Authorization: Bearer ft_..."`
 
-It uses the same API token and the same limits as the local file: the endpoint has no powers of its own and passes every call to the normal API. It is stateless and sits under `/api`, so the proxy needs no change. Not yet available: sign-in with a consent screen (OAuth), which Claude on the web and the mobile apps need for a custom connector; until then use Claude Code or Claude Desktop.
+It uses the same API token and the same limits as the local file: the endpoint has no powers of its own and passes every call to the normal API. It is stateless and sits under `/api`.
+
+## Claude on the web, desktop and phones (sign in, no token)
+
+In Claude, open Settings, Connectors, **Add custom connector**, and paste `https://<your FlowTest address>/api/v1/mcp`. Claude sends you to FlowTest: sign in, choose what it may do (look, edit tests, run) and which projects, and press Allow. Claude refreshes its access by itself; the connection lasts 90 days (`OAUTH_GRANT_DAYS`). See and disconnect apps under Settings, Connect to Claude, **Connected apps**.
+
+Needs: FlowTest reachable from the internet over https at `APP_URL` (Claude's servers make the calls), and the proxy sending `/.well-known/oauth-*` to the API (the shipped Caddyfiles do). Install settings and the threat model: `docs/oauth-threat-model.md`.
 
 ## What Claude can do
 

@@ -11,7 +11,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-flowtest}
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Run install.sh first, it creates .env with the database password}"
+      POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:?Run install.sh first, it creates .env with the database password}'
       POSTGRES_DB: ${POSTGRES_DB:-flowtest}
     volumes: [dbdata:/var/lib/postgresql/data]
     # No ports: the database is only reachable from the other services on this stack's network.
@@ -103,7 +103,12 @@ services:
     # Any answer from the private port means the worker is up (it answers 401 without the shared token).
     healthcheck:
       test:
-        ['CMD', 'node', '-e', "fetch('http://localhost:4100').then(()=>process.exit(0)).catch(()=>process.exit(1))"]
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:4100').then(()=>process.exit(0)).catch(()=>process.exit(1))",
+        ]
       interval: 15s
       timeout: 5s
       retries: 6
@@ -116,7 +121,12 @@ services:
       api: { condition: service_healthy }
     healthcheck:
       test:
-        ['CMD', 'node', '-e', "fetch('http://localhost:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 15s
       timeout: 5s
       retries: 6

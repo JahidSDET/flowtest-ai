@@ -34,6 +34,8 @@ import { TestsService } from './tests.service.js';
 import { ApiToolsController } from './api-tools.controller.js';
 import { GitController } from '../git/git.controller.js';
 import { GitService } from '../git/git.service.js';
+import { OAuthController } from '../oauth/oauth.controller.js';
+import { OAuthService } from '../oauth/oauth.service.js';
 
 @Module({
   imports: [AccountsModule],
@@ -47,6 +49,7 @@ import { GitService } from '../git/git.service.js';
     OverviewController,
     ApiToolsController,
     GitController,
+    OAuthController,
   ],
   providers: [
     LibraryAccess,
@@ -68,6 +71,7 @@ import { GitService } from '../git/git.service.js';
     SchedulesService,
     IntegrationsService,
     GitService,
+    OAuthService,
     ReportsService,
     OverviewService,
     QueueService,

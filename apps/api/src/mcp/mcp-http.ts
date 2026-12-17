@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { Express, Request, Response } from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { FlowTestClient, createServer } from '@flowtest/mcp';
+import type { OAuthService } from '../oauth/oauth.service.js';
 
 /** Where the API can reach itself: its own listening port on the loopback address. */
 function selfUrl(app: INestApplication): string {
@@ -10,8 +11,22 @@ function selfUrl(app: INestApplication): string {
   return `http://127.0.0.1:${port}`;
 }
 
-const rpcError = (res: Response, status: number, message: string) => {
-  if (status === 401) res.setHeader('WWW-Authenticate', 'Bearer realm="flowtest"');
+/**
+ * On 401 the header points apps at the OAuth metadata (RFC 9728), so Claude on the web or a phone can start
+ * the sign-in by itself; `error="invalid_token"` tells it to refresh an expired token first.
+ */
+const rpcError = (
+  res: Response,
+  status: number,
+  message: string,
+  auth?: { metadata?: string; invalid?: boolean },
+) => {
+  if (status === 401) {
+    const parts = ['Bearer realm="flowtest"'];
+    if (auth?.invalid) parts.push('error="invalid_token"');
+    if (auth?.metadata) parts.push(`resource_metadata="${auth.metadata}"`);
+    res.setHeader('WWW-Authenticate', parts.join(', '));
+  }
   res.status(status).json({ jsonrpc: '2.0', error: { code: -32000, message }, id: null });
 };
 
@@ -24,16 +39,24 @@ const rpcError = (res: Response, status: number, message: string) => {
  * limit, rate limits and audit exactly as for any other API call: this endpoint has no powers of its own.
  * Stateless: every request builds a fresh server, so nothing is kept between calls.
  */
-export function mountMcp(app: INestApplication, express: Express): void {
+export function mountMcp(app: INestApplication, express: Express, oauth?: OAuthService): void {
   express.post('/api/v1/mcp', async (req: Request, res: Response) => {
     const header = req.headers.authorization ?? '';
     const token = /^Bearer (ft_[A-Za-z0-9_-]+)$/.exec(header)?.[1];
+    const metadata = oauth?.resourceMetadataUrl;
     if (!token)
       return rpcError(
         res,
         401,
-        'Send your FlowTest API token as "Authorization: Bearer ft_...". Create one in FlowTest under Settings, API tokens.',
+        'Sign in to FlowTest when your app asks, or send a FlowTest API token as "Authorization: Bearer ft_...". Create one in FlowTest under Settings, API tokens.',
+        { metadata },
       );
+    // An expired or revoked token answers 401 here, not a tool error, so the app knows to refresh or sign in again.
+    if (oauth && (await oauth.bearerState(token)) !== 'ok')
+      return rpcError(res, 401, 'This token has expired or was revoked. Connect again.', {
+        metadata,
+        invalid: true,
+      });
     const server = createServer(new FlowTestClient(selfUrl(app), token));
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

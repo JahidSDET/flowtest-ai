@@ -14,7 +14,8 @@ import { useMe, useSetupStatus } from '@/lib/session';
 import { readableOn, isSafeAccent } from '@/lib/color';
 import { t } from '@/lib/i18n';
 
-const PUBLIC = ['/setup', '/sign-in', '/accept-invite', '/reset-password'];
+/** `/oauth` pages render alone and handle signing in themselves (they keep the request address). */
+const PUBLIC = ['/setup', '/sign-in', '/accept-invite', '/reset-password', '/oauth'];
 
 /** Public pages render alone. Everything else needs a session; signed-out visitors are sent to sign in (or to setup on a fresh install). */
 export function Shell({ children }: { children: ReactNode }) {
