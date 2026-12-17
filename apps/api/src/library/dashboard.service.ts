@@ -25,7 +25,7 @@ export class DashboardService {
   }
 
   private available(role: Parameters<typeof C.can>[0]) {
-    return C.WIDGETS.filter((w) => !('adminOnly' in w) || C.can(role, 'ai.manage')).map((w) => ({
+    return C.WIDGETS.filter((w) => !('adminOnly' in w) || C.can(role, 'org.settings')).map((w) => ({
       id: w.id,
       title: w.title,
       kind: w.kind,

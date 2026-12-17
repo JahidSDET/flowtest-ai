@@ -19,7 +19,6 @@ type ProjectRow = {
   defaultBrowser: string;
   defaultViewport: string;
   captureScreenshots: boolean;
-  aiEnabled: boolean;
   selfHealing: string;
   updatedAt: Date;
 };
@@ -69,7 +68,6 @@ export class ProjectsService {
       defaultBrowser: p.defaultBrowser as 'chromium' | 'firefox' | 'webkit',
       defaultViewport: p.defaultViewport as 'desktop' | 'laptop' | 'tablet' | 'mobile',
       captureScreenshots: p.captureScreenshots,
-      aiEnabled: p.aiEnabled,
       selfHealing: p.selfHealing as 'off' | 'suggest' | 'heal',
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
@@ -150,13 +148,12 @@ export class ProjectsService {
   }
 
   async update(userId: string, projectId: string, input: z.output<typeof C.UpdateProjectSchema>) {
-    const { project, membership } = await this.lib.project(
+    const { project } = await this.lib.project(
       userId,
       projectId,
       'projects.write',
       true,
     );
-    if (input.aiEnabled !== undefined) this.access.assertCan(membership.role, 'ai.manage');
     if (input.name !== undefined && input.name !== project.name) {
       await this.assertNameFree(project.organizationId, input.name, projectId);
     }
@@ -168,7 +165,6 @@ export class ProjectsService {
           ...(input.description !== undefined && { description: input.description }),
           ...(input.defaultBrowser && { defaultBrowser: input.defaultBrowser }),
           ...(input.defaultViewport && { defaultViewport: input.defaultViewport }),
-          ...(input.aiEnabled !== undefined && { aiEnabled: input.aiEnabled }),
           ...(input.selfHealing && { selfHealing: input.selfHealing }),
           ...(input.captureScreenshots !== undefined && {
             captureScreenshots: input.captureScreenshots,

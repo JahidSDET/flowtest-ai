@@ -195,7 +195,6 @@ describe('navigation', () => {
       ['/projects/abc/data-tables', 'nav.dataTables'],
       ['/projects/abc/reports', 'nav.reports'],
       ['/projects/abc/import', 'nav.apiTesting'],
-      ['/projects/abc/ai/new-test', 'nav.aiGenerator'],
       ['/settings/members', 'nav.settings'],
       ['/settings/audit', 'nav.settings'],
       ['/settings', 'nav.settings'],

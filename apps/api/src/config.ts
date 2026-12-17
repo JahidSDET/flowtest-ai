@@ -38,11 +38,6 @@ const EnvSchema = z
       (v) => (v === '' ? undefined : v),
       z.coerce.number().int().min(1).optional(),
     ),
-    /** Hard switch for clients that forbid AI: when true, AI cannot be turned on from Settings. */
-    AI_DISABLED: z
-      .string()
-      .optional()
-      .transform((v) => /^(1|true|yes)$/i.test(v?.trim() ?? '')),
     /** Shared or hosted installs: refuse test targets on localhost and private networks. Cloud metadata is always refused. */
     BLOCK_PRIVATE_TARGETS: z
       .string()

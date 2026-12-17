@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CLAUDE_DRAFT_NOTE } from '@flowtest/contracts';
 import { TestDefinitionSchema, describeStep, type Step } from '@flowtest/test-format';
 import type { FlowTestClient } from './client.js';
 import { formatGuide } from './guide.js';
@@ -227,11 +228,20 @@ export const TOOLS: ToolDef[] = [
       description: z.string().max(1000).optional(),
       suiteId: z.string().nullable().optional(),
       definition: z.unknown().optional().describe('{ schemaVersion, steps: [...] }'),
-      note: z.string().max(300).optional().describe('Shown in the history for version 1.'),
+      note: z
+        .string()
+        .max(300)
+        .optional()
+        .describe('Shown in the history for version 1. Leave out to mark the test as needing review.'),
     },
     run: async (c, a) => {
       const { projectId, ...body } = a;
-      return c.post(`/projects/${projectId}/tests`, body, 'create_test');
+      // Version 1 carries a note that makes the editor ask a person to review the test.
+      return c.post(
+        `/projects/${projectId}/tests`,
+        { ...body, note: body.note ?? CLAUDE_DRAFT_NOTE },
+        'create_test',
+      );
     },
   }),
   def({

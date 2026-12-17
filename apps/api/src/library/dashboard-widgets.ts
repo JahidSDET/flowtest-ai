@@ -221,25 +221,6 @@ export const PROVIDERS: Record<WidgetId, Provider> = {
       'No schedules yet.',
     );
   },
-  async aiUsage(c) {
-    if (!can(c.role, 'ai.manage'))
-      return { kind: 'stat', value: '–', caption: 'Only Owners and Admins see AI usage.' };
-    const rows = await c.prisma.aiCall.aggregate({
-      where: {
-        organizationId: c.organizationId,
-        createdAt: { gte: new Date(Date.now() - c.query.days * DAY) },
-        status: 'OK',
-      },
-      _count: true,
-      _sum: { inputTokens: true, outputTokens: true },
-    });
-    const tokens = (rows._sum.inputTokens ?? 0) + (rows._sum.outputTokens ?? 0);
-    return {
-      kind: 'stat',
-      value: `${rows._count} calls`,
-      caption: `${tokens.toLocaleString('en')} tokens in the last ${c.query.days} days`,
-    };
-  },
 };
 
 function runWhere(c: WidgetContext, extra: Record<string, unknown> = {}) {

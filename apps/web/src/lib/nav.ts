@@ -11,7 +11,6 @@ import {
   Radio,
   Settings,
   ShieldCheck,
-  Sparkles,
   Webhook,
   type LucideIcon,
 } from 'lucide-react';
@@ -109,13 +108,6 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         match: (p) => inProject(p, 'import'),
       },
       {
-        label: 'nav.aiGenerator',
-        color: '#b54ad9',
-        icon: Sparkles,
-        project: { path: '/ai/new-test', section: 'ai' },
-        match: (p) => inProject(p, 'ai'),
-      },
-      {
         label: 'nav.integrations',
         color: '#cb4d82',
         icon: Plug,
@@ -134,14 +126,6 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         href: '/settings',
         match: (p) =>
           p === '/settings' || p.startsWith('/settings/members') || p.startsWith('/settings/audit'),
-      },
-      {
-        label: 'nav.ai',
-        color: '#db1fbb',
-        icon: Sparkles,
-        href: '/settings/ai',
-        match: (p) => p.startsWith('/settings/ai'),
-        adminOnly: true,
       },
       {
         label: 'nav.admin',
@@ -170,6 +154,5 @@ export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }>
   runs: { path: '/runs', title: 'nav.runs' },
   reports: { path: '/reports', title: 'nav.reports' },
   api: { path: '/import', title: 'nav.apiTesting' },
-  ai: { path: '/ai/new-test', title: 'nav.aiGenerator' },
   integrations: { path: '/integrations', title: 'nav.integrations' },
 };

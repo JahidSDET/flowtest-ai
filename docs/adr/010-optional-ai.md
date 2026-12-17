@@ -1,6 +1,6 @@
 # ADR 010: Optional AI, off by default, bring your own key
 
-Status: accepted (Phase 3, milestone 1)
+Status: superseded by ADR 011. The in-app AI section was removed; Claude now connects through the connector.
 
 ## Context
 
