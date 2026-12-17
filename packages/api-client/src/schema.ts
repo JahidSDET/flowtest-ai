@@ -666,6 +666,76 @@ export interface paths {
         patch: operations["updateSchedule"];
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/git": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Git connection of a project and how many tests changed since the last push */
+        get: operations["getGit"];
+        /** Connect a repository (Owners and Admins). Secrets are stored encrypted and never returned. */
+        put: operations["connectGit"];
+        post?: never;
+        /** Forget the repository and its sign-in (nothing in the repository changes) */
+        delete: operations["disconnectGit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/git/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the address and sign-in, and list the branches */
+        post: operations["testGit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/git/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Push the Playwright script straight to the branch, or to a new branch with a pull request */
+        post: operations["pushGit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/git/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent pushes */
+        get: operations["listGitPushes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/api-tokens": {
         parameters: {
             query?: never;
@@ -8313,6 +8383,785 @@ export interface operations {
                         enabled: boolean;
                         lastRunAt: string | null;
                         nextRuns: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        connection: {
+                            /** @enum {string} */
+                            provider: "github" | "generic";
+                            url: string;
+                            branch: string;
+                            folder: string;
+                            /** @enum {string} */
+                            defaultMode: "direct" | "pullRequest";
+                            /** @enum {string} */
+                            authKind: "token" | "deployKey";
+                            username: string | null;
+                            publicKey: string | null;
+                            hasSecret: boolean;
+                            createdAt: string;
+                        } | null;
+                        changedTests: number;
+                        totalTests: number;
+                        lastPushAt: string | null;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    connectGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default generic
+                     * @enum {string}
+                     */
+                    provider?: "github" | "generic";
+                    url: string;
+                    /** @default main */
+                    branch?: string;
+                    /** @default playwright */
+                    folder?: string;
+                    /**
+                     * @default direct
+                     * @enum {string}
+                     */
+                    defaultMode?: "direct" | "pullRequest";
+                    auth: {
+                        /** @enum {string} */
+                        kind: "token";
+                        /** @default x-access-token */
+                        username?: string;
+                        token?: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "deployKey";
+                        /** @default false */
+                        regenerate?: boolean;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        provider: "github" | "generic";
+                        url: string;
+                        branch: string;
+                        folder: string;
+                        /** @enum {string} */
+                        defaultMode: "direct" | "pullRequest";
+                        /** @enum {string} */
+                        authKind: "token" | "deployKey";
+                        username: string | null;
+                        publicKey: string | null;
+                        hasSecret: boolean;
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    disconnectGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    testGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                        message: string;
+                        branches: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    pushGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "direct" | "pullRequest";
+                    message: string;
+                    newBranch?: string;
+                    environmentId?: string;
+                    /** @default false */
+                    replaceHandEdits?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "ok" | "nochange";
+                        /** @enum {string} */
+                        mode: "direct" | "pullRequest";
+                        branch: string;
+                        commit: string;
+                        tests: number;
+                        files: number;
+                        pullRequestUrl: string | null;
+                        compareUrl: string | null;
+                        warnings: string[];
+                        message: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listGitPushes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            createdAt: string;
+                            userName: string | null;
+                            /** @enum {string} */
+                            mode: "direct" | "pullRequest";
+                            branch: string;
+                            commit: string | null;
+                            tests: number;
+                            /** @enum {string} */
+                            status: "ok" | "nochange" | "failed";
+                            message: string | null;
+                            pullRequestUrl: string | null;
+                        }[];
                     };
                 };
             };

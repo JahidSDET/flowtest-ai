@@ -92,6 +92,15 @@ In `.env`: `RETENTION_DAYS` (screenshots and traces are deleted after this many 
 
 `LICENSE_KEY` in `.env` is shown as set or not set on the health page. Nothing is enforced; the licensing model is decided per client.
 
-## Access for CI
+## Access for CI and Claude
 
-Settings > API tokens creates tokens for CI jobs; they act with the role of the person who made them and can be revoked at any time.
+Settings > API tokens creates tokens for CI jobs and for the Claude connector. A token acts with the role of the person who made it, only for the scopes ticked (run, read, write) and only inside the projects chosen, and can be revoked at any time. It never deletes anything or changes members and settings. Setup for Claude is in `CLAUDE_CONNECTOR.md`.
+
+## Sending tests to Git
+
+Each project has a Git tab (Owners and Admins connect, QA Engineers push). FlowTest pushes the project's Playwright script to one folder of a repository, one way: nothing is read back. A push either goes straight to the branch or to a new branch with a pull request (GitHub opens it for you; elsewhere you get a link). Files in that folder that someone edited by hand are only replaced after a confirmation. History and audit events record every push.
+
+- **Token (https address):** create a token with write access to the repository contents, plus pull requests if you use the pull request option. GitHub: fine-grained token, Contents and Pull requests set to read and write. GitLab: user name `oauth2`. Bitbucket repository token: user name `x-token-auth`.
+- **Deploy key (ssh address):** FlowTest makes the key pair; copy the public key from the Git tab into the repository's deploy keys with "Allow write access". The private key is stored encrypted.
+- **Behind a firewall:** the API container runs the git commands, so it must reach the Git server. Set `HTTPS_PROXY` / `NO_PROXY` in `.env` if your network needs a proxy, and `GIT_SSL_CAINFO` (a path inside the container) for a company certificate. Set `GIT_ALLOW_HOSTS=git.company.com` to allow only your own Git servers. Git hosts also follow `BLOCK_PRIVATE_TARGETS` and `TARGET_ALLOW_HOSTS`.
+- **Keys:** the saved token or private key is covered by `rotate-key`.

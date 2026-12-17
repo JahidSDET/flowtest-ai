@@ -12,20 +12,26 @@ export interface RotationReport {
 
 type Db = Pick<
   PrismaClient,
-  'variable' | 'notificationChannel' | 'installSettings' | '$transaction'
+  'variable' | 'notificationChannel' | 'installSettings' | 'gitConnection' | '$transaction'
 >;
 
-type Item = { table: 'variable' | 'channel' | 'smtp' | 'ai'; id: string; value: string };
+type Item = {
+  table: 'variable' | 'channel' | 'smtp' | 'ai' | 'git';
+  id: string;
+  value: string;
+};
 const label = (i: Item) =>
   i.table === 'smtp'
     ? 'SMTP settings'
     : i.table === 'ai'
       ? 'AI API key'
-      : `${i.table === 'variable' ? 'variable' : 'notification channel'} ${i.id}`;
+      : i.table === 'git'
+        ? `Git sign-in ${i.id}`
+        : `${i.table === 'variable' ? 'variable' : 'notification channel'} ${i.id}`;
 
 /** Every place an encrypted value is stored. Add new encrypted columns here. */
 async function collect(db: Db): Promise<Item[]> {
-  const [variables, channels, install] = await Promise.all([
+  const [variables, channels, install, gits] = await Promise.all([
     db.variable.findMany({
       where: { isSecret: true, value: { not: '' } },
       select: { id: true, value: true },
@@ -38,10 +44,15 @@ async function collect(db: Db): Promise<Item[]> {
       where: { id: 'install' },
       select: { smtpConfig: true, aiApiKey: true },
     }),
+    db.gitConnection.findMany({
+      where: { secret: { not: null } },
+      select: { id: true, secret: true },
+    }),
   ]);
   return [
     ...variables.map((v): Item => ({ table: 'variable', id: v.id, value: v.value })),
     ...channels.map((c): Item => ({ table: 'channel', id: c.id, value: c.secret as string })),
+    ...gits.map((g): Item => ({ table: 'git', id: g.id, value: g.secret as string })),
     ...(install?.smtpConfig
       ? [{ table: 'smtp', id: 'install', value: install.smtpConfig } satisfies Item]
       : []),
@@ -80,6 +91,8 @@ export async function rotateKeys(db: Db, box: SecretBox, dryRun = false): Promis
         await tx.variable.update({ where: { id: item.id }, data: { value } });
       } else if (item.table === 'channel') {
         await tx.notificationChannel.update({ where: { id: item.id }, data: { secret: value } });
+      } else if (item.table === 'git') {
+        await tx.gitConnection.update({ where: { id: item.id }, data: { secret: value } });
       } else if (item.table === 'ai') {
         await tx.installSettings.update({ where: { id: 'install' }, data: { aiApiKey: value } });
       } else {

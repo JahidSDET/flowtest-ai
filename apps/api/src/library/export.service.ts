@@ -168,6 +168,39 @@ export class ExportService {
     return out;
   }
 
+  /** Every test that is not archived, with the suite names above it, for pushing the whole project. */
+  private async projectTests(projectId: string) {
+    const suites = await this.prisma.testSuite.findMany({
+      where: { projectId },
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+    });
+    const out: { id: string; folder: string[] }[] = [];
+    const visit = async (suiteId: string | null, folder: string[]) => {
+      const tests = await this.prisma.testCase.findMany({
+        where: { projectId, suiteId, archivedAt: null },
+        orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+        select: { id: true },
+      });
+      tests.forEach((t) => out.push({ id: t.id, folder }));
+      for (const child of suites.filter((s) => s.parentId === suiteId)) {
+        await visit(child.id, [...folder, child.name]);
+      }
+    };
+    await visit(null, []);
+    return out;
+  }
+
+  /** The whole project as a Playwright project (used by the Git push). The caller checks the person's access. */
+  async projectBundle(project: { id: string; name: string }, req: Request) {
+    const list = await this.projectTests(project.id);
+    if (list.length === 0)
+      throw new UnprocessableEntityException(
+        'This project has no tests to push yet. Create a test first.',
+      );
+    const r = await this.build(project.id, project.name, list, req);
+    return { files: r.files, warnings: r.warnings, tests: list.length };
+  }
+
   private async record(
     organizationId: string,
     userId: string,

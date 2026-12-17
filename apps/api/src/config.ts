@@ -58,6 +58,16 @@ const EnvSchema = z
           .map((h) => h.trim().toLowerCase())
           .filter(Boolean),
       ),
+    /** Comma-separated Git hosts people may connect (for example git.company.com). Empty means any host the target rules allow. */
+    GIT_ALLOW_HOSTS: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((h) => h.trim().toLowerCase())
+          .filter(Boolean),
+      ),
     /** Lets "import from a web address" reach private network addresses (localhost, 10.x, 192.168.x). Off by default. */
     OPENAPI_ALLOW_PRIVATE_URLS: z
       .string()

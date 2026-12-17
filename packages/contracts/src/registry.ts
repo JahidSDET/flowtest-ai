@@ -12,6 +12,7 @@ import * as DB from './dashboards.js';
 import * as I from './integrations.js';
 import * as O from './overview.js';
 import * as AI from './ai.js';
+import * as G from './git.js';
 
 /** Add each new endpoint here. This registry is the single source for OpenAPI and the typed client. */
 export function buildRegistry(): OpenAPIRegistry {
@@ -511,6 +512,56 @@ export function buildRegistry(): OpenAPIRegistry {
       status: 204,
     },
   );
+  // ---- git (one-way push of the Playwright script) ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/git',
+    'getGit',
+    'The Git connection of a project and how many tests changed since the last push',
+    'git',
+    { params: 'projectId', ok: G.GitStateSchema },
+  );
+  route(
+    'put',
+    '/api/v1/projects/{projectId}/git',
+    'connectGit',
+    'Connect a repository (Owners and Admins). Secrets are stored encrypted and never returned.',
+    'git',
+    { params: 'projectId', body: G.ConnectGitSchema, ok: G.GitConnectionSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/projects/{projectId}/git',
+    'disconnectGit',
+    'Forget the repository and its sign-in (nothing in the repository changes)',
+    'git',
+    { params: 'projectId', status: 204 },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/git/test',
+    'testGit',
+    'Check the address and sign-in, and list the branches',
+    'git',
+    { params: 'projectId', ok: G.GitTestResultSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/git/push',
+    'pushGit',
+    'Push the Playwright script straight to the branch, or to a new branch with a pull request',
+    'git',
+    { params: 'projectId', body: G.GitPushRequestSchema, ok: G.GitPushResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/git/history',
+    'listGitPushes',
+    'Recent pushes',
+    'git',
+    { params: 'projectId', ok: G.GitHistorySchema },
+  );
+
   route(
     'get',
     '/api/v1/organizations/{orgId}/api-tokens',

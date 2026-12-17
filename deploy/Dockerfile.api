@@ -7,8 +7,8 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm turbo run build --filter=@flowtest/api...
 
 FROM node:22-slim
-# Prisma needs openssl at runtime.
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && apt-get clean && corepack enable
+# Prisma needs openssl at runtime; git and ssh are for pushing the Playwright script to a repository.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates git openssh-client && apt-get clean && corepack enable
 ENV NODE_ENV=production
 WORKDIR /app
 # The whole built workspace is copied so the same image can also run `prisma migrate deploy`.

@@ -22,7 +22,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   // Each section shows only its own tabs, never the other sections'.
   const library = path === base || is('suites') || is('tests') || is('data-tables');
   const execution = is('runs') || is('suite-runs') || is('schedules');
-  const config = is('environments') || is('settings');
+  const config = is('environments') || is('settings') || is('git');
   // The library sections (suites, test cases, data tables) are reached from the sidebar, so they
   // show no tab bar: inside one, you see only that section.
   const tabs = library
@@ -30,7 +30,11 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
     : execution
       ? [tab('runs', 'exec.tab', is('runs') || is('suite-runs')), tab('schedules', 'sched.tab')]
       : config
-        ? [tab('environments', 'tab.environments'), tab('settings', 'tab.settings')]
+        ? [
+            tab('environments', 'tab.environments'),
+            tab('git', 'tab.git'),
+            tab('settings', 'tab.settings'),
+          ]
         : [];
   if (project.isError) return <ErrorNote>{t('lib.projectMissing')}</ErrorNote>;
   if (!project.data) return <p className="text-muted">{t('common.loading')}</p>;
