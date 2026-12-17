@@ -7,12 +7,13 @@
 #   ./install.sh --offline flowtest-images-1.0.0.tar     no internet on this server
 #
 # Options: --host NAME  --version X.Y.Z  --offline FILE  --http-port N  --https-port N
-#          --with-cron (nightly backup at 02:00)  --no-start  --yes (no questions)
+#          --with-cron (nightly backup at 02:00)  --with-image-cleanup (weekly removal of unused old images)
+#          --no-start  --yes (no questions)
 set -euo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-HOST="" VERSION="" OFFLINE="" HTTP_PORT="" HTTPS_PORT="" ASSUME_YES=0 NO_START=0 WITH_CRON=0
+HOST="" VERSION="" OFFLINE="" HTTP_PORT="" HTTPS_PORT="" ASSUME_YES=0 NO_START=0 WITH_CRON=0 WITH_CLEANUP=0
 while (($#)); do
   case "$1" in
     --host) HOST="${2:?--host needs a name}"; shift 2 ;;
@@ -21,9 +22,10 @@ while (($#)); do
     --http-port) HTTP_PORT="${2:?--http-port needs a number}"; shift 2 ;;
     --https-port) HTTPS_PORT="${2:?--https-port needs a number}"; shift 2 ;;
     --with-cron) WITH_CRON=1; shift ;;
+    --with-image-cleanup) WITH_CLEANUP=1; shift ;;
     --no-start) NO_START=1; shift ;;
     --yes | -y) ASSUME_YES=1; shift ;;
-    -h | --help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,11p' "$0"; exit 0 ;;
     *) die "Unknown option $1. Run ./install.sh --help." ;;
   esac
 done
@@ -103,6 +105,12 @@ if ((WITH_CRON)); then
   else
     warn "crontab is not available. Add this line with your scheduler: $line"
   fi
+fi
+
+if ((WITH_CLEANUP)); then
+  "$ROOT/cleanup-images.sh" --schedule || warn "The weekly image cleanup was not scheduled. You can run ./cleanup-images.sh --schedule later."
+elif ((ASSUME_YES == 0)); then
+  say "Old images pile up after upgrades. ./cleanup-images.sh --schedule removes unused ones weekly (never data). Skip it if you prefer to do this yourself."
 fi
 
 cat <<DONE

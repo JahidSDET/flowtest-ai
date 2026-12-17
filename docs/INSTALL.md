@@ -19,7 +19,7 @@ cd flowtest
 
 The script checks Docker, creates `.env` with new random secrets (readable only by you), downloads the images, starts everything and waits until all services are healthy. Then open the address it prints. The setup wizard asks for the first Owner, the organization name and whether to add the sample project. It only runs once.
 
-Useful options: `--yes` (no questions), `--version 1.0.0`, `--http-port` and `--https-port` (when 80 and 443 are taken), `--with-cron` (nightly backup at 02:00), `--no-start`.
+Useful options: `--yes` (no questions), `--version 1.0.0`, `--http-port` and `--https-port` (when 80 and 443 are taken), `--with-cron` (nightly backup at 02:00), `--with-image-cleanup` (see below), `--no-start`.
 
 **Today, after installing:**
 
@@ -79,6 +79,18 @@ Before the first upgrade on a new install, do a trial run: restore a backup on a
 ```
 
 `backup.sh` keeps 14 days by default (`BACKUP_KEEP_DAYS` in `.env`) and removes only folders it made. `restore.sh` asks you to type `restore`, makes a safety backup of the current state first, replaces the database and the storage folder, and restarts FlowTest. A backup does not contain the encryption key; see the Admin guide.
+
+### Old Docker images
+
+Every upgrade leaves the previous images on disk, and on a small server they can fill it over months. `./cleanup-images.sh` removes images that no container uses and that are more than a week old (`docker image prune -af --filter "until=168h"`). It never touches volumes, so the database and storage are safe, and it skips anything a running or stopped container still uses. This is optional:
+
+```bash
+./cleanup-images.sh              # clean up once, now
+./cleanup-images.sh --schedule   # also every Sunday at 03:00 (same as --with-image-cleanup at install); safe to repeat
+./cleanup-images.sh --unschedule # stop the weekly job
+```
+
+The weekly job writes to `backups/cleanup-images.log`. Docker is shared by everything on the server, so unused images of other projects older than a week go too.
 
 **Test your restore** before you depend on it, and before each release: restore the latest backup on a spare machine and sign in.
 

@@ -5,7 +5,7 @@
 #
 # Writes to release/:
 #   flowtest-recorder-<version>.zip       the Chrome extension
-#   flowtest-install-<version>.tar.gz     install.sh, upgrade.sh, backup.sh, restore.sh, rotate-key.sh, compose file, guides
+#   flowtest-install-<version>.tar.gz     install.sh, upgrade.sh, backup.sh, restore.sh, rotate-key.sh, cleanup-images.sh, compose file, guides
 #   flowtest-images-<version>.tar         (--offline) every image, for servers without internet: docker load
 set -euo pipefail
 VERSION=""
@@ -32,7 +32,7 @@ rm -f "release/flowtest-recorder-${VERSION}.zip"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/flowtest/docs"
-cp deploy/install/{install.sh,upgrade.sh,backup.sh,restore.sh,rotate-key.sh,lib.sh,docker-compose.yml,Caddyfile,.env.example} "$STAGE/flowtest/"
+cp deploy/install/{install.sh,upgrade.sh,backup.sh,restore.sh,rotate-key.sh,cleanup-images.sh,lib.sh,docker-compose.yml,Caddyfile,.env.example} "$STAGE/flowtest/"
 cp docs/INSTALL.md docs/ADMIN_GUIDE.md docs/USER_GUIDE.md docs/EXERCISES.md "$STAGE/flowtest/docs/"
 echo "${VERSION}" >"$STAGE/flowtest/VERSION"
 chmod +x "$STAGE"/flowtest/*.sh

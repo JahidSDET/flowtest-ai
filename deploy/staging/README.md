@@ -14,4 +14,12 @@
 
    If your platform has no step for this, run it over SSH after the update. It only removes images no container uses, so it is safe to run at any time. Run `docker system df` to see how much space images take.
 
+7. Optional: clean up automatically every week. Add this one line to the server's crontab (`crontab -e`) so unused images older than a week are removed on Sundays at 03:00. It removes only unused images, never volumes, and is safe to run repeatedly:
+
+   ```cron
+   0 3 * * 0 docker image prune -af --filter "until=168h" >/dev/null 2>&1
+   ```
+
+   Remove the line to turn it off. Without cron access, run the same `docker image prune -af --filter "until=168h"` command by hand now and then.
+
 The worker image has Chromium only, which keeps it small. To also run tests in Firefox or WebKit, build the worker with `--build-arg BROWSERS="chromium firefox webkit"`. Logs of every service are capped at 3 files of 10 MB.
