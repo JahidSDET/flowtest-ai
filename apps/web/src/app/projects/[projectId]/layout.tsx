@@ -21,7 +21,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
     active,
   });
   // Each section shows only its own tabs, never the other sections'.
-  const library = path === base || is('suites') || is('tests') || is('data-tables');
+  const library = path === base || is('suites') || is('tests') || is('data-tables') || is('pages');
   const execution = is('runs') || is('suite-runs') || is('schedules');
   const config = is('environments') || is('settings') || is('git');
   // The library sections (suites, test cases, data tables) are reached from the sidebar, so they

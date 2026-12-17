@@ -149,6 +149,14 @@ export default function Page() {
                           <dd className="inline">{s.locator}</dd>
                         </div>
                       )}
+                      {s.elementId && s.elementVersion != null && (
+                        <div>
+                          <dt className="inline font-medium">{t('runs.debugElement')}: </dt>
+                          <dd className="inline">
+                            {t('runs.debugElementVersion', { v: String(s.elementVersion) })}
+                          </dd>
+                        </div>
+                      )}
                     </dl>
                     <p className="mt-2 text-xs font-medium">{t('runs.debugLog')}</p>
                     {(() => {

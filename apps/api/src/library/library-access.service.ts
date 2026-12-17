@@ -113,6 +113,32 @@ export class LibraryAccess {
     return { group, project: group.project, membership: m };
   }
 
+  async page(userId: string, id: string, action: Action, writable = false) {
+    const msg = 'That page was not found.';
+    const page = await this.prisma.page.findUnique({ where: { id }, include: { project: true } });
+    if (!page) throw new NotFoundException(msg);
+    const m = await this.access.requireRoleFor(userId, page.project.organizationId, action, msg);
+    if (writable && page.project.archivedAt) {
+      throw new ConflictException('This project is archived. Unarchive it to make changes.');
+    }
+    return { page, project: page.project, membership: m };
+  }
+
+  async element(userId: string, id: string, action: Action, writable = false) {
+    const msg = 'That element was not found.';
+    const element = await this.prisma.pageElement.findUnique({
+      where: { id },
+      include: { page: { include: { project: true } } },
+    });
+    if (!element) throw new NotFoundException(msg);
+    const project = element.page.project;
+    const m = await this.access.requireRoleFor(userId, project.organizationId, action, msg);
+    if (writable && project.archivedAt) {
+      throw new ConflictException('This project is archived. Unarchive it to make changes.');
+    }
+    return { element, page: element.page, project, membership: m };
+  }
+
   async dataTable(userId: string, id: string, action: Action, writable = false) {
     const msg = 'That data table was not found.';
     const table = await this.prisma.dataTable.findUnique({

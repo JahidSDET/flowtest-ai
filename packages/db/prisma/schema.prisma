@@ -58,6 +58,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   memberships   Member[]
+  oauthGrants   OAuthGrant[]
 
   @@map("user")
 }
@@ -119,6 +120,7 @@ model Organization {
   settings    Json         @default("{}")
   createdAt   DateTime     @default(now())
   apiTokens   ApiToken[]
+  oauthGrants OAuthGrant[]
   members     Member[]
   invitations Invitation[]
   auditEvents AuditEvent[]
@@ -194,6 +196,8 @@ model Project {
   recordings           Recording[]
   artifacts            Artifact[]
   stepGroups           StepGroup[]
+  pages                Page[]
+  organizeRuns         OrganizeRun[]
   dataTables           DataTable[]
   /// Browser and screen size used when a run does not choose.
   /// When false, recorders (extension and in-app) do not save a screenshot for each step.
@@ -562,6 +566,9 @@ model StepResult {
   heals        Json       @default("[]")
   /// The request and response of an API step with secrets masked, kept to a size limit.
   api          Json?
+  /// The page element the step used and which version of its locators (Phase 4), for "what changed" questions.
+  elementId      String?
+  elementVersion Int?
 
   @@unique([runResultId, position])
   @@index([healed])
@@ -653,9 +660,108 @@ model ApiToken {
   createdById    String
   createdAt      DateTime     @default(now())
   lastUsedAt     DateTime?
+  /// The Claude connector tool behind the last call ("mcp/list_projects"), so Settings can show Claude really used it.
+  lastClient     String?
   revokedAt      DateTime?
+  /// Set for short-lived access tokens issued by OAuth sign-in ("Connected apps"); null for tokens made in Settings.
+  oauthGrantId   String?
+  oauthGrant     OAuthGrant?  @relation(fields: [oauthGrantId], references: [id], onDelete: Cascade)
+  /// When the token stops working. Null means it works until revoked (tokens made in Settings).
+  expiresAt      DateTime?
 
   @@index([organizationId])
+  @@index([oauthGrantId])
+}
+
+/// An app that signs in to FlowTest with OAuth, such as Claude. Usually created by dynamic client registration
+/// (RFC 7591) the first time the app connects. Registering gives no access: a person must still approve it.
+model OAuthClient {
+  id               String         @id @default(uuid())
+  /// Public identifier the app sends as client_id.
+  clientId         String         @unique
+  /// SHA-256 of the client secret, only for apps that asked for one. Most apps (Claude) are public clients and use PKCE.
+  clientSecretHash String?
+  /// "none", "client_secret_post" or "client_secret_basic".
+  authMethod       String         @default("none")
+  /// Name the app gave itself. Shown on the consent screen as "calls itself", never trusted.
+  name             String
+  clientUri        String?
+  /// Exact addresses the sign-in may return to. Checked character for character (loopback ports excepted).
+  redirectUris     String[]
+  createdAt        DateTime       @default(now())
+  lastUsedAt       DateTime?
+  requests         OAuthRequest[]
+  grants           OAuthGrant[]
+}
+
+/// One sign-in attempt: made at /oauth/authorize, approved or denied on the consent screen, then traded once
+/// for tokens. Lives 10 minutes; its code lives 5 minutes and works once.
+model OAuthRequest {
+  /// Random, unguessable id used in the consent screen address.
+  id            String      @id
+  clientId      String
+  client        OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  redirectUri   String
+  state         String?
+  /// PKCE S256 challenge.
+  codeChallenge String
+  scopes        String[]
+  resource      String?
+  createdAt     DateTime    @default(now())
+  expiresAt     DateTime
+  decidedAt     DateTime?
+  decidedById   String?
+  /// What the person allowed, filled in when they approve. `scopes` then holds the allowed scopes.
+  organizationId String?
+  projectIds    String[]    @default([])
+  /// SHA-256 of the authorization code, set when approved.
+  codeHash      String?     @unique
+  codeExpiresAt DateTime?
+  codeUsedAt    DateTime?
+  grantId       String?
+
+  @@index([expiresAt])
+}
+
+/// What one person allowed one app: scopes and projects. Shown under "Connected apps"; revoking it ends every
+/// token the app holds.
+model OAuthGrant {
+  id             String              @id @default(uuid())
+  clientId       String
+  client         OAuthClient         @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  scopes         String[]
+  /// Empty means every project of the organization.
+  projectIds     String[]            @default([])
+  createdAt      DateTime            @default(now())
+  lastUsedAt     DateTime?
+  /// The app must ask again after this, however often it refreshes.
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  /// Why it ended: "user", "admin", "app", "refresh_reused", "code_reused".
+  revokedReason  String?
+  refreshTokens  OAuthRefreshToken[]
+  accessTokens   ApiToken[]
+
+  @@index([userId])
+  @@index([organizationId])
+}
+
+/// Long-lived token the app trades for a new access token. Each one works once (rotation); using a spent one
+/// again means it was copied, so the whole grant is revoked.
+model OAuthRefreshToken {
+  id        String     @id @default(uuid())
+  grantId   String
+  grant     OAuthGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  tokenHash String     @unique
+  createdAt DateTime   @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([grantId])
 }
 
 /// One row per call to an AI service, kept for usage limits and review. Prompt and answer text are only
@@ -711,6 +817,10 @@ model GitConnection {
   folder         String   @default("playwright")
   /// "direct" or "pullRequest": what the push form starts with.
   defaultMode    String   @default("direct")
+  /// CI file pushed to the repository root next to the framework folder: "none", "github" or "gitlab".
+  ciTarget       String   @default("none")
+  /// "flat" or "pageObjects": how the pushed Playwright tests are laid out.
+  exportStyle    String   @default("flat")
   /// "token" (HTTPS) or "deployKey" (SSH).
   authKind       String
   username       String?
@@ -720,6 +830,8 @@ model GitConnection {
   publicKey      String?
   /// sha256 of every file written by the last push (path to hash): detects files edited by hand in Git.
   lastFileHashes Json     @default("{}")
+  /// What FlowTest generated per file at the last push (path to text): the base of a three-way merge with hand edits.
+  lastFileContents Json   @default("{}")
   createdById    String
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -741,6 +853,78 @@ model GitPushRecord {
   status         String
   message        String?
   createdAt      DateTime @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+/// Phase 4 page objects. A page (or a shared component such as a header) groups the elements people
+/// click and read on it. Nothing references these yet: existing tests keep their inline locators.
+model Page {
+  id          String        @id @default(uuid())
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  /// "PAGE" or "COMPONENT" (a part shared by many pages, such as a header or a dialog).
+  kind        String        @default("PAGE")
+  /// string[] of URL patterns this page matches, used later to group recorded steps.
+  urlPatterns Json          @default("[]")
+  archivedAt  DateTime?
+  createdById String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  elements    PageElement[]
+
+  @@unique([projectId, name])
+  @@index([projectId, archivedAt])
+}
+
+model PageElement {
+  id             String           @id @default(uuid())
+  pageId         String
+  page           Page             @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  archivedAt     DateTime?
+  currentVersion Int              @default(1)
+  createdById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  versions       ElementVersion[]
+
+  @@unique([pageId, name])
+  @@index([pageId, archivedAt])
+}
+
+/// Immutable snapshot of an element's ranked locators (a test-format Target), like TestVersion.
+model ElementVersion {
+  id            String      @id @default(uuid())
+  elementId     String
+  element       PageElement @relation(fields: [elementId], references: [id], onDelete: Cascade)
+  version       Int
+  schemaVersion Int
+  target        Json
+  note          String?
+  createdById   String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([elementId, version])
+}
+
+/// One "Organize my tests" apply: which test versions it wrote and which pages and elements it created, so it can be
+/// undone in one action. Test versions themselves are never edited: apply and undo both add new versions.
+model OrganizeRun {
+  id                String    @id @default(uuid())
+  projectId         String
+  project           Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById       String?
+  createdAt         DateTime  @default(now())
+  /// [{ testId, fromVersion, toVersion }]
+  items             Json      @default("[]")
+  createdPageIds    String[]  @default([])
+  createdElementIds String[]  @default([])
+  undoneAt          DateTime?
+  undoneById        String?
 
   @@index([projectId, createdAt])
 }

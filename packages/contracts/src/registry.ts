@@ -553,6 +553,14 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'projectId', body: G.GitPushRequestSchema, ok: G.GitPushResultSchema },
   );
   route(
+    'post',
+    '/api/v1/projects/{projectId}/git/preview',
+    'previewGit',
+    'Show which files a push would add, change or remove, with a diff, without pushing',
+    'git',
+    { params: 'projectId', body: G.GitPushRequestSchema, ok: G.GitPreviewSchema },
+  );
+  route(
     'get',
     '/api/v1/projects/{projectId}/git/history',
     'listGitPushes',
@@ -587,6 +595,70 @@ export function buildRegistry(): OpenAPIRegistry {
       params: 'tokenId',
       status: 204,
     },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/organize/preview',
+    'previewOrganize',
+    'Organize my tests, dry run: which pages and elements the inline locators would become. Changes nothing.',
+    'library',
+    { params: 'projectId', ok: L.OrganizePlanSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/organize/apply',
+    'applyOrganize',
+    'Organize my tests: create the reviewed pages and elements and add a new version of each changed test',
+    'library',
+    { params: 'projectId', body: L.OrganizeApplySchema, ok: L.OrganizeResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/organize/runs',
+    'listOrganizeRuns',
+    'Earlier organize runs, newest first, for undo',
+    'library',
+    { params: 'projectId', ok: L.OrganizeRunListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/organize-runs/{runId}/undo',
+    'undoOrganize',
+    'Undo an organize run: tests go back to how they were (newer edits are kept), unused new elements are archived',
+    'library',
+    { params: 'runId', ok: L.OrganizeResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/oauth/requests/{requestId}',
+    'getOAuthConsent',
+    'What an app asks to do, for the consent screen. Needs a signed-in session, not an API token.',
+    'integrations',
+    { params: 'requestId', ok: I.OAuthConsentSchema },
+  );
+  route(
+    'post',
+    '/api/v1/oauth/requests/{requestId}/decision',
+    'decideOAuthConsent',
+    'Allow or deny an app. Returns where to send the browser.',
+    'integrations',
+    { params: 'requestId', body: I.OAuthDecisionSchema, ok: I.OAuthDecisionResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/connected-apps',
+    'listConnectedApps',
+    'Apps you allowed to sign in (Owners and Admins also see everyone else in the organization)',
+    'integrations',
+    { ok: I.ConnectedAppListSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/connected-apps/{grantId}',
+    'revokeConnectedApp',
+    'Disconnect an app: every token it holds stops working at once',
+    'integrations',
+    { params: 'grantId', status: 204 },
   );
   route(
     'get',
@@ -931,6 +1003,143 @@ export function buildRegistry(): OpenAPIRegistry {
     'Make an older version the newest one',
     'tests',
     { params: ['testId', 'version'], ok: L.SaveVersionResultSchema, status: 201 },
+  );
+
+  // ---- pages and elements (page objects) ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/pages',
+    'listPages',
+    'Pages and shared components of a project',
+    'pages',
+    { params: 'projectId', query: L.PageListQuerySchema, ok: L.PageListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/pages',
+    'createPage',
+    'Add a page or shared component',
+    'pages',
+    { params: 'projectId', body: L.CreatePageSchema, ok: L.PageDetailSchema, status: 201 },
+  );
+  route('get', '/api/v1/pages/{pageId}', 'getPage', 'A page with its elements', 'pages', {
+    params: 'pageId',
+    ok: L.PageDetailSchema,
+  });
+  route('patch', '/api/v1/pages/{pageId}', 'updatePage', 'Rename or edit a page', 'pages', {
+    params: 'pageId',
+    body: L.UpdatePageSchema,
+    ok: L.PageSummarySchema,
+  });
+  route(
+    'post',
+    '/api/v1/pages/{pageId}/archive',
+    'archivePage',
+    'Archive a page (nothing that uses it breaks)',
+    'pages',
+    { params: 'pageId', ok: L.PageSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/pages/{pageId}/unarchive',
+    'unarchivePage',
+    'Bring an archived page back',
+    'pages',
+    { params: 'pageId', ok: L.PageSummarySchema },
+  );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/elements',
+    'listElements',
+    'Every element of a project with its page and how often it is used',
+    'pages',
+    { params: 'projectId', query: L.ElementListQuerySchema, ok: L.ElementListSchema },
+  );
+  route(
+    'get',
+    '/api/v1/elements/{elementId}/usage',
+    'getElementUsage',
+    'Tests and step groups that use an element (latest versions)',
+    'pages',
+    { params: 'elementId', ok: L.ElementUsageSchema },
+  );
+  route(
+    'post',
+    '/api/v1/pages/{pageId}/elements',
+    'createElement',
+    'Add an element to a page (saved as version 1)',
+    'pages',
+    { params: 'pageId', body: L.CreateElementSchema, ok: L.ElementDetailSchema, status: 201 },
+  );
+  route(
+    'get',
+    '/api/v1/elements/{elementId}',
+    'getElement',
+    'An element with its current locators',
+    'pages',
+    { params: 'elementId', ok: L.ElementDetailSchema },
+  );
+  route('patch', '/api/v1/elements/{elementId}', 'updateElement', 'Rename an element', 'pages', {
+    params: 'elementId',
+    body: L.UpdateElementSchema,
+    ok: L.ElementSummarySchema,
+  });
+  route(
+    'post',
+    '/api/v1/elements/{elementId}/archive',
+    'archiveElement',
+    'Archive an element',
+    'pages',
+    { params: 'elementId', ok: L.ElementSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/elements/{elementId}/unarchive',
+    'unarchiveElement',
+    'Bring an archived element back',
+    'pages',
+    { params: 'elementId', ok: L.ElementSummarySchema },
+  );
+  route(
+    'get',
+    '/api/v1/elements/{elementId}/versions',
+    'listElementVersions',
+    'History of an element',
+    'pages',
+    { params: 'elementId', ok: L.TestVersionListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/elements/{elementId}/versions',
+    'saveElementVersion',
+    'Save new locators for an element',
+    'pages',
+    {
+      params: 'elementId',
+      body: L.SaveElementVersionSchema,
+      ok: L.SaveElementVersionResultSchema,
+      status: 201,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/elements/{elementId}/versions/{version}',
+    'getElementVersion',
+    'One version of an element',
+    'pages',
+    { params: ['elementId', 'version'], ok: L.ElementVersionWithTargetSchema },
+  );
+  route(
+    'post',
+    '/api/v1/elements/{elementId}/versions/{version}/restore',
+    'restoreElementVersion',
+    'Make an older version of an element the newest one',
+    'pages',
+    {
+      params: ['elementId', 'version'],
+      ok: L.SaveElementVersionResultSchema,
+      status: 201,
+    },
   );
 
   // ---- step groups ----

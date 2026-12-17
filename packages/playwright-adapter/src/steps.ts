@@ -18,6 +18,11 @@ export function bestLocator(t: Target): Locator {
 
 const exactOpt = (l: Locator) => (l.exact ? '{ exact: true }' : '');
 
+/** Playwright code that finds a target on `page` (inside a page class it is written on `this.page`). */
+export function locatorExpr(t: Target): string {
+  return locatorCode(t);
+}
+
 function locatorCode(t: Target): string {
   const l = bestLocator(t);
   switch (l.kind) {
@@ -51,6 +56,8 @@ export interface StepContext {
   /** Function name for each step group id. */
   groupFn: (id: string) => string | undefined;
   groupName: (id: string) => string | undefined;
+  /** Page-object style: the expression for a step target that uses a page element, e.g. loginPage.signInButton. */
+  elementExpr?: (t: Target) => string | undefined;
 }
 
 /** Playwright code for one step, preceded by its plain-language sentence. */
@@ -59,39 +66,41 @@ export function stepCode(step: Step, ctx: StepContext): string[] {
   return [`// ${sentence}`, ...body(step, ctx)];
 }
 
+const loc = (t: Target, ctx: StepContext) => ctx.elementExpr?.(t) ?? locatorCode(t);
+
 function body(s: Step, ctx: StepContext): string[] {
   switch (s.type) {
     case 'navigate':
       return [`await page.goto(${expr(s.url)});`];
     case 'click':
-      return [`await ${locatorCode(s.target)}.click();`];
+      return [`await ${loc(s.target, ctx)}.click();`];
     case 'fill':
-      return [`await ${locatorCode(s.target)}.fill(${expr(s.value)});`];
+      return [`await ${loc(s.target, ctx)}.fill(${expr(s.value)});`];
     case 'select':
-      return [`await ${locatorCode(s.target)}.selectOption({ label: ${expr(s.option)} });`];
+      return [`await ${loc(s.target, ctx)}.selectOption({ label: ${expr(s.option)} });`];
     case 'check':
-      return [`await ${locatorCode(s.target)}.setChecked(${String(s.checked)});`];
+      return [`await ${loc(s.target, ctx)}.setChecked(${String(s.checked)});`];
     case 'hover':
-      return [`await ${locatorCode(s.target)}.hover();`];
+      return [`await ${loc(s.target, ctx)}.hover();`];
     case 'pressKey':
       return [
         s.target
-          ? `await ${locatorCode(s.target)}.press(${lit(s.key)});`
+          ? `await ${loc(s.target, ctx)}.press(${lit(s.key)});`
           : `await page.keyboard.press(${lit(s.key)});`,
       ];
     case 'waitFor':
       return [
         s.target
-          ? `await ${locatorCode(s.target)}.waitFor();`
+          ? `await ${loc(s.target, ctx)}.waitFor();`
           : `await page.waitForTimeout(${String(s.milliseconds ?? 1000)});`,
       ];
     case 'assertVisible':
-      return [`await expect(${locatorCode(s.target)}).toBeVisible();`];
+      return [`await expect(${loc(s.target, ctx)}).toBeVisible();`];
     case 'assertText':
       return [
         s.match === 'equals'
-          ? `await expect(${locatorCode(s.target)}).toHaveText(${expr(s.text)});`
-          : `await expect(${locatorCode(s.target)}).toContainText(${expr(s.text)});`,
+          ? `await expect(${loc(s.target, ctx)}).toHaveText(${expr(s.text)});`
+          : `await expect(${loc(s.target, ctx)}).toContainText(${expr(s.text)});`,
       ];
     case 'assertUrl':
       return [
@@ -100,7 +109,7 @@ function body(s: Step, ctx: StepContext): string[] {
           : `await expect(page).toHaveURL(containing(${expr(s.url)}));`,
       ];
     case 'assertValue':
-      return [`await expect(${locatorCode(s.target)}).toHaveValue(${expr(s.value)});`];
+      return [`await expect(${loc(s.target, ctx)}).toHaveValue(${expr(s.value)});`];
     case 'useStepGroup': {
       const fn = ctx.groupFn(s.stepGroupId);
       return fn ? [`await ${fn}(page, vars);`] : [`// Test group not found: ${s.stepGroupId}`];

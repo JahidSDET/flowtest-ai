@@ -719,6 +719,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/git/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show which files a push would add, change or remove, with a diff, without pushing */
+        post: operations["previewGit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/git/history": {
         parameters: {
             query?: never;
@@ -766,6 +783,142 @@ export interface paths {
         post?: never;
         /** Stop an API token working */
         delete: operations["revokeApiToken"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/organize/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Organize my tests, dry run: which pages and elements the inline locators would become. Changes nothing. */
+        post: operations["previewOrganize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/organize/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Organize my tests: create the reviewed pages and elements and add a new version of each changed test */
+        post: operations["applyOrganize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/organize/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Earlier organize runs, newest first, for undo */
+        get: operations["listOrganizeRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organize-runs/{runId}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo an organize run: tests go back to how they were (newer edits are kept), unused new elements are archived */
+        post: operations["undoOrganize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/oauth/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What an app asks to do, for the consent screen. Needs a signed-in session, not an API token. */
+        get: operations["getOAuthConsent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/oauth/requests/{requestId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Allow or deny an app. Returns where to send the browser. */
+        post: operations["decideOAuthConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connected-apps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Apps you allowed to sign in (Owners and Admins also see everyone else in the organization) */
+        get: operations["listConnectedApps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connected-apps/{grantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Disconnect an app: every token it holds stops working at once */
+        delete: operations["revokeConnectedApp"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1281,6 +1434,231 @@ export interface paths {
         put?: never;
         /** Make an older version the newest one */
         post: operations["restoreTestVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pages and shared components of a project */
+        get: operations["listPages"];
+        put?: never;
+        /** Add a page or shared component */
+        post: operations["createPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pages/{pageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A page with its elements */
+        get: operations["getPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename or edit a page */
+        patch: operations["updatePage"];
+        trace?: never;
+    };
+    "/api/v1/pages/{pageId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a page (nothing that uses it breaks) */
+        post: operations["archivePage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pages/{pageId}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring an archived page back */
+        post: operations["unarchivePage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/elements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every element of a project with its page and how often it is used */
+        get: operations["listElements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/elements/{elementId}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tests and step groups that use an element (latest versions) */
+        get: operations["getElementUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pages/{pageId}/elements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an element to a page (saved as version 1) */
+        post: operations["createElement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/elements/{elementId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An element with its current locators */
+        get: operations["getElement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename an element */
+        patch: operations["updateElement"];
+        trace?: never;
+    };
+    "/api/v1/elements/{elementId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive an element */
+        post: operations["archiveElement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/elements/{elementId}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring an archived element back */
+        post: operations["unarchiveElement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/elements/{elementId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History of an element */
+        get: operations["listElementVersions"];
+        put?: never;
+        /** Save new locators for an element */
+        post: operations["saveElementVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/elements/{elementId}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version of an element */
+        get: operations["getElementVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/elements/{elementId}/versions/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make an older version of an element the newest one */
+        post: operations["restoreElementVersion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7224,6 +7602,8 @@ export interface operations {
                                     };
                                     durationMs: number;
                                 } | null;
+                                elementId?: string | null;
+                                elementVersion?: number | null;
                             }[];
                         }[];
                     };
@@ -8372,6 +8752,10 @@ export interface operations {
                             /** @enum {string} */
                             defaultMode: "direct" | "pullRequest";
                             /** @enum {string} */
+                            ciTarget: "none" | "github" | "gitlab";
+                            /** @enum {string} */
+                            exportStyle: "flat" | "pageObjects";
+                            /** @enum {string} */
                             authKind: "token" | "deployKey";
                             username: string | null;
                             publicKey: string | null;
@@ -8503,6 +8887,16 @@ export interface operations {
                      * @enum {string}
                      */
                     defaultMode?: "direct" | "pullRequest";
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    ciTarget?: "none" | "github" | "gitlab";
+                    /**
+                     * @default flat
+                     * @enum {string}
+                     */
+                    exportStyle?: "flat" | "pageObjects";
                     auth: {
                         /** @enum {string} */
                         kind: "token";
@@ -8533,6 +8927,10 @@ export interface operations {
                         folder: string;
                         /** @enum {string} */
                         defaultMode: "direct" | "pullRequest";
+                        /** @enum {string} */
+                        ciTarget: "none" | "github" | "gitlab";
+                        /** @enum {string} */
+                        exportStyle: "flat" | "pageObjects";
                         /** @enum {string} */
                         authKind: "token" | "deployKey";
                         username: string | null;
@@ -8879,6 +9277,10 @@ export interface operations {
                     environmentId?: string;
                     /** @default false */
                     replaceHandEdits?: boolean;
+                    /** @enum {string} */
+                    handEdits?: "ask" | "replace" | "merge";
+                    /** @enum {string} */
+                    conflictChoice?: "keepMine" | "useFlowTest";
                 };
             };
         };
@@ -8902,6 +9304,147 @@ export interface operations {
                         compareUrl: string | null;
                         warnings: string[];
                         message: string;
+                        merged: string[];
+                        kept: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    previewGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "direct" | "pullRequest";
+                    message: string;
+                    newBranch?: string;
+                    environmentId?: string;
+                    /** @default false */
+                    replaceHandEdits?: boolean;
+                    /** @enum {string} */
+                    handEdits?: "ask" | "replace" | "merge";
+                    /** @enum {string} */
+                    conflictChoice?: "keepMine" | "useFlowTest";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        files: {
+                            path: string;
+                            /** @enum {string} */
+                            status: "new" | "changed" | "unchanged" | "removed";
+                            diff: string;
+                        }[];
+                        handEdited: string[];
+                        conflicts: string[];
+                        skippedFiles: string[];
+                        warnings: string[];
                     };
                 };
             };
@@ -9149,6 +9692,7 @@ export interface operations {
                             createdByName: string | null;
                             createdAt: string;
                             lastUsedAt: string | null;
+                            lastClient: string | null;
                             revoked: boolean;
                             scopes: ("run" | "read" | "write")[];
                             projectIds: string[];
@@ -9286,6 +9830,7 @@ export interface operations {
                         createdByName: string | null;
                         createdAt: string;
                         lastUsedAt: string | null;
+                        lastClient: string | null;
                         revoked: boolean;
                         scopes: ("run" | "read" | "write")[];
                         projectIds: string[];
@@ -9391,6 +9936,1042 @@ export interface operations {
             header?: never;
             path: {
                 tokenId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    previewOrganize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pages: {
+                            key: string;
+                            existingId: string | null;
+                            name: string;
+                            urlPattern: string | null;
+                        }[];
+                        elements: {
+                            key: string;
+                            pageKey: string;
+                            existingId: string | null;
+                            name: string;
+                            found: string;
+                            locatorCount: number;
+                            uses: number;
+                            tests: number;
+                        }[];
+                        nearDuplicates: {
+                            pageKey: string;
+                            keys: string[];
+                            label: string;
+                        }[];
+                        tests: {
+                            testId: string;
+                            name: string;
+                            version: number;
+                            links: number;
+                        }[];
+                        summary: {
+                            targets: number;
+                            newElements: number;
+                            reusedElements: number;
+                            newPages: number;
+                            reusedPages: number;
+                            alreadyLinked: number;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    applyOrganize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    confirm: true;
+                    basis: {
+                        testId: string;
+                        version: number;
+                    }[];
+                    /** @default {} */
+                    pageNames?: {
+                        [key: string]: string;
+                    };
+                    /** @default {} */
+                    elementNames?: {
+                        [key: string]: string;
+                    };
+                    /** @default [] */
+                    merges?: string[][];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        runId: string | null;
+                        changedTests: number;
+                        createdPages: number;
+                        createdElements: number;
+                        keptEdits: {
+                            testId: string;
+                            name: string;
+                            steps: number;
+                        }[];
+                        skipped: {
+                            testId: string;
+                            name: string;
+                            reason: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listOrganizeRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            createdAt: string;
+                            byName: string | null;
+                            tests: number;
+                            createdPages: number;
+                            createdElements: number;
+                            undoneAt: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    undoOrganize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        runId: string | null;
+                        changedTests: number;
+                        createdPages: number;
+                        createdElements: number;
+                        keptEdits: {
+                            testId: string;
+                            name: string;
+                            steps: number;
+                        }[];
+                        skipped: {
+                            testId: string;
+                            name: string;
+                            reason: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getOAuthConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requestId: string;
+                        client: {
+                            name: string;
+                            clientUri: string | null;
+                            redirectHost: string;
+                            known: boolean;
+                        };
+                        scopes: ("run" | "read" | "write")[];
+                        organization: {
+                            id: string;
+                            name: string;
+                        };
+                        role: string;
+                        projects: {
+                            id: string;
+                            name: string;
+                        }[];
+                        grantDays: number;
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    decideOAuthConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    approve: boolean;
+                    /** @default [] */
+                    scopes?: ("run" | "read" | "write")[];
+                    /** @default [] */
+                    projectIds?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        redirectTo: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listConnectedApps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            appName: string;
+                            redirectHost: string;
+                            known: boolean;
+                            personName: string | null;
+                            mine: boolean;
+                            scopes: ("run" | "read" | "write")[];
+                            projectIds: string[];
+                            createdAt: string;
+                            lastUsedAt: string | null;
+                            lastClient: string | null;
+                            expiresAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    revokeConnectedApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grantId: string;
             };
             cookie?: never;
         };
@@ -11245,6 +12826,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11261,6 +12843,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11278,6 +12861,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11295,6 +12879,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11312,6 +12897,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11329,6 +12915,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11345,6 +12932,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11362,6 +12950,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11378,6 +12967,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11411,6 +13001,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11900,6 +13491,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11916,6 +13508,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11933,6 +13526,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11950,6 +13544,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11967,6 +13562,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11984,6 +13580,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12000,6 +13597,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12017,6 +13615,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12033,6 +13632,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12066,6 +13666,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13190,6 +14791,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13206,6 +14808,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13223,6 +14826,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13240,6 +14844,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13257,6 +14862,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13274,6 +14880,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13290,6 +14897,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13307,6 +14915,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13323,6 +14932,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13356,6 +14966,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13495,6 +15106,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13511,6 +15123,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13528,6 +15141,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13545,6 +15159,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13562,6 +15177,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13579,6 +15195,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13595,6 +15212,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13612,6 +15230,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13628,6 +15247,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13661,6 +15281,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14144,6 +15765,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14160,6 +15782,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14177,6 +15800,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14194,6 +15818,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14211,6 +15836,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14228,6 +15854,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14244,6 +15871,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14261,6 +15889,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14277,6 +15906,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14310,6 +15940,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15157,6 +16788,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15173,6 +16805,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15190,6 +16823,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15207,6 +16841,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15224,6 +16859,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15241,6 +16877,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15257,6 +16894,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15274,6 +16912,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15290,6 +16929,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15323,6 +16963,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15576,6 +17217,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15592,6 +17234,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15609,6 +17252,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15626,6 +17270,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15643,6 +17288,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15660,6 +17306,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15676,6 +17323,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15693,6 +17341,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15709,6 +17358,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15742,6 +17392,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16056,6 +17707,2240 @@ export interface operations {
             };
         };
     };
+    listPages: {
+        parameters: {
+            query?: {
+                archived?: "exclude" | "include" | "only";
+                q?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            projectId: string;
+                            name: string;
+                            description: string | null;
+                            /** @enum {string} */
+                            kind: "PAGE" | "COMPONENT";
+                            urlPatterns: string[];
+                            archived: boolean;
+                            elementCount: number;
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    createPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    description?: string | null;
+                    /** @enum {string} */
+                    kind?: "PAGE" | "COMPONENT";
+                    urlPatterns?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        name: string;
+                        description: string | null;
+                        /** @enum {string} */
+                        kind: "PAGE" | "COMPONENT";
+                        urlPatterns: string[];
+                        archived: boolean;
+                        elementCount: number;
+                        updatedAt: string;
+                        elements: {
+                            id: string;
+                            pageId: string;
+                            name: string;
+                            description: string | null;
+                            archived: boolean;
+                            currentVersion: number;
+                            updatedAt: string;
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        name: string;
+                        description: string | null;
+                        /** @enum {string} */
+                        kind: "PAGE" | "COMPONENT";
+                        urlPatterns: string[];
+                        archived: boolean;
+                        elementCount: number;
+                        updatedAt: string;
+                        elements: {
+                            id: string;
+                            pageId: string;
+                            name: string;
+                            description: string | null;
+                            archived: boolean;
+                            currentVersion: number;
+                            updatedAt: string;
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    updatePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                    /** @enum {string} */
+                    kind?: "PAGE" | "COMPONENT";
+                    urlPatterns?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        name: string;
+                        description: string | null;
+                        /** @enum {string} */
+                        kind: "PAGE" | "COMPONENT";
+                        urlPatterns: string[];
+                        archived: boolean;
+                        elementCount: number;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    archivePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        name: string;
+                        description: string | null;
+                        /** @enum {string} */
+                        kind: "PAGE" | "COMPONENT";
+                        urlPatterns: string[];
+                        archived: boolean;
+                        elementCount: number;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    unarchivePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        name: string;
+                        description: string | null;
+                        /** @enum {string} */
+                        kind: "PAGE" | "COMPONENT";
+                        urlPatterns: string[];
+                        archived: boolean;
+                        elementCount: number;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listElements: {
+        parameters: {
+            query?: {
+                archived?: "exclude" | "include" | "only";
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            pageId: string;
+                            name: string;
+                            description: string | null;
+                            archived: boolean;
+                            currentVersion: number;
+                            updatedAt: string;
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            pageName: string;
+                            /** @enum {string} */
+                            pageKind: "PAGE" | "COMPONENT";
+                            pageArchived: boolean;
+                            usedBy: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getElementUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        tests: {
+                            id: string;
+                            name: string;
+                        }[];
+                        stepGroups: {
+                            id: string;
+                            name: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    createElement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    description?: string | null;
+                    target: {
+                        description?: string;
+                        elementId?: string;
+                        locators: {
+                            /** @enum {string} */
+                            kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                            value: string;
+                            name?: string;
+                            exact?: boolean;
+                            pinned?: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        pageId: string;
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        updatedAt: string;
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getElement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        pageId: string;
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        updatedAt: string;
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    updateElement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        pageId: string;
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    archiveElement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        pageId: string;
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    unarchiveElement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        pageId: string;
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listElementVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            version: number;
+                            schemaVersion: number;
+                            note: string | null;
+                            createdById: string | null;
+                            createdByName: string | null;
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    saveElementVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    target: {
+                        description?: string;
+                        elementId?: string;
+                        locators: {
+                            /** @enum {string} */
+                            kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                            value: string;
+                            name?: string;
+                            exact?: boolean;
+                            pinned?: boolean;
+                        }[];
+                    };
+                    note?: string;
+                    baseVersion?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        changed: boolean;
+                        version: {
+                            version: number;
+                            schemaVersion: number;
+                            note: string | null;
+                            createdById: string | null;
+                            createdByName: string | null;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getElementVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        version: number;
+                        schemaVersion: number;
+                        note: string | null;
+                        createdById: string | null;
+                        createdByName: string | null;
+                        createdAt: string;
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    restoreElementVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elementId: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        changed: boolean;
+                        version: {
+                            version: number;
+                            schemaVersion: number;
+                            note: string | null;
+                            createdById: string | null;
+                            createdByName: string | null;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     listStepGroups: {
         parameters: {
             query?: {
@@ -16211,6 +20096,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16227,6 +20113,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16244,6 +20131,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16261,6 +20149,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16278,6 +20167,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16295,6 +20185,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16311,6 +20202,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16328,6 +20220,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16344,6 +20237,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16377,6 +20271,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16506,6 +20401,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16522,6 +20418,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16539,6 +20436,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16556,6 +20454,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16573,6 +20472,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16590,6 +20490,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16606,6 +20507,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16623,6 +20525,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16639,6 +20542,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16672,6 +20576,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16903,6 +20808,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16919,6 +20825,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16936,6 +20843,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16953,6 +20861,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16970,6 +20879,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16987,6 +20897,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17003,6 +20914,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17020,6 +20932,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17036,6 +20949,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17069,6 +20983,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17887,6 +21802,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17903,6 +21819,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17920,6 +21837,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17937,6 +21855,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17954,6 +21873,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17971,6 +21891,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17987,6 +21908,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18004,6 +21926,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18020,6 +21943,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18053,6 +21977,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18305,6 +22230,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18321,6 +22247,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18338,6 +22265,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18355,6 +22283,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18372,6 +22301,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18389,6 +22319,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18405,6 +22336,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18422,6 +22354,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18438,6 +22371,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18471,6 +22405,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19414,6 +23349,8 @@ export interface operations {
             content: {
                 "application/json": {
                     environmentId?: string;
+                    /** @enum {string} */
+                    style?: "flat" | "pageObjects";
                 };
             };
         };
@@ -19532,6 +23469,8 @@ export interface operations {
             content: {
                 "application/json": {
                     environmentId?: string;
+                    /** @enum {string} */
+                    style?: "flat" | "pageObjects";
                 };
             };
         };
@@ -19656,6 +23595,8 @@ export interface operations {
             content: {
                 "application/json": {
                     environmentId?: string;
+                    /** @enum {string} */
+                    style?: "flat" | "pageObjects";
                 };
             };
         };
@@ -19774,6 +23715,8 @@ export interface operations {
             content: {
                 "application/json": {
                     environmentId?: string;
+                    /** @enum {string} */
+                    style?: "flat" | "pageObjects";
                 };
             };
         };
@@ -20947,6 +24890,7 @@ export interface operations {
                         type: "click";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20963,6 +24907,7 @@ export interface operations {
                         type: "fill";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20980,6 +24925,7 @@ export interface operations {
                         type: "select";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20997,6 +24943,7 @@ export interface operations {
                         type: "check";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -21014,6 +24961,7 @@ export interface operations {
                         type: "hover";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -21031,6 +24979,7 @@ export interface operations {
                         key: string;
                         target?: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -21047,6 +24996,7 @@ export interface operations {
                         type: "waitFor";
                         target?: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -21064,6 +25014,7 @@ export interface operations {
                         type: "assertVisible";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -21080,6 +25031,7 @@ export interface operations {
                         type: "assertText";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -21113,6 +25065,7 @@ export interface operations {
                         type: "assertValue";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";

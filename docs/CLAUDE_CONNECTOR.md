@@ -13,15 +13,29 @@ Claude Code (or Claude Desktop) can list your projects, write tests, run them an
 
 The token is shown once. You can revoke it under **API tokens**; the connector stops working at once.
 
+## Without downloading anything (remote connector)
+
+FlowTest also answers MCP over HTTPS at `https://<your FlowTest>/api/v1/mcp`, so Claude Code needs no Node install and no file:
+
+`claude mcp add --transport http flowtest https://flowtest.example.com/api/v1/mcp --header "Authorization: Bearer ft_..."`
+
+It uses the same API token and the same limits as the local file: the endpoint has no powers of its own and passes every call to the normal API. It is stateless and sits under `/api`.
+
+## Claude on the web, desktop and phones (sign in, no token)
+
+In Claude, open Settings, Connectors, **Add custom connector**, and paste `https://<your FlowTest address>/api/v1/mcp`. Claude sends you to FlowTest: sign in, choose what it may do (look, edit tests, run) and which projects, and press Allow. Claude refreshes its access by itself; the connection lasts 90 days (`OAUTH_GRANT_DAYS`). See and disconnect apps under Settings, Connect to Claude, **Connected apps**.
+
+Needs: FlowTest reachable from the internet over https at `APP_URL` (Claude's servers make the calls), and the proxy sending `/.well-known/oauth-*` to the API (the shipped Caddyfiles do). Install settings and the threat model: `docs/oauth-threat-model.md`.
+
 ## What Claude can do
 
-| Tool                                                                                                                | What it does                                             | Token scope |
-| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------- |
-| `get_test_format_guide`, `validate_test`                                                                            | Learn the step format, check steps without saving        | none        |
-| `list_projects`, `list_suites`, `list_tests`, `get_test`, `list_test_versions`, `list_environments`                 | Look around                                              | read        |
-| `list_runs`, `get_run`, `wait_for_run`                                                                              | Read results                                             | read        |
-| `create_suite`, `create_test`, `update_test_details`, `save_test_steps`, `create_environment`, `update_environment` | Write tests (every save is a new version; old ones stay) | write       |
-| `run_test`, `run_suite`, `cancel_run`                                                                               | Run tests                                                | run         |
+| Tool                                                                                                                                  | What it does                                             | Token scope |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------- |
+| `get_test_format_guide`, `validate_test`                                                                                              | Learn the step format, check steps without saving        | none        |
+| `list_projects`, `list_suites`, `list_tests`, `get_test`, `list_test_versions`, `list_environments`, `list_page_elements`, `get_page` | Look around                                              | read        |
+| `list_runs`, `get_run`, `wait_for_run`                                                                                                | Read results                                             | read        |
+| `create_suite`, `create_test`, `update_test_details`, `save_test_steps`, `create_environment`, `update_environment`                   | Write tests (every save is a new version; old ones stay) | write       |
+| `run_test`, `run_suite`, `cancel_run`                                                                                                 | Run tests                                                | run         |
 
 `create_environment` and `update_environment` can save an environment's login (`username`, `password`). The password is stored encrypted and no tool ever returns it, but anything you type to Claude passes through that conversation, so prefer entering passwords in the Environments tab and let Claude use `{{username}}` and `{{password}}` in steps.
 

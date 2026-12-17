@@ -129,6 +129,9 @@ export const StepResultSchema = z.object({
   heals: z.array(HealSchema),
   /** For API steps: the request and response. */
   api: ApiRecordSchema.nullable(),
+  /** The page element the step used, and the version of its locators at run time. */
+  elementId: z.string().nullable().optional(),
+  elementVersion: z.number().int().nullable().optional(),
 });
 
 export const RunLogEntrySchema = z.object({

@@ -123,6 +123,62 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(run.results[0]!.traceId).toBeNull(); // passes keep no trace by default
   });
 
+  /** Adds a page with one element to the run's project and points the sign-in click at it. */
+  async function linkSignInElement(runId: string, archived: boolean) {
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } });
+    const page = await prisma.page.create({ data: { projectId: run.projectId, name: 'Login' } });
+    const el = await prisma.pageElement.create({
+      data: { pageId: page.id, name: 'Sign in button', archivedAt: archived ? new Date() : null },
+    });
+    await prisma.elementVersion.create({
+      data: {
+        elementId: el.id,
+        version: 1,
+        schemaVersion: 2,
+        target: { locators: [{ kind: 'role', value: 'button', name: 'Sign in' }] },
+      },
+    });
+    const steps = loginSteps.map((s) =>
+      s.id === 's4'
+        ? {
+            ...s,
+            // The saved copy is wrong on purpose: only the element's own locators can find the button.
+            target: {
+              elementId: el.id,
+              locators: [{ kind: 'role', value: 'button', name: 'Nothing like this' }],
+            },
+          }
+        : s,
+    );
+    await prisma.testVersion.update({
+      where: { id: run.testVersionId },
+      data: { definition: { schemaVersion: 1, steps } },
+    });
+  }
+
+  it("runs a step through its page element, using the element's current locators", async () => {
+    const id = await queueRun('demo-pass');
+    await linkSignInElement(id, false);
+    await executeRun(deps, id);
+    const run = await load(id);
+    expect(run.status).toBe('PASSED');
+    // The report records which element, and which version of its locators, the step used.
+    const step = await prisma.stepResult.findFirst({
+      where: { stepId: 's4', runResult: { runId: id } },
+    });
+    expect(step?.elementId).toBeTruthy();
+    expect(step?.elementVersion).toBe(1);
+  });
+
+  it('fails with a plain message when the element was archived', async () => {
+    const id = await queueRun('demo-pass');
+    await linkSignInElement(id, true);
+    await executeRun(deps, id);
+    const run = await load(id);
+    expect(run.status).toBe('ERROR');
+    expect(run.error).toContain("The element 'Sign in button' on 'Login' was archived");
+  });
+
   it('stores a failure screenshot, hides the secret', async () => {
     const id = await queueRun('not-the-password');
     await executeRun(deps, id);

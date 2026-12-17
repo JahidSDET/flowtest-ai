@@ -1,0 +1,12 @@
+{
+  "name": "Playwright tests",
+  "image": "mcr.microsoft.com/playwright:v1.63.0-noble",
+  "postCreateCommand": "npm install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-playwright.playwright"
+      ]
+    }
+  }
+}

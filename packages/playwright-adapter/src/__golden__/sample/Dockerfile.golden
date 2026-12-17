@@ -1,0 +1,8 @@
+# Runs the tests with the browsers already installed. Build: docker build -t tests .
+# Run:   docker run --rm --env-file .env -v "$PWD/playwright-report:/app/playwright-report" tests
+FROM mcr.microsoft.com/playwright:v1.63.0-noble
+WORKDIR /app
+COPY package.json ./
+RUN npm install
+COPY . .
+CMD ["npx", "playwright", "test"]

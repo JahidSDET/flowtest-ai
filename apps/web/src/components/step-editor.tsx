@@ -13,6 +13,7 @@ import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields'
 import { DataValuePicker } from '@/components/data-value-picker';
 import { Button, Field } from '@/components/form';
 import { t, type MessageKey } from '@/lib/i18n';
+import { useElements } from '@/lib/library';
 
 /** The data table chosen for the test, so values can be swapped for its columns. */
 type DataColumns = {
@@ -68,18 +69,58 @@ function TargetFields({
   target,
   onChange,
   disabled,
+  projectId,
 }: {
   target: Target;
   onChange: (t: Target) => void;
   disabled?: boolean;
+  projectId?: string | undefined;
 }) {
+  const elements = useElements(projectId).data ?? [];
+  const linked = target.elementId ? elements.find((e) => e.id === target.elementId) : undefined;
   const loc = target.locators[0]!;
   const setLoc = (patch: Partial<typeof loc>) =>
     onChange({ ...target, locators: [{ ...loc, ...patch }, ...target.locators.slice(1)] });
   return (
     <fieldset className="space-y-2 rounded-md border border-border p-3" disabled={disabled}>
       <legend className="px-1 text-sm font-medium">{t('step.element')}</legend>
-      <div className="grid gap-2 sm:grid-cols-3">
+      {projectId && (elements.length > 0 || target.elementId) && (
+        <label className="block text-sm font-medium">
+          {t('step.savedElement')}
+          <select
+            className={selectClass}
+            value={target.elementId ?? ''}
+            onChange={(e) => {
+              const el = elements.find((x) => x.id === e.target.value);
+              if (!el) {
+                // Unlink: keep the locators as plain locators in this step.
+                const { elementId: _drop, ...rest } = target;
+                void _drop;
+                return onChange(rest);
+              }
+              onChange({
+                elementId: el.id,
+                description: el.name,
+                locators: el.target.locators,
+              });
+            }}
+          >
+            <option value="">{t('step.savedElementNone')}</option>
+            {target.elementId && !linked && (
+              <option value={target.elementId}>{t('step.savedElementGone')}</option>
+            )}
+            {elements.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.pageName} › {e.name}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs font-normal text-muted">
+            {target.elementId ? t('step.savedElementHint') : t('step.savedElementOff')}
+          </span>
+        </label>
+      )}
+      <div className="grid gap-2 sm:grid-cols-3" hidden={!!target.elementId}>
         <div className="space-y-1">
           <label className="block text-sm font-medium">
             {t('step.locatorKind')}
@@ -185,7 +226,12 @@ function StepFields({
         </div>
       )}
       {target && (
-        <TargetFields target={target} onChange={(tg) => set({ target: tg })} disabled={disabled} />
+        <TargetFields
+          target={target}
+          onChange={(tg) => set({ target: tg })}
+          disabled={disabled}
+          projectId={projectId}
+        />
       )}
       {step.type === 'pressKey' && (
         <Field

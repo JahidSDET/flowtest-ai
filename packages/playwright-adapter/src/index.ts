@@ -1,6 +1,8 @@
 export * from './types.js';
 export { playwrightAdapter, PLAYWRIGHT_VERSION } from './project.js';
 export { bestLocator, rankLocators } from './steps.js';
+export { ciFiles, CI_TARGETS } from './ci.js';
+export type { CiTarget, CiOptions } from './ci.js';
 export { runTest, explainError, describeLocatorUsed, BROWSERS } from './run.js';
 export type {
   BrowserName,

@@ -25,6 +25,15 @@ export class HandEditedError extends GitError {
   }
 }
 
+/** Hand edits and FlowTest's new version changed the same lines of these files. */
+export class MergeConflictError extends GitError {
+  constructor(readonly files: string[]) {
+    super(
+      `${files.length} file${files.length === 1 ? ' was' : 's were'} changed both by hand and in FlowTest, in the same place: ${files.slice(0, 5).join(', ')}${files.length > 5 ? ', ...' : ''}. Choose whether to keep your version or use FlowTest's.`,
+    );
+  }
+}
+
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
 /** A new ed25519 key pair: the private key (OpenSSH format) is kept secret; the public key goes into the repository's deploy keys. */
@@ -154,9 +163,33 @@ export type PushInput = {
   newBranch?: string;
   message: string;
   files: GitFile[];
+  /**
+   * Files that must sit at the repository root, such as a CI workflow. A root file that exists and was
+   * never written by FlowTest is left alone (reported in `skippedRootFiles`); one FlowTest wrote earlier is
+   * replaced unless it was edited by hand. Their hashes are kept under `root:<path>`.
+   */
+  rootFiles?: GitFile[];
   /** Hashes FlowTest wrote before (the latest few per file); a file in Git that matches none was edited by hand. */
   lastHashes: Record<string, string | string[]>;
   replaceHandEdits: boolean;
+  /**
+   * What to do with files edited by hand in Git: "ask" stops, "replace" overwrites, "merge" keeps both sets of
+   * changes (three-way merge with what FlowTest pushed last time) and never deletes files FlowTest did not write.
+   * Default: "replace" when replaceHandEdits is set, else "ask".
+   */
+  handEdits?: 'ask' | 'replace' | 'merge';
+  /** Merge mode: what to do with a file changed in the same place by hand and in FlowTest. Without it the push stops. */
+  conflictChoice?: 'keepMine' | 'useFlowTest';
+  /** What FlowTest generated last time per file (the merge base). Files without one cannot be merged. */
+  lastContents?: Record<string, string>;
+  /** Work out what the push would do (a diff per file) without committing or pushing anything. */
+  dryRun?: boolean;
+};
+export type PreviewEntry = {
+  path: string;
+  /** "handEdited": a file in Git that was changed by hand; the entry says what the push would do with it. */
+  status: 'new' | 'changed' | 'unchanged' | 'removed';
+  diff: string;
 };
 export type PushResult = {
   /** "nochange" when the repository already has exactly these files. */
@@ -166,6 +199,20 @@ export type PushResult = {
   branch: string;
   files: number;
   hashes: Record<string, string>;
+  /** Root files left alone because the repository already has a file there that FlowTest did not write. */
+  skippedRootFiles: string[];
+  /** Files edited by hand that were merged cleanly with FlowTest's changes. */
+  merged: string[];
+  /** Files left as the engineer has them (their choice, or FlowTest no longer generates them). */
+  kept: string[];
+  /** Files edited by hand and changed by FlowTest in the same place (only reported by dry runs; a real push stops). */
+  conflicts: string[];
+  /** Files edited by hand in Git since the last push. */
+  handEdited: string[];
+  /** What FlowTest generated for each file this time: the merge base for the next push. */
+  contents: Record<string, string>;
+  /** Dry runs only. */
+  preview?: PreviewEntry[];
 };
 
 /** Folder names are kept inside the repository: no leading slash, no "..", no empty parts. */
@@ -301,28 +348,155 @@ export async function pushFiles(input: PushInput): Promise<PushResult> {
       if (input.mode === 'pullRequest') await run(['checkout', '-b', target]);
 
       // Files edited by hand since our last push.
+      const policy = input.handEdits ?? (input.replaceHandEdits ? 'replace' : 'ask');
+      const merging = policy === 'merge';
+      const dry = input.dryRun === true;
       const existing = await walk(join(repo, folder));
-      const edited: string[] = [];
+      const wanted = new Map(input.files.map((f) => [f.path, f.content]));
+      const editedOwned: string[] = [];
       for (const f of existing) {
         if (f === MARKER_FILE || input.lastHashes[f] === undefined) continue;
         const now = sha(await readFile(join(repo, folder, f), 'utf8'));
-        if (![input.lastHashes[f]].flat().includes(now)) edited.push(f);
+        if (![input.lastHashes[f]].flat().includes(now)) editedOwned.push(f);
       }
-      if (edited.length > 0 && !input.replaceHandEdits) throw new HandEditedError(edited.sort());
-
-      await rm(join(repo, folder), { recursive: true, force: true });
-      const files = [...input.files, { path: MARKER_FILE, content: MARKER_TEXT }];
-      const hashes: Record<string, string> = {};
-      for (const f of files) {
-        const full = resolve(repo, folder, f.path);
-        if (!full.startsWith(resolve(repo, folder) + sep))
+      // Root files (CI workflow): never overwrite a file we did not write; ask before replacing an edited one.
+      const rootToWrite: GitFile[] = [];
+      const skippedRootFiles: string[] = [];
+      const editedRoot: string[] = [];
+      for (const f of input.rootFiles ?? []) {
+        const full = resolve(repo, f.path);
+        if (!full.startsWith(resolve(repo) + sep) || f.path.startsWith('.git/'))
           throw new GitError(`The file path "${f.path}" is not allowed.`);
+        const now = await readFile(full, 'utf8').then(sha, () => null);
+        const known = input.lastHashes[`root:${f.path}`];
+        if (now === null || now === sha(f.content)) rootToWrite.push(f);
+        else if (known === undefined) skippedRootFiles.push(f.path);
+        else if ([known].flat().includes(now)) rootToWrite.push(f);
+        else if (policy === 'replace') rootToWrite.push(f);
+        else editedRoot.push(f.path);
+      }
+      const handEdited = [...editedOwned, ...editedRoot].sort();
+      if (handEdited.length > 0 && policy === 'ask' && !dry) throw new HandEditedError(handEdited);
+
+      // Merge mode: combine the engineer's edits with FlowTest's new version, file by file.
+      const final = new Map<string, string>(wanted);
+      const merged: string[] = [];
+      const kept: string[] = [...(merging ? editedRoot : [])];
+      const conflicts: string[] = [];
+      const keepAsIs = new Set<string>();
+      if (merging) {
+        for (const f of editedOwned) {
+          const theirs = await readFile(join(repo, folder, f), 'utf8');
+          const ours = wanted.get(f);
+          if (ours === undefined || theirs === ours) {
+            if (ours === undefined) kept.push(f);
+            keepAsIs.add(f);
+            continue;
+          }
+          const base = input.lastContents?.[f];
+          let result: string | undefined;
+          if (base !== undefined) {
+            const cur = join(dir, 'merge-cur');
+            await writeFile(cur, theirs);
+            await writeFile(join(dir, 'merge-base'), base);
+            await writeFile(join(dir, 'merge-new'), ours);
+            // Exits non-zero when it finds conflicts; the merged text (with markers) is still written to `cur`.
+            await git(
+              [
+                'merge-file',
+                '-L',
+                'yours',
+                '-L',
+                'last-push',
+                '-L',
+                'flowtest',
+                cur,
+                join(dir, 'merge-base'),
+                join(dir, 'merge-new'),
+              ],
+              { env, secrets },
+            ).catch(() => undefined);
+            const text = await readFile(cur, 'utf8');
+            if (!/^<<<<<<< yours$/m.test(text)) result = text;
+          }
+          if (result !== undefined) {
+            final.set(f, result);
+            merged.push(f);
+          } else if (input.conflictChoice === 'useFlowTest') {
+            // FlowTest's version replaces the hand edit.
+          } else if (input.conflictChoice === 'keepMine') {
+            keepAsIs.add(f);
+            kept.push(f);
+          } else conflicts.push(f);
+        }
+        if (conflicts.length > 0 && !dry) throw new MergeConflictError(conflicts.sort());
+      }
+
+      const contents: Record<string, string> = Object.fromEntries(wanted);
+      if (merging) {
+        // Keep files FlowTest never wrote; remove only those it wrote earlier and no longer generates.
+        for (const f of existing) {
+          if (f === MARKER_FILE || wanted.has(f) || input.lastHashes[f] === undefined) continue;
+          if (editedOwned.includes(f)) continue;
+          await rm(join(repo, folder, f), { force: true });
+        }
+      } else {
+        await rm(join(repo, folder), { recursive: true, force: true });
+      }
+      const hashes: Record<string, string> = {};
+      const files = [...final.entries(), [MARKER_FILE, MARKER_TEXT] as const];
+      for (const [path, content] of files) {
+        const full = resolve(repo, folder, path);
+        if (!full.startsWith(resolve(repo, folder) + sep))
+          throw new GitError(`The file path "${path}" is not allowed.`);
+        if (keepAsIs.has(path)) {
+          hashes[path] = sha(await readFile(full, 'utf8'));
+          continue;
+        }
+        await mkdir(dirname(full), { recursive: true });
+        await writeFile(full, content);
+        if (path !== MARKER_FILE) hashes[path] = sha(content);
+      }
+      for (const f of rootToWrite) {
+        const full = resolve(repo, f.path);
         await mkdir(dirname(full), { recursive: true });
         await writeFile(full, f.content);
-        if (f.path !== MARKER_FILE) hashes[f.path] = sha(f.content);
+        hashes[`root:${f.path}`] = sha(f.content);
       }
-      await run(['add', '-A', '--', folder]);
-      const status = (await run(['status', '--porcelain', '--', folder])).trim();
+      const added = [folder, ...rootToWrite.map((f) => f.path)];
+      await run(['add', '-A', '--', ...added]);
+      const status = (await run(['status', '--porcelain', '--', ...added])).trim();
+      const outcome = { skippedRootFiles, merged, kept, conflicts, handEdited, contents };
+      if (dry) {
+        const names = (await run(['diff', '--cached', '--name-status', '--', ...added])).trim();
+        const entries: PreviewEntry[] = [];
+        const touched = new Set<string>();
+        for (const line of names ? names.split('\n') : []) {
+          const [code, ...rest] = line.split('\t');
+          const full = rest.join('\t');
+          const path = full.startsWith(`${folder}/`) ? full.slice(folder.length + 1) : full;
+          touched.add(path);
+          const diff = (await run(['diff', '--cached', '--unified=2', '--', full])).slice(0, 6000);
+          const status = code?.startsWith('A')
+            ? 'new'
+            : code?.startsWith('D')
+              ? 'removed'
+              : 'changed';
+          entries.push({ path, status, diff });
+        }
+        for (const path of wanted.keys())
+          if (!touched.has(path)) entries.push({ path, status: 'unchanged', diff: '' });
+        entries.sort((a, b) => a.path.localeCompare(b.path));
+        return {
+          status: status ? 'ok' : 'nochange',
+          commit: '',
+          branch: target,
+          files: input.files.length,
+          hashes,
+          preview: entries,
+          ...outcome,
+        };
+      }
       if (!status) {
         const head = (await run(['rev-parse', 'HEAD']).catch(() => '')).trim();
         return {
@@ -331,13 +505,26 @@ export async function pushFiles(input: PushInput): Promise<PushResult> {
           branch: input.branch,
           files: input.files.length,
           hashes,
+          ...outcome,
         };
       }
       await run([...author, 'commit', '-q', '-m', input.message]);
       const commit = (await run(['rev-parse', 'HEAD'])).trim();
       try {
         await run(['push', 'origin', `HEAD:refs/heads/${target}`]);
-        return { status: 'ok', commit, branch: target, files: input.files.length, hashes };
+        return {
+          status: 'ok',
+          commit,
+          branch: target,
+          files: input.files.length,
+          hashes,
+          skippedRootFiles,
+          merged,
+          kept,
+          conflicts,
+          handEdited,
+          contents,
+        };
       } catch (e) {
         lastError = e;
         // The branch moved while we worked: fetch it fresh and try once more.

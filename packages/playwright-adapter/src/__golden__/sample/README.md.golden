@@ -11,6 +11,8 @@ cp .env.example .env   # then fill in the values
 npm test
 ```
 
+To run against another environment, copy its file from `config/environments/` (for example `staging.env.example` to `staging.env`), fill in the secrets and run `ENV=staging npm test`. With Docker, or in VS Code with the Dev Containers extension, no Node or browser install is needed: see `Dockerfile` and `.devcontainer/`.
+
 ## Settings
 
 - `BASE_URL` is the address of the site under test. If you leave it out, tests use http://localhost:4173.

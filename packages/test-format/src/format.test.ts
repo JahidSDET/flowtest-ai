@@ -189,3 +189,62 @@ describe('recorded test ids follow the project attribute', () => {
     ]);
   });
 });
+
+describe('page elements in steps', () => {
+  const ref = (id: string, elementId: string, name = 'Old') => ({
+    id,
+    type: 'click' as const,
+    target: { elementId, locators: [{ kind: 'role' as const, value: 'button', name }] },
+  });
+  const lib = new Map([
+    [
+      'e1',
+      {
+        id: 'e1',
+        name: 'Sign in button',
+        pageName: 'Login',
+        archived: false,
+        version: 3,
+        target: { locators: [{ kind: 'role' as const, value: 'button', name: 'Log in' }] },
+      },
+    ],
+    [
+      'e2',
+      {
+        id: 'e2',
+        name: 'Cancel',
+        pageName: 'Login',
+        archived: true,
+        version: 1,
+        target: { locators: [{ kind: 'css' as const, value: '.x' }] },
+      },
+    ],
+  ]);
+
+  it('lists the elements used', async () => {
+    const { elementsUsed } = await import('./elements.js');
+    expect(elementsUsed([ref('a', 'e1'), ref('b', 'e1'), ref('c', 'e2')])).toEqual(['e1', 'e2']);
+  });
+  it('uses the current locators and records the version', async () => {
+    const { resolveElements } = await import('./elements.js');
+    const r = resolveElements([ref('a', 'e1')], lib);
+    expect(JSON.stringify(r.steps[0])).toContain('Log in');
+    expect(r.versions.get('a')).toBe(3);
+    expect(r.problems.size).toBe(0);
+  });
+  it('explains archived and missing elements and keeps the saved copy', async () => {
+    const { resolveElements } = await import('./elements.js');
+    const r = resolveElements([ref('a', 'e2'), ref('b', 'gone')], lib);
+    expect(r.problems.get('a')).toBe(
+      "The element 'Cancel' on 'Login' was archived. Restore it or pick another.",
+    );
+    expect(r.problems.get('b')).toMatch(/no longer exists/);
+    expect(JSON.stringify(r.steps[0])).toContain('Old');
+  });
+  it('inlines to plain locators', async () => {
+    const { inlineElements } = await import('./elements.js');
+    const [s] = inlineElements([ref('a', 'e1')], lib);
+    expect(JSON.stringify(s)).not.toContain('elementId');
+    expect(JSON.stringify(s)).toContain('Log in');
+  });
+});

@@ -94,6 +94,26 @@ export const TOOLS: ToolDef[] = [
     run: async (c, a) => c.get(`/projects/${a.projectId}/suites`, undefined, 'list_suites'),
   }),
   def({
+    name: 'list_page_elements',
+    title: 'List page elements',
+    description:
+      'Every page element of a project (a named, reusable way to find something on a page, such as "Login page > Sign in button"), with its page, locators and how many tests use it. Before writing a step, reuse an element by putting its id in the step target as "elementId" next to a copy of its locators.',
+    needs: 'read',
+    hints: READ,
+    input: { projectId: id('the project') },
+    run: async (c, a) =>
+      c.get(`/projects/${a.projectId}/elements`, undefined, 'list_page_elements'),
+  }),
+  def({
+    name: 'get_page',
+    title: 'Get a page',
+    description: 'One page of a project with its elements and their current locators.',
+    needs: 'read',
+    hints: READ,
+    input: { pageId: id('the page') },
+    run: async (c, a) => c.get(`/pages/${a.pageId}`, undefined, 'get_page'),
+  }),
+  def({
     name: 'list_environments',
     title: 'List environments',
     description:

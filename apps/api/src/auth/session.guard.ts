@@ -72,6 +72,10 @@ export class SessionGuard implements CanActivate {
     });
     if (!row || row.revokedAt)
       throw new UnauthorizedException('That API token is not valid. Create a new one in Settings.');
+    if (row.expiresAt && row.expiresAt < new Date())
+      throw new UnauthorizedException(
+        'This sign-in has expired. The app refreshes it by itself; if not, connect it again.',
+      );
     const path = req.path.replace(/^\/api\/v1/, '');
     if (!allows(row.scopes, req.method, path))
       throw new ForbiddenException(
@@ -81,9 +85,18 @@ export class SessionGuard implements CanActivate {
     await this.checkProject(row, path);
     const user = await this.prisma.user.findUnique({ where: { id: row.createdById } });
     if (!user) throw new UnauthorizedException('The person who made this token no longer exists.');
+    const client = req.headers['x-flowtest-client'];
+    const viaClaude = typeof client === 'string' && /^mcp(\/[a-z_]+)?$/.test(client);
     void this.prisma.apiToken
-      .update({ where: { id: row.id }, data: { lastUsedAt: new Date() } })
+      .update({
+        where: { id: row.id },
+        data: { lastUsedAt: new Date(), ...(viaClaude && { lastClient: client }) },
+      })
       .catch(() => undefined);
+    if (row.oauthGrantId)
+      void this.prisma.oAuthGrant
+        .update({ where: { id: row.oauthGrantId }, data: { lastUsedAt: new Date() } })
+        .catch(() => undefined);
     req.authUser = {
       id: user.id,
       name: user.name,
@@ -131,6 +144,10 @@ export class SessionGuard implements CanActivate {
         );
       case 'run':
         return (await this.prisma.run.findUnique({ where: { id: t.id }, select }))?.project ?? null;
+      case 'page':
+        return (
+          (await this.prisma.page.findUnique({ where: { id: t.id }, select }))?.project ?? null
+        );
       case 'suiteRun':
         return (
           (await this.prisma.suiteRun.findUnique({ where: { id: t.id }, select }))?.project ?? null

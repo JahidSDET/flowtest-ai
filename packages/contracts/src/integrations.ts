@@ -12,6 +12,8 @@ export const ApiTokenSchema = z.object({
   createdByName: z.string().nullable(),
   createdAt: z.string(),
   lastUsedAt: z.string().nullable(),
+  /** "mcp/<tool>" when the last call came through the Claude connector, so people can see Claude really used it. */
+  lastClient: z.string().nullable(),
   revoked: z.boolean(),
   /** "run" starts and reads runs, "read" looks at projects, tests and results, "write" also changes tests and suites. */
   scopes: z.array(z.enum(TOKEN_SCOPES)),
@@ -83,3 +85,53 @@ export const TestNotificationResultSchema = z.object({
 
 export const REPORT_FORMATS = ['csv', 'xlsx', 'pdf'] as const;
 export const ReportQuerySchema = z.object({ format: z.enum(REPORT_FORMATS).default('csv') });
+
+// ---- OAuth sign-in for apps such as Claude ("Connected apps") ----
+export const OAuthConsentSchema = z.object({
+  requestId: z.string(),
+  client: z.object({
+    /** The name the app gave itself. It is not checked: show it as "calls itself". */
+    name: z.string(),
+    clientUri: z.string().nullable(),
+    /** Where FlowTest sends you back after you decide. Tokens can only ever go to this address. */
+    redirectHost: z.string(),
+    /** True when the return address is on the install's list of known apps (claude.ai by default). */
+    known: z.boolean(),
+  }),
+  /** What the app asked for. You may allow less. */
+  scopes: z.array(z.enum(TOKEN_SCOPES)),
+  organization: z.object({ id: z.string(), name: z.string() }),
+  /** Your role: it still limits what the app can do, whatever you allow here. */
+  role: z.string(),
+  projects: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** How many days the connection lasts before the app must ask again. */
+  grantDays: z.number(),
+  expiresAt: z.string(),
+});
+export const OAuthDecisionSchema = z.object({
+  approve: z.boolean(),
+  /** Must be some or all of the scopes the app asked for. */
+  scopes: z.array(z.enum(TOKEN_SCOPES)).default([]),
+  /** Empty means every project. */
+  projectIds: z.array(z.string()).max(200).default([]),
+});
+export const OAuthDecisionResultSchema = z.object({
+  /** Send the browser here to finish. */
+  redirectTo: z.string(),
+});
+export const ConnectedAppSchema = z.object({
+  id: z.string(),
+  appName: z.string(),
+  redirectHost: z.string(),
+  known: z.boolean(),
+  personName: z.string().nullable(),
+  mine: z.boolean(),
+  scopes: z.array(z.enum(TOKEN_SCOPES)),
+  projectIds: z.array(z.string()),
+  createdAt: z.string(),
+  lastUsedAt: z.string().nullable(),
+  /** The Claude connector tool behind the last call, when known. */
+  lastClient: z.string().nullable(),
+  expiresAt: z.string(),
+});
+export const ConnectedAppListSchema = z.object({ items: z.array(ConnectedAppSchema) });

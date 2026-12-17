@@ -21,6 +21,8 @@ const EXTENSION_ROUTES = /^\/api\/v1\/(recordings\/[^/]+(\/|$)|projects\/[^/]+\/
 const EXTENSION_ORIGIN = /^(chrome|moz)-extension:\/\/[a-z0-9-]+$/;
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
+/** OAuth protocol endpoints: called by apps, never with a cookie, and they never read one. The consent decision is not among them. */
+const OAUTH_PROTOCOL = /^\/api\/v1\/oauth\/(token|register|revoke)$/;
 
 /**
  * Cross-site request forgery defence for cookie sessions, on top of SameSite cookies.
@@ -33,6 +35,7 @@ export function csrfGuard(trusted: string[]) {
   const allowed = new Set(trusted);
   return (req: Request, res: Response, next: NextFunction) => {
     if (SAFE.has(req.method) || req.path.startsWith('/api/v1/auth/')) return next();
+    if (OAUTH_PROTOCOL.test(req.path)) return next();
     if (/^Bearer ft_/.test(req.headers.authorization ?? '')) return next();
     const origin = req.headers.origin;
     const fetchSite = req.headers['sec-fetch-site'];

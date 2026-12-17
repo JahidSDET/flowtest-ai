@@ -7,6 +7,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ApiTokens } from '@/components/api-tokens';
 import { ConnectToClaude } from '@/components/connect-claude';
+import { ConnectedApps } from '@/components/connected-apps';
 import { AuditCard } from '@/components/audit-card';
 import { MembersCard } from '@/components/members-card';
 import { RunHealth } from '@/components/run-health';
@@ -126,6 +127,11 @@ export default function Page() {
                 <ApiTokens orgId={me.organization.id} />
               </div>
             </>
+          )}
+          {me.role !== null && !can(me.role, 'audit.view') && (
+            <Card>
+              <ConnectedApps canManageOthers={false} />
+            </Card>
           )}
           <Card className="scroll-mt-16" id="sec-integrations">
             <h2 className="mb-1 font-medium">{t('nav.integrations')}</h2>

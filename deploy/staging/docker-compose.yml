@@ -53,7 +53,7 @@ services:
     volumes: [storage:/data/storage]
     labels:
       traefik.enable: 'true'
-      traefik.http.routers.flowtest-api.rule: Host(`${FLOWTEST_HOST}`) && PathPrefix(`/api`)
+      traefik.http.routers.flowtest-api.rule: Host(`${FLOWTEST_HOST}`) && (PathPrefix(`/api`) || PathPrefix(`/.well-known/oauth-`) || Path(`/.well-known/openid-configuration`))
       traefik.http.routers.flowtest-api.entrypoints: websecure
       traefik.http.routers.flowtest-api.tls.certresolver: letsencrypt
       traefik.http.routers.flowtest-api.priority: '20'

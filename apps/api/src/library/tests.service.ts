@@ -446,8 +446,11 @@ export class TestsService {
     return { ...(await this.versionShape(v)), definition: this.read(v.definition) };
   }
 
-  /** Adds version N+1. Identical steps add nothing, and a stale `baseVersion` is refused instead of overwriting. */
-  private async addVersion(
+  /**
+   * Adds version N+1. Identical steps add nothing, and a stale `baseVersion` is refused instead of overwriting.
+   * Callers check access first (also used by "Organize my tests").
+   */
+  async addVersion(
     userId: string,
     testId: string,
     definition: TestDefinition,

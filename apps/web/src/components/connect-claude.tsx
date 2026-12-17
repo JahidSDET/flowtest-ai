@@ -5,6 +5,7 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
+import { ConnectedApps } from '@/components/connected-apps';
 
 function Command({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -36,6 +37,41 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
   );
   const [token, setToken] = useState<string>();
   const [error, setError] = useState<string>();
+  const [test, setTest] = useState<{ ok: boolean; text: string }>();
+  const [testing, setTesting] = useState(false);
+
+  /** Calls the connector the way Claude does (initialize, then list tools), from this browser. */
+  async function runTest() {
+    setTesting(true);
+    setTest(undefined);
+    const base = address.replace(/\/+$/, '');
+    const call = (id: number, method: string, auth?: string) =>
+      fetch(`${base}/api/v1/mcp`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+          ...(auth && { Authorization: `Bearer ${auth}` }),
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id, method, params: {} }),
+      });
+    try {
+      const first = await call(1, 'tools/list', token);
+      if (first.status === 401 && !token) setTest({ ok: true, text: t('claude.testReachable') });
+      else if (first.status === 401) setTest({ ok: false, text: t('claude.testBadToken') });
+      else if (!first.ok) setTest({ ok: false, text: t('claude.testUnreachable', { url: base }) });
+      else {
+        const body = (await first.json()) as { result?: { tools?: unknown[] } };
+        setTest({
+          ok: true,
+          text: t('claude.testOk', { n: String(body.result?.tools?.length ?? 0) }),
+        });
+      }
+    } catch {
+      setTest({ ok: false, text: t('claude.testUnreachable', { url: base }) });
+    }
+    setTesting(false);
+  }
 
   async function create() {
     setError(undefined);
@@ -54,6 +90,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
 
   const url = address.replace(/\/+$/, '');
   const claudeCode = `claude mcp add flowtest -e FLOWTEST_URL=${url} -e FLOWTEST_TOKEN=${token ?? ''} -- node flowtest-mcp.mjs`;
+  const remote = `claude mcp add --transport http flowtest ${url}/api/v1/mcp --header "Authorization: Bearer ${token ?? ''}"`;
   const desktop = JSON.stringify(
     {
       mcpServers: {
@@ -92,6 +129,9 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
         {token && (
           <>
             <p>{t('claude.step3')}</p>
+            <p>{t('claude.remote')}</p>
+            <Command text={remote} />
+            <p>{t('claude.local')}</p>
             <Command text={claudeCode} />
             <p>{t('claude.desktop')}</p>
             <Command text={desktop} />
@@ -100,6 +140,22 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
         )}
         <p>{t('claude.step4')}</p>
         <Command text="claude mcp add playwright -- npx @playwright/mcp@latest" />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="plain" onClick={runTest} disabled={testing}>
+            {testing ? t('claude.testing') : t('claude.test')}
+          </Button>
+          {test && (
+            <p role="status" className={test.ok ? 'text-ok' : 'text-bad'}>
+              {test.ok ? '✓ ' : '✗ '}
+              {test.text}
+            </p>
+          )}
+        </div>
+        <ConnectedApps canManageOthers />
+        <p className="text-xs text-muted">{t('claude.connectedHint')}</p>
+        <a href="#sec-tokens" className="inline-block underline">
+          {t('claude.connectedLink')}
+        </a>
         <p className="text-xs text-muted">{t('claude.safety')}</p>
       </div>
     </Card>

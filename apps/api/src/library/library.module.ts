@@ -27,12 +27,17 @@ import { RunsService } from './runs.service.js';
 import { OverviewController } from './overview.controller.js';
 import { OverviewService } from './overview.service.js';
 import { ProjectsService } from './projects.service.js';
+import { PagesService } from './pages.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
 import { ApiToolsController } from './api-tools.controller.js';
 import { GitController } from '../git/git.controller.js';
 import { GitService } from '../git/git.service.js';
+import { OrganizeController } from './organize.controller.js';
+import { OrganizeService } from './organize.service.js';
+import { OAuthController } from '../oauth/oauth.controller.js';
+import { OAuthService } from '../oauth/oauth.service.js';
 
 @Module({
   imports: [AccountsModule],
@@ -46,6 +51,8 @@ import { GitService } from '../git/git.service.js';
     OverviewController,
     ApiToolsController,
     GitController,
+    OAuthController,
+    OrganizeController,
   ],
   providers: [
     LibraryAccess,
@@ -54,6 +61,7 @@ import { GitService } from '../git/git.service.js';
     SuitesService,
     TestsService,
     StepGroupsService,
+    PagesService,
     DataTablesService,
     ExportService,
     RecordingsService,
@@ -66,6 +74,8 @@ import { GitService } from '../git/git.service.js';
     SchedulesService,
     IntegrationsService,
     GitService,
+    OAuthService,
+    OrganizeService,
     ReportsService,
     OverviewService,
     QueueService,
