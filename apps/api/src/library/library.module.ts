@@ -27,6 +27,7 @@ import { RunsService } from './runs.service.js';
 import { OverviewController } from './overview.controller.js';
 import { OverviewService } from './overview.service.js';
 import { ProjectsService } from './projects.service.js';
+import { PagesService } from './pages.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
@@ -54,6 +55,7 @@ import { GitService } from '../git/git.service.js';
     SuitesService,
     TestsService,
     StepGroupsService,
+    PagesService,
     DataTablesService,
     ExportService,
     RecordingsService,

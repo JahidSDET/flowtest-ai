@@ -194,6 +194,7 @@ model Project {
   recordings           Recording[]
   artifacts            Artifact[]
   stepGroups           StepGroup[]
+  pages                Page[]
   dataTables           DataTable[]
   /// Browser and screen size used when a run does not choose.
   /// When false, recorders (extension and in-app) do not save a screenshot for each step.
@@ -743,4 +744,58 @@ model GitPushRecord {
   createdAt      DateTime @default(now())
 
   @@index([projectId, createdAt])
+}
+
+/// Phase 4 page objects. A page (or a shared component such as a header) groups the elements people
+/// click and read on it. Nothing references these yet: existing tests keep their inline locators.
+model Page {
+  id          String        @id @default(uuid())
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  /// "PAGE" or "COMPONENT" (a part shared by many pages, such as a header or a dialog).
+  kind        String        @default("PAGE")
+  /// string[] of URL patterns this page matches, used later to group recorded steps.
+  urlPatterns Json          @default("[]")
+  archivedAt  DateTime?
+  createdById String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  elements    PageElement[]
+
+  @@unique([projectId, name])
+  @@index([projectId, archivedAt])
+}
+
+model PageElement {
+  id             String           @id @default(uuid())
+  pageId         String
+  page           Page             @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  archivedAt     DateTime?
+  currentVersion Int              @default(1)
+  createdById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  versions       ElementVersion[]
+
+  @@unique([pageId, name])
+  @@index([pageId, archivedAt])
+}
+
+/// Immutable snapshot of an element's ranked locators (a test-format Target), like TestVersion.
+model ElementVersion {
+  id            String      @id @default(uuid())
+  elementId     String
+  element       PageElement @relation(fields: [elementId], references: [id], onDelete: Cascade)
+  version       Int
+  schemaVersion Int
+  target        Json
+  note          String?
+  createdById   String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([elementId, version])
 }

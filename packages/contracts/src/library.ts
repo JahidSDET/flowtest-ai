@@ -1,5 +1,6 @@
 import {
   StepGroupDefinitionSchema,
+  TargetSchema,
   TEST_ID_ATTRIBUTE_PATTERN,
   TestDefinitionSchema,
 } from '@flowtest/test-format';
@@ -326,4 +327,70 @@ export const ExportPreviewSchema = z.object({
   files: z.array(z.object({ path: z.string(), content: z.string() })),
   /** Plain-language things to fix or know before running the export, such as variables nobody defined. */
   warnings: z.array(z.string()),
+});
+
+// ---- pages and elements (page objects) ----
+const UrlPattern = z.string().trim().min(1, 'Enter a web address pattern.').max(300);
+export const PageKindSchema = z.enum(['PAGE', 'COMPONENT']);
+export const PageSummarySchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  kind: PageKindSchema,
+  urlPatterns: z.array(z.string()),
+  archived: z.boolean(),
+  elementCount: z.number().int(),
+  updatedAt: Iso,
+});
+export const PageListSchema = z.object({ items: z.array(PageSummarySchema) });
+export const PageListQuerySchema = z.object({
+  archived: z.enum(['exclude', 'include', 'only']).optional(),
+  q: z.string().max(120).optional(),
+});
+export const ElementSummarySchema = z.object({
+  id: z.string(),
+  pageId: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  archived: z.boolean(),
+  currentVersion: z.number().int(),
+  updatedAt: Iso,
+});
+export const ElementDetailSchema = ElementSummarySchema.extend({ target: TargetSchema });
+export const PageDetailSchema = PageSummarySchema.extend({
+  elements: z.array(ElementDetailSchema),
+});
+export const CreatePageSchema = z.object({
+  name: Name('page'),
+  description: Description.optional(),
+  kind: PageKindSchema.optional(),
+  urlPatterns: z.array(UrlPattern).max(20).optional(),
+});
+export const UpdatePageSchema = z.object({
+  name: Name('page').optional(),
+  description: Description.optional(),
+  kind: PageKindSchema.optional(),
+  urlPatterns: z.array(UrlPattern).max(20).optional(),
+});
+export const CreateElementSchema = z.object({
+  name: Name('element'),
+  description: Description.optional(),
+  target: TargetSchema,
+});
+export const UpdateElementSchema = z.object({
+  name: Name('element').optional(),
+  description: Description.optional(),
+});
+export const SaveElementVersionSchema = z.object({
+  target: TargetSchema,
+  note: z.string().trim().max(300).optional(),
+  /** The version you were editing. If someone saved a newer one, the save is refused instead of overwriting it. */
+  baseVersion: z.number().int().min(1).optional(),
+});
+export const ElementVersionWithTargetSchema = TestVersionSchema.extend({ target: TargetSchema });
+export const SaveElementVersionResultSchema = z.object({
+  /** False when the locators are identical to the current version, so no new version was added. */
+  changed: z.boolean(),
+  version: TestVersionSchema,
 });

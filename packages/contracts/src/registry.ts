@@ -933,6 +933,127 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: ['testId', 'version'], ok: L.SaveVersionResultSchema, status: 201 },
   );
 
+  // ---- pages and elements (page objects) ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/pages',
+    'listPages',
+    'Pages and shared components of a project',
+    'pages',
+    { params: 'projectId', query: L.PageListQuerySchema, ok: L.PageListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/pages',
+    'createPage',
+    'Add a page or shared component',
+    'pages',
+    { params: 'projectId', body: L.CreatePageSchema, ok: L.PageDetailSchema, status: 201 },
+  );
+  route('get', '/api/v1/pages/{pageId}', 'getPage', 'A page with its elements', 'pages', {
+    params: 'pageId',
+    ok: L.PageDetailSchema,
+  });
+  route('patch', '/api/v1/pages/{pageId}', 'updatePage', 'Rename or edit a page', 'pages', {
+    params: 'pageId',
+    body: L.UpdatePageSchema,
+    ok: L.PageSummarySchema,
+  });
+  route(
+    'post',
+    '/api/v1/pages/{pageId}/archive',
+    'archivePage',
+    'Archive a page (nothing that uses it breaks)',
+    'pages',
+    { params: 'pageId', ok: L.PageSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/pages/{pageId}/unarchive',
+    'unarchivePage',
+    'Bring an archived page back',
+    'pages',
+    { params: 'pageId', ok: L.PageSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/pages/{pageId}/elements',
+    'createElement',
+    'Add an element to a page (saved as version 1)',
+    'pages',
+    { params: 'pageId', body: L.CreateElementSchema, ok: L.ElementDetailSchema, status: 201 },
+  );
+  route(
+    'get',
+    '/api/v1/elements/{elementId}',
+    'getElement',
+    'An element with its current locators',
+    'pages',
+    { params: 'elementId', ok: L.ElementDetailSchema },
+  );
+  route('patch', '/api/v1/elements/{elementId}', 'updateElement', 'Rename an element', 'pages', {
+    params: 'elementId',
+    body: L.UpdateElementSchema,
+    ok: L.ElementSummarySchema,
+  });
+  route(
+    'post',
+    '/api/v1/elements/{elementId}/archive',
+    'archiveElement',
+    'Archive an element',
+    'pages',
+    { params: 'elementId', ok: L.ElementSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/elements/{elementId}/unarchive',
+    'unarchiveElement',
+    'Bring an archived element back',
+    'pages',
+    { params: 'elementId', ok: L.ElementSummarySchema },
+  );
+  route(
+    'get',
+    '/api/v1/elements/{elementId}/versions',
+    'listElementVersions',
+    'History of an element',
+    'pages',
+    { params: 'elementId', ok: L.TestVersionListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/elements/{elementId}/versions',
+    'saveElementVersion',
+    'Save new locators for an element',
+    'pages',
+    {
+      params: 'elementId',
+      body: L.SaveElementVersionSchema,
+      ok: L.SaveElementVersionResultSchema,
+      status: 201,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/elements/{elementId}/versions/{version}',
+    'getElementVersion',
+    'One version of an element',
+    'pages',
+    { params: ['elementId', 'version'], ok: L.ElementVersionWithTargetSchema },
+  );
+  route(
+    'post',
+    '/api/v1/elements/{elementId}/versions/{version}/restore',
+    'restoreElementVersion',
+    'Make an older version of an element the newest one',
+    'pages',
+    {
+      params: ['elementId', 'version'],
+      ok: L.SaveElementVersionResultSchema,
+      status: 201,
+    },
+  );
+
   // ---- step groups ----
   route(
     'get',

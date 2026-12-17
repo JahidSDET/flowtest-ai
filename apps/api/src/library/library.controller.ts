@@ -20,6 +20,7 @@ import { DataTablesService } from './data-tables.service.js';
 import { EnvironmentsService } from './environments.service.js';
 import { ProjectsService } from './projects.service.js';
 import { ExportService } from './export.service.js';
+import { PagesService } from './pages.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
@@ -40,6 +41,7 @@ export class LibraryController {
     @Inject(SuitesService) private readonly suites: SuitesService,
     @Inject(TestsService) private readonly tests: TestsService,
     @Inject(StepGroupsService) private readonly groups: StepGroupsService,
+    @Inject(PagesService) private readonly pages: PagesService,
     @Inject(DataTablesService) private readonly tables: DataTablesService,
     @Inject(ExportService) private readonly exports: ExportService,
   ) {}
@@ -365,6 +367,104 @@ export class LibraryController {
     @Param('version') v: string,
   ) {
     return this.groups.restoreVersion(u.id, id, versionNumber(v));
+  }
+
+  // ---- pages and elements ----
+  @Get('projects/:projectId/pages')
+  listPages(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Query(new ZodPipe(C.PageListQuerySchema)) q: Out<typeof C.PageListQuerySchema>,
+  ) {
+    return this.pages.list(u.id, id, q);
+  }
+  @Post('projects/:projectId/pages')
+  createPage(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Body(new ZodPipe(C.CreatePageSchema)) b: Out<typeof C.CreatePageSchema>,
+  ) {
+    return this.pages.createPage(u.id, id, b);
+  }
+  @Get('pages/:pageId')
+  getPage(@CurrentUser() u: AuthUser, @Param('pageId') id: string) {
+    return this.pages.getPage(u.id, id);
+  }
+  @Patch('pages/:pageId')
+  updatePage(
+    @CurrentUser() u: AuthUser,
+    @Param('pageId') id: string,
+    @Body(new ZodPipe(C.UpdatePageSchema)) b: Out<typeof C.UpdatePageSchema>,
+  ) {
+    return this.pages.updatePage(u.id, id, b);
+  }
+  @Post('pages/:pageId/archive')
+  @HttpCode(200)
+  archivePage(@CurrentUser() u: AuthUser, @Param('pageId') id: string) {
+    return this.pages.setPageArchived(u.id, id, true);
+  }
+  @Post('pages/:pageId/unarchive')
+  @HttpCode(200)
+  unarchivePage(@CurrentUser() u: AuthUser, @Param('pageId') id: string) {
+    return this.pages.setPageArchived(u.id, id, false);
+  }
+  @Post('pages/:pageId/elements')
+  createElement(
+    @CurrentUser() u: AuthUser,
+    @Param('pageId') id: string,
+    @Body(new ZodPipe(C.CreateElementSchema)) b: Out<typeof C.CreateElementSchema>,
+  ) {
+    return this.pages.createElement(u.id, id, b);
+  }
+  @Get('elements/:elementId')
+  getElement(@CurrentUser() u: AuthUser, @Param('elementId') id: string) {
+    return this.pages.getElement(u.id, id);
+  }
+  @Patch('elements/:elementId')
+  updateElement(
+    @CurrentUser() u: AuthUser,
+    @Param('elementId') id: string,
+    @Body(new ZodPipe(C.UpdateElementSchema)) b: Out<typeof C.UpdateElementSchema>,
+  ) {
+    return this.pages.updateElement(u.id, id, b);
+  }
+  @Post('elements/:elementId/archive')
+  @HttpCode(200)
+  archiveElement(@CurrentUser() u: AuthUser, @Param('elementId') id: string) {
+    return this.pages.setElementArchived(u.id, id, true);
+  }
+  @Post('elements/:elementId/unarchive')
+  @HttpCode(200)
+  unarchiveElement(@CurrentUser() u: AuthUser, @Param('elementId') id: string) {
+    return this.pages.setElementArchived(u.id, id, false);
+  }
+  @Get('elements/:elementId/versions')
+  listElementVersions(@CurrentUser() u: AuthUser, @Param('elementId') id: string) {
+    return this.pages.listVersions(u.id, id);
+  }
+  @Post('elements/:elementId/versions')
+  saveElementVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('elementId') id: string,
+    @Body(new ZodPipe(C.SaveElementVersionSchema)) b: Out<typeof C.SaveElementVersionSchema>,
+  ) {
+    return this.pages.saveVersion(u.id, id, b);
+  }
+  @Get('elements/:elementId/versions/:version')
+  getElementVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('elementId') id: string,
+    @Param('version') v: string,
+  ) {
+    return this.pages.getVersion(u.id, id, versionNumber(v));
+  }
+  @Post('elements/:elementId/versions/:version/restore')
+  restoreElementVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('elementId') id: string,
+    @Param('version') v: string,
+  ) {
+    return this.pages.restoreVersion(u.id, id, versionNumber(v));
   }
 
   // ---- data tables ----
