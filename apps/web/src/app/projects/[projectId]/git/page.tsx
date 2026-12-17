@@ -48,6 +48,7 @@ export default function Page() {
     branch: string;
     folder: string;
     defaultMode: Mode;
+    ciTarget: 'none' | 'github' | 'gitlab';
     authKind: 'token' | 'deployKey';
     username: string;
     token: string;
@@ -58,6 +59,7 @@ export default function Page() {
     branch: conn?.branch ?? 'main',
     folder: conn?.folder ?? 'playwright',
     defaultMode: conn?.defaultMode ?? 'direct',
+    ciTarget: conn?.ciTarget ?? 'none',
     authKind: conn?.authKind ?? 'token',
     username: conn?.username ?? 'x-access-token',
     token: '',
@@ -76,6 +78,7 @@ export default function Page() {
         branch: f.branch,
         folder: f.folder,
         defaultMode: f.defaultMode,
+        ciTarget: f.ciTarget,
         auth:
           f.authKind === 'token'
             ? { kind: 'token', username: f.username, ...(f.token && { token: f.token }) }
@@ -214,6 +217,23 @@ export default function Page() {
                 onChange={(e) => set({ folder: e.target.value })}
                 required
               />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="git-ci" className="block text-sm font-medium">
+                {t('git.ci')}
+              </label>
+              <select
+                id="git-ci"
+                className={selectClass}
+                value={f.ciTarget}
+                disabled={!canManage}
+                onChange={(e) => set({ ciTarget: e.target.value as 'none' | 'github' | 'gitlab' })}
+              >
+                <option value="none">{t('git.ci.none')}</option>
+                <option value="github">{t('git.ci.github')}</option>
+                <option value="gitlab">{t('git.ci.gitlab')}</option>
+              </select>
+              <p className="text-xs text-muted">{t('git.ciHint')}</p>
             </div>
             <div className="space-y-1">
               <label htmlFor="git-auth" className="block text-sm font-medium">

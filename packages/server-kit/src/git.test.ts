@@ -66,6 +66,30 @@ describe('git push', () => {
     expect(sh(remote, 'log', '-1', '--format=%an|%s', 'main').trim()).toBe('FlowTest|Update tests');
   });
 
+  it('writes root files next to the folder, keeps them current, and never takes over a file it did not write', async () => {
+    const wf = { path: '.github/workflows/flowtest-playwright.yml', content: 'name: a\n' };
+    const first = await pushFiles(input({ rootFiles: [wf] }));
+    expect(show('main', wf.path)).toBe('name: a\n');
+    expect(first.hashes[`root:${wf.path}`]).toBeDefined();
+    const next = { ...wf, content: 'name: b\n' };
+    const second = await pushFiles(input({ rootFiles: [next], lastHashes: first.hashes }));
+    expect(second.status).toBe('ok');
+    expect(show('main', wf.path)).toBe('name: b\n');
+    // A workflow the engineer wrote themselves is left alone.
+    const other = { path: '.gitlab-ci.yml', content: 'mine\n' };
+    const clone = mkdtempSync(join(tmpdir(), 'ft-root-'));
+    sh(clone, 'clone', remote, '.');
+    writeFileSync(join(clone, '.gitlab-ci.yml'), 'theirs\n');
+    sh(clone, 'add', '.');
+    sh(clone, '-c', 'user.name=Dev', '-c', 'user.email=d@x.test', 'commit', '-m', 'ci');
+    sh(clone, 'push', 'origin', 'main');
+    const third = await pushFiles(
+      input({ rootFiles: [next, other], lastHashes: { ...first.hashes, ...second.hashes } }),
+    );
+    expect(third.skippedRootFiles).toEqual(['.gitlab-ci.yml']);
+    expect(show('main', '.gitlab-ci.yml')).toBe('theirs\n');
+  });
+
   it('does nothing when the repository already matches', async () => {
     const first = await pushFiles(input());
     const again = await pushFiles(input({ lastHashes: first.hashes }));

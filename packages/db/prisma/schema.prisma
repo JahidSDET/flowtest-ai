@@ -712,6 +712,8 @@ model GitConnection {
   folder         String   @default("playwright")
   /// "direct" or "pullRequest": what the push form starts with.
   defaultMode    String   @default("direct")
+  /// CI file pushed to the repository root next to the framework folder: "none", "github" or "gitlab".
+  ciTarget       String   @default("none")
   /// "token" (HTTPS) or "deployKey" (SSH).
   authKind       String
   username       String?

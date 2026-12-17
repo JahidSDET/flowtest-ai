@@ -21,6 +21,7 @@ import {
   type GitAuth,
   type SecretBox,
 } from '@flowtest/server-kit';
+import { ciFiles } from '@flowtest/playwright-adapter';
 import type { z } from 'zod';
 import { AuditService } from '../common/audit.service.js';
 import { ENV, PRISMA, SECRET_BOX } from '../common/tokens.js';
@@ -69,6 +70,15 @@ const slug = (s: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 40) || 'tests';
 
+/** Secret variable names, read from the generated .env.example (lines like NAME= with no value). */
+function secretNames(files: { path: string; content: string }[]): string[] {
+  const env = files.find((f) => f.path === '.env.example')?.content ?? '';
+  return env
+    .split('\n')
+    .map((l) => /^([A-Z][A-Z0-9_]*)=$/.exec(l)?.[1])
+    .filter((n): n is string => !!n);
+}
+
 @Injectable()
 export class GitService {
   /** One push per project at a time. */
@@ -90,6 +100,7 @@ export class GitService {
       branch: c.branch,
       folder: c.folder,
       defaultMode: c.defaultMode as 'direct' | 'pullRequest',
+      ciTarget: (['github', 'gitlab'] as const).find((t) => t === c.ciTarget) ?? 'none',
       authKind: c.authKind as 'token' | 'deployKey',
       username: c.username,
       publicKey: c.publicKey,
@@ -205,6 +216,7 @@ export class GitService {
       branch: input.branch,
       folder,
       defaultMode: input.defaultMode,
+      ciTarget: input.ciTarget,
       authKind,
       username,
       secret,
@@ -243,6 +255,9 @@ export class GitService {
     });
   }
 
+  private ciTarget(c: { ciTarget: string }) {
+    return (['github', 'gitlab'] as const).find((t) => t === c.ciTarget) ?? 'none';
+  }
   private async connection(projectId: string) {
     const c = await this.prisma.gitConnection.findUnique({ where: { projectId } });
     if (!c) throw new NotFoundException('Connect a repository first (Git tab).');
@@ -415,6 +430,11 @@ export class GitService {
         ...(newBranch && { newBranch }),
         message: input.message,
         files: bundle.files,
+        rootFiles: ciFiles(this.ciTarget(c), {
+          folder: cleanFolder(c.folder),
+          secrets: secretNames(bundle.files),
+          branch: c.branch,
+        }),
         lastHashes: previous,
         replaceHandEdits: input.replaceHandEdits,
       });
@@ -432,6 +452,10 @@ export class GitService {
       let pullRequestUrl: string | null = null;
       let compare: string | null = null;
       const warnings = [...bundle.warnings];
+      for (const f of result.skippedRootFiles)
+        warnings.push(
+          `The repository already has ${f}, which FlowTest did not write, so it was left as it is. Add the test step to it yourself or delete it and push again.`,
+        );
       if (input.mode === 'pullRequest' && result.status === 'ok') {
         if (auth.kind === 'token') {
           const pr = await this.openPullRequest(

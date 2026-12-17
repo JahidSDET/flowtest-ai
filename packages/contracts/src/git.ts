@@ -4,6 +4,8 @@ import { z } from './zod.js';
 export const GIT_PROVIDERS = ['github', 'generic'] as const;
 export const GIT_MODES = ['direct', 'pullRequest'] as const;
 export type GitMode = (typeof GIT_MODES)[number];
+/** CI file written at the repository root with the framework: none, a GitHub Actions workflow or a GitLab pipeline. */
+export const GIT_CI_TARGETS = ['none', 'github', 'gitlab'] as const;
 
 export const GitConnectionSchema = z.object({
   provider: z.enum(GIT_PROVIDERS),
@@ -12,6 +14,7 @@ export const GitConnectionSchema = z.object({
   folder: z.string(),
   /** What the push form starts with. The person can choose again on every push. */
   defaultMode: z.enum(GIT_MODES),
+  ciTarget: z.enum(GIT_CI_TARGETS),
   authKind: z.enum(['token', 'deployKey']),
   username: z.string().nullable(),
   /** Add this to the repository's deploy keys with write access. Only for deployKey. */
@@ -48,6 +51,7 @@ export const ConnectGitSchema = z.object({
     .max(100)
     .default('playwright'),
   defaultMode: z.enum(GIT_MODES).default('direct'),
+  ciTarget: z.enum(GIT_CI_TARGETS).default('none'),
   auth: z.discriminatedUnion('kind', [
     z.object({
       kind: z.literal('token'),

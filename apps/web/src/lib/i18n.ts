@@ -102,6 +102,12 @@ const en = {
   'git.branchHint': 'Pushes go here, or a pull request is opened against it.',
   'git.folder': 'Folder in the repository',
   'git.folderHint': 'FlowTest replaces everything in this folder on every push.',
+  'git.ci': 'Tests in your pipeline',
+  'git.ci.none': 'Do not add a pipeline file',
+  'git.ci.github': 'Add a GitHub Actions workflow',
+  'git.ci.gitlab': 'Add a GitLab CI pipeline',
+  'git.ciHint':
+    'Written at the top of the repository (that is the only place it is read) and runs the pushed tests with nothing from FlowTest installed. A file with that name that you wrote yourself is never replaced. Add the variable BASE_URL and one secret per secret variable in your repository settings.',
   'git.defaultMode': 'When I push, start with',
   'git.mode.direct': 'Push straight to the branch',
   'git.mode.pullRequest': 'Push to a new branch and open a pull request',

@@ -8563,6 +8563,8 @@ export interface operations {
                             /** @enum {string} */
                             defaultMode: "direct" | "pullRequest";
                             /** @enum {string} */
+                            ciTarget: "none" | "github" | "gitlab";
+                            /** @enum {string} */
                             authKind: "token" | "deployKey";
                             username: string | null;
                             publicKey: string | null;
@@ -8694,6 +8696,11 @@ export interface operations {
                      * @enum {string}
                      */
                     defaultMode?: "direct" | "pullRequest";
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    ciTarget?: "none" | "github" | "gitlab";
                     auth: {
                         /** @enum {string} */
                         kind: "token";
@@ -8724,6 +8731,8 @@ export interface operations {
                         folder: string;
                         /** @enum {string} */
                         defaultMode: "direct" | "pullRequest";
+                        /** @enum {string} */
+                        ciTarget: "none" | "github" | "gitlab";
                         /** @enum {string} */
                         authKind: "token" | "deployKey";
                         username: string | null;

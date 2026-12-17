@@ -154,6 +154,12 @@ export type PushInput = {
   newBranch?: string;
   message: string;
   files: GitFile[];
+  /**
+   * Files that must sit at the repository root, such as a CI workflow. A root file that exists and was
+   * never written by FlowTest is left alone (reported in `skippedRootFiles`); one FlowTest wrote earlier is
+   * replaced unless it was edited by hand. Their hashes are kept under `root:<path>`.
+   */
+  rootFiles?: GitFile[];
   /** Hashes FlowTest wrote before (the latest few per file); a file in Git that matches none was edited by hand. */
   lastHashes: Record<string, string | string[]>;
   replaceHandEdits: boolean;
@@ -166,6 +172,8 @@ export type PushResult = {
   branch: string;
   files: number;
   hashes: Record<string, string>;
+  /** Root files left alone because the repository already has a file there that FlowTest did not write. */
+  skippedRootFiles: string[];
 };
 
 /** Folder names are kept inside the repository: no leading slash, no "..", no empty parts. */
@@ -308,6 +316,21 @@ export async function pushFiles(input: PushInput): Promise<PushResult> {
         const now = sha(await readFile(join(repo, folder, f), 'utf8'));
         if (![input.lastHashes[f]].flat().includes(now)) edited.push(f);
       }
+      // Root files (CI workflow): never overwrite a file we did not write; ask before replacing an edited one.
+      const rootToWrite: GitFile[] = [];
+      const skippedRootFiles: string[] = [];
+      for (const f of input.rootFiles ?? []) {
+        const full = resolve(repo, f.path);
+        if (!full.startsWith(resolve(repo) + sep) || f.path.startsWith('.git/'))
+          throw new GitError(`The file path "${f.path}" is not allowed.`);
+        const now = await readFile(full, 'utf8').then(sha, () => null);
+        const known = input.lastHashes[`root:${f.path}`];
+        if (now === null || now === sha(f.content)) rootToWrite.push(f);
+        else if (known === undefined) skippedRootFiles.push(f.path);
+        else if ([known].flat().includes(now)) rootToWrite.push(f);
+        else if (input.replaceHandEdits) rootToWrite.push(f);
+        else edited.push(f.path);
+      }
       if (edited.length > 0 && !input.replaceHandEdits) throw new HandEditedError(edited.sort());
 
       await rm(join(repo, folder), { recursive: true, force: true });
@@ -321,8 +344,15 @@ export async function pushFiles(input: PushInput): Promise<PushResult> {
         await writeFile(full, f.content);
         if (f.path !== MARKER_FILE) hashes[f.path] = sha(f.content);
       }
-      await run(['add', '-A', '--', folder]);
-      const status = (await run(['status', '--porcelain', '--', folder])).trim();
+      for (const f of rootToWrite) {
+        const full = resolve(repo, f.path);
+        await mkdir(dirname(full), { recursive: true });
+        await writeFile(full, f.content);
+        hashes[`root:${f.path}`] = sha(f.content);
+      }
+      const added = [folder, ...rootToWrite.map((f) => f.path)];
+      await run(['add', '-A', '--', ...added]);
+      const status = (await run(['status', '--porcelain', '--', ...added])).trim();
       if (!status) {
         const head = (await run(['rev-parse', 'HEAD']).catch(() => '')).trim();
         return {
@@ -331,13 +361,21 @@ export async function pushFiles(input: PushInput): Promise<PushResult> {
           branch: input.branch,
           files: input.files.length,
           hashes,
+          skippedRootFiles,
         };
       }
       await run([...author, 'commit', '-q', '-m', input.message]);
       const commit = (await run(['rev-parse', 'HEAD'])).trim();
       try {
         await run(['push', 'origin', `HEAD:refs/heads/${target}`]);
-        return { status: 'ok', commit, branch: target, files: input.files.length, hashes };
+        return {
+          status: 'ok',
+          commit,
+          branch: target,
+          files: input.files.length,
+          hashes,
+          skippedRootFiles,
+        };
       } catch (e) {
         lastError = e;
         // The branch moved while we worked: fetch it fresh and try once more.

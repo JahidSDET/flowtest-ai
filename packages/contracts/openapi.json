@@ -14374,6 +14374,14 @@
                             "pullRequest"
                           ]
                         },
+                        "ciTarget": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "github",
+                            "gitlab"
+                          ]
+                        },
                         "authKind": {
                           "type": "string",
                           "enum": [
@@ -14406,6 +14414,7 @@
                         "branch",
                         "folder",
                         "defaultMode",
+                        "ciTarget",
                         "authKind",
                         "username",
                         "publicKey",
@@ -14674,6 +14683,15 @@
                     ],
                     "default": "direct"
                   },
+                  "ciTarget": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "github",
+                      "gitlab"
+                    ],
+                    "default": "none"
+                  },
                   "auth": {
                     "oneOf": [
                       {
@@ -14761,6 +14779,14 @@
                         "pullRequest"
                       ]
                     },
+                    "ciTarget": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "github",
+                        "gitlab"
+                      ]
+                    },
                     "authKind": {
                       "type": "string",
                       "enum": [
@@ -14793,6 +14819,7 @@
                     "branch",
                     "folder",
                     "defaultMode",
+                    "ciTarget",
                     "authKind",
                     "username",
                     "publicKey",
