@@ -34,6 +34,8 @@ import { TestsService } from './tests.service.js';
 import { ApiToolsController } from './api-tools.controller.js';
 import { GitController } from '../git/git.controller.js';
 import { GitService } from '../git/git.service.js';
+import { OrganizeController } from './organize.controller.js';
+import { OrganizeService } from './organize.service.js';
 import { OAuthController } from '../oauth/oauth.controller.js';
 import { OAuthService } from '../oauth/oauth.service.js';
 
@@ -50,6 +52,7 @@ import { OAuthService } from '../oauth/oauth.service.js';
     ApiToolsController,
     GitController,
     OAuthController,
+    OrganizeController,
   ],
   providers: [
     LibraryAccess,
@@ -72,6 +75,7 @@ import { OAuthService } from '../oauth/oauth.service.js';
     IntegrationsService,
     GitService,
     OAuthService,
+    OrganizeService,
     ReportsService,
     OverviewService,
     QueueService,

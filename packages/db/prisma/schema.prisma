@@ -197,6 +197,7 @@ model Project {
   artifacts            Artifact[]
   stepGroups           StepGroup[]
   pages                Page[]
+  organizeRuns         OrganizeRun[]
   dataTables           DataTable[]
   /// Browser and screen size used when a run does not choose.
   /// When false, recorders (extension and in-app) do not save a screenshot for each step.
@@ -905,4 +906,22 @@ model ElementVersion {
   createdAt     DateTime    @default(now())
 
   @@unique([elementId, version])
+}
+
+/// One "Organize my tests" apply: which test versions it wrote and which pages and elements it created, so it can be
+/// undone in one action. Test versions themselves are never edited: apply and undo both add new versions.
+model OrganizeRun {
+  id                String    @id @default(uuid())
+  projectId         String
+  project           Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById       String?
+  createdAt         DateTime  @default(now())
+  /// [{ testId, fromVersion, toVersion }]
+  items             Json      @default("[]")
+  createdPageIds    String[]  @default([])
+  createdElementIds String[]  @default([])
+  undoneAt          DateTime?
+  undoneById        String?
+
+  @@index([projectId, createdAt])
 }

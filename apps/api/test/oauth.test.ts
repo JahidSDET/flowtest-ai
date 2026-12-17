@@ -129,7 +129,19 @@ describe.skipIf(!hasDb)('OAuth sign-in for the remote connector (needs DATABASE_
         code_verifier: verifier,
       })
       .expect(200);
-    return { client, code, verifier, back, tokens: tokens.body as Record<string, string> };
+    return {
+      client,
+      code,
+      verifier,
+      back,
+      tokens: tokens.body as {
+        access_token: string;
+        refresh_token: string;
+        token_type: string;
+        scope: string;
+        expires_in: number;
+      },
+    };
   }
 
   const rpc = (token: string | undefined, method = 'tools/list', params: object = {}) => {

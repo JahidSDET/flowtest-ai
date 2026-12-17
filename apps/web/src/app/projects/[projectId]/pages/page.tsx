@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState } from '@/components/ui/empty-state';
+import { OrganizeWizard } from '@/components/organize-wizard';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
@@ -122,6 +123,7 @@ export default function Page() {
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">{t('pages.title')}</h2>
       <p className="max-w-3xl text-sm text-muted">{t('pages.intro')}</p>
+      {canWrite && <OrganizeWizard projectId={projectId} />}
       <ErrorNote>{error}</ErrorNote>
       <div className="grid gap-4 lg:grid-cols-[16rem_1fr_20rem]">
         <Card>

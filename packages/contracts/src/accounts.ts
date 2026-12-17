@@ -163,6 +163,8 @@ export const AUDIT_ACTIONS = [
   'element.unarchived',
   'element.version_saved',
   'element.version_restored',
+  'tests.organized',
+  'tests.organize_undone',
   'data_table.created',
   'data_table.updated',
   'data_table.deleted',

@@ -412,3 +412,78 @@ export const ElementUsageSchema = z.object({
   tests: z.array(z.object({ id: z.string(), name: z.string() })),
   stepGroups: z.array(z.object({ id: z.string(), name: z.string() })),
 });
+
+// ---- "Organize my tests": move inline locators onto pages and elements ----
+const OrganizeKey = z.string().min(1).max(600);
+export const OrganizePlanSchema = z.object({
+  pages: z.array(
+    z.object({
+      key: z.string(),
+      existingId: z.string().nullable(),
+      name: z.string(),
+      urlPattern: z.string().nullable(),
+    }),
+  ),
+  elements: z.array(
+    z.object({
+      key: z.string(),
+      pageKey: z.string(),
+      existingId: z.string().nullable(),
+      name: z.string(),
+      /** Plain-language description of the first locator, e.g. 'button "Sign in"'. */
+      found: z.string(),
+      locatorCount: z.number(),
+      uses: z.number(),
+      tests: z.number(),
+    }),
+  ),
+  /** Elements on the same page that look alike but are found differently. Kept separate unless you merge them. */
+  nearDuplicates: z.array(
+    z.object({ pageKey: z.string(), keys: z.array(z.string()), label: z.string() }),
+  ),
+  tests: z.array(
+    z.object({ testId: z.string(), name: z.string(), version: z.number(), links: z.number() }),
+  ),
+  summary: z.object({
+    targets: z.number(),
+    newElements: z.number(),
+    reusedElements: z.number(),
+    newPages: z.number(),
+    reusedPages: z.number(),
+    alreadyLinked: z.number(),
+  }),
+});
+export const OrganizeApplySchema = z.object({
+  /** Must be true: nothing is changed without this. */
+  confirm: z.literal(true, { error: 'Confirm before FlowTest changes your tests.' }),
+  /** The test versions the reviewed plan was made from (from the dry run). */
+  basis: z
+    .array(z.object({ testId: z.string(), version: z.number().int().min(1) }))
+    .min(1, 'There is nothing to organize.')
+    .max(2000),
+  /** New names for planned pages and elements, by key. */
+  pageNames: z.record(OrganizeKey, z.string().trim().min(1).max(120)).default({}),
+  elementNames: z.record(OrganizeKey, z.string().trim().min(1).max(120)).default({}),
+  /** Groups of element keys to treat as one element (the first one is kept; the others' locators become fallbacks). */
+  merges: z.array(z.array(OrganizeKey).min(2).max(20)).max(500).default([]),
+});
+export const OrganizeResultSchema = z.object({
+  runId: z.string().nullable(),
+  changedTests: z.number(),
+  createdPages: z.number(),
+  createdElements: z.number(),
+  /** Tests someone edited after the dry run: their newer edits were kept in these steps. */
+  keptEdits: z.array(z.object({ testId: z.string(), name: z.string(), steps: z.number() })),
+  /** Tests left untouched, with the reason. */
+  skipped: z.array(z.object({ testId: z.string(), name: z.string(), reason: z.string() })),
+});
+export const OrganizeRunSchema = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  byName: z.string().nullable(),
+  tests: z.number(),
+  createdPages: z.number(),
+  createdElements: z.number(),
+  undoneAt: z.string().nullable(),
+});
+export const OrganizeRunListSchema = z.object({ items: z.array(OrganizeRunSchema) });

@@ -597,6 +597,38 @@ export function buildRegistry(): OpenAPIRegistry {
     },
   );
   route(
+    'post',
+    '/api/v1/projects/{projectId}/organize/preview',
+    'previewOrganize',
+    'Organize my tests, dry run: which pages and elements the inline locators would become. Changes nothing.',
+    'library',
+    { params: 'projectId', ok: L.OrganizePlanSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/organize/apply',
+    'applyOrganize',
+    'Organize my tests: create the reviewed pages and elements and add a new version of each changed test',
+    'library',
+    { params: 'projectId', body: L.OrganizeApplySchema, ok: L.OrganizeResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/organize/runs',
+    'listOrganizeRuns',
+    'Earlier organize runs, newest first, for undo',
+    'library',
+    { params: 'projectId', ok: L.OrganizeRunListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/organize-runs/{runId}/undo',
+    'undoOrganize',
+    'Undo an organize run: tests go back to how they were (newer edits are kept), unused new elements are archived',
+    'library',
+    { params: 'runId', ok: L.OrganizeResultSchema },
+  );
+  route(
     'get',
     '/api/v1/oauth/requests/{requestId}',
     'getOAuthConsent',
