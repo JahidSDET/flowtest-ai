@@ -11,10 +11,17 @@ import {
   type ExportTest,
   type ExportedFile,
 } from '@flowtest/playwright-adapter';
-import { stepGroupsUsed, variablesUsed, type Step } from '@flowtest/test-format';
+import {
+  elementsUsed,
+  inlineElements,
+  stepGroupsUsed,
+  variablesUsed,
+  type Step,
+} from '@flowtest/test-format';
 import { AuditService } from '../common/audit.service.js';
 import { PRISMA } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
+import { PagesService } from './pages.service.js';
 import { StepGroupsService } from './step-groups.service.js';
 import { TestsService } from './tests.service.js';
 
@@ -30,6 +37,7 @@ export class ExportService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(StepGroupsService) private readonly groups: StepGroupsService,
     @Inject(TestsService) private readonly tests: TestsService,
+    @Inject(PagesService) private readonly pages: PagesService,
   ) {}
 
   private async build(
@@ -121,6 +129,20 @@ export class ExportService {
       queue.push(...stepGroupsUsed(steps));
     }
     stepGroups.sort((a, b) => a.name.localeCompare(b.name));
+
+    // Page elements: the flat export writes each element's current locators inline.
+    const elementIds = [
+      ...new Set([
+        ...tests.flatMap((t) => elementsUsed(t.definition.steps)),
+        ...stepGroups.flatMap((g) => elementsUsed(g.steps)),
+      ]),
+    ];
+    if (elementIds.length) {
+      const library = await this.pages.library(projectId, elementIds);
+      for (const t of tests)
+        t.definition = { ...t.definition, steps: inlineElements(t.definition.steps, library) };
+      for (const g of stepGroups) g.steps = inlineElements(g.steps, library);
+    }
 
     // Warn about variables that nothing defines, so a broken export is caught before it is downloaded.
     const defined = new Set(['baseUrl', ...variables.map((v) => v.key)]);

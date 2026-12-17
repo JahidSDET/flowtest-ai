@@ -2,7 +2,12 @@ import { ConflictException, Inject, Injectable, NotFoundException } from '@nestj
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { Prisma, PrismaClient } from '@flowtest/db';
-import { CURRENT_SCHEMA_VERSION, TargetSchema, type Target } from '@flowtest/test-format';
+import {
+  CURRENT_SCHEMA_VERSION,
+  TargetSchema,
+  type ElementLibrary,
+  type Target,
+} from '@flowtest/test-format';
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
 import { PRISMA } from '../common/tokens.js';
@@ -127,6 +132,32 @@ export class PagesService {
     const p = await this.prisma.page.findUniqueOrThrow({ where: { id } });
     const n = await this.prisma.pageElement.count({ where: { pageId: id, archivedAt: null } });
     return this.pageSummary(p, n);
+  }
+
+  /** The current locators of the given elements, for resolving steps at export time. Same project only. */
+  async library(projectId: string, ids: string[]): Promise<ElementLibrary> {
+    if (!ids.length) return new Map();
+    const rows = await this.prisma.pageElement.findMany({
+      where: { id: { in: ids }, page: { projectId } },
+      include: { page: { select: { name: true, archivedAt: true } } },
+    });
+    const versions = await this.prisma.elementVersion.findMany({
+      where: { OR: rows.map((e) => ({ elementId: e.id, version: e.currentVersion })) },
+    });
+    const byEl = new Map(versions.map((v) => [v.elementId, v.target]));
+    return new Map(
+      rows.map((e) => [
+        e.id,
+        {
+          id: e.id,
+          name: e.name,
+          pageName: e.page.name,
+          archived: e.archivedAt !== null || e.page.archivedAt !== null,
+          version: e.currentVersion,
+          target: this.readTarget(byEl.get(e.id)),
+        },
+      ]),
+    );
   }
 
   // ---- pages ----

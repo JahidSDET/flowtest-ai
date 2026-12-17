@@ -196,4 +196,42 @@ describe.skipIf(!hasDb)('pages and elements (needs DATABASE_URL)', () => {
       .expect(200);
     expect(renamed.body.name).toBe('Sign-in');
   });
+
+  it('exports an element step with the current locators of its element', async () => {
+    const w = await world();
+    const page = (
+      await w.qa.post(`/api/v1/projects/${w.projectId}/pages`).send({ name: 'Login' }).expect(201)
+    ).body;
+    const el = (
+      await w.qa
+        .post(`/api/v1/pages/${page.id}/elements`)
+        .send({ name: 'Sign in button', target: target('Sign in') })
+        .expect(201)
+    ).body;
+    const t = (
+      await w.qa
+        .post(`/api/v1/projects/${w.projectId}/tests`)
+        .send({
+          name: 'Login works',
+          definition: {
+            schemaVersion: 2,
+            steps: [
+              { id: 's1', type: 'click', target: { elementId: el.id, ...target('Sign in') } },
+            ],
+          },
+        })
+        .expect(201)
+    ).body;
+    // Fix the element once: the test is not edited.
+    await w.qa
+      .post(`/api/v1/elements/${el.id}/versions`)
+      .send({ target: target('Log in') })
+      .expect(201);
+    const files = (await w.qa.post(`/api/v1/tests/${t.id}/export/preview`).send({}).expect(200))
+      .body.files as { path: string; content: string }[];
+    const spec = files.find((f) => f.path.startsWith('tests/'))!;
+    expect(spec.content).toContain("name: 'Log in'");
+    expect(spec.content).not.toContain("name: 'Sign in'");
+    expect(spec.content).not.toContain('elementId');
+  });
 });

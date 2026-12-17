@@ -37,6 +37,12 @@ export const LocatorSchema = z.object({
 /** Locators ranked by stability: the exporter uses the first; the rest are kept for future self-healing. */
 export const TargetSchema = z.object({
   description: z.string().max(200).optional(),
+  /**
+   * Set when this step points at a page element (Phase 4). `locators` is then a copy of the
+   * element's locators at save time: runs and exports use the element's current ones, and
+   * readers that do not know elements (older installs) still work from the copy.
+   */
+  elementId: z.string().max(64).optional(),
   locators: z.array(LocatorSchema).min(1, 'Add at least one way to find the element.').max(10),
 });
 

@@ -11436,6 +11436,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11452,6 +11453,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11469,6 +11471,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11486,6 +11489,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11503,6 +11507,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11520,6 +11525,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11536,6 +11542,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11553,6 +11560,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11569,6 +11577,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -11602,6 +11611,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12091,6 +12101,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12107,6 +12118,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12124,6 +12136,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12141,6 +12154,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12158,6 +12172,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12175,6 +12190,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12191,6 +12207,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12208,6 +12225,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12224,6 +12242,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -12257,6 +12276,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13381,6 +13401,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13397,6 +13418,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13414,6 +13436,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13431,6 +13454,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13448,6 +13472,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13465,6 +13490,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13481,6 +13507,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13498,6 +13525,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13514,6 +13542,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13547,6 +13576,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13686,6 +13716,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13702,6 +13733,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13719,6 +13751,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13736,6 +13769,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13753,6 +13787,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13770,6 +13805,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13786,6 +13822,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13803,6 +13840,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13819,6 +13857,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -13852,6 +13891,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14335,6 +14375,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14351,6 +14392,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14368,6 +14410,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14385,6 +14428,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14402,6 +14446,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14419,6 +14464,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14435,6 +14481,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14452,6 +14499,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14468,6 +14516,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -14501,6 +14550,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15348,6 +15398,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15364,6 +15415,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15381,6 +15433,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15398,6 +15451,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15415,6 +15469,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15432,6 +15487,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15448,6 +15504,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15465,6 +15522,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15481,6 +15539,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15514,6 +15573,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15767,6 +15827,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15783,6 +15844,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15800,6 +15862,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15817,6 +15880,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15834,6 +15898,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15851,6 +15916,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15867,6 +15933,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15884,6 +15951,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15900,6 +15968,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -15933,6 +16002,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16423,6 +16493,7 @@ export interface operations {
                             updatedAt: string;
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -16566,6 +16637,7 @@ export interface operations {
                             updatedAt: string;
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17066,6 +17138,7 @@ export interface operations {
                     description?: string | null;
                     target: {
                         description?: string;
+                        elementId?: string;
                         locators: {
                             /** @enum {string} */
                             kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17095,6 +17168,7 @@ export interface operations {
                         updatedAt: string;
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17226,6 +17300,7 @@ export interface operations {
                         updatedAt: string;
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17832,6 +17907,7 @@ export interface operations {
                 "application/json": {
                     target: {
                         description?: string;
+                        elementId?: string;
                         locators: {
                             /** @enum {string} */
                             kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -17985,6 +18061,7 @@ export interface operations {
                         createdAt: string;
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18367,6 +18444,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18383,6 +18461,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18400,6 +18479,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18417,6 +18497,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18434,6 +18515,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18451,6 +18533,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18467,6 +18550,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18484,6 +18568,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18500,6 +18585,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18533,6 +18619,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18662,6 +18749,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18678,6 +18766,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18695,6 +18784,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18712,6 +18802,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18729,6 +18820,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18746,6 +18838,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18762,6 +18855,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18779,6 +18873,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18795,6 +18890,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -18828,6 +18924,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19059,6 +19156,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19075,6 +19173,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19092,6 +19191,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19109,6 +19209,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19126,6 +19227,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19143,6 +19245,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19159,6 +19262,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19176,6 +19280,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19192,6 +19297,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -19225,6 +19331,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20043,6 +20150,7 @@ export interface operations {
                             type: "click";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20059,6 +20167,7 @@ export interface operations {
                             type: "fill";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20076,6 +20185,7 @@ export interface operations {
                             type: "select";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20093,6 +20203,7 @@ export interface operations {
                             type: "check";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20110,6 +20221,7 @@ export interface operations {
                             type: "hover";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20127,6 +20239,7 @@ export interface operations {
                             key: string;
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20143,6 +20256,7 @@ export interface operations {
                             type: "waitFor";
                             target?: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20160,6 +20274,7 @@ export interface operations {
                             type: "assertVisible";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20176,6 +20291,7 @@ export interface operations {
                             type: "assertText";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20209,6 +20325,7 @@ export interface operations {
                             type: "assertValue";
                             target: {
                                 description?: string;
+                                elementId?: string;
                                 locators: {
                                     /** @enum {string} */
                                     kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20461,6 +20578,7 @@ export interface operations {
                                 type: "click";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20477,6 +20595,7 @@ export interface operations {
                                 type: "fill";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20494,6 +20613,7 @@ export interface operations {
                                 type: "select";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20511,6 +20631,7 @@ export interface operations {
                                 type: "check";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20528,6 +20649,7 @@ export interface operations {
                                 type: "hover";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20545,6 +20667,7 @@ export interface operations {
                                 key: string;
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20561,6 +20684,7 @@ export interface operations {
                                 type: "waitFor";
                                 target?: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20578,6 +20702,7 @@ export interface operations {
                                 type: "assertVisible";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20594,6 +20719,7 @@ export interface operations {
                                 type: "assertText";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -20627,6 +20753,7 @@ export interface operations {
                                 type: "assertValue";
                                 target: {
                                     description?: string;
+                                    elementId?: string;
                                     locators: {
                                         /** @enum {string} */
                                         kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23103,6 +23230,7 @@ export interface operations {
                         type: "click";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23119,6 +23247,7 @@ export interface operations {
                         type: "fill";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23136,6 +23265,7 @@ export interface operations {
                         type: "select";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23153,6 +23283,7 @@ export interface operations {
                         type: "check";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23170,6 +23301,7 @@ export interface operations {
                         type: "hover";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23187,6 +23319,7 @@ export interface operations {
                         key: string;
                         target?: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23203,6 +23336,7 @@ export interface operations {
                         type: "waitFor";
                         target?: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23220,6 +23354,7 @@ export interface operations {
                         type: "assertVisible";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23236,6 +23371,7 @@ export interface operations {
                         type: "assertText";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
@@ -23269,6 +23405,7 @@ export interface operations {
                         type: "assertValue";
                         target: {
                             description?: string;
+                            elementId?: string;
                             locators: {
                                 /** @enum {string} */
                                 kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";

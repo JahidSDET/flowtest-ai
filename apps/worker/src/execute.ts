@@ -14,7 +14,15 @@ import {
   type SecretBox,
   type StorageDriver,
 } from '@flowtest/server-kit';
-import { migrateDefinition, stepGroupsUsed } from '@flowtest/test-format';
+import {
+  elementProblem,
+  elementsUsed,
+  migrateDefinition,
+  resolveElements,
+  TargetSchema,
+  stepGroupsUsed,
+  type ElementLibrary,
+} from '@flowtest/test-format';
 import type { WorkerEnv } from './config.js';
 import { notifyFinished } from './notify.js';
 
@@ -27,13 +35,45 @@ export interface Deps {
 }
 
 /** Everything a run needs, read from the database. Secret values exist only in this object. */
+/** The current locators of the page elements steps point at, read once per run. */
+async function loadElements(
+  prisma: Deps['prisma'],
+  projectId: string,
+  ids: string[],
+): Promise<ElementLibrary> {
+  if (!ids.length) return new Map();
+  const rows = await prisma.pageElement.findMany({
+    where: { id: { in: ids }, page: { projectId } },
+    include: { page: { select: { name: true, archivedAt: true } } },
+  });
+  const versions = await prisma.elementVersion.findMany({
+    where: { OR: rows.map((e) => ({ elementId: e.id, version: e.currentVersion })) },
+  });
+  const byEl = new Map(versions.map((v) => [v.elementId, v.target]));
+  const lib = new Map<string, import('@flowtest/test-format').LibraryElement>();
+  for (const e of rows) {
+    const parsed = TargetSchema.safeParse(byEl.get(e.id));
+    if (!parsed.success) continue;
+    lib.set(e.id, {
+      id: e.id,
+      name: e.name,
+      pageName: e.page.name,
+      archived: e.archivedAt !== null || e.page.archivedAt !== null,
+      version: e.currentVersion,
+      target: parsed.data,
+    });
+  }
+  return lib;
+}
+
 async function prepare(deps: Deps, runId: string) {
   const { prisma, secrets } = deps;
   const run = await prisma.run.findUniqueOrThrow({
     where: { id: runId },
     include: { testVersion: true, testCase: true, environment: true, project: true },
   });
-  const definition = migrateDefinition(run.testVersion.definition);
+  const stored = migrateDefinition(run.testVersion.definition);
+  let definition = stored;
   const vars = await prisma.variable.findMany({
     where: {
       projectId: run.projectId,
@@ -91,6 +131,20 @@ async function prepare(deps: Deps, runId: string) {
     stepGroups.push({ id, name: g.name, steps });
     queue.push(...stepGroupsUsed(steps));
   }
+  // Page elements: runs use each element's current locators, so fixing an element once fixes every test.
+  const library = await loadElements(prisma, run.projectId, [
+    ...elementsUsed(definition.steps),
+    ...stepGroups.flatMap((g) => elementsUsed(g.steps)),
+  ]);
+  for (const steps of [definition.steps, ...stepGroups.map((g) => g.steps)]) {
+    for (const s of steps) {
+      const id = 'target' in s ? s.target?.elementId : undefined;
+      const problem = id ? elementProblem(id, library) : undefined;
+      if (problem) throw new Error(problem);
+    }
+  }
+  definition = { ...definition, steps: resolveElements(definition.steps, library).steps };
+  for (const g of stepGroups) g.steps = resolveElements(g.steps, library).steps;
   const healing = (['off', 'suggest', 'heal'] as const).find((h) => h === run.project.selfHealing);
   return {
     run,
