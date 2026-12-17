@@ -50,6 +50,25 @@ describe('FlowTest MCP tools', () => {
     expect(tools.some((t) => /delete|remove|reveal|member/i.test(t.name))).toBe(false);
   });
 
+  it('creates and edits environments with a login, sending the password only once', async () => {
+    const { calls, text } = await connect(() => ({
+      json: { id: 'e1', name: 'Staging', username: 'qa', hasPassword: true },
+    }));
+    const made = await text('create_environment', {
+      projectId: 'p1',
+      name: 'Staging',
+      baseUrl: 'https://s.test',
+      username: 'qa',
+      password: 'Pw-1',
+    });
+    expect(calls[0]).toMatchObject({ method: 'POST', path: '/projects/p1/environments' });
+    expect(calls[0]!.body).toMatchObject({ username: 'qa', password: 'Pw-1' });
+    expect(made.text).not.toContain('Pw-1');
+    await text('update_environment', { environmentId: 'e1', password: '' });
+    expect(calls[1]).toMatchObject({ method: 'PATCH', path: '/environments/e1' });
+    expect(calls[1]!.body).toEqual({ password: '' });
+  });
+
   it('reads through the API with the token and names the tool in a header', async () => {
     const { calls, text } = await connect((c) =>
       c.path.startsWith('/tests/t1')

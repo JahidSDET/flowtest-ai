@@ -12,6 +12,8 @@ The sidebar collapses to icons. The path at the top shows where you are.
 
 A **project** is one app you test. Open **Projects** and create one (QA Engineers, Admins and Owners). Under **Environments and variables** add the address of the app, for example `https://staging.example.com`; mark one as the default. A variable such as `username` can be used in steps as `{{username}}`. Mark passwords and keys as **secret**: they are encrypted, masked, and never exported.
 
+**Login for the site.** An environment can also save a **login name** and a **password** (both optional). Tests read them as `{{username}}` and `{{password}}`, so a sign-in test uses `{{baseUrl}}`, `{{username}}` and `{{password}}` instead of real values, and the same test works on staging and production with different logins. The password is stored encrypted and is never shown again: the list only says "password saved". To change it, type a new one; leave the box empty to keep it; tick "Remove the saved password" to delete it. The password is masked in run logs and reports and left out of exports and the audit log (exports list `password` by name only, so put it in the exported project's `.env`). A variable with the same name as the login ({{username}}, {{password}}) is overridden by the environment's saved login. QA Engineers, Admins and Owners can edit it, like any environment.
+
 ## 3. Record a test
 
 Two ways, same result:

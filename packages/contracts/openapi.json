@@ -6472,6 +6472,15 @@
                           "baseUrl": {
                             "type": "string"
                           },
+                          "username": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "hasPassword": {
+                            "type": "boolean"
+                          },
                           "isDefault": {
                             "type": "boolean"
                           }
@@ -6481,6 +6490,8 @@
                           "projectId",
                           "name",
                           "baseUrl",
+                          "username",
+                          "hasPassword",
                           "isDefault"
                         ]
                       }
@@ -6707,6 +6718,14 @@
                     "type": "string",
                     "maxLength": 500
                   },
+                  "username": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
                   "isDefault": {
                     "type": "boolean"
                   }
@@ -6739,6 +6758,15 @@
                     "baseUrl": {
                       "type": "string"
                     },
+                    "username": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "hasPassword": {
+                      "type": "boolean"
+                    },
                     "isDefault": {
                       "type": "boolean"
                     }
@@ -6748,6 +6776,8 @@
                     "projectId",
                     "name",
                     "baseUrl",
+                    "username",
+                    "hasPassword",
                     "isDefault"
                   ]
                 }
@@ -6970,6 +7000,14 @@
                     "type": "string",
                     "maxLength": 500
                   },
+                  "username": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
                   "isDefault": {
                     "type": "boolean"
                   }
@@ -6998,6 +7036,15 @@
                     "baseUrl": {
                       "type": "string"
                     },
+                    "username": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "hasPassword": {
+                      "type": "boolean"
+                    },
                     "isDefault": {
                       "type": "boolean"
                     }
@@ -7007,6 +7054,8 @@
                     "projectId",
                     "name",
                     "baseUrl",
+                    "username",
+                    "hasPassword",
                     "isDefault"
                   ]
                 }
@@ -47537,6 +47586,15 @@
                                 "baseUrl": {
                                   "type": "string"
                                 },
+                                "username": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "hasPassword": {
+                                  "type": "boolean"
+                                },
                                 "isDefault": {
                                   "type": "boolean"
                                 }
@@ -47980,6 +48038,15 @@
                               },
                               "baseUrl": {
                                 "type": "string"
+                              },
+                              "username": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "hasPassword": {
+                                "type": "boolean"
                               },
                               "isDefault": {
                                 "type": "boolean"

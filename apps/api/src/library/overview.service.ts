@@ -374,6 +374,8 @@ export class OverviewService {
         environments: p.environments.map((e) => ({
           name: e.name,
           baseUrl: e.baseUrl,
+          username: e.username,
+          hasPassword: e.password !== null, // the password itself never leaves the install
           isDefault: e.isDefault,
         })),
         variables: p.variables.map((v) => ({
@@ -457,9 +459,11 @@ export class OverviewService {
                 projectId: project.id,
                 name: e.name,
                 baseUrl: e.baseUrl,
+                username: e.username ?? null,
                 isDefault: e.isDefault,
               },
             });
+            if (e.hasPassword) secrets++;
             envId.set(e.name, row.id);
           }
           for (const v of p.variables) {

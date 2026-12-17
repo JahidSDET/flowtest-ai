@@ -4,7 +4,7 @@ import {
   UnprocessableEntityException,
   BadGatewayException,
 } from '@nestjs/common';
-import { liveToken, type SecretBox } from '@flowtest/server-kit';
+import { environmentLogin, liveToken, type SecretBox } from '@flowtest/server-kit';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
 import type { z } from 'zod';
@@ -47,6 +47,9 @@ export class ApiTryService {
         secretValues.push(plain);
       } else variables[v.key] = v.value;
     }
+    const login = environmentLogin(environment, this.secrets);
+    Object.assign(variables, login.variables);
+    secretValues.push(...login.secretValues);
     Object.assign(variables, input.variables ?? {});
     let res: globalThis.Response;
     try {

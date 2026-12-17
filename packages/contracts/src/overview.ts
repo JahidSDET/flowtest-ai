@@ -120,7 +120,14 @@ export const BundleSchema = z.object({
       defaultViewport: z.string(),
       captureScreenshots: z.boolean(),
       environments: z.array(
-        z.object({ name: z.string(), baseUrl: z.string(), isDefault: z.boolean() }),
+        z.object({
+          name: z.string(),
+          baseUrl: z.string(),
+          /** The login name; the password is never exported (enter it again after importing). */
+          username: z.string().nullable().optional(),
+          hasPassword: z.boolean().optional(),
+          isDefault: z.boolean(),
+        }),
       ),
       variables: z.array(
         z.object({

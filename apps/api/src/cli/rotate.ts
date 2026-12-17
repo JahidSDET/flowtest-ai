@@ -12,11 +12,16 @@ interface RotationReport {
 
 type Db = Pick<
   PrismaClient,
-  'variable' | 'notificationChannel' | 'installSettings' | 'gitConnection' | '$transaction'
+  | 'variable'
+  | 'notificationChannel'
+  | 'installSettings'
+  | 'gitConnection'
+  | 'environment'
+  | '$transaction'
 >;
 
 type Item = {
-  table: 'variable' | 'channel' | 'smtp' | 'ai' | 'git';
+  table: 'variable' | 'channel' | 'smtp' | 'ai' | 'git' | 'envPassword';
   id: string;
   value: string;
 };
@@ -27,11 +32,13 @@ const label = (i: Item) =>
       ? 'AI API key'
       : i.table === 'git'
         ? `Git sign-in ${i.id}`
-        : `${i.table === 'variable' ? 'variable' : 'notification channel'} ${i.id}`;
+        : i.table === 'envPassword'
+          ? `environment password ${i.id}`
+          : `${i.table === 'variable' ? 'variable' : 'notification channel'} ${i.id}`;
 
 /** Every place an encrypted value is stored. Add new encrypted columns here. */
 async function collect(db: Db): Promise<Item[]> {
-  const [variables, channels, install, gits] = await Promise.all([
+  const [variables, channels, install, gits, envs] = await Promise.all([
     db.variable.findMany({
       where: { isSecret: true, value: { not: '' } },
       select: { id: true, value: true },
@@ -48,10 +55,15 @@ async function collect(db: Db): Promise<Item[]> {
       where: { secret: { not: null } },
       select: { id: true, secret: true },
     }),
+    db.environment.findMany({
+      where: { password: { not: null } },
+      select: { id: true, password: true },
+    }),
   ]);
   return [
     ...variables.map((v): Item => ({ table: 'variable', id: v.id, value: v.value })),
     ...channels.map((c): Item => ({ table: 'channel', id: c.id, value: c.secret as string })),
+    ...envs.map((e): Item => ({ table: 'envPassword', id: e.id, value: e.password as string })),
     ...gits.map((g): Item => ({ table: 'git', id: g.id, value: g.secret as string })),
     ...(install?.smtpConfig
       ? [{ table: 'smtp', id: 'install', value: install.smtpConfig } satisfies Item]
@@ -91,6 +103,8 @@ export async function rotateKeys(db: Db, box: SecretBox, dryRun = false): Promis
         await tx.variable.update({ where: { id: item.id }, data: { value } });
       } else if (item.table === 'channel') {
         await tx.notificationChannel.update({ where: { id: item.id }, data: { secret: value } });
+      } else if (item.table === 'envPassword') {
+        await tx.environment.update({ where: { id: item.id }, data: { password: value } });
       } else if (item.table === 'git') {
         await tx.gitConnection.update({ where: { id: item.id }, data: { secret: value } });
       } else if (item.table === 'ai') {

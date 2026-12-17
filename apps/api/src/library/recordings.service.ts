@@ -305,7 +305,20 @@ export class RecordingsService {
         })
       ).map((v) => v.key),
     );
+    for (const k of await this.loginKeys(rec.projectId)) have.add(k);
     return { steps: definition.steps, missingVariables: used.filter((k) => !have.has(k)) };
+  }
+
+  /** {{username}} and {{password}} count as defined when an environment of the project saves them. */
+  private async loginKeys(projectId: string): Promise<string[]> {
+    const envs = await this.prisma.environment.findMany({
+      where: { projectId },
+      select: { username: true, password: true },
+    });
+    const keys: string[] = [];
+    if (envs.some((e) => e.username)) keys.push('username');
+    if (envs.some((e) => e.password)) keys.push('password');
+    return keys;
   }
 
   private async finished(testId: string, projectId: string) {
@@ -322,6 +335,7 @@ export class RecordingsService {
         (v) => v.key,
       ),
     );
+    for (const k of await this.loginKeys(projectId)) have.add(k);
     return {
       testId,
       stepCount: parsed.steps.length,

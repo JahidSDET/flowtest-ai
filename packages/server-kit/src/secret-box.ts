@@ -94,3 +94,19 @@ export class SecretBox {
     ]).toString('utf8');
   }
 }
+
+/** The login saved on an environment, as run variables: {{username}} and {{password}}. */
+export function environmentLogin(
+  env: { username: string | null; password: string | null } | null | undefined,
+  box: Pick<SecretBox, 'decrypt'>,
+): { variables: Record<string, string>; secretValues: string[] } {
+  const variables: Record<string, string> = {};
+  const secretValues: string[] = [];
+  if (env?.username) variables.username = env.username;
+  if (env?.password) {
+    const plain = box.decrypt(env.password);
+    variables.password = plain;
+    secretValues.push(plain);
+  }
+  return { variables, secretValues };
+}

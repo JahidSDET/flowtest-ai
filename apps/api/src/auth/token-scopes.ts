@@ -28,8 +28,9 @@ export function scopesFor(method: string, path: string): TokenScope[] {
     if (/^\/tests\/[^/]+(\/versions(\/\d+)?)?$/.test(path)) return ['read'];
     return [];
   }
-  if (m === 'POST' && /^\/projects\/[^/]+\/(suites|tests)$/.test(path)) return ['write'];
-  if (m === 'PATCH' && /^\/(suites|tests)\/[^/]+$/.test(path)) return ['write'];
+  if (m === 'POST' && /^\/projects\/[^/]+\/(suites|tests|environments)$/.test(path))
+    return ['write'];
+  if (m === 'PATCH' && /^\/(suites|tests|environments)\/[^/]+$/.test(path)) return ['write'];
   if (m === 'POST' && /^\/tests\/[^/]+\/versions$/.test(path)) return ['write'];
   return [];
 }
