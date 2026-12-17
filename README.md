@@ -1,8 +1,39 @@
 # FlowTest AI
 
-Self-hostable test automation: record in Chrome, edit visually, export plain Playwright TypeScript. One codebase for every client install; differences come from configuration.
+Self-hostable test automation for web apps. Record a test in Chrome, edit it as plain-language steps, run it on your own server and export it as plain Playwright TypeScript. Tests, screenshots and secrets stay on a server you control.
 
-Status: Phase 1 complete (M1 to M6) and Phase 2 (running tests). See `docs/adr` for decisions.
+One codebase serves every install. Differences between installs (branding, email, storage, license key) come from configuration, never from forks.
+
+## What it does
+
+- **Record and edit.** A Chrome extension records clicks and typing. The web app shows them as readable steps you can reorder, group and reuse. Each save is a new version, so nothing is lost.
+- **Run.** A worker runs tests in real browsers and keeps results, screenshots, logs and Playwright traces. Suites, environments and secret variables (stored encrypted) are built in.
+- **Export.** Any test exports as ordinary Playwright TypeScript, so you are never locked in.
+- **Work with Claude.** Claude Code or Claude Desktop can list projects, write tests, run them and read results through a small connector. See [docs/CLAUDE_CONNECTOR.md](docs/CLAUDE_CONNECTOR.md).
+- **Run it for a team.** Organizations, projects and four roles (Owner, Admin, QA engineer, Viewer), invite links that need no email server, and an admin area with a system health page.
+
+## Architecture
+
+| Part      | Where                | Role                                                                     |
+| --------- | -------------------- | ------------------------------------------------------------------------ |
+| Web app   | `apps/web`           | Next.js UI                                                               |
+| API       | `apps/api`           | NestJS REST API, sign-in with Better Auth                                |
+| Worker    | `apps/worker`        | Runs tests with Playwright, takes jobs from a PostgreSQL queue (pg-boss) |
+| Recorder  | `apps/extension`     | Chrome Manifest V3 extension                                             |
+| Contracts | `packages/contracts` | Zod schemas, the single source for OpenAPI and the typed client          |
+| Database  | `packages/db`        | Prisma schema, migrations, seed (PostgreSQL)                             |
+| Connector | `packages/mcp`       | MCP server that lets Claude use FlowTest                                 |
+
+Playwright is imported only by `packages/playwright-adapter`. The browser talks to one origin; Caddy routes `/api/*` to the API. The reasons behind each choice are in [docs/adr](docs/adr).
+
+## Connect to Claude
+
+1. Sign in as an Owner or Admin and open **Settings, Connect to Claude**.
+2. Download the connector file and press **Create connector token**. The token is shown once.
+3. Run the command shown, for example `claude mcp add flowtest -e FLOWTEST_URL=https://flowtest.example.com -e FLOWTEST_TOKEN=ft_... -- node flowtest-mcp.mjs`.
+4. Ask Claude: "List my FlowTest projects."
+
+Details, limits and safety notes are in [docs/CLAUDE_CONNECTOR.md](docs/CLAUDE_CONNECTOR.md).
 
 ## Quick start (development)
 
@@ -53,3 +84,9 @@ Screenshots are stored through a storage driver. Set `STORAGE_PATH` (the Docker 
 ## Adding an endpoint
 
 Define the Zod schema and register the path in `packages/contracts/src/registry.ts`, run `pnpm gen`, implement the controller in `apps/api`, and call it through `@flowtest/api-client`.
+
+## Contributing, security and license
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+FlowTest AI is released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for third-party license notes.

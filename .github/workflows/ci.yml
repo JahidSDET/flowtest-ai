@@ -1,16 +1,91 @@
 name: CI
+# Minutes matter (free plan, ~2,000 private-repo minutes a month). How this workflow spends them:
+# - Draft pull requests run nothing. Mark a PR ready for review to start CI.
+# - A pull request runs the light `check` job (lint, types, unit tests, build) and only when code changed.
+# - The heavy jobs (engine, e2e, install scripts, docker, install-bundle) run on a pull request only when it
+#   carries the `full-ci` label, and on main after a merge (and by hand with "Run workflow"), and each only
+#   when the files it covers changed. Docs-only and CI-only changes run no heavy job.
+# - A new push to the same pull request cancels the older run.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
-  check:
+  changes:
+    # Decides what the other jobs need. Costs about a minute and saves far more.
+    if: >-
+      github.event.pull_request.draft != true &&
+      (github.event.action != 'labeled' || github.event.label.name == 'full-ci')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      # Heavy jobs run for pushes to main, manual runs, and pull requests labelled full-ci.
+      full: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+      code: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.f.outputs.code }}
+      engine: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.f.outputs.engine }}
+      e2e: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.f.outputs.e2e }}
+      scripts: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.f.outputs.scripts }}
+      images: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.f.outputs.images }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request'
+      - uses: dorny/paths-filter@v3
+        id: f
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          filters: |
+            code:
+              - 'apps/**'
+              - 'packages/**'
+              - 'e2e/**'
+              - 'pnpm-lock.yaml'
+              - 'package.json'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - 'tsconfig.base.json'
+              - '.nvmrc'
+              - '.github/workflows/ci.yml'
+            engine:
+              - 'apps/worker/**'
+              - 'packages/playwright-adapter/**'
+              - 'packages/test-format/**'
+              - 'packages/db/**'
+              - 'packages/contracts/**'
+              - 'packages/server-kit/**'
+              - 'pnpm-lock.yaml'
+            e2e:
+              - 'apps/web/**'
+              - 'apps/api/**'
+              - 'apps/worker/**'
+              - 'packages/**'
+              - 'e2e/**'
+              - 'pnpm-lock.yaml'
+            scripts:
+              - 'deploy/install/**'
+              - 'deploy/release.sh'
+            images:
+              - 'apps/**'
+              - 'packages/**'
+              - 'deploy/**'
+              - 'docker-compose.yml'
+              - '.env.example'
+              - 'pnpm-lock.yaml'
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: public.ecr.aws/docker/library/postgres:16-alpine
@@ -48,30 +123,13 @@ jobs:
           pnpm db:seed
           pnpm db:seed
 
-  export-run:
-    # The exported sample tests are installed and run like a client would, against the demo app.
-    runs-on: ubuntu-latest
-    needs: check
-    env:
-      TURBO_TELEMETRY_DISABLED: '1'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @flowtest/test-format build
-      - name: Export the sample project and run it
-        run: pnpm --filter @flowtest/playwright-adapter export-run
-        env:
-          CI: 'true'
-
   run-engine:
-    # Real-browser tests: the adapter's runner and the worker, against the demo app and a database.
+    # Real-browser tests: the adapter's runner and the worker, against the demo app and a database,
+    # then the exported sample tests installed and run like a client would.
+    needs: [changes, check]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') && needs.changes.outputs.full == 'true' && needs.changes.outputs.engine == 'true' }}
     runs-on: ubuntu-latest
-    needs: check
+    timeout-minutes: 20
     services:
       postgres:
         image: public.ecr.aws/docker/library/postgres:16-alpine
@@ -95,16 +153,33 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run build --filter=@flowtest/worker...
       - run: pnpm --filter @flowtest/db migrate:deploy
+      - name: Cache the browser
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install the browser
-        run: pnpm --filter @flowtest/playwright-adapter exec playwright install --with-deps chromium
+        run: |
+          if [ '${{ steps.pw.outputs.cache-hit }}' = 'true' ]; then
+            pnpm --filter @flowtest/playwright-adapter exec playwright install-deps chromium
+          else
+            pnpm --filter @flowtest/playwright-adapter exec playwright install --with-deps chromium
+          fi
       - run: pnpm --filter @flowtest/playwright-adapter exec vitest run src/run.test.ts
       - run: pnpm --filter @flowtest/worker test
+      - name: Export the sample project and run it
+        run: pnpm --filter @flowtest/playwright-adapter export-run
+        env:
+          CI: 'true'
 
   e2e:
     # The whole app in a real browser: setup wizard, invitations, a recorded test edited and exported,
     # roles, tenant isolation, accessibility, under the install's real security headers.
+    needs: [changes, check]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') && needs.changes.outputs.full == 'true' && needs.changes.outputs.e2e == 'true' }}
     runs-on: ubuntu-latest
-    needs: check
+    timeout-minutes: 25
     services:
       postgres:
         image: public.ecr.aws/docker/library/postgres:16-alpine
@@ -128,8 +203,19 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm --filter @flowtest/db migrate:deploy
+      - name: Cache the browser
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install the browser
-        run: pnpm --filter @flowtest/e2e exec playwright install --with-deps chromium
+        run: |
+          if [ '${{ steps.pw.outputs.cache-hit }}' = 'true' ]; then
+            pnpm --filter @flowtest/e2e exec playwright install-deps chromium
+          else
+            pnpm --filter @flowtest/e2e exec playwright install --with-deps chromium
+          fi
       - run: pnpm test:e2e
         env:
           CI: 'true'
@@ -142,8 +228,10 @@ jobs:
   install-scripts:
     # install.sh, upgrade.sh, backup.sh, restore.sh and rotate-key.sh: checked, tested with a fake Docker,
     # and the compose file and Caddyfile are validated.
+    needs: changes
+    if: needs.changes.outputs.full == 'true' && needs.changes.outputs.scripts == 'true'
     runs-on: ubuntu-latest
-    needs: check
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck -x -S warning deploy/install/*.sh deploy/install/test/*.sh deploy/release.sh
@@ -162,9 +250,10 @@ jobs:
   install-bundle:
     # The release gate for operations: a fresh install from the bundle, upgrade, a failed upgrade that rolls
     # back, key rotation, backup and restore, with real Docker images.
+    needs: [changes, check]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') && needs.changes.outputs.full == 'true' && needs.changes.outputs.images == 'true' }}
     runs-on: ubuntu-latest
-    needs: check
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Build the images as two versions and save them for an offline install
@@ -212,8 +301,11 @@ jobs:
         run: cd /tmp/flowtest && docker compose logs --no-color | tail -300
 
   docker:
+    # Covered by install-bundle for the production images; this checks the dev compose file at the repo root.
+    needs: [changes, check]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') && needs.changes.outputs.full == 'true' && needs.changes.outputs.images == 'true' }}
     runs-on: ubuntu-latest
-    needs: check
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space (the three images plus the compose rebuild fill the runner disk)
