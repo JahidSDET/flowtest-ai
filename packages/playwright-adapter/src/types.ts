@@ -40,6 +40,8 @@ export interface ExportInput {
   tests: ExportTest[];
   /** Every step group the tests use, including groups used by other groups. */
   stepGroups: ExportStepGroup[];
+  /** The attribute `getByTestId` reads. Defaults to data-testid. */
+  testIdAttribute?: string;
   flowtestVersion: string;
 }
 

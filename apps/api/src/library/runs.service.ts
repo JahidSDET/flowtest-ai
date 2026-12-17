@@ -9,6 +9,7 @@ import { RUN_QUEUE, type RunJob, type StorageDriver } from '@flowtest/server-kit
 import type { PrismaClient } from '@flowtest/db';
 import type * as C from '@flowtest/contracts';
 import { isFinishedRun, suiteRunStatus } from '@flowtest/contracts';
+import { migrateDefinition, stepGroupsUsed, testKind, type Step } from '@flowtest/test-format';
 import type { z } from 'zod';
 import { QueueService } from '../common/queue.service.js';
 import { AuditService } from '../common/audit.service.js';
@@ -96,6 +97,7 @@ export class RunsService {
       environmentId: r.environmentId,
       environmentName: r.environment?.name ?? null,
       status: r.status,
+      kind: r.kind as C.RunKind,
       browser: r.browser,
       viewport: r.viewport,
       retries: r.retries,
@@ -107,6 +109,37 @@ export class RunsService {
       startedAt: r.startedAt?.toISOString() ?? null,
       finishedAt: r.finishedAt?.toISOString() ?? null,
     };
+  }
+
+  /** UI, API or both: from the test's steps and the step groups it uses. Stored on the run so lists need no lookups. */
+  private async kindOf(projectId: string, definition: unknown): Promise<C.RunKind> {
+    let steps: Step[];
+    try {
+      steps = migrateDefinition(definition).steps;
+    } catch {
+      return 'UI';
+    }
+    const groups = new Map<string, Step[]>();
+    const queue = stepGroupsUsed(steps);
+    while (queue.length) {
+      const id = queue.pop()!;
+      if (groups.has(id)) continue;
+      const g = await this.prisma.stepGroup.findFirst({ where: { id, projectId } });
+      const v = g
+        ? await this.prisma.stepGroupVersion.findUnique({
+            where: { stepGroupId_version: { stepGroupId: id, version: g.currentVersion } },
+          })
+        : null;
+      let inner: Step[] = [];
+      try {
+        inner = v ? migrateDefinition(v.definition).steps : [];
+      } catch {
+        /* a group that cannot be read counts as UI */
+      }
+      groups.set(id, inner);
+      queue.push(...stepGroupsUsed(inner));
+    }
+    return testKind(steps, (id) => groups.get(id));
   }
 
   /** Checks a test can run and works out its environment; throws a plain-language error if not. */
@@ -192,6 +225,7 @@ export class RunsService {
           projectId: project.id,
           testCaseId: testId,
           testVersionId: version.id,
+          kind: await this.kindOf(project.id, version.definition),
           environmentId: environment.id,
           ...this.options(input, project),
           startedById: userId,
@@ -243,12 +277,14 @@ export class RunsService {
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
     });
     const environment = await this.environmentFor(project.id, input);
-    const prepared: { testId: string; versionId: string }[] = [];
+    const prepared: { testId: string; versionId: string; kind: C.RunKind }[] = [];
     for (const t of tests) {
       try {
+        const version = await this.prepareRun(project.id, t);
         prepared.push({
           testId: t.id,
-          versionId: (await this.prepareRun(project.id, t)).id,
+          versionId: version.id,
+          kind: await this.kindOf(project.id, version.definition),
         });
       } catch {
         /* empty tests are left out of the suite run */
@@ -275,6 +311,7 @@ export class RunsService {
           projectId: project.id,
           testCaseId: p.testId,
           testVersionId: p.versionId,
+          kind: p.kind,
           environmentId: environment.id,
           ...this.options(input, project),
           startedById: userId,
@@ -347,6 +384,10 @@ export class RunsService {
       where: {
         projectId,
         ...(q.status && { status: q.status }),
+        // UI and API include runs that did both; UI_API is only those.
+        ...(q.kind && {
+          kind: q.kind === 'UI_API' ? 'UI_API' : { in: [q.kind, 'UI_API'] },
+        }),
         ...(q.testId && { testCaseId: q.testId }),
         ...(q.environmentId && { environmentId: q.environmentId }),
       },

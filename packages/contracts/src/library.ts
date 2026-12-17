@@ -1,10 +1,22 @@
-import { StepGroupDefinitionSchema, TestDefinitionSchema } from '@flowtest/test-format';
+import {
+  StepGroupDefinitionSchema,
+  TEST_ID_ATTRIBUTE_PATTERN,
+  TestDefinitionSchema,
+} from '@flowtest/test-format';
 import { z } from './zod.js';
 
 const Name = (what: string) =>
   z.string().trim().min(1, `Enter a name for the ${what}.`).max(120, 'Use at most 120 characters.');
 const Description = z.string().trim().max(2000).nullable();
 const Iso = z.string();
+const TestIdAttribute = z
+  .string()
+  .trim()
+  .max(60)
+  .regex(
+    TEST_ID_ATTRIBUTE_PATTERN,
+    'Use an attribute that starts with data-, such as data-testid, data-cy or data-qa.',
+  );
 
 // ---- projects ----
 export const ProjectSchema = z.object({
@@ -21,6 +33,8 @@ export const ProjectSchema = z.object({
   captureScreenshots: z.boolean(),
   /** What runs do when a step's best locator finds nothing: off, suggest, or heal and carry on. */
   selfHealing: z.enum(['off', 'suggest', 'heal']),
+  /** The attribute that holds test ids in this project's app, such as data-testid, data-cy or data-qa. */
+  testIdAttribute: TestIdAttribute,
   createdAt: Iso,
   updatedAt: Iso,
 });
@@ -36,6 +50,7 @@ export const CreateProjectSchema = z.object({
 export const UpdateProjectSchema = z.object({
   captureScreenshots: z.boolean().optional(),
   selfHealing: z.enum(['off', 'suggest', 'heal']).optional(),
+  testIdAttribute: TestIdAttribute.optional(),
   defaultBrowser: z.enum(['chromium', 'firefox', 'webkit']).optional(),
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
   name: Name('project').optional(),

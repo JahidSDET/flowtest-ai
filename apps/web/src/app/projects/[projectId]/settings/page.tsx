@@ -197,6 +197,37 @@ export default function Page() {
         </select>
       </Card>
       <Card>
+        <h2 className="mb-1 font-medium">{t('testid.setting')}</h2>
+        <p className="mb-3 text-sm text-muted">{t('testid.settingHelp')}</p>
+        <input
+          aria-label={t('testid.setting')}
+          list="test-id-attributes"
+          className="w-64 rounded-md border border-border bg-surface px-3 py-2 text-sm"
+          defaultValue={project.testIdAttribute}
+          key={project.testIdAttribute}
+          disabled={!canWrite || project.archived}
+          onBlur={async (e) => {
+            const value = e.target.value.trim();
+            if (!value || value === project.testIdAttribute) return;
+            setError(undefined);
+            const res = await api.PATCH('/api/v1/projects/{projectId}', {
+              params: { path: { projectId } },
+              body: { testIdAttribute: value },
+            });
+            if (res.error) {
+              e.target.value = project.testIdAttribute;
+              return setError(errorMessage(res.error));
+            }
+            await refresh();
+          }}
+        />
+        <datalist id="test-id-attributes">
+          {['data-testid', 'data-cy', 'data-qa', 'data-test'].map((a) => (
+            <option key={a} value={a} />
+          ))}
+        </datalist>
+      </Card>
+      <Card>
         <h2 className="mb-1 font-medium">{t('projects.archiveTitle')}</h2>
         <p className="mb-3 text-sm text-muted">{t('projects.archiveHelp')}</p>
         {canArchive ? (

@@ -3910,6 +3910,7 @@ export interface operations {
                             captureScreenshots: boolean;
                             /** @enum {string} */
                             selfHealing: "off" | "suggest" | "heal";
+                            testIdAttribute: string;
                             createdAt: string;
                             updatedAt: string;
                         }[];
@@ -4044,6 +4045,7 @@ export interface operations {
                         captureScreenshots: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
+                        testIdAttribute: string;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -4172,6 +4174,7 @@ export interface operations {
                         captureScreenshots: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
+                        testIdAttribute: string;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -4394,6 +4397,7 @@ export interface operations {
                     captureScreenshots?: boolean;
                     /** @enum {string} */
                     selfHealing?: "off" | "suggest" | "heal";
+                    testIdAttribute?: string;
                     /** @enum {string} */
                     defaultBrowser?: "chromium" | "firefox" | "webkit";
                     /** @enum {string} */
@@ -4424,6 +4428,7 @@ export interface operations {
                         captureScreenshots: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
+                        testIdAttribute: string;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -4552,6 +4557,7 @@ export interface operations {
                         captureScreenshots: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
+                        testIdAttribute: string;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -4680,6 +4686,7 @@ export interface operations {
                         captureScreenshots: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
+                        testIdAttribute: string;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -6855,6 +6862,8 @@ export interface operations {
                             environmentName: string | null;
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                            /** @enum {string} */
+                            kind: "UI" | "API" | "UI_API";
                             browser: string;
                             viewport: string;
                             retries: number;
@@ -7002,6 +7011,8 @@ export interface operations {
                         environmentName: string | null;
                         /** @enum {string} */
                         status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                        /** @enum {string} */
+                        kind: "UI" | "API" | "UI_API";
                         browser: string;
                         viewport: string;
                         retries: number;
@@ -7134,6 +7145,8 @@ export interface operations {
                         environmentName: string | null;
                         /** @enum {string} */
                         status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                        /** @enum {string} */
+                        kind: "UI" | "API" | "UI_API";
                         browser: string;
                         viewport: string;
                         retries: number;
@@ -7177,15 +7190,17 @@ export interface operations {
                                     stepGroupId?: string;
                                     from: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                     };
                                     to: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                     };
                                     applied: boolean;
                                 }[];
@@ -7310,6 +7325,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                kind?: "UI" | "API" | "UI_API";
                 testId?: string;
                 environmentId?: string;
                 cursor?: string;
@@ -7340,6 +7356,8 @@ export interface operations {
                             environmentName: string | null;
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                            /** @enum {string} */
+                            kind: "UI" | "API" | "UI_API";
                             browser: string;
                             viewport: string;
                             retries: number;
@@ -10402,6 +10420,8 @@ export interface operations {
                             environmentName: string | null;
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                            /** @enum {string} */
+                            kind: "UI" | "API" | "UI_API";
                             browser: string;
                             viewport: string;
                             retries: number;
@@ -10550,6 +10570,8 @@ export interface operations {
                             environmentName: string | null;
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                            /** @enum {string} */
+                            kind: "UI" | "API" | "UI_API";
                             browser: string;
                             viewport: string;
                             retries: number;
@@ -10698,6 +10720,8 @@ export interface operations {
                             environmentName: string | null;
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                            /** @enum {string} */
+                            kind: "UI" | "API" | "UI_API";
                             browser: string;
                             viewport: string;
                             retries: number;
@@ -10831,6 +10855,8 @@ export interface operations {
                         environmentName: string | null;
                         /** @enum {string} */
                         status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
+                        /** @enum {string} */
+                        kind: "UI" | "API" | "UI_API";
                         browser: string;
                         viewport: string;
                         retries: number;
@@ -11221,9 +11247,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11236,9 +11263,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11252,9 +11280,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11268,9 +11297,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11284,9 +11314,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11300,9 +11331,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11315,9 +11347,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11331,9 +11364,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11346,9 +11380,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11378,9 +11413,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11866,9 +11902,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11881,9 +11918,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11897,9 +11935,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11913,9 +11952,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11929,9 +11969,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11945,9 +11986,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11960,9 +12002,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11976,9 +12019,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -11991,9 +12035,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -12023,9 +12068,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13146,9 +13192,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13161,9 +13208,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13177,9 +13225,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13193,9 +13242,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13209,9 +13259,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13225,9 +13276,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13240,9 +13292,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13256,9 +13309,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13271,9 +13325,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13303,9 +13358,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -13441,9 +13497,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13456,9 +13513,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13472,9 +13530,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13488,9 +13547,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13504,9 +13564,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13520,9 +13581,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13535,9 +13597,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13551,9 +13614,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13566,9 +13630,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -13598,9 +13663,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14080,9 +14146,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14095,9 +14162,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14111,9 +14179,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14127,9 +14196,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14143,9 +14213,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14159,9 +14230,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14174,9 +14246,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14190,9 +14263,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14205,9 +14279,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -14237,9 +14312,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15083,9 +15159,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15098,9 +15175,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15114,9 +15192,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15130,9 +15209,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15146,9 +15226,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15162,9 +15243,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15177,9 +15259,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15193,9 +15276,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15208,9 +15292,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15240,9 +15325,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -15492,9 +15578,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15507,9 +15594,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15523,9 +15611,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15539,9 +15628,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15555,9 +15645,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15571,9 +15662,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15586,9 +15678,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15602,9 +15695,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15617,9 +15711,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -15649,9 +15744,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16117,9 +16213,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16132,9 +16229,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16148,9 +16246,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16164,9 +16263,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16180,9 +16280,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16196,9 +16297,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16211,9 +16313,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16227,9 +16330,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16242,9 +16346,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16274,9 +16379,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -16402,9 +16508,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16417,9 +16524,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16433,9 +16541,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16449,9 +16558,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16465,9 +16575,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16481,9 +16592,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16496,9 +16608,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16512,9 +16625,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16527,9 +16641,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16559,9 +16674,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16789,9 +16905,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16804,9 +16921,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16820,9 +16938,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16836,9 +16955,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16852,9 +16972,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16868,9 +16989,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16883,9 +17005,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16899,9 +17022,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16914,9 +17038,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -16946,9 +17071,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -17763,9 +17889,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17778,9 +17905,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17794,9 +17922,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17810,9 +17939,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17826,9 +17956,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17842,9 +17973,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17857,9 +17989,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17873,9 +18006,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17888,9 +18022,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -17920,9 +18055,10 @@ export interface operations {
                                 description?: string;
                                 locators: {
                                     /** @enum {string} */
-                                    kind: "testId" | "role" | "label" | "text" | "css";
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                     value: string;
                                     name?: string;
+                                    exact?: boolean;
                                     pinned?: boolean;
                                 }[];
                             };
@@ -18171,9 +18307,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18186,9 +18323,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18202,9 +18340,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18218,9 +18357,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18234,9 +18374,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18250,9 +18391,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18265,9 +18407,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18281,9 +18424,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18296,9 +18440,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -18328,9 +18473,10 @@ export interface operations {
                                     description?: string;
                                     locators: {
                                         /** @enum {string} */
-                                        kind: "testId" | "role" | "label" | "text" | "css";
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                         value: string;
                                         name?: string;
+                                        exact?: boolean;
                                         pinned?: boolean;
                                     }[];
                                 };
@@ -19769,6 +19915,12 @@ export interface operations {
                             failed: number;
                             other: number;
                         }[];
+                        byKind: {
+                            /** @enum {string} */
+                            kind: "UI" | "API" | "UI_API";
+                            finished: number;
+                            passed: number;
+                        }[];
                         recentRuns: {
                             id: string;
                             projectId: string;
@@ -19776,6 +19928,8 @@ export interface operations {
                             testName: string;
                             environmentName: string | null;
                             browser: string;
+                            /** @enum {string} */
+                            kind: "UI" | "API" | "UI_API";
                             /** @enum {string} */
                             status: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT";
                             createdAt: string;
@@ -20528,15 +20682,17 @@ export interface operations {
                             stepDescription: string;
                             from: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                             };
                             to: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                             };
                             count: number;
                             lastRunId: string;
@@ -20654,9 +20810,10 @@ export interface operations {
                     stepId: string;
                     locator: {
                         /** @enum {string} */
-                        kind: "testId" | "role" | "label" | "text" | "css";
+                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                         value: string;
                         name?: string;
+                        exact?: boolean;
                     };
                 };
             };
@@ -20792,9 +20949,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20807,9 +20965,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20823,9 +20982,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20839,9 +20999,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20855,9 +21016,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20871,9 +21033,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20886,9 +21049,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20902,9 +21066,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20917,9 +21082,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -20949,9 +21115,10 @@ export interface operations {
                             description?: string;
                             locators: {
                                 /** @enum {string} */
-                                kind: "testId" | "role" | "label" | "text" | "css";
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
                                 value: string;
                                 name?: string;
+                                exact?: boolean;
                                 pinned?: boolean;
                             }[];
                         };
@@ -21192,7 +21359,7 @@ export interface operations {
                     "application/json": {
                         widgets: {
                             /** @enum {string} */
-                            id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                            id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                             /**
                              * @default m
                              * @enum {string}
@@ -21203,7 +21370,7 @@ export interface operations {
                         source: "personal" | "organization" | "builtin";
                         available: {
                             /** @enum {string} */
-                            id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                            id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                             title: string;
                             /** @enum {string} */
                             kind: "trend" | "table" | "stat";
@@ -21315,7 +21482,7 @@ export interface operations {
                 "application/json": {
                     widgets: {
                         /** @enum {string} */
-                        id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                        id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                         /**
                          * @default m
                          * @enum {string}
@@ -21335,7 +21502,7 @@ export interface operations {
                     "application/json": {
                         widgets: {
                             /** @enum {string} */
-                            id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                            id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                             /**
                              * @default m
                              * @enum {string}
@@ -21346,7 +21513,7 @@ export interface operations {
                         source: "personal" | "organization" | "builtin";
                         available: {
                             /** @enum {string} */
-                            id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                            id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                             title: string;
                             /** @enum {string} */
                             kind: "trend" | "table" | "stat";
@@ -21464,7 +21631,7 @@ export interface operations {
                     "application/json": {
                         widgets: {
                             /** @enum {string} */
-                            id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                            id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                             /**
                              * @default m
                              * @enum {string}
@@ -21475,7 +21642,7 @@ export interface operations {
                         source: "personal" | "organization" | "builtin";
                         available: {
                             /** @enum {string} */
-                            id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                            id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                             title: string;
                             /** @enum {string} */
                             kind: "trend" | "table" | "stat";
@@ -21587,7 +21754,7 @@ export interface operations {
                 "application/json": {
                     widgets: {
                         /** @enum {string} */
-                        id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                        id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                         /**
                          * @default m
                          * @enum {string}
@@ -21607,7 +21774,7 @@ export interface operations {
                     "application/json": {
                         widgets: {
                             /** @enum {string} */
-                            id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                            id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                             /**
                              * @default m
                              * @enum {string}
@@ -21618,7 +21785,7 @@ export interface operations {
                         source: "personal" | "organization" | "builtin";
                         available: {
                             /** @enum {string} */
-                            id: "passRateTrend" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
+                            id: "passRateTrend" | "passRateByType" | "recentRuns" | "flakyTests" | "slowestTests" | "healedLocators" | "failuresByCause" | "apiResponseTimes" | "scheduleStatus";
                             title: string;
                             /** @enum {string} */
                             kind: "trend" | "table" | "stat";

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
 import { Button, Card, ErrorNote } from '@/components/form';
-import { RunStatusBadge } from '@/components/run-status';
+import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { StackedBars } from '@/components/ui/bar-chart';
 import { ChartCard } from '@/components/ui/chart-card';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -183,6 +183,35 @@ export default function DashboardPage() {
             </li>
           </ul>
 
+          {d.byKind.some((k) => k.finished > 0) && (
+            <section aria-labelledby="dash-types" className="-mt-3 space-y-2">
+              <h2 id="dash-types" className="text-sm font-semibold">
+                {t('dash2.byType')}
+              </h2>
+              <ul className="grid gap-3 sm:grid-cols-3">
+                {d.byKind
+                  .filter((k) => k.finished > 0)
+                  .map((k) => (
+                    <li
+                      key={k.kind}
+                      className="rounded-card border border-border bg-surface p-3 shadow-card"
+                    >
+                      <RunKindBadge kind={k.kind} />
+                      <p className="mt-2 text-2xl font-semibold">
+                        {Math.round((k.passed / k.finished) * 100)}%
+                      </p>
+                      <p className="text-xs text-muted">
+                        {t('dash2.byTypeRow', {
+                          passed: String(k.passed),
+                          finished: String(k.finished),
+                        })}
+                      </p>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          )}
+
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('dash.section.activity')}
           </h2>
@@ -230,6 +259,7 @@ export default function DashboardPage() {
                         projectName={r.projectName}
                         environment={r.environmentName}
                         browser={r.browser}
+                        kind={r.kind}
                         status={r.status}
                         when={timeAgo(r.createdAt)}
                         durationMs={r.durationMs}

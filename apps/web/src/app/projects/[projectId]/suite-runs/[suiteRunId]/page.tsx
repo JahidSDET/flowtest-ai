@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { ReportLinks } from '@/components/report-links';
-import { RunStatusBadge } from '@/components/run-status';
+import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage, useCan } from '@/lib/session';
@@ -69,6 +69,7 @@ export default function Page() {
           {d.runs.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
               <RunStatusBadge status={r.status} />
+              <RunKindBadge kind={r.kind} />
               <span className="font-medium">{r.testName}</span>
               <Link href={`/projects/${projectId}/runs/${r.id}`} className="ml-auto underline">
                 {t('runs.open')}

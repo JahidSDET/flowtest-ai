@@ -33,6 +33,55 @@ describe('API steps export', () => {
   });
 });
 
+describe('locator code', () => {
+  const withLocators = (locators: object[], testIdAttribute?: string): ExportInput => ({
+    ...sampleExport,
+    ...(testIdAttribute ? { testIdAttribute } : {}),
+    tests: [
+      {
+        ...sampleExport.tests[0]!,
+        dataTable: null,
+        definition: {
+          schemaVersion: 2,
+          steps: [{ id: 's1', type: 'click', target: { locators } }],
+        } as ExportInput['tests'][number]['definition'],
+      },
+    ],
+    stepGroups: [],
+  });
+  const spec = (i: ExportInput) => generate(i).find((f) => f.path.endsWith('.spec.ts'))!.content;
+  it.each([
+    [{ kind: 'role', value: 'button', name: 'Save', exact: true }, "{ name: 'Save', exact: true }"],
+    [{ kind: 'label', value: 'Email', exact: true }, "getByLabel('Email', { exact: true })"],
+    [{ kind: 'placeholder', value: 'Search' }, "getByPlaceholder('Search')"],
+    [{ kind: 'altText', value: 'Logo' }, "getByAltText('Logo')"],
+    [{ kind: 'title', value: 'Close', exact: true }, "getByTitle('Close', { exact: true })"],
+    [{ kind: 'text', value: 'Hi', exact: true }, "getByText('Hi', { exact: true })"],
+  ])('writes %j', (locator, code) => {
+    expect(spec(withLocators([locator]))).toContain(code);
+  });
+  it('ranks placeholder, alt text and title above text and CSS', () => {
+    const out = spec(
+      withLocators([
+        { kind: 'css', value: '#q' },
+        { kind: 'text', value: 'Go' },
+        { kind: 'title', value: 'Search box' },
+        { kind: 'placeholder', value: 'Search' },
+      ]),
+    );
+    expect(out).toContain("getByPlaceholder('Search')");
+  });
+  it('sets the project test id attribute in the config only when it is not data-testid', () => {
+    const config = (i: ExportInput) => generate(i).find((f) => f.path === 'playwright.config.ts')!;
+    expect(config(withLocators([{ kind: 'testId', value: 'a' }])).content).not.toContain(
+      'testIdAttribute',
+    );
+    expect(config(withLocators([{ kind: 'testId', value: 'a' }], 'data-cy')).content).toContain(
+      'testIdAttribute: "data-cy"',
+    );
+  });
+});
+
 describe('sample fixture', () => {
   it('is valid test format', () => {
     for (const t of sampleExport.tests)

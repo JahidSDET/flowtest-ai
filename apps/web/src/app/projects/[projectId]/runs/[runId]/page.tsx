@@ -8,7 +8,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { useTestRuns } from '@/components/run-panel';
 import { ReportLinks } from '@/components/report-links';
-import { RunStatusBadge } from '@/components/run-status';
+import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { ApiExchange } from '@/components/api-exchange';
 import { locatorText } from '@/components/healed-locators';
@@ -51,6 +51,7 @@ export default function Page() {
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-xl font-semibold">{t('runs.title', { name: data.testName })}</h2>
         <RunStatusBadge status={data.status} />
+        <RunKindBadge kind={data.kind} />
         {run.live && <span className="text-xs text-muted">● {t('runs.live')}</span>}
         {canRun && !isFinishedRun(data.status) && (
           <Button variant="plain" onClick={cancel}>
@@ -59,7 +60,7 @@ export default function Page() {
         )}
       </div>
       <p className="text-sm text-muted">
-        {t('runs.meta', {
+        {t(data.kind === 'API' ? 'runs.metaApi' : 'runs.meta', {
           version: String(data.testVersion),
           browser: data.browser,
           environment: data.environmentName ?? '-',

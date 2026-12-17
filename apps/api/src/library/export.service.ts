@@ -51,6 +51,10 @@ export class ExportService {
       warnings.push(
         `This project has no environment yet, so the export uses ${PLACEHOLDER_URL} as the site address. Add an environment and export again, or set BASE_URL in the exported project.`,
       );
+    const proj = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      select: { testIdAttribute: true },
+    });
     const rows = await this.prisma.variable.findMany({
       where: { projectId, OR: [{ environmentId: null }, { environmentId: env?.id ?? '-' }] },
     });
@@ -146,6 +150,7 @@ export class ExportService {
       variables,
       tests,
       stepGroups,
+      ...(proj ? { testIdAttribute: proj.testIdAttribute } : {}),
       flowtestVersion: process.env.APP_VERSION ?? '0.1.0',
     };
     try {

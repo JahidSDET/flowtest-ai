@@ -154,3 +154,38 @@ describe('buildDraft', () => {
     expect(definition.steps.map((s) => s.id)).toEqual(['a', 'd']);
   });
 });
+
+describe('recorded test ids follow the project attribute', () => {
+  const click = (locators: object[]) => ({
+    seq: 1,
+    op: 'add' as const,
+    step: { id: 's1', type: 'click', target: { locators } },
+  });
+  const first = (def: ReturnType<typeof buildDraft>) => {
+    const step = def.definition.steps[0]!;
+    return 'target' in step ? step.target!.locators : [];
+  };
+  it('leaves data-testid alone by default', () => {
+    const l = first(buildDraft([click([{ kind: 'testId', value: 'a' }])]));
+    expect(l).toEqual([{ kind: 'testId', value: 'a' }]);
+  });
+  it('turns the project attribute into the test id and data-testid into CSS', () => {
+    const l = first(
+      buildDraft(
+        [
+          click([
+            { kind: 'testId', value: 'old' },
+            { kind: 'css', value: '[data-cy="buy"]' },
+            { kind: 'css', value: '#x' },
+          ]),
+        ],
+        'data-cy',
+      ),
+    );
+    expect(l).toEqual([
+      { kind: 'testId', value: 'buy' },
+      { kind: 'css', value: '[data-testid="old"]' },
+      { kind: 'css', value: '#x' },
+    ]);
+  });
+});
