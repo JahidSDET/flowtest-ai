@@ -175,6 +175,7 @@ export class ExportService {
       tests,
       stepGroups,
       ...(proj ? { testIdAttribute: proj.testIdAttribute } : {}),
+      environments: envs.map((e) => ({ name: e.name, baseUrl: e.baseUrl })),
       ...(pageStyle && { style: 'pageObjects' as const, pages }),
       flowtestVersion: process.env.APP_VERSION ?? '0.1.0',
     };

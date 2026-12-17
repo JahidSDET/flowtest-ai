@@ -62,6 +62,8 @@ export interface ExportInput {
   style?: 'flat' | 'pageObjects';
   /** Pages and their elements; only read in the pageObjects style. */
   pages?: ExportPage[];
+  /** The project's environments, each written as config/environments/<name>.env.example. */
+  environments?: { name: string; baseUrl: string }[];
   flowtestVersion: string;
 }
 
