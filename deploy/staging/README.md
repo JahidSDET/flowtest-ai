@@ -6,3 +6,12 @@
 4. Deploy `deploy/staging/docker-compose.yml` as a Docker Compose project with these variables:
    `FLOWTEST_HOST`, `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY` (generate each with `openssl rand -base64 32`).
 5. To update, change `IMAGE_TAG` (a commit sha or `latest`) and run the project's update.
+6. After every update, remove the images the update replaced. Each redeploy pulls new `:latest` images and leaves the old ones untagged on disk:
+
+   ```bash
+   docker image prune -f
+   ```
+
+   If your platform has no step for this, run it over SSH after the update. It only removes images no container uses, so it is safe to run at any time. Run `docker system df` to see how much space images take.
+
+The worker image has Chromium only, which keeps it small. To also run tests in Firefox or WebKit, build the worker with `--build-arg BROWSERS="chromium firefox webkit"`. Logs of every service are capped at 3 files of 10 MB.
