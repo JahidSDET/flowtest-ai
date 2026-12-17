@@ -58,6 +58,23 @@ touch "$D5/images.tar"
 run "$D5" ./install.sh --yes --host localhost --offline "$D5/images.tar" >/dev/null 2>&1
 check "offline install loads images and does not pull" bash -c "grep -q 'docker load' '$D5/state/calls.log' && ! grep -q ' pull' '$D5/state/calls.log'"
 
+echo "cleanup-images.sh"
+D7="$(new_install)"; cp "$D7/.env.example" "$D7/.env"; mkdir -p "$D7/backups"
+run "$D7" ./cleanup-images.sh >/dev/null 2>&1
+check "prunes unused images older than a week" grep -q 'image prune -af --filter until=168h' "$D7/state/calls.log"
+check "never prunes volumes" bash -c "! grep -q 'volume' '$D7/state/calls.log'"
+run "$D7" ./cleanup-images.sh --hours 24 >/dev/null 2>&1
+check "--hours changes the age" grep -q 'until=24h' "$D7/state/calls.log"
+refuses "rejects a bad --hours" run "$D7" ./cleanup-images.sh --hours '1;rm'
+mkdir -p "$D7/bin"; printf '#!/usr/bin/env bash\n[[ ${1:-} == -l ]] && { cat "$FAKE_STATE/crontab" 2>/dev/null; exit 0; }\ncat >"$FAKE_STATE/crontab"\n' >"$D7/bin/crontab"; chmod +x "$D7/bin/crontab"
+echo "5 5 * * * other-job" >"$D7/state/crontab"
+run "$D7" ./cleanup-images.sh --schedule >/dev/null 2>&1
+run "$D7" ./cleanup-images.sh --schedule >/dev/null 2>&1
+check "--schedule adds one line, repeats do not duplicate" test "$(grep -c 'cleanup-images.sh' "$D7/state/crontab")" = 1
+check "--schedule keeps other cron lines" grep -q other-job "$D7/state/crontab"
+run "$D7" ./cleanup-images.sh --unschedule >/dev/null 2>&1
+check "--unschedule removes only its line" bash -c "! grep -q cleanup-images '$D7/state/crontab' && grep -q other-job '$D7/state/crontab'"
+
 echo "env helpers"
 D6="$(new_install)"; cp "$D6/.env.example" "$D6/.env"; chmod 600 "$D6/.env"
 (cd "$D6" && . ./lib.sh && env_set SMTP_URL 'smtp://u:p$a/s&x@h:587' && env_set SMTP_URL 'smtp://u:p$a/s&x@h:587' && env_unset LICENSE_KEY)
