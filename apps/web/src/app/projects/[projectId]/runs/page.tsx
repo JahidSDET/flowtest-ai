@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-quer
 import { Play } from 'lucide-react';
 import { RUN_STATUSES, type RunStatus } from '@flowtest/contracts';
 import { Button, Card, ErrorNote } from '@/components/form';
+import { EmptyState } from '@/components/ui/empty-state';
 import { RunButton } from '@/components/run-panel';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
@@ -100,7 +101,6 @@ function StartRun({ projectId }: { projectId: string }) {
           }
         />
       </Card>
-      <h2 className="pt-2 font-medium">{t('exec.historyTitle')}</h2>
     </div>
   );
 }
@@ -158,6 +158,17 @@ export default function Page() {
   return (
     <div className="space-y-4">
       <StartRun projectId={projectId} />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5">
+        <h2 className="font-medium">{t('exec.pastTitle')}</h2>
+        {runs[0] && (
+          <Link
+            href={`/projects/${projectId}/reports/${runs[0].id}`}
+            className="text-sm font-medium underline"
+          >
+            {t('exec.latestReport')}
+          </Link>
+        )}
+      </div>
       <label className="block text-sm font-medium">
         {t('runs.filterStatus')}{' '}
         <select
@@ -207,7 +218,20 @@ export default function Page() {
       </ConfirmationDialog>
       <Card>
         {!q.isLoading && runs.length === 0 && (
-          <p className="text-sm text-muted">{t('runs.historyEmpty')}</p>
+          <EmptyState
+            icon={<Play aria-hidden className="size-5" />}
+            title={t('runs.historyEmptyTitle')}
+            action={
+              <Link
+                href={`/projects/${projectId}`}
+                className="inline-block rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-contrast"
+              >
+                {t('runs.historyEmptyAction')}
+              </Link>
+            }
+          >
+            {t('runs.historyEmpty')}
+          </EmptyState>
         )}
         <ul className="divide-y divide-border">
           {runs.map((r) => (

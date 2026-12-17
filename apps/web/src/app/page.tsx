@@ -32,11 +32,12 @@ import { useCan, useMe } from '@/lib/session';
 const TOUR_KEY = 'flowtest.tourDismissed';
 
 function GetStarted() {
+  const canWrite = useCan('projects.write');
   const [hidden, setHidden] = useState(true);
   useEffect(() => setHidden(localStorage.getItem(TOUR_KEY) === '1'), []);
   if (hidden) return null;
   return (
-    <Card>
+    <Card className="border-primary/40 bg-soft">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="font-medium">{t('dash.tourTitle')}</h2>
@@ -45,7 +46,23 @@ function GetStarted() {
             <li>{t('dash.tour2')}</li>
             <li>{t('dash.tour3')}</li>
           </ol>
-          <p className="mt-2 text-xs text-muted">{t('dash.tourKeys')}</p>
+          {canWrite && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link
+                href="/projects"
+                className="inline-flex min-h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-medium text-primary-contrast hover:brightness-90"
+              >
+                <FolderKanban aria-hidden className="size-4" /> {t('dash.tourNewProject')}
+              </Link>
+              <Link
+                href="/recorder"
+                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
+              >
+                <Radio aria-hidden className="size-4" /> {t('dash.tourRecord')}
+              </Link>
+            </div>
+          )}
+          <p className="mt-3 text-xs text-muted">{t('dash.tourKeys')}</p>
         </div>
         <Button
           variant="plain"
@@ -107,7 +124,10 @@ export default function DashboardPage() {
       {d && (
         <div className="space-y-6">
           <GetStarted />
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
+            {t('dash.section.overview')}
+          </h2>
+          <ul className="-mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
             <li>
               <MetricCard
                 label={t('dash2.m.projects')}
@@ -163,7 +183,10 @@ export default function DashboardPage() {
             </li>
           </ul>
 
-          <div className="grid gap-6 lg:grid-cols-5">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
+            {t('dash.section.activity')}
+          </h2>
+          <div className="-mt-3 grid gap-6 lg:grid-cols-5">
             <div className="lg:col-span-2">
               <ChartCard
                 title={t('dash2.overview')}

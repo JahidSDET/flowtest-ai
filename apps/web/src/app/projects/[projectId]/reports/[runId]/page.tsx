@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -32,7 +33,7 @@ export default function Page() {
   const [filter, setFilter] = useState<Filter>('ALL');
   if (run.isError) return <ErrorNote>{(run.error as Error).message}</ErrorNote>;
   const d = run.data;
-  if (!d) return <p className="text-sm text-muted">{t('common.loading')}</p>;
+  if (!d) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   const steps = d.results.flatMap((r) => r.steps);
   const count = (s: Filter) =>
     s === 'ALL' ? steps.length : steps.filter((x) => x.status === s).length;

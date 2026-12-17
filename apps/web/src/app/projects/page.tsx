@@ -43,7 +43,7 @@ export default function Page() {
   }
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="max-w-6xl space-y-4">
       <Breadcrumbs
         items={[{ label: t('nav.dashboard'), href: '/' }, { label: t('nav.projects') }]}
       />
@@ -51,95 +51,104 @@ export default function Page() {
       <p className="text-sm text-muted">{t('projects.intro')}</p>
       <ErrorNote>{error}</ErrorNote>
 
-      {canWrite && (
-        <Card>
-          <h2 className="mb-3 font-medium">{t('projects.new')}</h2>
-          <form onSubmit={create} className="space-y-3">
-            <Field
-              label={t('projects.name')}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              maxLength={120}
-            />
-            <Field
-              label={t('projects.description')}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-            <Button type="submit">{t('projects.create')}</Button>
-          </form>
-        </Card>
-      )}
+      <div className={canWrite ? 'grid items-start gap-6 lg:grid-cols-[20rem_1fr]' : ''}>
+        {canWrite && (
+          <Card className="lg:sticky lg:top-4">
+            <h2 className="mb-4 font-medium">{t('projects.new')}</h2>
+            <form onSubmit={create} className="space-y-4">
+              <Field
+                label={t('projects.name')}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={120}
+              />
+              <Field
+                label={t('projects.description')}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+              <Button type="submit">{t('projects.create')}</Button>
+            </form>
+          </Card>
+        )}
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={showArchived}
-          onChange={(e) => setShowArchived(e.target.checked)}
-        />
-        {t('projects.showArchived')}
-      </label>
+        <div className="min-w-0 space-y-4">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={showArchived}
+              onChange={(e) => setShowArchived(e.target.checked)}
+            />
+            {t('projects.showArchived')}
+          </label>
 
-      {projects.data && projects.data.length === 0 && (
-        <p className="text-muted">{canWrite ? t('projects.empty') : t('projects.emptyViewer')}</p>
-      )}
-      <ConfirmationDialog
-        open={!!doomed}
-        danger
-        title={t('projects.deleteConfirmTitle', { name: doomed?.name ?? '' })}
-        confirmLabel={t('projects.deleteConfirm')}
-        onCancel={() => setDoomed(undefined)}
-        onConfirm={async () => {
-          const id = doomed?.id;
-          setDoomed(undefined);
-          if (!id) return;
-          setError(undefined);
-          const res = await api.DELETE('/api/v1/projects/{projectId}', {
-            params: { path: { projectId: id } },
-          });
-          if (res.error) return setError(errorMessage(res.error));
-          toast.success(t('projects.deleted'));
-          await qc.invalidateQueries({ queryKey: ['projects'] });
-        }}
-      >
-        {t('projects.deleteWarning')}
-      </ConfirmationDialog>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {projects.data?.map((p) => (
-          <li key={p.id}>
-            <Link
-              href={`/projects/${p.id}`}
-              className="block rounded-lg border border-border bg-surface p-4 hover:border-primary"
-            >
-              <span className="flex items-center gap-2 font-medium">
-                {p.name}
-                {p.archived && (
-                  <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
-                    {t('projects.archivedBadge')}
+          {projects.data && projects.data.length === 0 && (
+            <p className="text-muted">
+              {canWrite ? t('projects.empty') : t('projects.emptyViewer')}
+            </p>
+          )}
+          <ConfirmationDialog
+            open={!!doomed}
+            danger
+            title={t('projects.deleteConfirmTitle', { name: doomed?.name ?? '' })}
+            confirmLabel={t('projects.deleteConfirm')}
+            onCancel={() => setDoomed(undefined)}
+            onConfirm={async () => {
+              const id = doomed?.id;
+              setDoomed(undefined);
+              if (!id) return;
+              setError(undefined);
+              const res = await api.DELETE('/api/v1/projects/{projectId}', {
+                params: { path: { projectId: id } },
+              });
+              if (res.error) return setError(errorMessage(res.error));
+              toast.success(t('projects.deleted'));
+              await qc.invalidateQueries({ queryKey: ['projects'] });
+            }}
+          >
+            {t('projects.deleteWarning')}
+          </ConfirmationDialog>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
+            {projects.data?.map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={`/projects/${p.id}`}
+                  className="block rounded-lg border border-border bg-surface p-4 hover:border-primary"
+                >
+                  <span className="flex items-center gap-2 font-medium">
+                    {p.name}
+                    {p.archived && (
+                      <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
+                        {t('projects.archivedBadge')}
+                      </span>
+                    )}
                   </span>
+                  {p.description && (
+                    <span className="mt-1 block text-sm text-muted">{p.description}</span>
+                  )}
+                  <span className="mt-2 block text-xs text-muted">
+                    {t('projects.counts', {
+                      tests: String(p.testCount),
+                      envs: String(p.environmentCount),
+                    })}
+                  </span>
+                </Link>
+                {canDelete && (
+                  <div className="mt-1 text-right">
+                    <Button
+                      variant="ghostDanger"
+                      onClick={() => setDoomed({ id: p.id, name: p.name })}
+                    >
+                      {t('projects.delete')}
+                    </Button>
+                  </div>
                 )}
-              </span>
-              {p.description && (
-                <span className="mt-1 block text-sm text-muted">{p.description}</span>
-              )}
-              <span className="mt-2 block text-xs text-muted">
-                {t('projects.counts', {
-                  tests: String(p.testCount),
-                  envs: String(p.environmentCount),
-                })}
-              </span>
-            </Link>
-            {canDelete && (
-              <div className="mt-1 text-right">
-                <Button variant="danger" onClick={() => setDoomed({ id: p.id, name: p.name })}>
-                  {t('projects.delete')}
-                </Button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }

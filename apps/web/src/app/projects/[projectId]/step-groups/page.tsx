@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
@@ -39,7 +40,23 @@ export default function Page() {
       <ErrorNote>{error}</ErrorNote>
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
         <Card>
-          {groups.data?.length === 0 && <p className="text-sm text-muted">{t('groups.empty')}</p>}
+          {groups.data?.length === 0 && (
+            <EmptyState
+              title={t('groups.emptyTitle')}
+              action={
+                canWrite && (
+                  <a
+                    href="#groups-new"
+                    className="inline-block rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-contrast"
+                  >
+                    {t('groups.emptyAction')}
+                  </a>
+                )
+              }
+            >
+              {t('groups.empty')} {t('groups.emptyExample')}
+            </EmptyState>
+          )}
           <ul className="divide-y divide-border">
             {groups.data?.map((g) => (
               <li key={g.id} className="flex items-center justify-between gap-3 py-2">
@@ -67,7 +84,7 @@ export default function Page() {
           </ul>
         </Card>
         {canWrite && (
-          <Card>
+          <Card id="groups-new" className="scroll-mt-16">
             <h3 className="mb-3 font-medium">{t('groups.new')}</h3>
             <form onSubmit={create} className="space-y-3">
               <Field

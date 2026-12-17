@@ -26,7 +26,7 @@ function causeOf(error: string): string {
     return 'An element was not found';
   if (/could not be reached|the request to|connection|not valid json/.test(e))
     return 'A service could not be reached';
-  if (/did not load|took longer|time limit|timeout/.test(e)) return 'It took too long';
+  if (/did not load|took longer|time limit|timeout/.test(e)) return 'Step timed out';
   if (/the check failed|but it should|does not contain|is missing|should be|expected/.test(e))
     return 'A check did not match';
   return 'Something else';

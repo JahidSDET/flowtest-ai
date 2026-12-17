@@ -19,6 +19,7 @@ export default function Page() {
   const canUrl = useCan('org.settings');
   const [content, setContent] = useState('');
   const [url, setUrl] = useState('');
+  const [mode, setMode] = useState<'file' | 'paste' | 'url'>('file');
   const [suiteId, setSuiteId] = useState('');
   const [suiteName, setSuiteName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,7 +28,8 @@ export default function Page() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<OpenApiResult>();
 
-  const source = () => (content.trim() ? { content } : { url: url.trim() });
+  const source = () => (mode === 'url' ? { url: url.trim() } : { content });
+  const hasSource = mode === 'url' ? !!url.trim() : !!content.trim();
   const target = () => (suiteId ? { suiteId } : {});
 
   async function readFile(e: ChangeEvent<HTMLInputElement>) {
@@ -117,32 +119,69 @@ export default function Page() {
         </Card>
       )}
       <Card className="space-y-3">
-        <label className="block text-sm font-medium">
-          {t('openapi.file')}
-          <input
-            type="file"
-            accept=".json,.yaml,.yml"
-            className="mt-1 block text-sm"
-            onChange={readFile}
-          />
-        </label>
-        <label className="block text-sm font-medium">
-          {t('openapi.paste')}
-          <textarea
-            className="mt-1 h-32 w-full rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
-        </label>
-        {canUrl && (
-          <Field
-            label={t('openapi.url')}
-            hint={t('openapi.urlHint')}
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            disabled={!!content.trim()}
-          />
-        )}
+        <div role="tablist" aria-label={t('openapi.how')} className="flex flex-wrap gap-1">
+          {(
+            [
+              ['file', t('openapi.tabFile')],
+              ['paste', t('openapi.tabPaste')],
+              ...(canUrl ? [['url', t('openapi.tabUrl')]] : []),
+            ] as ['file' | 'paste' | 'url', string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`import-tab-${id}`}
+              aria-selected={mode === id}
+              aria-controls="import-panel"
+              onClick={() => setMode(id)}
+              className={`min-h-10 rounded-control border px-4 text-sm font-medium ${
+                mode === id
+                  ? 'border-primary bg-primary text-primary-contrast'
+                  : 'border-border bg-surface hover:bg-soft'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div
+          role="tabpanel"
+          id="import-panel"
+          aria-labelledby={`import-tab-${mode}`}
+          className="space-y-2"
+        >
+          <p className="text-xs text-muted">{t('openapi.formats')}</p>
+          {mode === 'file' && (
+            <label className="block text-sm font-medium">
+              {t('openapi.file')}
+              <input
+                type="file"
+                accept=".json,.yaml,.yml"
+                className="mt-1 block text-sm"
+                onChange={readFile}
+              />
+            </label>
+          )}
+          {mode === 'paste' && (
+            <label className="block text-sm font-medium">
+              {t('openapi.paste')}
+              <textarea
+                className="mt-1 h-32 w-full rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+              />
+            </label>
+          )}
+          {mode === 'url' && canUrl && (
+            <Field
+              label={t('openapi.url')}
+              hint={t('openapi.urlHint')}
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+            />
+          )}
+        </div>
         <label className="block text-sm font-medium">
           {t('openapi.suite')}
           <select
@@ -169,7 +208,7 @@ export default function Page() {
             hint={t('openapi.suiteNameHint')}
           />
         )}
-        <Button onClick={() => look()} disabled={busy || (!content.trim() && !url.trim())}>
+        <Button onClick={() => look()} disabled={busy || !hasSource}>
           {busy ? t('openapi.reading') : t('openapi.preview')}
         </Button>
       </Card>

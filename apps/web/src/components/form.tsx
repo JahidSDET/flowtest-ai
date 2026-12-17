@@ -31,11 +31,14 @@ export function Button({
   variant = 'primary',
   className = '',
   ...p
-}: { variant?: 'primary' | 'plain' | 'danger' } & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: {
+  variant?: 'primary' | 'plain' | 'danger' | 'ghostDanger';
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
   const styles = {
     primary: 'bg-primary text-primary-contrast shadow-sm hover:brightness-90',
     plain: 'border border-border bg-surface hover:bg-soft',
     danger: 'border border-border bg-surface text-bad hover:bg-bad-soft',
+    ghostDanger: 'px-2 py-1 text-muted hover:bg-bad-soft hover:text-bad',
   }[variant];
   return (
     <button
@@ -58,9 +61,18 @@ export function ErrorNote({ children }: { children?: ReactNode }) {
   );
 }
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Card({
+  children,
+  className = '',
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
   return (
     <section
+      id={id}
       className={`rounded-card border border-border bg-surface p-5 shadow-card ${className}`}
     >
       {children}
