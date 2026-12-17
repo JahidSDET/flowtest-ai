@@ -714,6 +714,8 @@ model GitConnection {
   defaultMode    String   @default("direct")
   /// CI file pushed to the repository root next to the framework folder: "none", "github" or "gitlab".
   ciTarget       String   @default("none")
+  /// "flat" or "pageObjects": how the pushed Playwright tests are laid out.
+  exportStyle    String   @default("flat")
   /// "token" (HTTPS) or "deployKey" (SSH).
   authKind       String
   username       String?

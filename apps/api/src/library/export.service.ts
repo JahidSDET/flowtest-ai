@@ -137,7 +137,9 @@ export class ExportService {
         ...stepGroups.flatMap((g) => elementsUsed(g.steps)),
       ]),
     ];
-    if (elementIds.length) {
+    const pageStyle = req.style === 'pageObjects';
+    const pages = pageStyle ? await this.pages.exportPages(projectId) : [];
+    if (elementIds.length && !pageStyle) {
       const library = await this.pages.library(projectId, elementIds);
       for (const t of tests)
         t.definition = { ...t.definition, steps: inlineElements(t.definition.steps, library) };
@@ -173,6 +175,7 @@ export class ExportService {
       tests,
       stepGroups,
       ...(proj ? { testIdAttribute: proj.testIdAttribute } : {}),
+      ...(pageStyle && { style: 'pageObjects' as const, pages }),
       flowtestVersion: process.env.APP_VERSION ?? '0.1.0',
     };
     try {

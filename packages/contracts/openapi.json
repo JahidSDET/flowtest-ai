@@ -14382,6 +14382,13 @@
                             "gitlab"
                           ]
                         },
+                        "exportStyle": {
+                          "type": "string",
+                          "enum": [
+                            "flat",
+                            "pageObjects"
+                          ]
+                        },
                         "authKind": {
                           "type": "string",
                           "enum": [
@@ -14415,6 +14422,7 @@
                         "folder",
                         "defaultMode",
                         "ciTarget",
+                        "exportStyle",
                         "authKind",
                         "username",
                         "publicKey",
@@ -14692,6 +14700,14 @@
                     ],
                     "default": "none"
                   },
+                  "exportStyle": {
+                    "type": "string",
+                    "enum": [
+                      "flat",
+                      "pageObjects"
+                    ],
+                    "default": "flat"
+                  },
                   "auth": {
                     "oneOf": [
                       {
@@ -14787,6 +14803,13 @@
                         "gitlab"
                       ]
                     },
+                    "exportStyle": {
+                      "type": "string",
+                      "enum": [
+                        "flat",
+                        "pageObjects"
+                      ]
+                    },
                     "authKind": {
                       "type": "string",
                       "enum": [
@@ -14820,6 +14843,7 @@
                     "folder",
                     "defaultMode",
                     "ciTarget",
+                    "exportStyle",
                     "authKind",
                     "username",
                     "publicKey",
@@ -52024,6 +52048,13 @@
                 "properties": {
                   "environmentId": {
                     "type": "string"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "flat",
+                      "pageObjects"
+                    ]
                   }
                 }
               }
@@ -52251,6 +52282,13 @@
                 "properties": {
                   "environmentId": {
                     "type": "string"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "flat",
+                      "pageObjects"
+                    ]
                   }
                 }
               }
@@ -52507,6 +52545,13 @@
                 "properties": {
                   "environmentId": {
                     "type": "string"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "flat",
+                      "pageObjects"
+                    ]
                   }
                 }
               }
@@ -52734,6 +52779,13 @@
                 "properties": {
                   "environmentId": {
                     "type": "string"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "flat",
+                      "pageObjects"
+                    ]
                   }
                 }
               }

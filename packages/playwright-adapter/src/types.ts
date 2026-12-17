@@ -1,4 +1,4 @@
-import type { Step, TestDefinition } from '@flowtest/test-format';
+import type { Step, Target, TestDefinition } from '@flowtest/test-format';
 
 /** A project variable as the exporter sees it. Secret values are never passed in. */
 export interface ExportVariable {
@@ -26,6 +26,19 @@ export interface ExportTest {
   dataTable?: ExportDataTable | null;
 }
 
+/** One element of a page, with its current locators. */
+export interface ExportPageElement {
+  id: string;
+  name: string;
+  target: Target;
+}
+/** A page (or shared component) and its elements, for the page-object export style. */
+export interface ExportPage {
+  id: string;
+  name: string;
+  elements: ExportPageElement[];
+}
+
 export interface ExportStepGroup {
   id: string;
   name: string;
@@ -42,6 +55,13 @@ export interface ExportInput {
   stepGroups: ExportStepGroup[];
   /** The attribute `getByTestId` reads. Defaults to data-testid. */
   testIdAttribute?: string;
+  /**
+   * "flat" (default): every step carries its own locator. "pageObjects": one class per page in pages/, and steps
+   * that use an element call it (`loginPage.signInButton`). Steps without an element stay inline.
+   */
+  style?: 'flat' | 'pageObjects';
+  /** Pages and their elements; only read in the pageObjects style. */
+  pages?: ExportPage[];
   flowtestVersion: string;
 }
 

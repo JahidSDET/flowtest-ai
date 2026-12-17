@@ -266,4 +266,44 @@ describe.skipIf(!hasDb)('pages and elements (needs DATABASE_URL)', () => {
       (await w.qa.get(`/api/v1/projects/${w.projectId}/elements`).expect(200)).body.items,
     ).toHaveLength(0);
   });
+
+  it('exports one class per page in the page-object style', async () => {
+    const w = await world();
+    const page = (
+      await w.qa.post(`/api/v1/projects/${w.projectId}/pages`).send({ name: 'Login' }).expect(201)
+    ).body;
+    const el = (
+      await w.qa
+        .post(`/api/v1/pages/${page.id}/elements`)
+        .send({ name: 'Sign in button', target: target('Sign in') })
+        .expect(201)
+    ).body;
+    const t = (
+      await w.qa
+        .post(`/api/v1/projects/${w.projectId}/tests`)
+        .send({
+          name: 'Login works',
+          definition: {
+            schemaVersion: 2,
+            steps: [
+              { id: 's1', type: 'click', target: { elementId: el.id, ...target('Sign in') } },
+            ],
+          },
+        })
+        .expect(201)
+    ).body;
+    await w.qa
+      .post(`/api/v1/elements/${el.id}/versions`)
+      .send({ target: target('Log in') })
+      .expect(201);
+    const files = (
+      await w.qa
+        .post(`/api/v1/tests/${t.id}/export/preview`)
+        .send({ style: 'pageObjects' })
+        .expect(200)
+    ).body.files as { path: string; content: string }[];
+    const get = (p: string) => files.find((f) => f.path === p)?.content ?? '';
+    expect(get('pages/login.page.ts')).toContain("name: 'Log in'");
+    expect(get('tests/login-works.spec.ts')).toContain('await loginPage.signInButton.click();');
+  });
 });

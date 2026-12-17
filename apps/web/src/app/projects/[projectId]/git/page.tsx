@@ -49,6 +49,7 @@ export default function Page() {
     folder: string;
     defaultMode: Mode;
     ciTarget: 'none' | 'github' | 'gitlab';
+    exportStyle: 'flat' | 'pageObjects';
     authKind: 'token' | 'deployKey';
     username: string;
     token: string;
@@ -60,6 +61,7 @@ export default function Page() {
     folder: conn?.folder ?? 'playwright',
     defaultMode: conn?.defaultMode ?? 'direct',
     ciTarget: conn?.ciTarget ?? 'none',
+    exportStyle: conn?.exportStyle ?? 'flat',
     authKind: conn?.authKind ?? 'token',
     username: conn?.username ?? 'x-access-token',
     token: '',
@@ -79,6 +81,7 @@ export default function Page() {
         folder: f.folder,
         defaultMode: f.defaultMode,
         ciTarget: f.ciTarget,
+        exportStyle: f.exportStyle,
         auth:
           f.authKind === 'token'
             ? { kind: 'token', username: f.username, ...(f.token && { token: f.token }) }
@@ -217,6 +220,22 @@ export default function Page() {
                 onChange={(e) => set({ folder: e.target.value })}
                 required
               />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="git-style" className="block text-sm font-medium">
+                {t('git.style')}
+              </label>
+              <select
+                id="git-style"
+                className={selectClass}
+                value={f.exportStyle}
+                disabled={!canManage}
+                onChange={(e) => set({ exportStyle: e.target.value as 'flat' | 'pageObjects' })}
+              >
+                <option value="flat">{t('git.style.flat')}</option>
+                <option value="pageObjects">{t('git.style.pageObjects')}</option>
+              </select>
+              <p className="text-xs text-muted">{t('git.styleHint')}</p>
             </div>
             <div className="space-y-1">
               <label htmlFor="git-ci" className="block text-sm font-medium">

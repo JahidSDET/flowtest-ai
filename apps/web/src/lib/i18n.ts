@@ -102,6 +102,11 @@ const en = {
   'git.branchHint': 'Pushes go here, or a pull request is opened against it.',
   'git.folder': 'Folder in the repository',
   'git.folderHint': 'FlowTest replaces everything in this folder on every push.',
+  'git.style': 'How the tests are written',
+  'git.style.flat': 'Each test holds its own locators',
+  'git.style.pageObjects': 'One class per page (pages folder)',
+  'git.styleHint':
+    'With one class per page, steps that use an element from Pages call it by name, so engineers fix a locator in one file.',
   'git.ci': 'Tests in your pipeline',
   'git.ci.none': 'Do not add a pipeline file',
   'git.ci.github': 'Add a GitHub Actions workflow',

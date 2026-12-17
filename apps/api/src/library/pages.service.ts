@@ -247,6 +247,29 @@ export class PagesService {
     return { tests: list(u?.tests), stepGroups: list(u?.groups) };
   }
 
+  /** Active pages with their active elements and current locators, for the page-object export. */
+  async exportPages(projectId: string) {
+    const pages = await this.prisma.page.findMany({
+      where: { projectId, archivedAt: null },
+      orderBy: { name: 'asc' },
+      include: { elements: { where: { archivedAt: null }, orderBy: { name: 'asc' } } },
+    });
+    const els = pages.flatMap((p) => p.elements);
+    const versions = await this.prisma.elementVersion.findMany({
+      where: { OR: els.map((e) => ({ elementId: e.id, version: e.currentVersion })) },
+    });
+    const byEl = new Map(versions.map((v) => [v.elementId, v.target]));
+    return pages.map((p) => ({
+      id: p.id,
+      name: p.name,
+      elements: p.elements.map((e) => ({
+        id: e.id,
+        name: e.name,
+        target: this.readTarget(byEl.get(e.id)),
+      })),
+    }));
+  }
+
   // ---- pages ----
   async list(userId: string, projectId: string, q: z.output<typeof C.PageListQuerySchema>) {
     await this.lib.project(userId, projectId, 'content.read');

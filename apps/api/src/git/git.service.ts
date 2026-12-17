@@ -101,6 +101,7 @@ export class GitService {
       folder: c.folder,
       defaultMode: c.defaultMode as 'direct' | 'pullRequest',
       ciTarget: (['github', 'gitlab'] as const).find((t) => t === c.ciTarget) ?? 'none',
+      exportStyle: c.exportStyle === 'pageObjects' ? ('pageObjects' as const) : ('flat' as const),
       authKind: c.authKind as 'token' | 'deployKey',
       username: c.username,
       publicKey: c.publicKey,
@@ -217,6 +218,7 @@ export class GitService {
       folder,
       defaultMode: input.defaultMode,
       ciTarget: input.ciTarget,
+      exportStyle: input.exportStyle,
       authKind,
       username,
       secret,
@@ -414,6 +416,7 @@ export class GitService {
       await this.checkHost(c.url, c.authKind as 'token' | 'deployKey');
       const bundle = await this.exports.projectBundle(project, {
         environmentId: input.environmentId,
+        ...(c.exportStyle === 'pageObjects' && { style: 'pageObjects' as const }),
       });
       if (bundle.tests === 0)
         throw new UnprocessableEntityException(

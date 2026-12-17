@@ -8599,6 +8599,8 @@ export interface operations {
                             /** @enum {string} */
                             ciTarget: "none" | "github" | "gitlab";
                             /** @enum {string} */
+                            exportStyle: "flat" | "pageObjects";
+                            /** @enum {string} */
                             authKind: "token" | "deployKey";
                             username: string | null;
                             publicKey: string | null;
@@ -8735,6 +8737,11 @@ export interface operations {
                      * @enum {string}
                      */
                     ciTarget?: "none" | "github" | "gitlab";
+                    /**
+                     * @default flat
+                     * @enum {string}
+                     */
+                    exportStyle?: "flat" | "pageObjects";
                     auth: {
                         /** @enum {string} */
                         kind: "token";
@@ -8767,6 +8774,8 @@ export interface operations {
                         defaultMode: "direct" | "pullRequest";
                         /** @enum {string} */
                         ciTarget: "none" | "github" | "gitlab";
+                        /** @enum {string} */
+                        exportStyle: "flat" | "pageObjects";
                         /** @enum {string} */
                         authKind: "token" | "deployKey";
                         username: string | null;
@@ -22002,6 +22011,8 @@ export interface operations {
             content: {
                 "application/json": {
                     environmentId?: string;
+                    /** @enum {string} */
+                    style?: "flat" | "pageObjects";
                 };
             };
         };
@@ -22120,6 +22131,8 @@ export interface operations {
             content: {
                 "application/json": {
                     environmentId?: string;
+                    /** @enum {string} */
+                    style?: "flat" | "pageObjects";
                 };
             };
         };
@@ -22244,6 +22257,8 @@ export interface operations {
             content: {
                 "application/json": {
                     environmentId?: string;
+                    /** @enum {string} */
+                    style?: "flat" | "pageObjects";
                 };
             };
         };
@@ -22362,6 +22377,8 @@ export interface operations {
             content: {
                 "application/json": {
                     environmentId?: string;
+                    /** @enum {string} */
+                    style?: "flat" | "pageObjects";
                 };
             };
         };

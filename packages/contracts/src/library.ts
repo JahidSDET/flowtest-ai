@@ -322,6 +322,8 @@ export const UpdateDataTableSchema = z.object({
 export const ExportRequestSchema = z.object({
   /** Which environment's address and variables go into the export. Defaults to the project's default environment. */
   environmentId: z.string().optional(),
+  /** "flat" (default) keeps every locator in each step; "pageObjects" writes one class per page in pages/. */
+  style: z.enum(['flat', 'pageObjects']).optional(),
 });
 export const ExportPreviewSchema = z.object({
   files: z.array(z.object({ path: z.string(), content: z.string() })),
