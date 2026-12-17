@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleDashed, Clock, Loader2, MinusCircle, XCircle } from 'lucide-react';
+import { CheckCircle2, CircleDashed, Clock, Loader2, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export type Tone = 'ok' | 'bad' | 'warn' | 'info' | 'neutral';
@@ -37,5 +37,3 @@ export function StatusBadge({
     </span>
   );
 }
-
-export const SkippedIcon = <MinusCircle aria-hidden className="size-3.5" />;

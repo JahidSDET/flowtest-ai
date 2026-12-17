@@ -4,7 +4,7 @@ import type { RunStatus } from '@flowtest/contracts';
 import { RunStatusBadge } from '@/components/run-status';
 import { t } from '@/lib/i18n';
 
-export function formatDuration(ms: number | null): string {
+function formatDuration(ms: number | null): string {
   if (ms === null) return '–';
   if (ms < 1000) return `${ms} ms`;
   const s = Math.round(ms / 1000);

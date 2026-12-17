@@ -12,7 +12,7 @@ const table = (columns: string[], rows: string[][], empty: string): WidgetData =
 const ms = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)} s` : `${Math.round(n)} ms`);
 const when = (d: Date) => d.toISOString().slice(0, 16).replace('T', ' ');
 
-export interface WidgetContext {
+interface WidgetContext {
   prisma: PrismaClient;
   organizationId: string;
   role: Parameters<typeof can>[0];
@@ -20,7 +20,7 @@ export interface WidgetContext {
 }
 
 /** Groups an error message into a cause a person can act on. */
-export function causeOf(error: string): string {
+function causeOf(error: string): string {
   const e = error.toLowerCase();
   if (/could not find|could not be found|not visible|did not appear|found \d+ elements/.test(e))
     return 'An element was not found';

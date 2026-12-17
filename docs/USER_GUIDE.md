@@ -73,7 +73,7 @@ On a project's test library, "Import an API description" reads an OpenAPI 3 or S
 
 ## Your dashboard
 
-The dashboard shows widgets: pass rate over time, recent runs, flaky tests, slowest tests, healed locators, failures by cause, API response times, schedules, and (Owners and Admins) AI usage. Filter them by project, environment and period. "Customize" lets you add, remove, move and resize widgets for yourself. Owners and Admins can also "Save for everyone", which becomes the dashboard people see until they change their own; "Back to the default" drops your own layout.
+The dashboard shows widgets: pass rate over time, recent runs, flaky tests, slowest tests, healed locators, failures by cause, API response times, schedules. Filter them by project, environment and period. "Customize" lets you add, remove, move and resize widgets for yourself. Owners and Admins can also "Save for everyone", which becomes the dashboard people see until they change their own; "Back to the default" drops your own layout.
 
 ## When something is blocked
 

@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 export const DB_PING = Symbol('DB_PING');
-export type DbPing = () => Promise<void>;
+type DbPing = () => Promise<void>;
 
 @Injectable()
 export class HealthService {

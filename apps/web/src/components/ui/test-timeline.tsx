@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StatusBadge, type Tone } from '@/components/ui/status-badge';
 
-export type TimelineItem = {
+type TimelineItem = {
   id: string;
   title: string;
   detail?: ReactNode;

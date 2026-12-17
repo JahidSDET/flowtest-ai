@@ -7,7 +7,7 @@ import type { Env } from '../config.js';
 /** Reset links created for admins to copy. Email delivery is optional per install, so links are captured here. */
 export const resetLinks = new Map<string, string>();
 
-export type AuthHooks = {
+type AuthHooks = {
   onSignIn: (userId: string) => Promise<void>;
   onPasswordReset: (userId: string) => Promise<void>;
 };

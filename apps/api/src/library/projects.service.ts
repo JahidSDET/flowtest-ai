@@ -148,12 +148,7 @@ export class ProjectsService {
   }
 
   async update(userId: string, projectId: string, input: z.output<typeof C.UpdateProjectSchema>) {
-    const { project } = await this.lib.project(
-      userId,
-      projectId,
-      'projects.write',
-      true,
-    );
+    const { project } = await this.lib.project(userId, projectId, 'projects.write', true);
     if (input.name !== undefined && input.name !== project.name) {
       await this.assertNameFree(project.organizationId, input.name, projectId);
     }

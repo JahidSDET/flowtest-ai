@@ -16,7 +16,7 @@ export function bestLocator(t: Target): Locator {
   return rankLocators(t)[0]!;
 }
 
-export function locatorCode(t: Target): string {
+function locatorCode(t: Target): string {
   const l = bestLocator(t);
   switch (l.kind) {
     case 'testId':

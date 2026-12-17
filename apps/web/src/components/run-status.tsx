@@ -2,7 +2,7 @@ import type { RunStatus } from '@flowtest/contracts';
 import { StatusBadge, type Tone } from '@/components/ui/status-badge';
 import { t, type MessageKey } from '@/lib/i18n';
 
-export const runTone: Record<RunStatus, Tone> = {
+const runTone: Record<RunStatus, Tone> = {
   QUEUED: 'neutral',
   RUNNING: 'info',
   PASSED: 'ok',

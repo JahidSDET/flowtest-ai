@@ -8,7 +8,7 @@ export class FlowTestError extends Error {
   }
 }
 
-export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
+type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
 export class FlowTestClient {
   private readonly base: string;

@@ -1,7 +1,7 @@
 import type { Step } from '@flowtest/test-format';
 
-export type ApiRequestStep = Extract<Step, { type: 'apiRequest' }>;
-export type ApiAssertStep = Extract<Step, { type: 'apiAssert' }>;
+type ApiRequestStep = Extract<Step, { type: 'apiRequest' }>;
+type ApiAssertStep = Extract<Step, { type: 'apiAssert' }>;
 
 /** What is kept of a request and its response for the run page. Secrets are already masked. */
 export interface ApiRecord {
@@ -26,7 +26,7 @@ export interface ApiExchange {
 }
 
 /** How much of a body is kept for the run page. */
-export const MAX_RECORDED_BODY = 20_000;
+const MAX_RECORDED_BODY = 20_000;
 const MAX_READ_BYTES = 1_000_000;
 const SECRET_HEADERS = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$/i;
 
@@ -34,13 +34,13 @@ const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 const fill = (s: string, vars: Record<string, string>) =>
   s.replace(VAR, (whole, name: string) => vars[name] ?? whole);
 
-export function maskText(text: string, secrets: string[]): string {
+function maskText(text: string, secrets: string[]): string {
   let out = text;
   for (const s of secrets) if (s.length >= 3) out = out.split(s).join('***');
   return out;
 }
 
-export interface SendOptions {
+interface SendOptions {
   baseUrl: string;
   variables: Record<string, string>;
   secrets: string[];

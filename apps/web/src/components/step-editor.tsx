@@ -15,7 +15,7 @@ import { Button, Field } from '@/components/form';
 import { t, type MessageKey } from '@/lib/i18n';
 
 /** The data table chosen for the test, so values can be swapped for its columns. */
-export type DataColumns = {
+type DataColumns = {
   hasTable: boolean;
   columns: string[];
   onCreateColumn?: (name: string, sample: string) => Promise<string | undefined>;
@@ -29,7 +29,7 @@ const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup');
 const newId = () => `s_${Math.random().toString(36).slice(2, 10)}`;
 const blankTarget = (): Target => ({ locators: [{ kind: 'role', value: 'button' }] });
 
-export function newStep(type: StepType): Step {
+function newStep(type: StepType): Step {
   const id = newId();
   switch (type) {
     case 'navigate':
@@ -118,7 +118,7 @@ function TargetFields({
   );
 }
 
-export type GroupChoice = { id: string; name: string; archived?: boolean };
+type GroupChoice = { id: string; name: string; archived?: boolean };
 
 function StepFields({
   step,

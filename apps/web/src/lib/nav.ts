@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n';
 
-export type NavItem = {
+type NavItem = {
   label: MessageKey;
   icon: LucideIcon;
   /** The icon's own colour. Each is readable on the dark sidebar and on the light active row. */

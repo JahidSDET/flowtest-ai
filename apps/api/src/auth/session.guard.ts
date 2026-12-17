@@ -28,7 +28,7 @@ export type AuthUser = {
 };
 type AuthedRequest = Request & { authUser?: AuthUser };
 
-export const IS_PUBLIC = 'isPublic';
+const IS_PUBLIC = 'isPublic';
 /** Marks a route that works without signing in (health, setup, invitation links). */
 export const Public = () => SetMetadata(IS_PUBLIC, true);
 
