@@ -22,7 +22,12 @@ if (!security['content-security-policy'])
 
 http
   .createServer((req, res) => {
-    const target = req.url?.startsWith('/api/') ? api : web;
+    // Like the Caddyfile: OAuth discovery at the site root also goes to the API.
+    const toApi =
+      req.url?.startsWith('/api/') ||
+      req.url?.startsWith('/.well-known/oauth-') ||
+      req.url?.startsWith('/.well-known/openid-configuration');
+    const target = toApi ? api : web;
     const up = http.request(
       {
         host: '127.0.0.1',

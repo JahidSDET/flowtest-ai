@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, ErrorNote } from '@/components/form';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { api } from '@/lib/api';
@@ -17,13 +17,18 @@ const ERRORS = new Set(['unknown_app', 'bad_redirect', 'server_error']);
  * Nothing is granted until Allow is pressed; Deny sends the app an access_denied answer.
  */
 export default function ConsentPage() {
+  return (
+    <Suspense fallback={<p role="status">{t('oauth.loading')}</p>}>
+      <Consent />
+    </Suspense>
+  );
+}
+
+function Consent() {
   const router = useRouter();
   const me = useMe();
-  const [params] = useState(() =>
-    typeof window === 'undefined'
-      ? new URLSearchParams()
-      : new URLSearchParams(window.location.search),
-  );
+  // Read on every render: after signing in, the page is reached by a client-side navigation.
+  const params = useSearchParams();
   const requestId = params.get('request');
   const failure = params.get('error');
 
