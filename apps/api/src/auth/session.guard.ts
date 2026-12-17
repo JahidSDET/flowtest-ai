@@ -81,8 +81,13 @@ export class SessionGuard implements CanActivate {
     await this.checkProject(row, path);
     const user = await this.prisma.user.findUnique({ where: { id: row.createdById } });
     if (!user) throw new UnauthorizedException('The person who made this token no longer exists.');
+    const client = req.headers['x-flowtest-client'];
+    const viaClaude = typeof client === 'string' && /^mcp(\/[a-z_]+)?$/.test(client);
     void this.prisma.apiToken
-      .update({ where: { id: row.id }, data: { lastUsedAt: new Date() } })
+      .update({
+        where: { id: row.id },
+        data: { lastUsedAt: new Date(), ...(viaClaude && { lastClient: client }) },
+      })
       .catch(() => undefined);
     req.authUser = {
       id: user.id,

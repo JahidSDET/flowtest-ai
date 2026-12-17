@@ -69,7 +69,12 @@ export function ApiTokens({ orgId }: { orgId: string }) {
               {k.revoked
                 ? t('tok.revoked')
                 : k.lastUsedAt
-                  ? t('tok.lastUsed', { when: new Date(k.lastUsedAt).toLocaleString() })
+                  ? k.lastClient
+                    ? t('tok.lastUsedClaude', {
+                        when: new Date(k.lastUsedAt).toLocaleString(),
+                        tool: k.lastClient.replace(/^mcp\/?/, '') || 'connector',
+                      })
+                    : t('tok.lastUsed', { when: new Date(k.lastUsedAt).toLocaleString() })
                   : t('tok.neverUsed')}
             </span>
             {!k.revoked && (

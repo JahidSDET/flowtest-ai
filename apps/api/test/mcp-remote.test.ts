@@ -133,4 +133,26 @@ describe.skipIf(!hasDb)('remote connector at /api/v1/mcp (needs DATABASE_URL)', 
     const tests = (await w.owner.get(`/api/v1/projects/${w.projectId}/tests`).expect(200)).body;
     expect(tests.items).toHaveLength(0);
   });
+
+  it('shows in the token list that Claude used it, and the tool', async () => {
+    const w = await world();
+    const token = await makeToken(w.owner, w.orgId, ['read']);
+    const before = (await w.owner.get(`/api/v1/organizations/${w.orgId}/api-tokens`).expect(200))
+      .body.items[0];
+    expect(before.lastClient).toBeNull();
+    await rpc(token, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: { name: 'list_projects', arguments: {} },
+    }).expect(200);
+    // The usage mark is written in the background: wait for it.
+    let after: { lastClient: string | null } | undefined;
+    for (let n = 0; n < 20 && !after?.lastClient; n++) {
+      await new Promise((r) => setTimeout(r, 100));
+      after = (await w.owner.get(`/api/v1/organizations/${w.orgId}/api-tokens`).expect(200)).body
+        .items[0];
+    }
+    expect(after?.lastClient).toBe('mcp/list_projects');
+  });
 });

@@ -47,6 +47,7 @@ export class IntegrationsService {
       createdByName: names.get(t.createdById) ?? null,
       createdAt: t.createdAt.toISOString(),
       lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
+      lastClient: t.lastClient,
       revoked: t.revokedAt !== null,
       scopes: t.scopes as C.TokenScope[],
       projectIds: t.projectIds,

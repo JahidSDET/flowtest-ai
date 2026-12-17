@@ -26,12 +26,12 @@ Plan: `docs/phase-4-plan.md` (draft PR 48). This file records what the implement
 
 ## Not built yet
 
-- Task 1: element picker in the step editor, "used by" lists, element history screen, healing that updates the element, recorder reuse, "Organize my tests" wizard with undo, page-class export (P4-M3 to M7).
-- Task 2: per-environment config, `.nvmrc`/engines, Dockerfile and devcontainer, file preview and selection, verify-before-push, three-way merge (P4-T2-M2 to M4).
-- Task 3: OAuth sign-in and consent screen, Connected apps and Test connection screen, `.mcpb` bundle (P4-T3-M3 onward). Claude on the web and phones needs OAuth.
+- Task 1: element history screen, healing that updates the element, recorder reuse of elements, run reports recording the element version, MCP tools for pages, the "Organize my tests" wizard with undo (planned for a separate thread).
+- Task 2: choosing which suites or pages to push, compile-before-push check, ESLint rule against raw selectors, Azure and Jenkins pipelines.
+- Task 3: OAuth sign-in and consent screen (planned for a separate thread), `.mcpb` bundle. Claude on the web and phones needs OAuth.
 
 ## What staging needs when this merges
 
-- Two additive migrations run on deploy (`page_objects`, `git_ci_target`), plus PR 49's two. No data is changed.
+- Five additive migrations run on deploy (`page_objects`, `git_ci_target`, `git_export_style`, `git_merge_base`, `api_token_last_client`), plus PR 49's two. No data is changed.
 - The API image now bundles `@flowtest/mcp` and the MCP SDK (images are built by the Publish images workflow).
 - The worker and API must be redeployed together so runs resolve elements. Worker tests need a database and are skipped locally; run the e2e journey once after deploy.

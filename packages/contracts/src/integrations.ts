@@ -12,6 +12,8 @@ export const ApiTokenSchema = z.object({
   createdByName: z.string().nullable(),
   createdAt: z.string(),
   lastUsedAt: z.string().nullable(),
+  /** "mcp/<tool>" when the last call came through the Claude connector, so people can see Claude really used it. */
+  lastClient: z.string().nullable(),
   revoked: z.boolean(),
   /** "run" starts and reads runs, "read" looks at projects, tests and results, "write" also changes tests and suites. */
   scopes: z.array(z.enum(TOKEN_SCOPES)),

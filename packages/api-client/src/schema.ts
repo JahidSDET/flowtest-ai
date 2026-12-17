@@ -9554,6 +9554,7 @@ export interface operations {
                             createdByName: string | null;
                             createdAt: string;
                             lastUsedAt: string | null;
+                            lastClient: string | null;
                             revoked: boolean;
                             scopes: ("run" | "read" | "write")[];
                             projectIds: string[];
@@ -9691,6 +9692,7 @@ export interface operations {
                         createdByName: string | null;
                         createdAt: string;
                         lastUsedAt: string | null;
+                        lastClient: string | null;
                         revoked: boolean;
                         scopes: ("run" | "read" | "write")[];
                         projectIds: string[];

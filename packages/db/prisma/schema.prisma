@@ -654,6 +654,8 @@ model ApiToken {
   createdById    String
   createdAt      DateTime     @default(now())
   lastUsedAt     DateTime?
+  /// The Claude connector tool behind the last call ("mcp/list_projects"), so Settings can show Claude really used it.
+  lastClient     String?
   revokedAt      DateTime?
 
   @@index([organizationId])

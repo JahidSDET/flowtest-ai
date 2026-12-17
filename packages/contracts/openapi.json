@@ -16476,6 +16476,12 @@
                               "null"
                             ]
                           },
+                          "lastClient": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "revoked": {
                             "type": "boolean"
                           },
@@ -16504,6 +16510,7 @@
                           "createdByName",
                           "createdAt",
                           "lastUsedAt",
+                          "lastClient",
                           "revoked",
                           "scopes",
                           "projectIds"
@@ -16791,6 +16798,12 @@
                         "null"
                       ]
                     },
+                    "lastClient": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "revoked": {
                       "type": "boolean"
                     },
@@ -16822,6 +16835,7 @@
                     "createdByName",
                     "createdAt",
                     "lastUsedAt",
+                    "lastClient",
                     "revoked",
                     "scopes",
                     "projectIds",

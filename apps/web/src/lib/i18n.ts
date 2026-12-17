@@ -910,6 +910,19 @@ const en = {
     'The address you open FlowTest at in a browser, for example https://flowtest.example.com.',
   'claude.create': 'Create connector token',
   'claude.step3': '3. Add it to Claude Code. Run this in a terminal (the token is shown once):',
+  'claude.test': 'Test connection',
+  'claude.testing': 'Testing…',
+  'claude.testOk': 'It works: Claude can reach FlowTest here and sees {n} tools.',
+  'claude.testReachable':
+    'The connector address answers. Create a token below to test a full call.',
+  'claude.testBadToken':
+    'The address answers, but FlowTest did not accept this token. Create a new one.',
+  'claude.testUnreachable':
+    'The connector did not answer at {url}. If Claude runs on another computer, check that this address opens from there, and that your proxy forwards /api to FlowTest.',
+  'claude.connected': 'Connected apps',
+  'claude.connectedHint':
+    'Every token below shows who made it, what it may do and when Claude last used it. Revoke one and it stops working at once.',
+  'claude.connectedLink': 'See connected apps and revoke access',
   'claude.remote':
     'Easiest, for Claude Code: nothing to download and no Node needed. Paste this into a terminal (Claude on your computer must be able to open the address above):',
   'claude.local':
@@ -940,6 +953,7 @@ const en = {
   'tok.revoke': 'Revoke',
   'tok.revoked': 'Revoked',
   'tok.lastUsed': 'Last used {when}',
+  'tok.lastUsedClaude': 'Claude last used it {when} ({tool})',
   'tok.neverUsed': 'Never used',
   'tok.confirmRevoke': 'Revoke "{name}"? Any CI job using it stops working.',
   'rep.title': 'Download report',
