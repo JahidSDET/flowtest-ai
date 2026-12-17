@@ -333,6 +333,14 @@ export default function Page() {
             <Card>
               <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
               {editable && <p className="mb-3 text-xs text-muted">{t('test.recordHint')}</p>}
+              {editable && (
+                <p className="mb-3 text-xs text-muted">
+                  {t('test.recordPluginHint')}{' '}
+                  <Link href="/recorder" className="font-medium underline">
+                    {t('test.recordPlugin')}
+                  </Link>
+                </p>
+              )}
               <label className="mb-4 block max-w-md text-sm font-medium">
                 {t('test.dataTable')}
                 <select

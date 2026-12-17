@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { can } from '@flowtest/contracts';
@@ -12,10 +13,12 @@ import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
 import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
 import { t } from '@/lib/i18n';
+import { useKnownProjectId } from '@/lib/current-project';
 import { errorMessage, useMe } from '@/lib/session';
 
 export default function Page() {
   const me = useMe().data;
+  const projectId = useKnownProjectId();
   const qc = useQueryClient();
   const [orgName, setOrgName] = useState<string>();
   const [name, setName] = useState<string>();
@@ -86,6 +89,16 @@ export default function Page() {
               <ApiTokens orgId={me.organization.id} />
             </>
           )}
+          <Card>
+            <h2 className="mb-1 font-medium">{t('nav.integrations')}</h2>
+            <p className="mb-3 text-sm text-muted">{t('int.cardHelp')}</p>
+            <Link
+              href={projectId ? `/projects/${projectId}/settings/integrations` : '/p/integrations'}
+              className="text-sm font-medium underline"
+            >
+              {t('int.open')}
+            </Link>
+          </Card>
           <Card>
             <h2 className="mb-3 font-medium">{t('settings.profile')}</h2>
             <form onSubmit={saveProfile} className="space-y-3">

@@ -7,8 +7,6 @@ import {
   Layers,
   FolderKanban,
   LayoutDashboard,
-  Plug,
-  Radio,
   Settings,
   ShieldCheck,
   Webhook,
@@ -94,25 +92,11 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         match: (p) => inProject(p, 'reports'),
       },
       {
-        label: 'nav.recorder',
-        color: '#cd515b',
-        icon: Radio,
-        href: '/recorder',
-        match: (p) => p === '/recorder' || inProject(p, 'record'),
-      },
-      {
         label: 'nav.apiTesting',
         color: '#618a28',
         icon: Webhook,
         project: { path: '/import', section: 'api' },
         match: (p) => inProject(p, 'import'),
-      },
-      {
-        label: 'nav.integrations',
-        color: '#cb4d82',
-        icon: Plug,
-        project: { path: '/integrations', section: 'integrations' },
-        match: (p) => inProject(p, 'integrations'),
       },
     ],
   },
@@ -125,7 +109,11 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         icon: Settings,
         href: '/settings',
         match: (p) =>
-          p === '/settings' || p.startsWith('/settings/members') || p.startsWith('/settings/audit'),
+          p === '/settings' ||
+          p.startsWith('/settings/members') ||
+          p.startsWith('/settings/audit') ||
+          p === '/recorder' ||
+          inProject(p, 'settings'),
       },
       {
         label: 'nav.admin',
@@ -154,5 +142,5 @@ export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }>
   runs: { path: '/runs', title: 'nav.runs' },
   reports: { path: '/reports', title: 'nav.reports' },
   api: { path: '/import', title: 'nav.apiTesting' },
-  integrations: { path: '/integrations', title: 'nav.integrations' },
+  integrations: { path: '/settings/integrations', title: 'nav.integrations' },
 };
