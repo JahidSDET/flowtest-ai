@@ -7,20 +7,18 @@ import { t } from '@/lib/i18n';
 export function useTheme() {
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    const stored = localStorage.getItem('ft-theme');
-    const isDark = stored
-      ? stored === 'dark'
-      : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    setDark(isDark);
-    document.documentElement.classList.toggle('dark', isDark);
+    // The inline script in layout.tsx already set the class; just mirror it into state.
+    const sync = () => setDark(document.documentElement.classList.contains('dark'));
+    sync();
+    window.addEventListener('ft-theme', sync);
+    return () => window.removeEventListener('ft-theme', sync);
   }, []);
   const toggle = useCallback(() => {
-    setDark((d) => {
-      const next = !d;
-      document.documentElement.classList.toggle('dark', next);
-      localStorage.setItem('ft-theme', next ? 'dark' : 'light');
-      return next;
-    });
+    const next = !document.documentElement.classList.contains('dark');
+    document.documentElement.classList.toggle('dark', next);
+    document.documentElement.style.colorScheme = next ? 'dark' : 'light';
+    localStorage.setItem('ft-theme', next ? 'dark' : 'light');
+    window.dispatchEvent(new Event('ft-theme')); // keeps every toggle on the page in step
   }, []);
   return { dark, toggle };
 }
