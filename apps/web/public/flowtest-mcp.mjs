@@ -61690,16 +61690,37 @@ var AuditEventListSchema = external_exports.object({
 
 // ../test-format/dist/schema.js
 var CURRENT_SCHEMA_VERSION = 2;
-var LOCATOR_KINDS = ["testId", "role", "label", "text", "css"];
+var TEST_ID_ATTRIBUTE_PATTERN = /^data-[a-z][a-z0-9-]*$/;
+var LOCATOR_KINDS = [
+  "testId",
+  "role",
+  "label",
+  "placeholder",
+  "altText",
+  "title",
+  "text",
+  "css"
+];
 var LocatorSchema = external_exports.object({
   kind: external_exports.enum(LOCATOR_KINDS),
   value: external_exports.string().min(1, "Enter how to find the element.").max(500),
   name: external_exports.string().max(200).optional(),
+  /**
+   * Match the whole text, not just part of it (Playwright matches role names, labels, text,
+   * placeholders, alt text and titles case-insensitively and by substring unless `exact` is set).
+   */
+  exact: external_exports.boolean().optional(),
   /** Set when a person chose this locator to be tried first (for example after self-healing). */
   pinned: external_exports.boolean().optional()
 });
 var TargetSchema = external_exports.object({
   description: external_exports.string().max(200).optional(),
+  /**
+   * Set when this step points at a page element (Phase 4). `locators` is then a copy of the
+   * element's locators at save time: runs and exports use the element's current ones, and
+   * readers that do not know elements (older installs) still work from the copy.
+   */
+  elementId: external_exports.string().max(64).optional(),
   locators: external_exports.array(LocatorSchema).min(1, "Add at least one way to find the element.").max(10)
 });
 var base = {
@@ -61842,6 +61863,12 @@ function describeTarget(t) {
       return l.name ? `the "${l.name}" ${l.value}` : `the ${l.value}`;
     case "label":
       return `the "${l.value}" field`;
+    case "placeholder":
+      return `the field with placeholder "${l.value}"`;
+    case "altText":
+      return `the image "${l.value}"`;
+    case "title":
+      return `the element titled "${l.value}"`;
     case "text":
       return `"${l.value}"`;
     case "testId":
@@ -61908,6 +61935,7 @@ function describeStep(s, names) {
 var Name2 = (what) => external_exports.string().trim().min(1, `Enter a name for the ${what}.`).max(120, "Use at most 120 characters.");
 var Description = external_exports.string().trim().max(2e3).nullable();
 var Iso = external_exports.string();
+var TestIdAttribute = external_exports.string().trim().max(60).regex(TEST_ID_ATTRIBUTE_PATTERN, "Use an attribute that starts with data-, such as data-testid, data-cy or data-qa.");
 var ProjectSchema = external_exports.object({
   id: external_exports.string(),
   name: external_exports.string(),
@@ -61922,6 +61950,8 @@ var ProjectSchema = external_exports.object({
   captureScreenshots: external_exports.boolean(),
   /** What runs do when a step's best locator finds nothing: off, suggest, or heal and carry on. */
   selfHealing: external_exports.enum(["off", "suggest", "heal"]),
+  /** The attribute that holds test ids in this project's app, such as data-testid, data-cy or data-qa. */
+  testIdAttribute: TestIdAttribute,
   createdAt: Iso,
   updatedAt: Iso
 });
@@ -61937,6 +61967,7 @@ var CreateProjectSchema = external_exports.object({
 var UpdateProjectSchema = external_exports.object({
   captureScreenshots: external_exports.boolean().optional(),
   selfHealing: external_exports.enum(["off", "suggest", "heal"]).optional(),
+  testIdAttribute: TestIdAttribute.optional(),
   defaultBrowser: external_exports.enum(["chromium", "firefox", "webkit"]).optional(),
   defaultViewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]).optional(),
   name: Name2("project").optional(),
@@ -62166,13 +62197,155 @@ var UpdateDataTableSchema = external_exports.object({
 });
 var ExportRequestSchema = external_exports.object({
   /** Which environment's address and variables go into the export. Defaults to the project's default environment. */
-  environmentId: external_exports.string().optional()
+  environmentId: external_exports.string().optional(),
+  /** "flat" (default) keeps every locator in each step; "pageObjects" writes one class per page in pages/. */
+  style: external_exports.enum(["flat", "pageObjects"]).optional()
 });
 var ExportPreviewSchema = external_exports.object({
   files: external_exports.array(external_exports.object({ path: external_exports.string(), content: external_exports.string() })),
   /** Plain-language things to fix or know before running the export, such as variables nobody defined. */
   warnings: external_exports.array(external_exports.string())
 });
+var UrlPattern = external_exports.string().trim().min(1, "Enter a web address pattern.").max(300);
+var PageKindSchema = external_exports.enum(["PAGE", "COMPONENT"]);
+var PageSummarySchema = external_exports.object({
+  id: external_exports.string(),
+  projectId: external_exports.string(),
+  name: external_exports.string(),
+  description: external_exports.string().nullable(),
+  kind: PageKindSchema,
+  urlPatterns: external_exports.array(external_exports.string()),
+  archived: external_exports.boolean(),
+  elementCount: external_exports.number().int(),
+  updatedAt: Iso
+});
+var PageListSchema = external_exports.object({ items: external_exports.array(PageSummarySchema) });
+var PageListQuerySchema = external_exports.object({
+  archived: external_exports.enum(["exclude", "include", "only"]).optional(),
+  q: external_exports.string().max(120).optional()
+});
+var ElementSummarySchema = external_exports.object({
+  id: external_exports.string(),
+  pageId: external_exports.string(),
+  name: external_exports.string(),
+  description: external_exports.string().nullable(),
+  archived: external_exports.boolean(),
+  currentVersion: external_exports.number().int(),
+  updatedAt: Iso
+});
+var ElementDetailSchema = ElementSummarySchema.extend({ target: TargetSchema });
+var PageDetailSchema = PageSummarySchema.extend({
+  elements: external_exports.array(ElementDetailSchema)
+});
+var CreatePageSchema = external_exports.object({
+  name: Name2("page"),
+  description: Description.optional(),
+  kind: PageKindSchema.optional(),
+  urlPatterns: external_exports.array(UrlPattern).max(20).optional()
+});
+var UpdatePageSchema = external_exports.object({
+  name: Name2("page").optional(),
+  description: Description.optional(),
+  kind: PageKindSchema.optional(),
+  urlPatterns: external_exports.array(UrlPattern).max(20).optional()
+});
+var CreateElementSchema = external_exports.object({
+  name: Name2("element"),
+  description: Description.optional(),
+  target: TargetSchema
+});
+var UpdateElementSchema = external_exports.object({
+  name: Name2("element").optional(),
+  description: Description.optional()
+});
+var SaveElementVersionSchema = external_exports.object({
+  target: TargetSchema,
+  note: external_exports.string().trim().max(300).optional(),
+  /** The version you were editing. If someone saved a newer one, the save is refused instead of overwriting it. */
+  baseVersion: external_exports.number().int().min(1).optional()
+});
+var ElementVersionWithTargetSchema = TestVersionSchema.extend({ target: TargetSchema });
+var SaveElementVersionResultSchema = external_exports.object({
+  /** False when the locators are identical to the current version, so no new version was added. */
+  changed: external_exports.boolean(),
+  version: TestVersionSchema
+});
+var ElementListItemSchema = ElementDetailSchema.extend({
+  pageName: external_exports.string(),
+  pageKind: PageKindSchema,
+  pageArchived: external_exports.boolean(),
+  usedBy: external_exports.number().int()
+});
+var ElementListSchema = external_exports.object({ items: external_exports.array(ElementListItemSchema) });
+var ElementListQuerySchema = external_exports.object({
+  archived: external_exports.enum(["exclude", "include", "only"]).optional()
+});
+var ElementUsageSchema = external_exports.object({
+  tests: external_exports.array(external_exports.object({ id: external_exports.string(), name: external_exports.string() })),
+  stepGroups: external_exports.array(external_exports.object({ id: external_exports.string(), name: external_exports.string() }))
+});
+var OrganizeKey = external_exports.string().min(1).max(600);
+var OrganizePlanSchema = external_exports.object({
+  pages: external_exports.array(external_exports.object({
+    key: external_exports.string(),
+    existingId: external_exports.string().nullable(),
+    name: external_exports.string(),
+    urlPattern: external_exports.string().nullable()
+  })),
+  elements: external_exports.array(external_exports.object({
+    key: external_exports.string(),
+    pageKey: external_exports.string(),
+    existingId: external_exports.string().nullable(),
+    name: external_exports.string(),
+    /** Plain-language description of the first locator, e.g. 'button "Sign in"'. */
+    found: external_exports.string(),
+    locatorCount: external_exports.number(),
+    uses: external_exports.number(),
+    tests: external_exports.number()
+  })),
+  /** Elements on the same page that look alike but are found differently. Kept separate unless you merge them. */
+  nearDuplicates: external_exports.array(external_exports.object({ pageKey: external_exports.string(), keys: external_exports.array(external_exports.string()), label: external_exports.string() })),
+  tests: external_exports.array(external_exports.object({ testId: external_exports.string(), name: external_exports.string(), version: external_exports.number(), links: external_exports.number() })),
+  summary: external_exports.object({
+    targets: external_exports.number(),
+    newElements: external_exports.number(),
+    reusedElements: external_exports.number(),
+    newPages: external_exports.number(),
+    reusedPages: external_exports.number(),
+    alreadyLinked: external_exports.number()
+  })
+});
+var OrganizeApplySchema = external_exports.object({
+  /** Must be true: nothing is changed without this. */
+  confirm: external_exports.literal(true, { error: "Confirm before FlowTest changes your tests." }),
+  /** The test versions the reviewed plan was made from (from the dry run). */
+  basis: external_exports.array(external_exports.object({ testId: external_exports.string(), version: external_exports.number().int().min(1) })).min(1, "There is nothing to organize.").max(2e3),
+  /** New names for planned pages and elements, by key. */
+  pageNames: external_exports.record(OrganizeKey, external_exports.string().trim().min(1).max(120)).default({}),
+  elementNames: external_exports.record(OrganizeKey, external_exports.string().trim().min(1).max(120)).default({}),
+  /** Groups of element keys to treat as one element (the first one is kept; the others' locators become fallbacks). */
+  merges: external_exports.array(external_exports.array(OrganizeKey).min(2).max(20)).max(500).default([])
+});
+var OrganizeResultSchema = external_exports.object({
+  runId: external_exports.string().nullable(),
+  changedTests: external_exports.number(),
+  createdPages: external_exports.number(),
+  createdElements: external_exports.number(),
+  /** Tests someone edited after the dry run: their newer edits were kept in these steps. */
+  keptEdits: external_exports.array(external_exports.object({ testId: external_exports.string(), name: external_exports.string(), steps: external_exports.number() })),
+  /** Tests left untouched, with the reason. */
+  skipped: external_exports.array(external_exports.object({ testId: external_exports.string(), name: external_exports.string(), reason: external_exports.string() }))
+});
+var OrganizeRunSchema = external_exports.object({
+  id: external_exports.string(),
+  createdAt: external_exports.string(),
+  byName: external_exports.string().nullable(),
+  tests: external_exports.number(),
+  createdPages: external_exports.number(),
+  createdElements: external_exports.number(),
+  undoneAt: external_exports.string().nullable()
+});
+var OrganizeRunListSchema = external_exports.object({ items: external_exports.array(OrganizeRunSchema) });
 
 // ../contracts/dist/runs.js
 var RUN_STATUSES = [
@@ -62185,6 +62358,8 @@ var RUN_STATUSES = [
   "TIMED_OUT"
 ];
 var RunStatusSchema = external_exports.enum(RUN_STATUSES);
+var RUN_KINDS = ["UI", "API", "UI_API"];
+var RunKindSchema = external_exports.enum(RUN_KINDS);
 var BROWSER_NAMES = ["chromium", "firefox", "webkit"];
 var VIEWPORTS = ["desktop", "laptop", "tablet", "mobile"];
 var StartRunSchema = external_exports.object({
@@ -62212,6 +62387,8 @@ var RunSchema = external_exports.object({
   environmentId: external_exports.string().nullable(),
   environmentName: external_exports.string().nullable(),
   status: RunStatusSchema,
+  /** UI (browser steps), API (HTTP requests) or UI_API (both). */
+  kind: RunKindSchema,
   browser: external_exports.string(),
   viewport: external_exports.string(),
   retries: external_exports.number().int(),
@@ -62227,9 +62404,10 @@ var RunSchema = external_exports.object({
   finishedAt: external_exports.string().nullable()
 });
 var HealLocatorSchema = external_exports.object({
-  kind: external_exports.enum(["testId", "role", "label", "text", "css"]),
+  kind: external_exports.enum(LOCATOR_KINDS),
   value: external_exports.string(),
-  name: external_exports.string().optional()
+  name: external_exports.string().optional(),
+  exact: external_exports.boolean().optional()
 });
 var HealSchema = external_exports.object({
   stepId: external_exports.string(),
@@ -62273,7 +62451,10 @@ var StepResultSchema = external_exports.object({
   /** Locators that did not match, and the ones used or suggested instead (self-healing). */
   heals: external_exports.array(HealSchema),
   /** For API steps: the request and response. */
-  api: ApiRecordSchema.nullable()
+  api: ApiRecordSchema.nullable(),
+  /** The page element the step used, and the version of its locators at run time. */
+  elementId: external_exports.string().nullable().optional(),
+  elementVersion: external_exports.number().int().nullable().optional()
 });
 var RunLogEntrySchema = external_exports.object({
   /** Milliseconds since the pass started. */
@@ -62305,6 +62486,8 @@ var DeleteRunsSchema = external_exports.object({
 var DeleteRunsResultSchema = external_exports.object({ deleted: external_exports.number().int() });
 var RunHistoryQuerySchema = external_exports.object({
   status: RunStatusSchema.optional(),
+  /** UI and API also return runs that did both (UI_API); UI_API returns only those. */
+  kind: RunKindSchema.optional(),
   testId: external_exports.string().optional(),
   environmentId: external_exports.string().optional(),
   cursor: external_exports.string().optional(),
@@ -62531,6 +62714,8 @@ var DashboardSchema = external_exports.object({
   }),
   /** Runs per day for the last 7 days, oldest first. Days are UTC. */
   runsByDay: external_exports.array(external_exports.object({ date: external_exports.string(), passed: external_exports.number(), failed: external_exports.number(), other: external_exports.number() })),
+  /** Finished runs of the last 7 days by type, for the pass rate of UI and API tests. */
+  byKind: external_exports.array(external_exports.object({ kind: RunKindSchema, finished: external_exports.number(), passed: external_exports.number() })),
   recentRuns: external_exports.array(external_exports.object({
     id: external_exports.string(),
     projectId: external_exports.string(),
@@ -62538,6 +62723,7 @@ var DashboardSchema = external_exports.object({
     testName: external_exports.string(),
     environmentName: external_exports.string().nullable(),
     browser: external_exports.string(),
+    kind: RunKindSchema,
     status: RunStatusSchema,
     createdAt: external_exports.string(),
     durationMs: external_exports.number().nullable()
@@ -62716,6 +62902,7 @@ var OpenApiResultSchema = external_exports.object({
 // ../contracts/dist/dashboards.js
 var WIDGETS = [
   { id: "passRateTrend", title: "Pass rate over time", kind: "trend" },
+  { id: "passRateByType", title: "Pass rate by test type", kind: "table" },
   { id: "recentRuns", title: "Recent runs", kind: "table" },
   { id: "flakyTests", title: "Flaky tests", kind: "table" },
   { id: "slowestTests", title: "Slowest tests", kind: "table" },
@@ -62773,6 +62960,8 @@ var ApiTokenSchema = external_exports.object({
   createdByName: external_exports.string().nullable(),
   createdAt: external_exports.string(),
   lastUsedAt: external_exports.string().nullable(),
+  /** "mcp/<tool>" when the last call came through the Claude connector, so people can see Claude really used it. */
+  lastClient: external_exports.string().nullable(),
   revoked: external_exports.boolean(),
   /** "run" starts and reads runs, "read" looks at projects, tests and results, "write" also changes tests and suites. */
   scopes: external_exports.array(external_exports.enum(TOKEN_SCOPES)),
@@ -62835,10 +63024,60 @@ var TestNotificationResultSchema = external_exports.object({
 });
 var REPORT_FORMATS = ["csv", "xlsx", "pdf"];
 var ReportQuerySchema = external_exports.object({ format: external_exports.enum(REPORT_FORMATS).default("csv") });
+var OAuthConsentSchema = external_exports.object({
+  requestId: external_exports.string(),
+  client: external_exports.object({
+    /** The name the app gave itself. It is not checked: show it as "calls itself". */
+    name: external_exports.string(),
+    clientUri: external_exports.string().nullable(),
+    /** Where FlowTest sends you back after you decide. Tokens can only ever go to this address. */
+    redirectHost: external_exports.string(),
+    /** True when the return address is on the install's list of known apps (claude.ai by default). */
+    known: external_exports.boolean()
+  }),
+  /** What the app asked for. You may allow less. */
+  scopes: external_exports.array(external_exports.enum(TOKEN_SCOPES)),
+  organization: external_exports.object({ id: external_exports.string(), name: external_exports.string() }),
+  /** Your role: it still limits what the app can do, whatever you allow here. */
+  role: external_exports.string(),
+  projects: external_exports.array(external_exports.object({ id: external_exports.string(), name: external_exports.string() })),
+  /** How many days the connection lasts before the app must ask again. */
+  grantDays: external_exports.number(),
+  expiresAt: external_exports.string()
+});
+var OAuthDecisionSchema = external_exports.object({
+  approve: external_exports.boolean(),
+  /** Must be some or all of the scopes the app asked for. */
+  scopes: external_exports.array(external_exports.enum(TOKEN_SCOPES)).default([]),
+  /** Empty means every project. */
+  projectIds: external_exports.array(external_exports.string()).max(200).default([])
+});
+var OAuthDecisionResultSchema = external_exports.object({
+  /** Send the browser here to finish. */
+  redirectTo: external_exports.string()
+});
+var ConnectedAppSchema = external_exports.object({
+  id: external_exports.string(),
+  appName: external_exports.string(),
+  redirectHost: external_exports.string(),
+  known: external_exports.boolean(),
+  personName: external_exports.string().nullable(),
+  mine: external_exports.boolean(),
+  scopes: external_exports.array(external_exports.enum(TOKEN_SCOPES)),
+  projectIds: external_exports.array(external_exports.string()),
+  createdAt: external_exports.string(),
+  lastUsedAt: external_exports.string().nullable(),
+  /** The Claude connector tool behind the last call, when known. */
+  lastClient: external_exports.string().nullable(),
+  expiresAt: external_exports.string()
+});
+var ConnectedAppListSchema = external_exports.object({ items: external_exports.array(ConnectedAppSchema) });
 
 // ../contracts/dist/git.js
 var GIT_PROVIDERS = ["github", "generic"];
 var GIT_MODES = ["direct", "pullRequest"];
+var GIT_EXPORT_STYLES = ["flat", "pageObjects"];
+var GIT_CI_TARGETS = ["none", "github", "gitlab"];
 var GitConnectionSchema = external_exports.object({
   provider: external_exports.enum(GIT_PROVIDERS),
   url: external_exports.string(),
@@ -62846,6 +63085,8 @@ var GitConnectionSchema = external_exports.object({
   folder: external_exports.string(),
   /** What the push form starts with. The person can choose again on every push. */
   defaultMode: external_exports.enum(GIT_MODES),
+  ciTarget: external_exports.enum(GIT_CI_TARGETS),
+  exportStyle: external_exports.enum(GIT_EXPORT_STYLES),
   authKind: external_exports.enum(["token", "deployKey"]),
   username: external_exports.string().nullable(),
   /** Add this to the repository's deploy keys with write access. Only for deployKey. */
@@ -62867,6 +63108,8 @@ var ConnectGitSchema = external_exports.object({
   branch: external_exports.string().trim().min(1, "Enter a branch name, for example main.").max(100).default("main"),
   folder: external_exports.string().trim().min(1, "Enter a folder, for example playwright.").max(100).default("playwright"),
   defaultMode: external_exports.enum(GIT_MODES).default("direct"),
+  ciTarget: external_exports.enum(GIT_CI_TARGETS).default("none"),
+  exportStyle: external_exports.enum(GIT_EXPORT_STYLES).default("flat"),
   auth: external_exports.discriminatedUnion("kind", [
     external_exports.object({
       kind: external_exports.literal("token"),
@@ -62892,7 +63135,29 @@ var GitPushRequestSchema = external_exports.object({
   /** Which environment's address goes into the script. Defaults to the project's default environment. */
   environmentId: external_exports.string().optional(),
   /** Replace files that were edited by hand in Git since the last push. */
-  replaceHandEdits: external_exports.boolean().default(false)
+  replaceHandEdits: external_exports.boolean().default(false),
+  /**
+   * What to do with files edited by hand in Git: ask (stop), replace them, or merge (keep both the engineer's
+   * edits and FlowTest's changes, and never remove files FlowTest did not write). Overrides replaceHandEdits.
+   */
+  handEdits: external_exports.enum(["ask", "replace", "merge"]).optional(),
+  /** Merge only: a file changed in the same place on both sides: keep the engineer's version or use FlowTest's. */
+  conflictChoice: external_exports.enum(["keepMine", "useFlowTest"]).optional()
+});
+var GitPreviewSchema = external_exports.object({
+  files: external_exports.array(external_exports.object({
+    path: external_exports.string(),
+    status: external_exports.enum(["new", "changed", "unchanged", "removed"]),
+    /** A unified diff against what is in Git now (empty for unchanged files, cut at 6000 characters). */
+    diff: external_exports.string()
+  })),
+  /** Files in Git changed by hand since the last push. */
+  handEdited: external_exports.array(external_exports.string()),
+  /** Of those, the ones changed by hand and by FlowTest in the same place: the push needs a choice. */
+  conflicts: external_exports.array(external_exports.string()),
+  /** Files FlowTest did not write that sit where it wants to write (a CI file): left alone. */
+  skippedFiles: external_exports.array(external_exports.string()),
+  warnings: external_exports.array(external_exports.string())
 });
 var GitPushResultSchema = external_exports.object({
   status: external_exports.enum(["ok", "nochange"]),
@@ -62906,7 +63171,11 @@ var GitPushResultSchema = external_exports.object({
   /** Pull request mode elsewhere: open this to compare and create it. */
   compareUrl: external_exports.string().nullable(),
   warnings: external_exports.array(external_exports.string()),
-  message: external_exports.string()
+  message: external_exports.string(),
+  /** Files edited by hand that were merged with FlowTest's changes. */
+  merged: external_exports.array(external_exports.string()),
+  /** Files left as the engineer has them. */
+  kept: external_exports.array(external_exports.string())
 });
 var GitHistorySchema = external_exports.object({
   items: external_exports.array(external_exports.object({
@@ -62932,7 +63201,8 @@ A test is { "schemaVersion": ${CURRENT_SCHEMA_VERSION}, "steps": [ ... ] }. Ever
 Step types: ${STEP_TYPES.join(", ")}.
 
 An element is described by a "target": { "description": "Login button", "locators": [ ... ] }. List locators from most to least stable; the first one is used when the test runs and the rest are kept for self-healing.
-Locator kinds, best first: testId (data-testid value), role (value = ARIA role, name = accessible name), label (form label text), text (visible text), css (last resort, never a generated path).
+Locator kinds, best first: testId (the project's test id attribute, data-testid unless changed in project settings), role (value = ARIA role, name = accessible name), label (form label text), placeholder, altText, title, text (visible text), css (last resort, never a generated path).
+Playwright matches names, labels, placeholders, alt text, titles and text case-insensitively and by "contains". Add "exact": true to a locator when a shorter name also appears in another element (for example "Save" and "Save as draft").
 Example target: { "description": "Email field", "locators": [ { "kind": "label", "value": "Email" }, { "kind": "css", "value": "#email" } ] }
 
 Examples:
@@ -63016,6 +63286,24 @@ var TOOLS = [
     hints: READ,
     input: { projectId: id("the project") },
     run: async (c, a) => c.get(`/projects/${a.projectId}/suites`, void 0, "list_suites")
+  }),
+  def({
+    name: "list_page_elements",
+    title: "List page elements",
+    description: 'Every page element of a project (a named, reusable way to find something on a page, such as "Login page > Sign in button"), with its page, locators and how many tests use it. Before writing a step, reuse an element by putting its id in the step target as "elementId" next to a copy of its locators.',
+    needs: "read",
+    hints: READ,
+    input: { projectId: id("the project") },
+    run: async (c, a) => c.get(`/projects/${a.projectId}/elements`, void 0, "list_page_elements")
+  }),
+  def({
+    name: "get_page",
+    title: "Get a page",
+    description: "One page of a project with its elements and their current locators.",
+    needs: "read",
+    hints: READ,
+    input: { pageId: id("the page") },
+    run: async (c, a) => c.get(`/pages/${a.pageId}`, void 0, "get_page")
   }),
   def({
     name: "list_environments",
