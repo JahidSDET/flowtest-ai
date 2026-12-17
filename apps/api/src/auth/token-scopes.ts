@@ -7,7 +7,7 @@ import type { TokenScope } from '@flowtest/contracts';
 export type Target =
   | { kind: 'none' }
   | { kind: 'project'; id: string }
-  | { kind: 'test' | 'suite' | 'run' | 'suiteRun'; id: string };
+  | { kind: 'test' | 'suite' | 'run' | 'suiteRun' | 'page'; id: string };
 
 const ID = '([^/]+)';
 const RUN_ID = new RegExp(`^/(runs|suite-runs)/${ID}(/(events|cancel|report))?$`);
@@ -26,6 +26,9 @@ export function scopesFor(method: string, path: string): TokenScope[] {
     if (/^\/projects\/[^/]+\/(suites|tests|environments|tags|step-groups|data-tables)$/.test(path))
       return ['read'];
     if (/^\/tests\/[^/]+(\/versions(\/\d+)?)?$/.test(path)) return ['read'];
+    // Page objects (Phase 4): read-only for tokens; changing the library needs a signed-in person.
+    if (/^\/projects\/[^/]+\/(pages|elements)$/.test(path)) return ['read'];
+    if (/^\/pages\/[^/]+$/.test(path)) return ['read'];
     return [];
   }
   if (m === 'POST' && /^\/projects\/[^/]+\/(suites|tests|environments)$/.test(path))
@@ -43,6 +46,8 @@ export function targetOf(path: string): Target {
   if (r) return { kind: 'test', id: r[1]! };
   r = /^\/suites\/([^/]+)/.exec(path);
   if (r) return { kind: 'suite', id: r[1]! };
+  r = /^\/pages\/([^/]+)/.exec(path);
+  if (r) return { kind: 'page', id: r[1]! };
   r = /^\/runs\/([^/]+)/.exec(path);
   if (r) return { kind: 'run', id: r[1]! };
   r = /^\/suite-runs\/([^/]+)/.exec(path);

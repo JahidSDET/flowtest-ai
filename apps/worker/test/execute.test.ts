@@ -162,6 +162,12 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     await executeRun(deps, id);
     const run = await load(id);
     expect(run.status).toBe('PASSED');
+    // The report records which element, and which version of its locators, the step used.
+    const step = await prisma.stepResult.findFirst({
+      where: { stepId: 's4', runResult: { runId: id } },
+    });
+    expect(step?.elementId).toBeTruthy();
+    expect(step?.elementVersion).toBe(1);
   });
 
   it('fails with a plain message when the element was archived', async () => {

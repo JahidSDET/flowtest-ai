@@ -37,12 +37,10 @@ function limited(kind: keyof typeof OAUTH_LIMITS) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (limiters[kind].take(`${kind}:${req.ip ?? 'unknown'}`)) return next();
     res.setHeader('Retry-After', '60');
-    res
-      .status(429)
-      .json({
-        error: 'slow_down',
-        error_description: 'Too many requests. Wait a minute and try again.',
-      });
+    res.status(429).json({
+      error: 'slow_down',
+      error_description: 'Too many requests. Wait a minute and try again.',
+    });
   };
 }
 

@@ -12,6 +12,17 @@ describe('API token scopes', () => {
     expect(allows(['run'], 'PATCH', '/environments/e1')).toBe(false);
   });
 
+  it('read scope may look at pages and elements but never change them', () => {
+    expect(allows(['read'], 'GET', '/projects/p1/elements')).toBe(true);
+    expect(allows(['read'], 'GET', '/projects/p1/pages')).toBe(true);
+    expect(allows(['read'], 'GET', '/pages/pg1')).toBe(true);
+    expect(allows(['run'], 'GET', '/pages/pg1')).toBe(false);
+    expect(allows(['write'], 'POST', '/projects/p1/pages')).toBe(false);
+    expect(allows(['write'], 'POST', '/pages/pg1/elements')).toBe(false);
+    expect(allows(['write'], 'POST', '/projects/p1/organize/apply')).toBe(false);
+    expect(targetOf('/pages/pg1')).toEqual({ kind: 'page', id: 'pg1' });
+  });
+
   it('run scope keeps the CI behaviour and nothing more', () => {
     for (const [m, p] of [
       ['POST', '/tests/t1/runs'],

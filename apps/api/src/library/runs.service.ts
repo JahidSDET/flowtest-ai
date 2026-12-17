@@ -474,6 +474,8 @@ export class RunsService {
           locator: s.locator,
           heals: s.heals as C.Heal[],
           api: (s.api as C.ApiRecord | null) ?? null,
+          elementId: s.elementId,
+          elementVersion: s.elementVersion,
         })),
       })),
     };

@@ -29,13 +29,13 @@ Needs: FlowTest reachable from the internet over https at `APP_URL` (Claude's se
 
 ## What Claude can do
 
-| Tool                                                                                                                | What it does                                             | Token scope |
-| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------- |
-| `get_test_format_guide`, `validate_test`                                                                            | Learn the step format, check steps without saving        | none        |
-| `list_projects`, `list_suites`, `list_tests`, `get_test`, `list_test_versions`, `list_environments`                 | Look around                                              | read        |
-| `list_runs`, `get_run`, `wait_for_run`                                                                              | Read results                                             | read        |
-| `create_suite`, `create_test`, `update_test_details`, `save_test_steps`, `create_environment`, `update_environment` | Write tests (every save is a new version; old ones stay) | write       |
-| `run_test`, `run_suite`, `cancel_run`                                                                               | Run tests                                                | run         |
+| Tool                                                                                                                                  | What it does                                             | Token scope |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------- |
+| `get_test_format_guide`, `validate_test`                                                                                              | Learn the step format, check steps without saving        | none        |
+| `list_projects`, `list_suites`, `list_tests`, `get_test`, `list_test_versions`, `list_environments`, `list_page_elements`, `get_page` | Look around                                              | read        |
+| `list_runs`, `get_run`, `wait_for_run`                                                                                                | Read results                                             | read        |
+| `create_suite`, `create_test`, `update_test_details`, `save_test_steps`, `create_environment`, `update_environment`                   | Write tests (every save is a new version; old ones stay) | write       |
+| `run_test`, `run_suite`, `cancel_run`                                                                                                 | Run tests                                                | run         |
 
 `create_environment` and `update_environment` can save an environment's login (`username`, `password`). The password is stored encrypted and no tool ever returns it, but anything you type to Claude passes through that conversation, so prefer entering passwords in the Environments tab and let Claude use `{{username}}` and `{{password}}` in steps.
 

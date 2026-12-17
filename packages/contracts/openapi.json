@@ -11768,6 +11768,18 @@
                                     "request",
                                     "durationMs"
                                   ]
+                                },
+                                "elementId": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "elementVersion": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [

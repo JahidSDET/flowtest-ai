@@ -566,6 +566,9 @@ model StepResult {
   heals        Json       @default("[]")
   /// The request and response of an API step with secrets masked, kept to a size limit.
   api          Json?
+  /// The page element the step used and which version of its locators (Phase 4), for "what changed" questions.
+  elementId      String?
+  elementVersion Int?
 
   @@unique([runResultId, position])
   @@index([healed])

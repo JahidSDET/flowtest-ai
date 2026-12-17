@@ -7602,6 +7602,8 @@ export interface operations {
                                     };
                                     durationMs: number;
                                 } | null;
+                                elementId?: string | null;
+                                elementVersion?: number | null;
                             }[];
                         }[];
                     };

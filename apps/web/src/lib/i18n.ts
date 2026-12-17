@@ -562,7 +562,8 @@ const en = {
   'org.checking': 'Checking your tests…',
   'org.summary':
     '{targets} steps in {tests} tests would point at {elements} elements on {pages} pages ({newElements} new elements, {reused} already in the library).',
-  'org.nothing': 'Nothing to organize: every step already points at an element, or there are no tests with locators.',
+  'org.nothing':
+    'Nothing to organize: every step already points at an element, or there are no tests with locators.',
   'org.alreadyLinked': '{n} steps already point at an element and stay as they are.',
   'org.pages': 'Pages',
   'org.newPage': 'new',
@@ -785,6 +786,8 @@ const en = {
   'runs.attempt': 'Attempt {n}',
   'runs.debug': 'Why it failed',
   'runs.debugPage': 'Page when it failed',
+  'runs.debugElement': 'Page element',
+  'runs.debugElementVersion': 'version {v} of its locators',
   'runs.debugLocator': 'How FlowTest looked for the element',
   'runs.debugLog': 'Browser messages just before the failure',
   'runs.debugNone': 'The browser reported nothing around that time.',
@@ -975,7 +978,8 @@ const en = {
   'claude.tokenName': 'Claude connector, {date}',
   'oauth.title': 'Allow an app to use FlowTest?',
   'oauth.callsItself': 'An app that calls itself "{name}" wants to connect to {org}.',
-  'oauth.returnsTo': 'After you decide, FlowTest sends you back to {host}. Only that address can receive access.',
+  'oauth.returnsTo':
+    'After you decide, FlowTest sends you back to {host}. Only that address can receive access.',
   'oauth.known': 'Known app',
   'oauth.unknown':
     'FlowTest does not know this app. Only allow it if you just started connecting it yourself and you recognise {host}.',
@@ -1000,14 +1004,16 @@ const en = {
     'FlowTest does not know this app, so the sign-in stopped. Remove the connector in the app and add it again.',
   'oauth.err.bad_redirect':
     'The app asked FlowTest to send you to an address it did not register, so the sign-in stopped for your safety. Remove the connector in the app and add it again.',
-  'oauth.err.server_error': 'Something went wrong on the FlowTest server. Go back to the app and try again.',
+  'oauth.err.server_error':
+    'Something went wrong on the FlowTest server. Go back to the app and try again.',
   'oauth.err.gone': 'This sign-in request has ended. Go back to the app and connect again.',
   'oauth.apps': 'Connected apps',
   'oauth.appsHint':
     'Apps you allowed to sign in, such as Claude on the web or phone. Disconnect one and every token it holds stops working at once. Owners and Admins see everyone in the organization.',
   'oauth.appsEmpty':
     'No app is connected yet. In Claude, add a custom connector with the address below and sign in when asked.',
-  'oauth.connectorUrl': 'Connector address for Claude (Settings, Connectors, Add custom connector):',
+  'oauth.connectorUrl':
+    'Connector address for Claude (Settings, Connectors, Add custom connector):',
   'oauth.app': 'App',
   'oauth.person': 'Person',
   'oauth.access': 'May',

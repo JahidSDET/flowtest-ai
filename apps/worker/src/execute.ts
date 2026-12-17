@@ -22,6 +22,7 @@ import {
   TargetSchema,
   stepGroupsUsed,
   type ElementLibrary,
+  type Step,
 } from '@flowtest/test-format';
 import type { WorkerEnv } from './config.js';
 import { notifyFinished } from './notify.js';
@@ -64,6 +65,14 @@ async function loadElements(
     });
   }
   return lib;
+}
+
+/** The element a step used and its version at run time, for the run report. */
+function elementColumns(library: ElementLibrary) {
+  return (step: Step) => {
+    const id = 'target' in step ? step.target?.elementId : undefined;
+    return id ? { elementId: id, elementVersion: library.get(id)?.version ?? null } : {};
+  };
 }
 
 async function prepare(deps: Deps, runId: string) {
@@ -155,6 +164,7 @@ async function prepare(deps: Deps, runId: string) {
     stepGroups,
     healing: healing ?? 'heal',
     testIdAttribute: run.project.testIdAttribute,
+    library,
   };
 }
 
@@ -181,6 +191,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
   deps.log.info({ runId }, 'run started');
   try {
     const p = await prepare(deps, runId);
+    const elementOf = elementColumns(p.library);
     const results = new Map<string, string>();
     let attempt = 1;
     const resultId = async (rowIndex: number) => {
@@ -249,6 +260,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
             healed: (e.heals?.length ?? 0) > 0,
             heals: (e.heals ?? []) as unknown as object, // plain JSON objects
             ...(e.api ? { api: e.api as unknown as object } : {}),
+            ...elementOf(e.step),
           },
         });
       },

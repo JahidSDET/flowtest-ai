@@ -144,6 +144,10 @@ export class SessionGuard implements CanActivate {
         );
       case 'run':
         return (await this.prisma.run.findUnique({ where: { id: t.id }, select }))?.project ?? null;
+      case 'page':
+        return (
+          (await this.prisma.page.findUnique({ where: { id: t.id }, select }))?.project ?? null
+        );
       case 'suiteRun':
         return (
           (await this.prisma.suiteRun.findUnique({ where: { id: t.id }, select }))?.project ?? null
