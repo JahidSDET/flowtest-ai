@@ -3,6 +3,15 @@ import { allows, scopesFor, targetOf } from '../src/auth/token-scopes.js';
 import { TOKEN_LIMITS, resetTokenLimits, takeToken } from '../src/auth/token-limit.js';
 
 describe('API token scopes', () => {
+  it('write scope may add and change environments, read scope may not', () => {
+    expect(allows(['write'], 'POST', '/projects/p1/environments')).toBe(true);
+    expect(allows(['write'], 'PATCH', '/environments/e1')).toBe(true);
+    expect(allows(['write'], 'DELETE', '/environments/e1')).toBe(false);
+    expect(allows(['read'], 'POST', '/projects/p1/environments')).toBe(false);
+    expect(allows(['read'], 'PATCH', '/environments/e1')).toBe(false);
+    expect(allows(['run'], 'PATCH', '/environments/e1')).toBe(false);
+  });
+
   it('run scope keeps the CI behaviour and nothing more', () => {
     for (const [m, p] of [
       ['POST', '/tests/t1/runs'],

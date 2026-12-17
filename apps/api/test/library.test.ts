@@ -288,6 +288,68 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       ).toBe(true);
     });
 
+    it('stores an environment login encrypted, never returns the password, and keeps it out of the audit log', async () => {
+      const { owner, qa, viewer, projectId, orgId } = await world();
+      const env = (
+        await qa
+          .post(`/api/v1/projects/${projectId}/environments`)
+          .send({
+            name: 'Staging',
+            baseUrl: 'https://s.test',
+            username: 'qa@example.com',
+            password: 'Pw!Login-9',
+          })
+          .expect(201)
+      ).body;
+      expect(env.username).toBe('qa@example.com');
+      expect(env.hasPassword).toBe(true);
+      expect(JSON.stringify(env)).not.toContain('Pw!Login-9');
+
+      // Encrypted at rest.
+      const row = await prisma.environment.findUniqueOrThrow({ where: { id: env.id } });
+      expect(row.password).not.toContain('Pw!Login-9');
+      expect(row.password!.startsWith('v1.')).toBe(true);
+
+      for (const who of [qa, viewer]) {
+        const list = await who.get(`/api/v1/projects/${projectId}/environments`).expect(200);
+        expect(JSON.stringify(list.body)).not.toContain('Pw!Login-9');
+        expect(list.body.items[0].hasPassword).toBe(true);
+      }
+      await viewer.patch(`/api/v1/environments/${env.id}`).send({ password: 'x' }).expect(403);
+
+      // Editing other fields keeps the password; an empty one removes it; a new one replaces it.
+      await qa.patch(`/api/v1/environments/${env.id}`).send({ name: 'Staging 2' }).expect(200);
+      const kept = await prisma.environment.findUniqueOrThrow({ where: { id: env.id } });
+      expect(kept.password).toBe(row.password);
+      await qa.patch(`/api/v1/environments/${env.id}`).send({ password: 'New-Pw-1' }).expect(200);
+      const changed = await prisma.environment.findUniqueOrThrow({ where: { id: env.id } });
+      expect(changed.password).not.toBe(row.password);
+      const cleared = (
+        await qa
+          .patch(`/api/v1/environments/${env.id}`)
+          .send({ password: '', username: '' })
+          .expect(200)
+      ).body;
+      expect(cleared.hasPassword).toBe(false);
+      expect(cleared.username).toBeNull();
+
+      // Existing-style environments (no login) still work.
+      const plain = (
+        await qa
+          .post(`/api/v1/projects/${projectId}/environments`)
+          .send({ name: 'Plain', baseUrl: 'https://p.test' })
+          .expect(201)
+      ).body;
+      expect(plain).toMatchObject({ username: null, hasPassword: false });
+
+      const audit = await owner
+        .get(`/api/v1/organizations/${orgId}/audit-events?limit=100`)
+        .expect(200);
+      const text = JSON.stringify(audit.body);
+      expect(text).not.toContain('Pw!Login-9');
+      expect(text).not.toContain('New-Pw-1');
+    });
+
     it('deleting an environment removes its variables', async () => {
       const { qa, projectId } = await world();
       const env = (

@@ -96,12 +96,57 @@ export const TOOLS: ToolDef[] = [
   def({
     name: 'list_environments',
     title: 'List environments',
-    description: 'Environments of a project (name and address only; no variable values).',
+    description:
+      'Environments of a project: name, address, login name and whether a password is saved. Passwords and variable values are never shown.',
     needs: 'read',
     hints: READ,
     input: { projectId: id('the project') },
     run: async (c, a) =>
       c.get(`/projects/${a.projectId}/environments`, undefined, 'list_environments'),
+  }),
+  def({
+    name: 'create_environment',
+    title: 'Add an environment',
+    description:
+      'Adds an environment (a site address to test against). Optionally saves a login: tests read it as {{username}} and {{password}}, so steps never contain the real values. The password is stored encrypted and is never shown again.',
+    needs: 'write',
+    hints: WRITE,
+    input: {
+      projectId: id('the project'),
+      name: z.string().min(1).max(120).describe('For example "Staging".'),
+      baseUrl: z
+        .string()
+        .min(1)
+        .max(500)
+        .describe('Full address, for example https://staging.example.com.'),
+      username: z.string().max(200).optional().describe('Login name for the site under test.'),
+      password: z.string().max(1000).optional().describe('Login password. Write-only.'),
+      isDefault: z.boolean().optional(),
+    },
+    run: async (c, a) => {
+      const { projectId, ...body } = a;
+      return c.post(`/projects/${projectId}/environments`, body, 'create_environment');
+    },
+  }),
+  def({
+    name: 'update_environment',
+    title: 'Change an environment',
+    description:
+      "Changes an environment's name, address or login. Leave password out to keep the saved one; an empty string removes it. Needs the same role as editing environments in the app.",
+    needs: 'write',
+    hints: { ...WRITE, idempotentHint: true },
+    input: {
+      environmentId: id('the environment'),
+      name: z.string().min(1).max(120).optional(),
+      baseUrl: z.string().min(1).max(500).optional(),
+      username: z.string().max(200).optional().describe('Empty removes the login name.'),
+      password: z.string().max(1000).optional().describe('Write-only. Empty removes it.'),
+      isDefault: z.boolean().optional(),
+    },
+    run: async (c, a) => {
+      const { environmentId, ...body } = a;
+      return c.patch(`/environments/${environmentId}`, body, 'update_environment');
+    },
   }),
   def({
     name: 'list_tests',

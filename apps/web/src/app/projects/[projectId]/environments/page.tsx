@@ -7,7 +7,14 @@ import { t } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
-type Env = { id: string; name: string; baseUrl: string; isDefault: boolean };
+type Env = {
+  id: string;
+  name: string;
+  baseUrl: string;
+  username: string | null;
+  hasPassword: boolean;
+  isDefault: boolean;
+};
 type Variable = {
   id: string;
   environmentId: string | null;
@@ -26,7 +33,7 @@ export default function Page() {
   const canManage = useCan('environments.manage') && !project?.archived;
   const canReveal = useCan('secrets.view');
   const [error, setError] = useState<string>();
-  const [envForm, setEnvForm] = useState({ name: '', baseUrl: '' });
+  const [envForm, setEnvForm] = useState({ name: '', baseUrl: '', username: '', password: '' });
   const [varForm, setVarForm] = useState({
     key: '',
     value: '',
@@ -36,7 +43,13 @@ export default function Page() {
   const [filter, setFilter] = useState('all'); // all | shared | <environment id>
   const [revealed, setRevealed] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<string>();
-  const [editForm, setEditForm] = useState({ name: '', baseUrl: '' });
+  const [editForm, setEditForm] = useState({
+    name: '',
+    baseUrl: '',
+    username: '',
+    password: '',
+    removePassword: false,
+  });
 
   const envs = useQuery({
     queryKey: ['environments', projectId],
@@ -78,11 +91,16 @@ export default function Page() {
       await run(() =>
         api.POST('/api/v1/projects/{projectId}/environments', {
           params: { path: { projectId } },
-          body: envForm,
+          body: {
+            name: envForm.name,
+            baseUrl: envForm.baseUrl,
+            username: envForm.username,
+            ...(envForm.password && { password: envForm.password }),
+          },
         }),
       )
     )
-      setEnvForm({ name: '', baseUrl: '' });
+      setEnvForm({ name: '', baseUrl: '', username: '', password: '' });
   }
   async function saveEnv(e: FormEvent, id: string) {
     e.preventDefault();
@@ -90,7 +108,17 @@ export default function Page() {
       await run(() =>
         api.PATCH('/api/v1/environments/{environmentId}', {
           params: { path: { environmentId: id } },
-          body: editForm,
+          // An empty password box keeps the saved password; only the checkbox removes it.
+          body: {
+            name: editForm.name,
+            baseUrl: editForm.baseUrl,
+            username: editForm.username,
+            ...(editForm.removePassword
+              ? { password: '' }
+              : editForm.password
+                ? { password: editForm.password }
+                : {}),
+          },
         }),
       )
     )
@@ -179,6 +207,35 @@ export default function Page() {
                         required
                       />
                     </div>
+                    <Field
+                      id={`edit-username-${e.id}`}
+                      label={t('env.username')}
+                      value={editForm.username}
+                      autoComplete="off"
+                      onChange={(ev) => setEditForm({ ...editForm, username: ev.target.value })}
+                    />
+                    <Field
+                      id={`edit-password-${e.id}`}
+                      label={t('env.password')}
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder={e.hasPassword ? t('env.passwordKeep') : ''}
+                      value={editForm.password}
+                      disabled={editForm.removePassword}
+                      onChange={(ev) => setEditForm({ ...editForm, password: ev.target.value })}
+                    />
+                    {e.hasPassword && (
+                      <label className="flex items-center gap-2 pb-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={editForm.removePassword}
+                          onChange={(ev) =>
+                            setEditForm({ ...editForm, removePassword: ev.target.checked })
+                          }
+                        />
+                        {t('env.passwordRemove')}
+                      </label>
+                    )}
                     <Button type="submit">{t('env.save')}</Button>
                     <Button variant="plain" onClick={() => setEditing(undefined)}>
                       {t('common.cancel')}
@@ -194,6 +251,16 @@ export default function Page() {
                         </span>
                       )}
                       <span className="block text-muted">{e.baseUrl}</span>
+                      {(e.username || e.hasPassword) && (
+                        <span className="block text-muted">
+                          {t('env.loginSummary', {
+                            username: e.username ?? t('env.noUsername'),
+                            password: e.hasPassword
+                              ? t('env.passwordSet')
+                              : t('env.passwordNotSet'),
+                          })}
+                        </span>
+                      )}
                     </span>
                     {canManage && (
                       <span className="space-x-2">
@@ -216,7 +283,13 @@ export default function Page() {
                           variant="plain"
                           onClick={() => {
                             setEditing(e.id);
-                            setEditForm({ name: e.name, baseUrl: e.baseUrl });
+                            setEditForm({
+                              name: e.name,
+                              baseUrl: e.baseUrl,
+                              username: e.username ?? '',
+                              password: '',
+                              removePassword: false,
+                            });
                           }}
                         >
                           {t('common.edit')}
@@ -260,6 +333,22 @@ export default function Page() {
                   required
                 />
               </div>
+              <Field
+                id="new-env-username"
+                label={t('env.username')}
+                hint={t('env.loginHint')}
+                value={envForm.username}
+                autoComplete="off"
+                onChange={(e) => setEnvForm({ ...envForm, username: e.target.value })}
+              />
+              <Field
+                id="new-env-password"
+                label={t('env.password')}
+                type="password"
+                autoComplete="new-password"
+                value={envForm.password}
+                onChange={(e) => setEnvForm({ ...envForm, password: e.target.value })}
+              />
               <Button type="submit">{t('env.add')}</Button>
             </form>
           </Card>

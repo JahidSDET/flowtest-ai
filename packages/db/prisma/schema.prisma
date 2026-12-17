@@ -222,6 +222,10 @@ model Environment {
   project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
   name      String
   baseUrl   String
+  /// Login for the site under test, available to steps as {{username}} and {{password}}.
+  username  String?
+  /// Encrypted like a secret variable ("v<keyVersion>.<iv>.<tag>.<ciphertext>"); never returned by the API.
+  password  String?
   isDefault Boolean    @default(false)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt

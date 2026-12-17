@@ -4800,6 +4800,8 @@ export interface operations {
                             projectId: string;
                             name: string;
                             baseUrl: string;
+                            username: string | null;
+                            hasPassword: boolean;
                             isDefault: boolean;
                         }[];
                     };
@@ -4911,6 +4913,8 @@ export interface operations {
                 "application/json": {
                     name: string;
                     baseUrl: string;
+                    username?: string;
+                    password?: string;
                     isDefault?: boolean;
                 };
             };
@@ -4927,6 +4931,8 @@ export interface operations {
                         projectId: string;
                         name: string;
                         baseUrl: string;
+                        username: string | null;
+                        hasPassword: boolean;
                         isDefault: boolean;
                     };
                 };
@@ -5147,6 +5153,8 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     baseUrl?: string;
+                    username?: string;
+                    password?: string;
                     isDefault?: boolean;
                 };
             };
@@ -5163,6 +5171,8 @@ export interface operations {
                         projectId: string;
                         name: string;
                         baseUrl: string;
+                        username: string | null;
+                        hasPassword: boolean;
                         isDefault: boolean;
                     };
                 };
@@ -20182,6 +20192,8 @@ export interface operations {
                             environments: {
                                 name: string;
                                 baseUrl: string;
+                                username?: string | null;
+                                hasPassword?: boolean;
                                 isDefault: boolean;
                             }[];
                             variables: {
@@ -20339,6 +20351,8 @@ export interface operations {
                         environments: {
                             name: string;
                             baseUrl: string;
+                            username?: string | null;
+                            hasPassword?: boolean;
                             isDefault: boolean;
                         }[];
                         variables: {

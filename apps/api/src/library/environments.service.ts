@@ -15,7 +15,15 @@ import type { Env } from '../config.js';
 import { ENV, PRISMA, SECRET_BOX } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 
-type EnvRow = { id: string; projectId: string; name: string; baseUrl: string; isDefault: boolean };
+type EnvRow = {
+  id: string;
+  projectId: string;
+  name: string;
+  baseUrl: string;
+  username: string | null;
+  password: string | null;
+  isDefault: boolean;
+};
 type VarRow = {
   id: string;
   projectId: string;
@@ -30,6 +38,8 @@ const envShape = (e: EnvRow) => ({
   projectId: e.projectId,
   name: e.name,
   baseUrl: e.baseUrl,
+  username: e.username,
+  hasPassword: e.password !== null,
   isDefault: e.isDefault,
 });
 
@@ -89,7 +99,14 @@ export class EnvironmentsService {
           await tx.environment.updateMany({ where: { projectId }, data: { isDefault: false } });
         }
         return tx.environment.create({
-          data: { projectId, name: input.name, baseUrl: input.baseUrl, isDefault },
+          data: {
+            projectId,
+            name: input.name,
+            baseUrl: input.baseUrl,
+            username: input.username || null,
+            password: input.password ? this.box.encrypt(input.password) : null,
+            isDefault,
+          },
         });
       });
       await this.audit.record({
@@ -135,6 +152,10 @@ export class EnvironmentsService {
           data: {
             ...(input.name !== undefined && { name: input.name }),
             ...(input.baseUrl !== undefined && { baseUrl: input.baseUrl }),
+            ...(input.username !== undefined && { username: input.username || null }),
+            ...(input.password !== undefined && {
+              password: input.password ? this.box.encrypt(input.password) : null,
+            }),
             ...(input.isDefault && { isDefault: true }),
           },
         });
@@ -145,6 +166,7 @@ export class EnvironmentsService {
         actorUserId: userId,
         resourceType: 'environment',
         resourceId: id,
+        // Field names only: a password value never reaches the audit log.
         metadata: { fields: Object.keys(input).join(',') },
       });
       return envShape(updated);

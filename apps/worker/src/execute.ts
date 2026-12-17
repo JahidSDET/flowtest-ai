@@ -8,7 +8,12 @@ import {
   type RunOutcome,
 } from '@flowtest/playwright-adapter';
 import { VIEWPORT_SIZES } from '@flowtest/contracts';
-import { targetGuard, type SecretBox, type StorageDriver } from '@flowtest/server-kit';
+import {
+  environmentLogin,
+  targetGuard,
+  type SecretBox,
+  type StorageDriver,
+} from '@flowtest/server-kit';
 import { migrateDefinition, stepGroupsUsed } from '@flowtest/test-format';
 import type { WorkerEnv } from './config.js';
 import { notifyFinished } from './notify.js';
@@ -48,6 +53,10 @@ async function prepare(deps: Deps, runId: string) {
       secretValues.push(plain);
     } else variables[v.key] = v.value;
   }
+  // The environment's own login wins over a variable with the same name.
+  const login = environmentLogin(run.environment, secrets);
+  Object.assign(variables, login.variables);
+  secretValues.push(...login.secretValues);
   const dt = definition.dataTableId
     ? await prisma.dataTable.findFirst({
         where: { id: definition.dataTableId, projectId: run.projectId },

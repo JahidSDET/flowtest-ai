@@ -60,12 +60,20 @@ export const EnvironmentSchema = z.object({
   projectId: z.string(),
   name: z.string(),
   baseUrl: z.string(),
+  /** Login name for the site under test; steps read it as {{username}}. */
+  username: z.string().nullable(),
+  /** The password is write-only: it is never returned, only whether one is saved. */
+  hasPassword: z.boolean(),
   isDefault: z.boolean(),
 });
 export const EnvironmentListSchema = z.object({ items: z.array(EnvironmentSchema) });
 export const CreateEnvironmentSchema = z.object({
   name: Name('environment'),
   baseUrl: BaseUrl,
+  /** Empty clears it. */
+  username: z.string().trim().max(200).optional(),
+  /** Write-only and stored encrypted. Leave it out to keep the saved password; an empty string removes it. */
+  password: z.string().max(1000).optional(),
   isDefault: z.boolean().optional(),
 });
 export const UpdateEnvironmentSchema = CreateEnvironmentSchema.partial();

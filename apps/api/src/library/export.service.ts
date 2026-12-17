@@ -61,6 +61,16 @@ export class ExportService {
     const variables = [...byKey.values()]
       .sort((a, b) => a.key.localeCompare(b.key))
       .map((v) => ({ key: v.key, value: v.isSecret ? null : v.value, isSecret: v.isSecret }));
+    // The environment's login is exported like variables: the name as text, the password by name only.
+    const loginVars: typeof variables = [];
+    if (env?.username) loginVars.push({ key: 'username', value: env.username, isSecret: false });
+    if (env?.password) loginVars.push({ key: 'password', value: null, isSecret: true });
+    for (const lv of loginVars) {
+      const at = variables.findIndex((v) => v.key === lv.key);
+      if (at >= 0) variables[at] = lv;
+      else variables.push(lv);
+    }
+    variables.sort((a, b) => a.key.localeCompare(b.key));
 
     const tests: ExportTest[] = [];
     const groupIds = new Set<string>();
