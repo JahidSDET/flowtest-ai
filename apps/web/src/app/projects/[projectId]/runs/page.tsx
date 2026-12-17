@@ -10,7 +10,12 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { RunButton } from '@/components/run-panel';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
-import { RunStatusBadge } from '@/components/run-status';
+import {
+  KindFilterChips,
+  RunKindBadge,
+  RunStatusBadge,
+  type KindFilter,
+} from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useProject, useProjectId, useSuites } from '@/lib/library';
@@ -109,6 +114,7 @@ export default function Page() {
   const projectId = useProjectId();
   const router = useRouter();
   const [status, setStatus] = useState<RunStatus | ''>('');
+  const [kind, setKind] = useState<KindFilter>('ALL');
   const [picked, setPicked] = useState<string[]>([]);
   const qc = useQueryClient();
   const toast = useToast();
@@ -116,13 +122,18 @@ export default function Page() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string>();
   const q = useInfiniteQuery({
-    queryKey: ['project-runs', projectId, status],
+    queryKey: ['project-runs', projectId, status, kind],
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }) => {
       const res = await api.GET('/api/v1/projects/{projectId}/runs', {
         params: {
           path: { projectId },
-          query: { ...(status && { status }), ...(pageParam && { cursor: pageParam }), limit: 25 },
+          query: {
+            ...(status && { status }),
+            ...(kind !== 'ALL' && { kind }),
+            ...(pageParam && { cursor: pageParam }),
+            limit: 25,
+          },
         },
       });
       return res.data ?? { items: [], nextCursor: null };
@@ -169,6 +180,7 @@ export default function Page() {
           </Link>
         )}
       </div>
+      <KindFilterChips value={kind} onChange={setKind} />
       <label className="block text-sm font-medium">
         {t('runs.filterStatus')}{' '}
         <select
@@ -245,6 +257,7 @@ export default function Page() {
                 }
               />
               <RunStatusBadge status={r.status} />
+              <RunKindBadge kind={r.kind} />
               <Link
                 href={`/projects/${projectId}/tests/${r.testId}`}
                 className="font-medium hover:underline"
@@ -253,7 +266,8 @@ export default function Page() {
               </Link>
               <span className="text-muted">{new Date(r.createdAt).toLocaleString()}</span>
               <span className="text-muted">
-                {r.browser} · {r.environmentName ?? '-'}
+                {r.kind === 'API' ? '' : `${r.browser} · `}
+                {r.environmentName ?? '-'}
                 {r.startedByName ? ` · ${r.startedByName}` : ''}
               </span>
               <Link href={`/projects/${projectId}/runs/${r.id}`} className="ml-auto underline">

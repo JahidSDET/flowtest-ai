@@ -20,6 +20,7 @@ type ProjectRow = {
   defaultViewport: string;
   captureScreenshots: boolean;
   selfHealing: string;
+  testIdAttribute: string;
   updatedAt: Date;
 };
 
@@ -69,6 +70,7 @@ export class ProjectsService {
       defaultViewport: p.defaultViewport as 'desktop' | 'laptop' | 'tablet' | 'mobile',
       captureScreenshots: p.captureScreenshots,
       selfHealing: p.selfHealing as 'off' | 'suggest' | 'heal',
+      testIdAttribute: p.testIdAttribute,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
     };
@@ -161,6 +163,7 @@ export class ProjectsService {
           ...(input.defaultBrowser && { defaultBrowser: input.defaultBrowser }),
           ...(input.defaultViewport && { defaultViewport: input.defaultViewport }),
           ...(input.selfHealing && { selfHealing: input.selfHealing }),
+          ...(input.testIdAttribute && { testIdAttribute: input.testIdAttribute }),
           ...(input.captureScreenshots !== undefined && {
             captureScreenshots: input.captureScreenshots,
           }),

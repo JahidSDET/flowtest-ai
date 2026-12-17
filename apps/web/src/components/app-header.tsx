@@ -18,7 +18,7 @@ import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { authPost, useMe } from '@/lib/session';
-import { useTheme } from '@/components/theme-toggle';
+import { ThemeToggle, useTheme } from '@/components/theme-toggle';
 
 const press = (init: KeyboardEventInit) => window.dispatchEvent(new KeyboardEvent('keydown', init));
 
@@ -117,6 +117,7 @@ export function AppHeader({ onMenu }: { onMenu: () => void }) {
         </kbd>
       </button>
       <div className="ml-auto flex items-center gap-1">
+        <ThemeToggle />
         <Notifications />
         <Popover label={t('hdr.help')} trigger={<CircleHelp aria-hidden className="size-5" />}>
           <button type="button" data-close className={row} onClick={() => press({ key: '?' })}>

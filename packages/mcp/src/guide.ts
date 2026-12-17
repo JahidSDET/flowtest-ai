@@ -9,7 +9,8 @@ A test is { "schemaVersion": ${CURRENT_SCHEMA_VERSION}, "steps": [ ... ] }. Ever
 Step types: ${STEP_TYPES.join(', ')}.
 
 An element is described by a "target": { "description": "Login button", "locators": [ ... ] }. List locators from most to least stable; the first one is used when the test runs and the rest are kept for self-healing.
-Locator kinds, best first: testId (data-testid value), role (value = ARIA role, name = accessible name), label (form label text), text (visible text), css (last resort, never a generated path).
+Locator kinds, best first: testId (the project's test id attribute, data-testid unless changed in project settings), role (value = ARIA role, name = accessible name), label (form label text), placeholder, altText, title, text (visible text), css (last resort, never a generated path).
+Playwright matches names, labels, placeholders, alt text, titles and text case-insensitively and by "contains". Add "exact": true to a locator when a shorter name also appears in another element (for example "Save" and "Save as draft").
 Example target: { "description": "Email field", "locators": [ { "kind": "label", "value": "Email" }, { "kind": "css", "value": "#email" } ] }
 
 Examples:

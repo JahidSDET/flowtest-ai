@@ -116,7 +116,7 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
         steps: [
           { id: 'h1', type: 'navigate' as const, url: '{{baseUrl}}/login' },
           { id: 'h2', type: 'fill' as const, target: broken('email'), value: 'a@b.test' },
-          { id: 'h3', type: 'assertValue' as const, target: broken('email'), value: 'a@b.test' },
+          { id: 'h3', type: 'fill' as const, target: broken('email'), value: 'a@b.test' },
         ],
       },
     };
@@ -149,6 +149,79 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
       const out = await go('off');
       expect(out.status).toBe('FAILED');
       expect(r0.steps.flatMap((s) => s.heals ?? [])).toHaveLength(0);
+    });
+    it('never heals a check: the replacement is only reported and the step fails', async () => {
+      const test = {
+        name: 'assert',
+        definition: {
+          schemaVersion: 1,
+          steps: [
+            { id: 'c0', type: 'navigate' as const, url: '{{baseUrl}}/login' },
+            { id: 'c1', type: 'assertVisible' as const, target: broken('email') },
+          ],
+        },
+      };
+      const rec = recorder();
+      const out = await runTest({ ...input('x'), test, healAfterMs: 200 }, rec.hooks);
+      expect(out.status).toBe('FAILED');
+      expect(rec.steps[1]!.heals?.[0]).toMatchObject({ stepId: 'c1', applied: false });
+    });
+    it('rejects a replacement that is a different element than the recorded one', async () => {
+      const test = {
+        name: 'wrong element',
+        definition: {
+          schemaVersion: 1,
+          steps: [
+            { id: 'w0', type: 'navigate' as const, url: '{{baseUrl}}/login' },
+            {
+              id: 'w1',
+              type: 'click' as const,
+              // Recorded as a "Sign out" button; the page only has a "Sign in" button.
+              target: {
+                description: '"Sign out" button',
+                locators: [
+                  { kind: 'testId' as const, value: 'gone' },
+                  { kind: 'role' as const, value: 'button', name: 'Sign out' },
+                  { kind: 'css' as const, value: 'button' },
+                ],
+              },
+            },
+          ],
+        },
+      };
+      const rec = recorder();
+      const out = await runTest({ ...input('x'), test, healAfterMs: 200 }, rec.hooks);
+      expect(out.status).toBe('FAILED');
+      expect(rec.steps.flatMap((s) => s.heals ?? [])).toHaveLength(0);
+    });
+    it('matches names case-insensitively unless exact is set', async () => {
+      const test = {
+        name: 'attr',
+        definition: {
+          schemaVersion: 1,
+          steps: [
+            { id: 'x0', type: 'navigate' as const, url: '{{baseUrl}}/login' },
+            {
+              id: 'x1',
+              type: 'assertVisible' as const,
+              target: { locators: [{ kind: 'role' as const, value: 'button', name: 'sign in' }] },
+            },
+            {
+              id: 'x2',
+              type: 'assertVisible' as const,
+              target: {
+                locators: [
+                  { kind: 'role' as const, value: 'button', name: 'sign in', exact: true },
+                ],
+              },
+            },
+          ],
+        },
+      };
+      const rec = recorder();
+      const out = await runTest({ ...input('x'), test, healAfterMs: 200 }, rec.hooks);
+      expect(out.status).toBe('FAILED');
+      expect(rec.steps.map((s) => s.status)).toEqual(['PASSED', 'PASSED', 'FAILED']);
     });
     it('skips a locator that matches several elements', async () => {
       const test = {

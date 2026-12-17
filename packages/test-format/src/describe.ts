@@ -10,6 +10,12 @@ export function describeTarget(t: Target | undefined): string {
       return l.name ? `the "${l.name}" ${l.value}` : `the ${l.value}`;
     case 'label':
       return `the "${l.value}" field`;
+    case 'placeholder':
+      return `the field with placeholder "${l.value}"`;
+    case 'altText':
+      return `the image "${l.value}"`;
+    case 'title':
+      return `the element titled "${l.value}"`;
     case 'text':
       return `"${l.value}"`;
     case 'testId':
@@ -105,4 +111,34 @@ export function stepGroupsUsed(steps: Step[]): string[] {
       ids.push(s.stepGroupId);
   }
   return ids;
+}
+
+/** What a test exercises: pages in a browser (UI), HTTP requests (API), or both. */
+export const TEST_KINDS = ['UI', 'API', 'UI_API'] as const;
+export type TestKind = (typeof TEST_KINDS)[number];
+
+/**
+ * Works out the type of a test from its steps. `groupSteps` returns the steps of a step group so
+ * groups count too. Steps that only set a variable belong to neither kind. A test with no
+ * browser or API step at all counts as UI.
+ */
+export function testKind(
+  steps: Step[],
+  groupSteps: (id: string) => Step[] | undefined = () => undefined,
+  seen: Set<string> = new Set(),
+): TestKind {
+  let ui = false;
+  let api = false;
+  for (const s of steps) {
+    if (s.type === 'apiRequest' || s.type === 'apiAssert') api = true;
+    else if (s.type === 'useStepGroup') {
+      if (seen.has(s.stepGroupId)) continue;
+      seen.add(s.stepGroupId);
+      const inner = testKind(groupSteps(s.stepGroupId) ?? [], groupSteps, seen);
+      if (inner === 'UI_API') ui = api = true;
+      else if (inner === 'API') api = true;
+      else ui = true;
+    } else if (s.type !== 'setVariable') ui = true;
+  }
+  return ui && api ? 'UI_API' : api ? 'API' : 'UI';
 }

@@ -202,6 +202,8 @@ model Project {
   aiEnabled            Boolean               @default(false)
   /// What a run does when a step's best locator finds nothing: "off", "suggest" or "heal".
   selfHealing          String                @default("heal")
+  /// The attribute Playwright reads for test ids (getByTestId): data-testid, data-cy, data-qa...
+  testIdAttribute      String                @default("data-testid")
   defaultBrowser       String                @default("chromium")
   defaultViewport      String                @default("desktop")
   notificationChannels NotificationChannel[]
@@ -480,6 +482,8 @@ model Run {
   environment     Environment? @relation(fields: [environmentId], references: [id], onDelete: SetNull)
   status          RunStatus    @default(QUEUED)
   browser         String       @default("chromium")
+  /// What the test exercises when the run was queued: UI (browser), API (HTTP requests) or UI_API (both).
+  kind            String       @default("UI")
   timeoutMs       Int          @default(300000)
   /// Plain-language reason when status is ERROR or TIMED_OUT.
   error           String?

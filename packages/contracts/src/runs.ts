@@ -1,4 +1,4 @@
-import { StepSchema } from '@flowtest/test-format';
+import { LOCATOR_KINDS, StepSchema } from '@flowtest/test-format';
 import { z } from './zod.js';
 
 export const RUN_STATUSES = [
@@ -15,6 +15,11 @@ export type RunStatus = z.output<typeof RunStatusSchema>;
 
 /** A run that will not change any more. */
 export const isFinishedRun = (s: RunStatus) => s !== 'QUEUED' && s !== 'RUNNING';
+
+/** What a run exercises: pages in a browser (UI), HTTP requests (API), or both. */
+export const RUN_KINDS = ['UI', 'API', 'UI_API'] as const;
+export const RunKindSchema = z.enum(RUN_KINDS);
+export type RunKind = z.output<typeof RunKindSchema>;
 
 export const BROWSER_NAMES = ['chromium', 'firefox', 'webkit'] as const;
 
@@ -53,6 +58,8 @@ export const RunSchema = z.object({
   environmentId: z.string().nullable(),
   environmentName: z.string().nullable(),
   status: RunStatusSchema,
+  /** UI (browser steps), API (HTTP requests) or UI_API (both). */
+  kind: RunKindSchema,
   browser: z.string(),
   viewport: z.string(),
   retries: z.number().int(),
@@ -69,9 +76,10 @@ export const RunSchema = z.object({
 });
 
 export const HealLocatorSchema = z.object({
-  kind: z.enum(['testId', 'role', 'label', 'text', 'css']),
+  kind: z.enum(LOCATOR_KINDS),
   value: z.string(),
   name: z.string().optional(),
+  exact: z.boolean().optional(),
 });
 export const HealSchema = z.object({
   stepId: z.string(),
@@ -158,6 +166,8 @@ export const DeleteRunsResultSchema = z.object({ deleted: z.number().int() });
 
 export const RunHistoryQuerySchema = z.object({
   status: RunStatusSchema.optional(),
+  /** UI and API also return runs that did both (UI_API); UI_API returns only those. */
+  kind: RunKindSchema.optional(),
   testId: z.string().optional(),
   environmentId: z.string().optional(),
   cursor: z.string().optional(),

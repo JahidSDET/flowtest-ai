@@ -8,7 +8,7 @@ import { isFinishedRun } from '@flowtest/contracts';
 import { ApiExchange } from '@/components/api-exchange';
 import { ErrorNote } from '@/components/form';
 import { ReportLinks } from '@/components/report-links';
-import { RunStatusBadge } from '@/components/run-status';
+import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useRun } from '@/lib/runs';
 
@@ -35,6 +35,9 @@ export default function Page() {
   const d = run.data;
   if (!d) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   const steps = d.results.flatMap((r) => r.steps);
+  const apiCalls = (d.results[0]?.steps ?? []).flatMap((s) =>
+    s.api ? [{ position: s.position, api: s.api }] : [],
+  );
   const count = (s: Filter) =>
     s === 'ALL' ? steps.length : steps.filter((x) => x.status === s).length;
   const started = d.startedAt ?? d.createdAt;
@@ -60,6 +63,7 @@ export default function Page() {
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="break-words text-xl font-semibold">{d.testName}</h2>
           <RunStatusBadge status={d.status} />
+          <RunKindBadge kind={d.kind} />
         </div>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -71,9 +75,12 @@ export default function Page() {
             <dd className="font-medium">{d.finishedAt ? seconds(total) : '-'}</dd>
           </div>
           <div>
-            <dt className="text-muted">{t('reports.where')}</dt>
+            <dt className="text-muted">
+              {d.kind === 'API' ? t('reports.whereApi') : t('reports.where')}
+            </dt>
             <dd className="font-medium">
-              {d.browser} · {d.environmentName ?? '-'}
+              {d.kind === 'API' ? '' : `${d.browser} · `}
+              {d.environmentName ?? '-'}
             </dd>
           </div>
           <div>
@@ -84,6 +91,30 @@ export default function Page() {
             </dd>
           </div>
         </dl>
+        {d.kind !== 'UI' && apiCalls.length > 0 && (
+          <div className="space-y-1 border-t border-border pt-2">
+            <p className="text-sm text-muted">{t('reports.apiCalls')}</p>
+            <ul className="space-y-1 text-sm">
+              {apiCalls.map((a) => (
+                <li
+                  key={a.position}
+                  className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs"
+                >
+                  <span className="font-semibold">{a.api.request.method}</span>
+                  <span className="min-w-0 break-all">{a.api.request.url}</span>
+                  <span
+                    className={
+                      a.api.response && a.api.response.status < 400 ? 'text-ok' : 'text-bad'
+                    }
+                  >
+                    {a.api.response ? a.api.response.status : t('reports.noResponse')}
+                  </span>
+                  <span className="text-muted">{seconds(Math.round(a.api.durationMs))}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {isFinishedRun(d.status) && <ReportLinks kind="runs" id={d.id} />}
       </header>
       {d.error && <ErrorNote>{d.error}</ErrorNote>}

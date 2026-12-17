@@ -20,6 +20,7 @@ import {
   type Page,
 } from '@playwright/test';
 import {
+  DEFAULT_TEST_ID_ATTRIBUTE,
   describeStep,
   type Locator as FlowLocator,
   type Step,
@@ -58,6 +59,8 @@ export interface RunTestInput {
   healing?: 'off' | 'suggest' | 'heal';
   /** How long the best locator gets before the others are tried. Default 4 seconds. */
   healAfterMs?: number;
+  /** The attribute `testId` locators read. Default data-testid. */
+  testIdAttribute?: string;
   /** The whole run must end by this time (epoch milliseconds). */
   deadline: number;
   /** Keep a Playwright trace: never, only when the pass failed, or always. Default failed. */
@@ -143,24 +146,147 @@ const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 const interpolate = (s: string, vars: Record<string, string>) =>
   s.replace(VAR, (whole, name: string) => vars[name] ?? whole);
 
-function toLocator(page: Page, l: FlowLocator, vars: Record<string, string>): Locator {
+/** What `getByTestId` does, for a project whose test id attribute is not data-testid. */
+const testIdSelector = (attr: string, value: string) =>
+  `[${attr}="${value.replace(/["\\]/g, '\\$&')}"]`;
+
+function toLocator(
+  page: Page,
+  l: FlowLocator,
+  vars: Record<string, string>,
+  testIdAttribute: string = DEFAULT_TEST_ID_ATTRIBUTE,
+): Locator {
   const v = interpolate(l.value, vars);
+  const exact = l.exact ? { exact: true } : {};
   switch (l.kind) {
     case 'testId':
-      return page.getByTestId(v);
+      return testIdAttribute === DEFAULT_TEST_ID_ATTRIBUTE
+        ? page.getByTestId(v)
+        : page.locator(testIdSelector(testIdAttribute, v));
     case 'role': {
       const role = v as Parameters<Page['getByRole']>[0];
       return l.name
-        ? page.getByRole(role, { name: interpolate(l.name, vars) })
+        ? page.getByRole(role, { name: interpolate(l.name, vars), ...exact })
         : page.getByRole(role);
     }
     case 'label':
-      return page.getByLabel(v);
+      return page.getByLabel(v, exact);
+    case 'placeholder':
+      return page.getByPlaceholder(v, exact);
+    case 'altText':
+      return page.getByAltText(v, exact);
+    case 'title':
+      return page.getByTitle(v, exact);
     case 'text':
-      return page.getByText(v);
+      return page.getByText(v, exact);
     case 'css':
       return page.locator(v);
   }
+}
+
+/** The recorded element's identity, read from its locators and description: role and the names it had. */
+export function recordedIdentity(
+  t: Target,
+  vars: Record<string, string>,
+): { role?: string; names: string[] } {
+  const names = new Set<string>();
+  let role: string | undefined;
+  for (const l of t.locators) {
+    if (l.kind === 'role') {
+      role ??= l.value;
+      if (l.name) names.add(interpolate(l.name, vars));
+    } else if (l.kind !== 'css' && l.kind !== 'testId') names.add(interpolate(l.value, vars));
+  }
+  const quoted = /^"(.+)"/.exec(t.description ?? '')?.[1];
+  if (quoted) names.add(quoted);
+  return {
+    ...(role ? { role } : {}),
+    names: [...names].map((n) => n.trim().toLowerCase()).filter(Boolean),
+  };
+}
+
+const IMPLICIT_ROLE: Record<string, string> = {
+  button: 'button',
+  a: 'link',
+  select: 'combobox',
+  textarea: 'textbox',
+  summary: 'button',
+  h1: 'heading',
+  h2: 'heading',
+  h3: 'heading',
+  h4: 'heading',
+  h5: 'heading',
+  h6: 'heading',
+  img: 'img',
+  li: 'listitem',
+  option: 'option',
+};
+const IMPLICIT_INPUT_ROLE: Record<string, string> = {
+  button: 'button',
+  submit: 'button',
+  reset: 'button',
+  image: 'button',
+  checkbox: 'checkbox',
+  radio: 'radio',
+  range: 'slider',
+  search: 'searchbox',
+  number: 'spinbutton',
+};
+
+/**
+ * Is the element a healing candidate found really the one that was recorded? It must have the same
+ * role (when one was recorded) and carry one of the recorded names in its own name, label, text,
+ * placeholder or title, or in the text just around it. A different button that happens to sit
+ * where the old one was is not accepted.
+ */
+async function looksRecorded(
+  candidate: Locator,
+  identity: { role?: string; names: string[] },
+): Promise<boolean> {
+  if (!identity.role && identity.names.length === 0) return false;
+  const facts = await candidate
+    .evaluate(
+      (el, tables) => {
+        const clean = (x: string | null | undefined) => (x ?? '').replace(/\s+/g, ' ').trim();
+        const tag = el.tagName.toLowerCase();
+        const type = (el.getAttribute('type') ?? 'text').toLowerCase();
+        const role =
+          el.getAttribute('role')?.split(' ')[0] ??
+          (tag === 'input'
+            ? (tables.input[type] ?? 'textbox')
+            : tag === 'a' && !el.hasAttribute('href')
+              ? null
+              : (tables.tag[tag] ?? null));
+        const labels = [
+          ...((el as unknown as { labels?: Iterable<{ textContent: string | null }> }).labels ??
+            []),
+        ];
+        const own = [
+          el.getAttribute('aria-label'),
+          el.getAttribute('title'),
+          el.getAttribute('placeholder'),
+          el.getAttribute('alt'),
+          el.getAttribute('value'),
+          el.textContent,
+          ...labels.map((l) => l.textContent),
+        ].map(clean);
+        const near = [el.parentElement?.textContent, el.previousElementSibling?.textContent].map(
+          clean,
+        );
+        return {
+          role,
+          own: own.filter(Boolean),
+          near: near.filter(Boolean).map((x) => x.slice(0, 300)),
+        };
+      },
+      { tag: IMPLICIT_ROLE, input: IMPLICIT_INPUT_ROLE },
+    )
+    .catch(() => undefined);
+  if (!facts) return false;
+  if (identity.role && facts.role !== identity.role) return false;
+  if (identity.names.length === 0) return true;
+  const hay = [...facts.own, ...facts.near].map((x) => x.toLowerCase());
+  return identity.names.some((n) => hay.some((h) => h.includes(n)));
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -193,13 +319,19 @@ async function resolve(
   groupId: string | undefined,
 ): Promise<Locator> {
   const ranked = rankLocators(t);
-  const primary = toLocator(page, ranked[0]!, vars);
+  const make = (l: FlowLocator) => toLocator(page, l, vars, ctx.testIdAttribute);
+  const primary = make(ranked[0]!);
   if (ctx.healing === 'off' || ranked.length < 2) return primary;
   if ((await settle(primary, Math.min(timeout, ctx.healAfterMs))) === 1) return primary;
+  const identity = recordedIdentity(t, vars);
+  // A check that cannot find its element has found a real problem, so it is never healed: the
+  // replacement is only reported, and the step fails as it would without healing.
+  const isCheck = step.type.startsWith('assert');
   for (const fallback of ranked.slice(1)) {
-    const loc = toLocator(page, fallback, vars);
+    const loc = make(fallback);
     if ((await loc.count().catch(() => 0)) !== 1) continue;
-    const applied = ctx.healing === 'heal';
+    if (!(await looksRecorded(loc, identity))) continue;
+    const applied = ctx.healing === 'heal' && !isCheck;
     ctx.heals.push({
       stepId: step.id,
       ...(groupId ? { stepGroupId: groupId } : {}),
@@ -244,9 +376,16 @@ export function explainError(e: unknown, step: Step, timeoutMs: number): string 
 export function describeLocatorUsed(step: Step): string | undefined {
   if (!('target' in step) || !step.target) return undefined;
   const l = bestLocator(step.target);
-  const kind = { testId: 'test id', role: 'role', label: 'label', text: 'text', css: 'CSS' }[
-    l.kind
-  ];
+  const kind = {
+    testId: 'test id',
+    role: 'role',
+    label: 'label',
+    placeholder: 'placeholder',
+    altText: 'alt text',
+    title: 'title',
+    text: 'text',
+    css: 'CSS',
+  }[l.kind];
   return `${kind} "${l.value}"${l.name ? ` named "${l.name}"` : ''}`;
 }
 
@@ -385,6 +524,7 @@ interface Ctx {
   apiRecord?: ApiRecord | undefined;
   healing: 'off' | 'suggest' | 'heal';
   healAfterMs: number;
+  testIdAttribute: string;
   /** Locators replaced since the current step started. */
   heals: HealEvent[];
   groups: Map<string, ExportStepGroup>;
@@ -404,6 +544,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     secrets: input.secretValues,
     healing: input.healing ?? 'heal',
     healAfterMs: input.healAfterMs ?? 4000,
+    testIdAttribute: input.testIdAttribute ?? DEFAULT_TEST_ID_ATTRIBUTE,
     heals: [],
     groups,
     async checkStop() {

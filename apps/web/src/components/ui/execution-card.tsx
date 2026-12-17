@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Clock, Globe, Layers } from 'lucide-react';
-import type { RunStatus } from '@flowtest/contracts';
-import { RunStatusBadge } from '@/components/run-status';
+import type { RunKind, RunStatus } from '@flowtest/contracts';
+import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { t } from '@/lib/i18n';
 
 function formatDuration(ms: number | null): string {
@@ -18,6 +18,7 @@ export function ExecutionCard({
   projectName,
   environment,
   browser,
+  kind,
   status,
   when,
   durationMs,
@@ -27,6 +28,7 @@ export function ExecutionCard({
   projectName: string;
   environment: string | null;
   browser: string;
+  kind: RunKind;
   status: RunStatus;
   when: string;
   durationMs: number | null;
@@ -41,7 +43,10 @@ export function ExecutionCard({
           <p className="line-clamp-2 break-words font-medium">{testName}</p>
           <p className="truncate text-sm text-muted">{projectName}</p>
         </div>
-        <RunStatusBadge status={status} />
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <RunStatusBadge status={status} />
+          <RunKindBadge kind={kind} />
+        </div>
       </div>
       <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         <div className="flex items-center gap-1">
@@ -49,11 +54,13 @@ export function ExecutionCard({
           <Layers aria-hidden className="size-3.5" />
           <dd>{environment ?? t('exec.noEnvironment')}</dd>
         </div>
-        <div className="flex items-center gap-1">
-          <dt className="sr-only">{t('exec.browser')}</dt>
-          <Globe aria-hidden className="size-3.5" />
-          <dd className="capitalize">{browser}</dd>
-        </div>
+        {kind !== 'API' && (
+          <div className="flex items-center gap-1">
+            <dt className="sr-only">{t('exec.browser')}</dt>
+            <Globe aria-hidden className="size-3.5" />
+            <dd className="capitalize">{browser}</dd>
+          </div>
+        )}
         <div className="flex items-center gap-1">
           <dt className="sr-only">{t('exec.duration')}</dt>
           <Clock aria-hidden className="size-3.5" />

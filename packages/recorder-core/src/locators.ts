@@ -104,40 +104,74 @@ export function accessibleName(el: Element): string {
   return clean(el.getAttribute('title'));
 }
 
+const DEFAULT_TEST_ID_ATTR = 'data-testid';
+/** Other attributes teams use for test ids. Only the project's own attribute is Playwright's test id. */
 const TEST_ID_ATTRS = ['data-testid', 'data-test-id', 'data-test', 'data-cy', 'data-qa'];
 const cssString = (v: string) => `"${v.replace(/["\\]/g, '\\$&')}"`;
+
+/** Playwright's rule for role names, labels, placeholders, alt text, titles and text: case-insensitive "contains", or the whole string when `exact`. */
+const matches = (actual: string, wanted: string, exact: boolean) =>
+  exact ? actual === wanted : actual.toLowerCase().includes(wanted.toLowerCase());
+
+const SKIP_TEXT = new Set(['script', 'style', 'head', 'title', 'meta', 'link', 'noscript']);
 
 function* all(doc: Document): Generator<Element> {
   yield* doc.querySelectorAll('*');
 }
 
-function countMatches(doc: Document, l: Locator): number {
+/** Names a label locator can match: the label text and aria-label. */
+function labelsOf(el: Element): string[] {
+  const tag = el.tagName.toLowerCase();
+  const control = tag === 'input' || tag === 'select' || tag === 'textarea';
+  return [control ? labelText(el) : '', clean(el.getAttribute('aria-label'))].filter(Boolean);
+}
+
+/** Playwright's getByText: the smallest elements whose text matches, not their parents. */
+function textMatches(doc: Document, value: string, exact: boolean): Element[] {
+  const ok = (e: Element) => matches(clean(e.textContent), value, exact);
+  const out: Element[] = [];
+  for (const e of all(doc)) {
+    if (SKIP_TEXT.has(e.tagName.toLowerCase()) || !ok(e)) continue;
+    if (![...e.children].some((c) => !SKIP_TEXT.has(c.tagName.toLowerCase()) && ok(c))) out.push(e);
+  }
+  return out;
+}
+
+/** The elements Playwright would find for this locator. */
+function elementsMatching(doc: Document, l: Locator, testIdAttr = DEFAULT_TEST_ID_ATTR): Element[] {
+  const exact = l.exact === true;
+  const pick = (sel: string, test: (e: Element) => boolean) =>
+    [...doc.querySelectorAll(sel)].filter(test);
   switch (l.kind) {
     case 'testId':
-      return doc.querySelectorAll(`[data-testid=${cssString(l.value)}]`).length;
+      return [...doc.querySelectorAll(`[${testIdAttr}=${cssString(l.value)}]`)];
     case 'css':
       try {
-        return doc.querySelectorAll(l.value).length;
+        return [...doc.querySelectorAll(l.value)];
       } catch {
-        return 0;
+        return [];
       }
-    case 'role': {
-      let n = 0;
-      for (const e of all(doc))
-        if (roleOf(e) === l.value && (!l.name || accessibleName(e) === l.name)) n++;
-      return n;
-    }
-    case 'label': {
-      let n = 0;
-      for (const e of doc.querySelectorAll('input,select,textarea'))
-        if (labelText(e) === l.value) n++;
-      return n;
-    }
-    case 'text': {
-      let n = 0;
-      for (const e of all(doc)) if (ownText(e) === l.value) n++;
-      return n;
-    }
+    case 'role':
+      return pick(
+        '*',
+        (e) => roleOf(e) === l.value && (!l.name || matches(accessibleName(e), l.name, exact)),
+      );
+    case 'label':
+      return pick('input,select,textarea,[aria-label]', (e) =>
+        labelsOf(e).some((x) => matches(x, l.value, exact)),
+      );
+    case 'placeholder':
+      return pick('input,textarea', (e) =>
+        matches(clean(e.getAttribute('placeholder')), l.value, exact),
+      );
+    case 'altText':
+      return pick('img,area,input[type=image]', (e) =>
+        matches(clean(e.getAttribute('alt')), l.value, exact),
+      );
+    case 'title':
+      return pick('[title]', (e) => matches(clean(e.getAttribute('title')), l.value, exact));
+    case 'text':
+      return textMatches(doc, l.value, exact);
   }
 }
 
@@ -184,15 +218,31 @@ function describe(el: Element): string {
   return shown ? `"${shown}" ${role}` : `the ${role}`;
 }
 
-/** Builds the ranked locators for an element: test id, role and name, label, text, then CSS. */
-export function buildTarget(el: Element): Target {
+export type TargetOptions = {
+  /** The attribute Playwright's getByTestId reads in this project. Default data-testid. */
+  testIdAttribute?: string;
+};
+
+/**
+ * Builds the ranked locators for an element: test id, role and name, label, placeholder, alt text,
+ * title, text, then CSS. A locator is kept only if Playwright would find exactly this one element
+ * with it. If the loose match finds several, `exact: true` is tried before the locator is dropped.
+ */
+export function buildTarget(el: Element, opts: TargetOptions = {}): Target {
   const doc = el.ownerDocument;
+  const testIdAttr = opts.testIdAttribute ?? DEFAULT_TEST_ID_ATTR;
   const found: Locator[] = [];
   const keep = (l: Locator) => {
-    if (countMatches(doc, l) === 1) found.push(l);
+    const hit = (x: Locator) => {
+      const m = elementsMatching(doc, x, testIdAttr);
+      return m.length === 1 && m[0] === el;
+    };
+    if (hit(l)) found.push(l);
+    else if (l.kind !== 'testId' && l.kind !== 'css' && hit({ ...l, exact: true }))
+      found.push({ ...l, exact: true });
   };
 
-  const testId = el.getAttribute('data-testid');
+  const testId = el.getAttribute(testIdAttr);
   if (testId) keep({ kind: 'testId', value: testId });
 
   const role = roleOf(el);
@@ -201,14 +251,25 @@ export function buildTarget(el: Element): Target {
 
   const tag = el.tagName.toLowerCase();
   if (tag === 'input' || tag === 'select' || tag === 'textarea') {
-    const label = labelText(el);
+    const label = labelText(el) || clean(el.getAttribute('aria-label'));
     if (label) keep({ kind: 'label', value: label });
   }
+  const placeholder = clean(el.getAttribute('placeholder'));
+  if (placeholder && (tag === 'input' || tag === 'textarea'))
+    keep({ kind: 'placeholder', value: placeholder });
+  const alt = clean(el.getAttribute('alt'));
+  if (
+    alt &&
+    (tag === 'img' || tag === 'area' || (tag === 'input' && el.getAttribute('type') === 'image'))
+  )
+    keep({ kind: 'altText', value: alt });
+  const title = clean(el.getAttribute('title'));
+  if (title) keep({ kind: 'title', value: title });
   const text = ownText(el);
   if (text && text.length <= 60) keep({ kind: 'text', value: text });
 
-  // Other test attributes (data-cy, data-qa…) are not Playwright's test id, so they become CSS.
-  for (const attr of TEST_ID_ATTRS.slice(1)) {
+  // Other test attributes (data-cy, data-qa…) are not this project's test id, so they become CSS.
+  for (const attr of TEST_ID_ATTRS.filter((a) => a !== testIdAttr)) {
     const v = el.getAttribute(attr);
     if (v) keep({ kind: 'css', value: `[${attr}=${cssString(v)}]` });
   }

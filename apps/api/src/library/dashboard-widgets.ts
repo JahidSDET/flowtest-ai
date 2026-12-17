@@ -62,6 +62,26 @@ export const PROVIDERS: Record<WidgetId, Provider> = {
         })),
     };
   },
+  async passRateByType(c) {
+    const runs = await c.prisma.run.groupBy({
+      by: ['kind', 'status'],
+      where: runWhere(c, { status: { in: ['PASSED', ...BAD] } }),
+      _count: { _all: true },
+    });
+    const label = { UI: 'UI tests', API: 'API tests', UI_API: 'UI + API tests' } as const;
+    const rows = (['UI', 'API', 'UI_API'] as const).flatMap((kind) => {
+      const mine = runs.filter((r) => r.kind === kind);
+      const total = mine.reduce((n, r) => n + r._count._all, 0);
+      if (total === 0) return [];
+      const passed = mine
+        .filter((r) => r.status === 'PASSED')
+        .reduce((n, r) => n + r._count._all, 0);
+      return [
+        [label[kind], String(total), String(passed), `${Math.round((passed / total) * 100)}%`],
+      ];
+    });
+    return table(['Type', 'Runs', 'Passed', 'Pass rate'], rows, 'No finished runs in this period.');
+  },
   async recentRuns(c) {
     const runs = await c.prisma.run.findMany({
       where: runWhere(c),
@@ -70,8 +90,14 @@ export const PROVIDERS: Record<WidgetId, Provider> = {
       include: { testCase: { select: { name: true } }, project: { select: { name: true } } },
     });
     return table(
-      ['Test', 'Project', 'Result', 'When'],
-      runs.map((r) => [r.testCase.name, r.project.name, r.status, when(r.createdAt)]),
+      ['Test', 'Type', 'Project', 'Result', 'When'],
+      runs.map((r) => [
+        r.testCase.name,
+        { UI: 'UI', API: 'API', UI_API: 'UI + API' }[r.kind as 'UI' | 'API' | 'UI_API'] ?? r.kind,
+        r.project.name,
+        r.status,
+        when(r.createdAt),
+      ]),
       'No runs in this period.',
     );
   },

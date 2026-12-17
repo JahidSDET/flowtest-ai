@@ -1,5 +1,5 @@
 import { z } from './zod.js';
-import { RunStatusSchema } from './runs.js';
+import { RunKindSchema, RunStatusSchema } from './runs.js';
 
 /** Dashboard: project cards with counts, plus the latest saved changes. */
 export const DashboardSchema = z.object({
@@ -17,6 +17,8 @@ export const DashboardSchema = z.object({
   runsByDay: z.array(
     z.object({ date: z.string(), passed: z.number(), failed: z.number(), other: z.number() }),
   ),
+  /** Finished runs of the last 7 days by type, for the pass rate of UI and API tests. */
+  byKind: z.array(z.object({ kind: RunKindSchema, finished: z.number(), passed: z.number() })),
   recentRuns: z.array(
     z.object({
       id: z.string(),
@@ -25,6 +27,7 @@ export const DashboardSchema = z.object({
       testName: z.string(),
       environmentName: z.string().nullable(),
       browser: z.string(),
+      kind: RunKindSchema,
       status: RunStatusSchema,
       createdAt: z.string(),
       durationMs: z.number().nullable(),

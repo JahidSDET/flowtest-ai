@@ -6,6 +6,7 @@ import { z } from './zod.js';
  */
 export const WIDGETS = [
   { id: 'passRateTrend', title: 'Pass rate over time', kind: 'trend' },
+  { id: 'passRateByType', title: 'Pass rate by test type', kind: 'table' },
   { id: 'recentRuns', title: 'Recent runs', kind: 'table' },
   { id: 'flakyTests', title: 'Flaky tests', kind: 'table' },
   { id: 'slowestTests', title: 'Slowest tests', kind: 'table' },
@@ -32,6 +33,7 @@ export const SaveLayoutSchema = z.object({
 });
 export const DEFAULT_LAYOUT: z.output<typeof SaveLayoutSchema>['widgets'] = [
   { id: 'passRateTrend', size: 'm' },
+  { id: 'passRateByType', size: 's' },
   { id: 'recentRuns', size: 'm' },
   { id: 'failuresByCause', size: 'm' },
   { id: 'flakyTests', size: 'm' },

@@ -184,6 +184,7 @@ export class RecordingsService {
           ? { seq: e.seq, op: 'undo' as const }
           : { seq: e.seq, op: 'add' as const, step: e.step },
       ),
+      project.testIdAttribute,
     );
     if (definition.steps.length === 0) {
       throw new BadRequestException(
@@ -261,6 +262,7 @@ export class RecordingsService {
           ? { seq: e.seq, op: 'undo' as const }
           : { seq: e.seq, op: 'add' as const, step: e.step },
       ),
+      project.testIdAttribute,
     );
     if (definition.steps.length === 0) {
       throw new BadRequestException(

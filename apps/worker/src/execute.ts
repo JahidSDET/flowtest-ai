@@ -100,6 +100,7 @@ async function prepare(deps: Deps, runId: string) {
     dataTable,
     stepGroups,
     healing: healing ?? 'heal',
+    testIdAttribute: run.project.testIdAttribute,
   };
 }
 
@@ -249,6 +250,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
             VIEWPORT_SIZES[p.run.viewport as keyof typeof VIEWPORT_SIZES] ?? VIEWPORT_SIZES.desktop,
           stepTimeoutMs: p.run.stepTimeoutMs ?? deps.env.STEP_TIMEOUT_MS,
           healing: p.healing,
+          testIdAttribute: p.testIdAttribute,
           deadline,
           trace: deps.env.TRACE_MODE,
           headless: deps.env.HEADLESS,

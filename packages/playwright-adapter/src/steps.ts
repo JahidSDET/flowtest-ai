@@ -2,7 +2,7 @@ import { describeStep, type Locator, type Step, type Target } from '@flowtest/te
 import { comment, expr, lit } from './text.js';
 
 /** The exporter picks the most stable locator; the recorder already ranks them, this keeps hand-edited tests in order too. */
-const RANK = ['testId', 'role', 'label', 'text', 'css'] as const;
+const RANK = ['testId', 'role', 'label', 'placeholder', 'altText', 'title', 'text', 'css'] as const;
 
 /** Pinned locators first (a person chose them), then by stability. */
 export function rankLocators(t: Target): Locator[] {
@@ -16,19 +16,32 @@ export function bestLocator(t: Target): Locator {
   return rankLocators(t)[0]!;
 }
 
+const exactOpt = (l: Locator) => (l.exact ? '{ exact: true }' : '');
+
 function locatorCode(t: Target): string {
   const l = bestLocator(t);
   switch (l.kind) {
     case 'testId':
       return `page.getByTestId(${expr(l.value)})`;
-    case 'role':
-      return l.name
-        ? `page.getByRole(${lit(l.value)} as Role, { name: ${expr(l.name)} })`
+    case 'role': {
+      const opts = [
+        ...(l.name ? [`name: ${expr(l.name)}`] : []),
+        ...(l.name && l.exact ? ['exact: true'] : []),
+      ];
+      return opts.length
+        ? `page.getByRole(${lit(l.value)} as Role, { ${opts.join(', ')} })`
         : `page.getByRole(${lit(l.value)} as Role)`;
+    }
     case 'label':
-      return `page.getByLabel(${expr(l.value)})`;
+      return `page.getByLabel(${[expr(l.value), exactOpt(l)].filter(Boolean).join(', ')})`;
+    case 'placeholder':
+      return `page.getByPlaceholder(${[expr(l.value), exactOpt(l)].filter(Boolean).join(', ')})`;
+    case 'altText':
+      return `page.getByAltText(${[expr(l.value), exactOpt(l)].filter(Boolean).join(', ')})`;
+    case 'title':
+      return `page.getByTitle(${[expr(l.value), exactOpt(l)].filter(Boolean).join(', ')})`;
     case 'text':
-      return `page.getByText(${expr(l.value)})`;
+      return `page.getByText(${[expr(l.value), exactOpt(l)].filter(Boolean).join(', ')})`;
     case 'css':
       return `page.locator(${expr(l.value)})`;
   }

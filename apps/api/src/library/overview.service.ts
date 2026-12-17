@@ -87,6 +87,7 @@ export class OverviewService {
         select: {
           id: true,
           status: true,
+          kind: true,
           browser: true,
           createdAt: true,
           startedAt: true,
@@ -99,7 +100,7 @@ export class OverviewService {
       // Capped so one very busy week cannot make the dashboard slow.
       this.prisma.run.findMany({
         where: { project: org, createdAt: { gte: since } },
-        select: { createdAt: true, status: true },
+        select: { createdAt: true, status: true, kind: true },
         take: 20_000,
       }),
       this.prisma.testCase.count({
@@ -158,6 +159,16 @@ export class OverviewService {
         readyTests: ready,
       },
       runsByDay: [...days].map(([date, v]) => ({ date, ...v })),
+      byKind: (['UI', 'API', 'UI_API'] as const).map((kind) => {
+        const mine = window.filter(
+          (r) => r.kind === kind && !['QUEUED', 'RUNNING', 'CANCELLED'].includes(r.status),
+        );
+        return {
+          kind,
+          finished: mine.length,
+          passed: mine.filter((r) => r.status === 'PASSED').length,
+        };
+      }),
       recentRuns: recent.map((r) => ({
         id: r.id,
         projectId: r.project.id,
@@ -165,6 +176,7 @@ export class OverviewService {
         testName: r.testCase.name,
         environmentName: r.environment?.name ?? null,
         browser: r.browser,
+        kind: r.kind as 'UI' | 'API' | 'UI_API',
         status: r.status,
         createdAt: r.createdAt.toISOString(),
         durationMs:

@@ -151,6 +151,89 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect(audit.map((a) => a.action).sort()).toEqual(['run.cancelled', 'run.started']);
   });
 
+  it('labels each run UI, API or UI + API, counting step groups, and filters the history by it', async () => {
+    const { owner, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test', isDefault: true })
+      .expect(201);
+    const send = { id: 'a1', type: 'apiRequest', method: 'GET', url: '/items' };
+    const check = {
+      id: 'a2',
+      type: 'apiAssert',
+      check: 'status',
+      compare: 'equals',
+      expected: '200',
+    };
+    const v2 = (steps: object[]) => ({ schemaVersion: 2, steps });
+    const make = async (name: string, steps: object[]) =>
+      (
+        await owner
+          .post(`/api/v1/projects/${projectId}/tests`)
+          .send({ name, definition: v2(steps) })
+          .expect(201)
+      ).body as { id: string };
+    const group = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/step-groups`)
+        .send({ name: 'Call items', definition: { schemaVersion: 2, steps: [send, check] } })
+        .expect(201)
+    ).body as { id: string };
+    const ui = await make('UI only', [goto]);
+    const api = await make('API only', [
+      { id: 'v', type: 'setVariable', name: 'x', value: '1' },
+      send,
+      check,
+    ]);
+    const both = await make('Both', [goto, send, check]);
+    const viaGroup = await make('Group of API steps', [
+      { id: 'g', type: 'useStepGroup', stepGroupId: group.id },
+    ]);
+    const kinds: Record<string, string> = {};
+    for (const [name, t] of Object.entries({ ui, api, both, viaGroup })) {
+      kinds[name] = (await owner.post(`/api/v1/tests/${t.id}/runs`).send({}).expect(201)).body.kind;
+    }
+    expect(kinds).toEqual({ ui: 'UI', api: 'API', both: 'UI_API', viaGroup: 'API' });
+    const names = async (kind?: string) =>
+      (
+        (
+          await owner
+            .get(`/api/v1/projects/${projectId}/runs${kind ? `?kind=${kind}` : ''}`)
+            .expect(200)
+        ).body.items as { testName: string }[]
+      )
+        .map((r) => r.testName)
+        .sort();
+    expect(await names()).toHaveLength(4);
+    // UI and API also list the runs that did both; UI_API lists only those.
+    expect(await names('UI')).toEqual(['Both', 'UI only']);
+    expect(await names('API')).toEqual(['API only', 'Both', 'Group of API steps']);
+    expect(await names('UI_API')).toEqual(['Both']);
+    const dash = (await owner.get('/api/v1/dashboard').expect(200)).body;
+    expect(dash.byKind.map((k: { kind: string }) => k.kind)).toEqual(['UI', 'API', 'UI_API']);
+    expect(
+      dash.recentRuns.every((r: { kind: string }) => ['UI', 'API', 'UI_API'].includes(r.kind)),
+    ).toBe(true);
+  });
+  it('keeps a project test id attribute and refuses one that is not a data- attribute', async () => {
+    const { owner, projectId } = await world();
+    expect(
+      (await owner.get(`/api/v1/projects/${projectId}`).expect(200)).body.testIdAttribute,
+    ).toBe('data-testid');
+    const updated = await owner
+      .patch(`/api/v1/projects/${projectId}`)
+      .send({ testIdAttribute: 'data-cy' })
+      .expect(200);
+    expect(updated.body.testIdAttribute).toBe('data-cy');
+    await owner
+      .patch(`/api/v1/projects/${projectId}`)
+      .send({ testIdAttribute: 'onclick' })
+      .expect(422);
+    await owner
+      .patch(`/api/v1/projects/${projectId}`)
+      .send({ testIdAttribute: 'data-a b' })
+      .expect(422);
+  });
   it('deletes finished executions with their files, refuses active ones, and needs write access', async () => {
     const { owner, viewer, projectId } = await world();
     await owner

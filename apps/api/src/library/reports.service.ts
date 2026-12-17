@@ -19,6 +19,8 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
 const when = (iso: string | null) =>
   iso ? new Date(iso).toISOString().replace('T', ' ').slice(0, 19) + ' UTC' : '';
 
+const KIND_LABEL = { UI: 'UI test', API: 'API test', UI_API: 'UI + API test' } as const;
+
 /** Turns runs into files people can attach to a ticket or send to a manager. */
 @Injectable()
 export class ReportsService {
@@ -42,7 +44,10 @@ export class ReportsService {
       title: `Run report: ${r.testName}`,
       facts: [
         `Result: ${r.status}`,
-        `Test version ${r.testVersion}, ${r.browser}, ${r.viewport}, ${r.environmentName ?? 'no environment'}`,
+        `Type: ${KIND_LABEL[r.kind]}`,
+        r.kind === 'API'
+          ? `Test version ${r.testVersion}, ${r.environmentName ?? 'no environment'}`
+          : `Test version ${r.testVersion}, ${r.browser}, ${r.viewport}, ${r.environmentName ?? 'no environment'}`,
         `Started: ${when(r.startedAt ?? r.createdAt)}`,
         `Finished: ${when(r.finishedAt)}`,
         ...(r.error ? [`Note: ${r.error}`] : []),
@@ -61,11 +66,12 @@ export class ReportsService {
         `${sr.counts.total} tests: ${sr.counts.passed} passed, ${sr.counts.failed} failed, ${sr.counts.other} cancelled`,
         `Started: ${when(sr.createdAt)}`,
       ],
-      head: ['Test', 'Result', 'Browser', 'Environment', 'Attempts', 'Started', 'Problem'],
+      head: ['Test', 'Type', 'Result', 'Browser', 'Environment', 'Attempts', 'Started', 'Problem'],
       rows: sr.runs.map((r) => [
         r.testName,
+        KIND_LABEL[r.kind],
         r.status,
-        r.browser,
+        r.kind === 'API' ? '' : r.browser,
         r.environmentName ?? '',
         String(r.attempts),
         when(r.startedAt ?? r.createdAt),

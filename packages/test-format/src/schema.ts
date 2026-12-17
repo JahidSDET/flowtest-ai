@@ -3,7 +3,21 @@ import { z } from 'zod';
 /** Bump when the stored shape changes, and add a migration in migrate.ts. */
 export const CURRENT_SCHEMA_VERSION = 2;
 
-export const LOCATOR_KINDS = ['testId', 'role', 'label', 'text', 'css'] as const;
+/** The attribute Playwright's getByTestId reads unless a project sets another one. */
+export const DEFAULT_TEST_ID_ATTRIBUTE = 'data-testid';
+/** Attribute names a project may use for test ids. */
+export const TEST_ID_ATTRIBUTE_PATTERN = /^data-[a-z][a-z0-9-]*$/;
+
+export const LOCATOR_KINDS = [
+  'testId',
+  'role',
+  'label',
+  'placeholder',
+  'altText',
+  'title',
+  'text',
+  'css',
+] as const;
 export type LocatorKind = (typeof LOCATOR_KINDS)[number];
 
 /** One way to find an element. `name` is the accessible name for role locators. */
@@ -11,6 +25,11 @@ export const LocatorSchema = z.object({
   kind: z.enum(LOCATOR_KINDS),
   value: z.string().min(1, 'Enter how to find the element.').max(500),
   name: z.string().max(200).optional(),
+  /**
+   * Match the whole text, not just part of it (Playwright matches role names, labels, text,
+   * placeholders, alt text and titles case-insensitively and by substring unless `exact` is set).
+   */
+  exact: z.boolean().optional(),
   /** Set when a person chose this locator to be tried first (for example after self-healing). */
   pinned: z.boolean().optional(),
 });

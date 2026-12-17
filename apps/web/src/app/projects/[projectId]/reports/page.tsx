@@ -3,7 +3,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3 } from 'lucide-react';
-import { RunStatusBadge } from '@/components/run-status';
+import {
+  KindFilterChips,
+  RunKindBadge,
+  RunStatusBadge,
+  matchesKind,
+  type KindFilter,
+} from '@/components/run-status';
 import { Button } from '@/components/form';
 import { ReportLinks } from '@/components/report-links';
 import { DataTable } from '@/components/ui/data-table';
@@ -20,6 +26,7 @@ import { CheckCircle2, ListChecks, XCircle } from 'lucide-react';
 export default function Page() {
   const projectId = useProjectId();
   const [shown, setShown] = useState(10);
+  const [kind, setKind] = useState<KindFilter>('ALL');
   const q = useQuery({
     queryKey: ['project-report', projectId],
     queryFn: async () => {
@@ -29,7 +36,20 @@ export default function Page() {
       return res.data?.items ?? [];
     },
   });
-  const runs = q.data ?? [];
+  const all = q.data ?? [];
+  const runs = all.filter((r) => matchesKind(r.kind, kind));
+  const typeRows = (['UI', 'API', 'UI_API'] as const).flatMap((k) => {
+    const mine = all.filter((r) => r.kind === k && r.status !== 'QUEUED' && r.status !== 'RUNNING');
+    return mine.length
+      ? [
+          {
+            kind: k,
+            finished: mine.length,
+            passed: mine.filter((r) => r.status === 'PASSED').length,
+          },
+        ]
+      : [];
+  });
   const finished = runs.filter((r) => r.status !== 'QUEUED' && r.status !== 'RUNNING');
   const passed = finished.filter((r) => r.status === 'PASSED').length;
   const failed = finished.length - passed;
@@ -57,7 +77,7 @@ export default function Page() {
   ].slice(0, 5);
 
   if (q.isPending) return <LoadingSkeleton label={t('common.loading')} />;
-  if (runs.length === 0)
+  if (all.length === 0)
     return (
       <EmptyState
         icon={<BarChart3 aria-hidden className="size-5" />}
@@ -76,7 +96,8 @@ export default function Page() {
     );
   return (
     <div className="space-y-5">
-      <p className="text-sm text-muted">{t('reports.intro', { n: String(runs.length) })}</p>
+      <p className="text-sm text-muted">{t('reports.intro', { n: String(all.length) })}</p>
+      <KindFilterChips value={kind} onChange={setKind} />
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <li>
           <MetricCard
@@ -103,11 +124,35 @@ export default function Page() {
           />
         </li>
       </ul>
+      {typeRows.length > 1 && (
+        <section aria-labelledby="rep-type" className="space-y-2">
+          <h2 id="rep-type" className="font-semibold">
+            {t('reports.byType')}
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {typeRows.map((r) => (
+              <li
+                key={r.kind}
+                className="rounded-card border border-border bg-surface p-3 shadow-card"
+              >
+                <RunKindBadge kind={r.kind} />
+                <p className="mt-2 text-2xl font-semibold">
+                  {Math.round((r.passed / r.finished) * 100)}%
+                </p>
+                <p className="text-xs text-muted">
+                  {t('dash2.byTypeRow', { passed: String(r.passed), finished: String(r.finished) })}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section aria-labelledby="rep-exec" className="space-y-2">
         <h2 id="rep-exec" className="font-semibold">
           {t('reports.executions')}
         </h2>
         <p className="text-sm text-muted">{t('reports.executionsHint')}</p>
+        {runs.length === 0 && <p className="text-sm text-muted">{t('reports.noFilterMatch')}</p>}
         <ul className="divide-y divide-border rounded-card border border-border bg-surface shadow-card">
           {runs.slice(0, shown).map((r) => (
             <li key={r.id}>
@@ -116,12 +161,14 @@ export default function Page() {
                 className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-soft"
               >
                 <RunStatusBadge status={r.status} />
+                <RunKindBadge kind={r.kind} />
                 <span className="min-w-0 break-words font-medium">{r.testName}</span>
                 <span className="text-muted">
                   {new Date(r.startedAt ?? r.createdAt).toLocaleString()}
                 </span>
                 <span className="text-muted">
-                  {r.browser} · {r.environmentName ?? '-'}
+                  {r.kind === 'API' ? '' : `${r.browser} · `}
+                  {r.environmentName ?? '-'}
                 </span>
                 <span className="ml-auto underline">{t('reports.openReport')}</span>
               </Link>
@@ -152,6 +199,12 @@ export default function Page() {
                   {r.name}
                 </Link>
               ),
+            },
+            {
+              key: 'kind',
+              header: t('runs.filterKind'),
+              hideBelow: 'md',
+              cell: (r) => <RunKindBadge kind={r.last.kind} />,
             },
             { key: 'runs', header: t('reports.runs'), cell: (r) => r.runs },
             { key: 'passed', header: t('dash2.m.passed'), cell: (r) => `${r.passed} / ${r.runs}` },
