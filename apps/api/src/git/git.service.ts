@@ -12,6 +12,7 @@ import type { PrismaClient } from '@flowtest/db';
 import {
   GitError,
   HandEditedError,
+  MergeConflictError,
   checkTarget,
   cleanFolder,
   defaultStorageDir,
@@ -257,6 +258,74 @@ export class GitService {
     });
   }
 
+  /** The merge settings of a push or preview, and what FlowTest generated last time (the merge base). */
+  private mergeArgs(
+    c: { lastFileContents: unknown },
+    input: z.output<typeof C.GitPushRequestSchema>,
+  ) {
+    return {
+      ...(input.handEdits && { handEdits: input.handEdits }),
+      ...(input.conflictChoice && { conflictChoice: input.conflictChoice }),
+      lastContents: (c.lastFileContents ?? {}) as Record<string, string>,
+    };
+  }
+  /** Keeps the generated text of files up to 100 KB each, 2 MB in all: enough to merge, small enough to store. */
+  private baseContents(contents: Record<string, string>) {
+    const out: Record<string, string> = {};
+    let total = 0;
+    for (const [path, text] of Object.entries(contents)) {
+      if (text.length > 100_000 || total + text.length > 2_000_000) continue;
+      out[path] = text;
+      total += text.length;
+    }
+    return out;
+  }
+
+  /** What a push would do, file by file, with a diff. Nothing is pushed or recorded. */
+  async preview(userId: string, projectId: string, input: z.output<typeof C.GitPushRequestSchema>) {
+    const { project } = await this.lib.project(userId, projectId, 'git.push', true);
+    const c = await this.connection(projectId);
+    await this.checkHost(c.url, c.authKind as 'token' | 'deployKey');
+    const bundle = await this.exports.projectBundle(project, {
+      environmentId: input.environmentId,
+      ...(c.exportStyle === 'pageObjects' && { style: 'pageObjects' as const }),
+    });
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+    try {
+      const r = await pushFiles({
+        url: c.url,
+        auth: await this.auth(c),
+        branch: c.branch,
+        folder: c.folder,
+        mode: input.mode,
+        ...(input.mode === 'pullRequest' && {
+          newBranch: input.newBranch || `flowtest/${slug(project.name)}-${stamp}`,
+        }),
+        message: input.message,
+        files: bundle.files,
+        rootFiles: ciFiles(this.ciTarget(c), {
+          folder: cleanFolder(c.folder),
+          secrets: secretNames(bundle.files),
+          branch: c.branch,
+        }),
+        lastHashes: (c.lastFileHashes ?? {}) as Record<string, string[]>,
+        replaceHandEdits: input.replaceHandEdits,
+        dryRun: true,
+        ...this.mergeArgs(c, input),
+      });
+      return {
+        files: r.preview ?? [],
+        handEdited: r.handEdited,
+        conflicts: r.conflicts,
+        skippedFiles: r.skippedRootFiles,
+        warnings: bundle.warnings,
+      };
+    } catch (e) {
+      if (e instanceof GitError) throw new UnprocessableEntityException((e as Error).message);
+      throw e;
+    }
+  }
+
   private ciTarget(c: { ciTarget: string }) {
     return (['github', 'gitlab'] as const).find((t) => t === c.ciTarget) ?? 'none';
   }
@@ -440,6 +509,7 @@ export class GitService {
         }),
         lastHashes: previous,
         replaceHandEdits: input.replaceHandEdits,
+        ...this.mergeArgs(c, input),
       });
       // Remember the latest few versions of each file we wrote, so a pull request that is merged later
       // does not look like a hand edit.
@@ -449,7 +519,7 @@ export class GitService {
       }
       await this.prisma.gitConnection.update({
         where: { id: c.id },
-        data: { lastFileHashes: merged },
+        data: { lastFileHashes: merged, lastFileContents: this.baseContents(result.contents) },
       });
 
       let pullRequestUrl: string | null = null;
@@ -516,10 +586,12 @@ export class GitService {
         compareUrl: compare,
         warnings,
         message,
+        merged: result.merged,
+        kept: result.kept,
       };
     } catch (e) {
       const text = (e as Error).message;
-      if (!(e instanceof HandEditedError)) {
+      if (!(e instanceof HandEditedError) && !(e instanceof MergeConflictError)) {
         await record({ status: 'failed', message: text }).catch(() => undefined);
         await this.audit
           .record({
@@ -532,7 +604,8 @@ export class GitService {
           })
           .catch(() => undefined);
       }
-      if (e instanceof HandEditedError) throw new ConflictException(text);
+      if (e instanceof HandEditedError || e instanceof MergeConflictError)
+        throw new ConflictException(text);
       if (e instanceof GitError) throw new UnprocessableEntityException(text);
       throw e;
     } finally {

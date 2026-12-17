@@ -217,6 +217,7 @@ describe.skipIf(!hasDb)('git connection and push (needs DATABASE_URL)', () => {
     const url = `/api/v1/projects/${projectId}/git`;
     const push = { mode: 'direct', message: 'Update' };
     await owner.post(`${url}/push`).send(push).expect(404);
+    await owner.post(`${url}/preview`).send(push).expect(404);
     await owner
       .put(url)
       .send({
@@ -229,6 +230,9 @@ describe.skipIf(!hasDb)('git connection and push (needs DATABASE_URL)', () => {
       })
       .expect(200);
     await viewer.post(`${url}/push`).send(push).expect(403);
+    await viewer.post(`${url}/preview`).send(push).expect(403);
+    const emptyPreview = await qa.post(`${url}/preview`).send(push).expect(422);
+    expect(emptyPreview.body.error.message).toMatch(/no tests to push/);
     const empty = await qa.post(`${url}/push`).send(push).expect(422);
     expect(empty.body.error.message).toMatch(/no tests to push/);
 

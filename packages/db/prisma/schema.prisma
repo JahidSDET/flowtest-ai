@@ -725,6 +725,8 @@ model GitConnection {
   publicKey      String?
   /// sha256 of every file written by the last push (path to hash): detects files edited by hand in Git.
   lastFileHashes Json     @default("{}")
+  /// What FlowTest generated per file at the last push (path to text): the base of a three-way merge with hand edits.
+  lastFileContents Json   @default("{}")
   createdById    String
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

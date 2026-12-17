@@ -115,6 +115,36 @@ export default function Page() {
   const [newBranch, setNewBranch] = useState('');
   const [busy, setBusy] = useState(false);
   const [handEdits, setHandEdits] = useState<string>();
+  const [editPolicy, setEditPolicy] = useState<'ask' | 'merge' | 'replace'>('ask');
+  const [choice, setChoice] = useState<'keepMine' | 'useFlowTest'>();
+  const [preview, setPreview] = useState<{
+    files: { path: string; status: 'new' | 'changed' | 'unchanged' | 'removed'; diff: string }[];
+    handEdited: string[];
+    conflicts: string[];
+    skippedFiles: string[];
+  }>();
+  const pushBody = (replaceHandEdits: boolean) => ({
+    mode: mode ?? conn?.defaultMode ?? 'direct',
+    message,
+    ...(newBranch && { newBranch }),
+    replaceHandEdits,
+    handEdits: editPolicy,
+    ...(choice && { conflictChoice: choice }),
+  });
+
+  async function showPreview() {
+    setError(undefined);
+    setNote(undefined);
+    setResult(undefined);
+    setBusy(true);
+    const res = await api.POST('/api/v1/projects/{projectId}/git/preview', {
+      params: { path: { projectId } },
+      body: pushBody(false),
+    });
+    setBusy(false);
+    if (res.error) return setError(errorMessage(res.error));
+    setPreview(res.data);
+  }
   const [result, setResult] = useState<{
     message: string;
     pullRequestUrl: string | null;
@@ -127,20 +157,16 @@ export default function Page() {
     setNote(undefined);
     setResult(undefined);
     setHandEdits(undefined);
+    setPreview(undefined);
     setBusy(true);
     const res = await api.POST('/api/v1/projects/{projectId}/git/push', {
       params: { path: { projectId } },
-      body: {
-        mode: mode ?? conn?.defaultMode ?? 'direct',
-        message,
-        ...(newBranch && { newBranch }),
-        replaceHandEdits,
-      },
+      body: pushBody(replaceHandEdits),
     });
     setBusy(false);
     if (res.error) {
       const msg = errorMessage(res.error);
-      if (/changed by hand/.test(msg)) setHandEdits(msg);
+      if (/changed by hand|changed both by hand/.test(msg)) setHandEdits(msg);
       else setError(msg);
       await refresh();
       return;
@@ -364,6 +390,71 @@ export default function Page() {
                 onChange={(e) => setNewBranch(e.target.value)}
               />
             )}
+            <label className="block text-sm font-medium">
+              {t('git.editPolicy')}
+              <select
+                className={selectClass}
+                value={editPolicy}
+                onChange={(e) => setEditPolicy(e.target.value as 'ask' | 'merge' | 'replace')}
+              >
+                <option value="ask">{t('git.editPolicy.ask')}</option>
+                <option value="merge">{t('git.editPolicy.merge')}</option>
+                <option value="replace">{t('git.editPolicy.replace')}</option>
+              </select>
+            </label>
+            {preview && (
+              <div className="space-y-2 rounded border border-border p-2">
+                <p className="font-medium">{t('git.previewTitle')}</p>
+                {preview.files.every((x) => x.status === 'unchanged') && (
+                  <p className="text-muted">{t('git.previewNothing')}</p>
+                )}
+                <ul className="space-y-1">
+                  {preview.files
+                    .filter((x) => x.status !== 'unchanged')
+                    .map((x) => (
+                      <li key={x.path}>
+                        <details>
+                          <summary className="cursor-pointer">
+                            {t(`git.file.${x.status}`)}: {x.path}
+                          </summary>
+                          <pre className="mt-1 max-h-64 overflow-auto rounded bg-soft p-2 text-xs">
+                            {x.diff || t('git.noDiff')}
+                          </pre>
+                        </details>
+                      </li>
+                    ))}
+                </ul>
+                {preview.handEdited.length > 0 && (
+                  <p className="text-muted">
+                    {t('git.previewEdited', { files: preview.handEdited.join(', ') })}
+                  </p>
+                )}
+                {preview.skippedFiles.length > 0 && (
+                  <p className="text-muted">
+                    {t('git.previewSkipped', { files: preview.skippedFiles.join(', ') })}
+                  </p>
+                )}
+                {preview.conflicts.length > 0 && (
+                  <fieldset className="space-y-1">
+                    <legend className="font-medium">
+                      {t('git.conflicts', { files: preview.conflicts.join(', ') })}
+                    </legend>
+                    {(['keepMine', 'useFlowTest'] as const).map((c) => (
+                      <label key={c} className="flex min-h-8 items-center gap-2">
+                        <input
+                          className="h-6 w-6"
+                          type="radio"
+                          name="git-conflict"
+                          checked={choice === c}
+                          onChange={() => setChoice(c)}
+                        />
+                        {t(`git.conflict.${c}`)}
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+              </div>
+            )}
             {handEdits && (
               <div role="alert" className="space-y-2 rounded border border-border p-2">
                 <p>{handEdits}</p>
@@ -372,6 +463,13 @@ export default function Page() {
                 </Button>
               </div>
             )}
+            <Button
+              variant="plain"
+              disabled={!canPush || busy || !message.trim()}
+              onClick={showPreview}
+            >
+              {t('git.preview')}
+            </Button>{' '}
             <Button disabled={!canPush || busy || !message.trim()} onClick={() => push()}>
               {busy ? t('git.pushing') : t('git.push')}
             </Button>

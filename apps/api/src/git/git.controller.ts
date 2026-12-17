@@ -39,6 +39,15 @@ export class GitController {
   ) {
     return this.svc.push(u.id, id, b);
   }
+  @Post('projects/:projectId/git/preview')
+  @HttpCode(200)
+  preview(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Body(new ZodPipe(C.GitPushRequestSchema)) b: ReturnType<typeof C.GitPushRequestSchema.parse>,
+  ) {
+    return this.svc.preview(u.id, id, b);
+  }
   @Get('projects/:projectId/git/history')
   history(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {
     return this.svc.history(u.id, id);

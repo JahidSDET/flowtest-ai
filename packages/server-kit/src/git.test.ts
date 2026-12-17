@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   GitError,
   HandEditedError,
+  MergeConflictError,
   MARKER_FILE,
   cleanFolder,
   generateDeployKey,
@@ -170,6 +171,105 @@ describe('git push', () => {
   it('lists branches and explains an unreachable repository', async () => {
     expect(await listBranches(remote, auth)).toEqual(['main']);
     await expect(listBranches('/nonexistent/repo.git', auth)).rejects.toBeInstanceOf(GitError);
+  });
+});
+
+describe('git push: merging hand edits', () => {
+  const lines = (...l: string[]) => `${l.join('\n')}\n`;
+  const base = lines('a', 'b', 'c', 'd', 'e', 'f', 'g');
+  const editInGit = (path: string, content: string) => {
+    const clone = mkdtempSync(join(tmpdir(), 'ft-merge-'));
+    sh(clone, 'clone', remote, '.');
+    mkdirSync(dirname(join(clone, 'playwright', path)), { recursive: true });
+    writeFileSync(join(clone, 'playwright', path), content);
+    sh(clone, 'add', '.');
+    sh(clone, '-c', 'user.name=Dev', '-c', 'user.email=d@x.test', 'commit', '-m', 'edit');
+    sh(clone, 'push', 'origin', 'main');
+  };
+  const first = async () => {
+    const files = [{ path: 'tests/a.spec.ts', content: base }];
+    const r = await pushFiles(input({ files }));
+    return { r, files, last: { lastHashes: r.hashes, lastContents: r.contents } };
+  };
+
+  it("keeps both the engineer's edit and FlowTest's change when they touch different lines", async () => {
+    const { last } = await first();
+    editInGit('tests/a.spec.ts', base.replace('a\n', 'a-mine\n'));
+    const next = input({
+      files: [{ path: 'tests/a.spec.ts', content: base.replace('g\n', 'g-flowtest\n') }],
+      handEdits: 'merge',
+      ...last,
+    });
+    await expect(pushFiles({ ...next, handEdits: 'ask' })).rejects.toBeInstanceOf(HandEditedError);
+    const r = await pushFiles(next);
+    expect(r.merged).toEqual(['tests/a.spec.ts']);
+    expect(show('main', 'playwright/tests/a.spec.ts')).toBe(
+      lines('a-mine', 'b', 'c', 'd', 'e', 'f', 'g-flowtest'),
+    );
+  });
+
+  it("stops on a conflict, then keeps the engineer's version or uses FlowTest's on request", async () => {
+    const { last } = await first();
+    editInGit('tests/a.spec.ts', base.replace('d\n', 'd-mine\n'));
+    const next = input({
+      files: [{ path: 'tests/a.spec.ts', content: base.replace('d\n', 'd-flowtest\n') }],
+      handEdits: 'merge',
+      ...last,
+    });
+    await expect(pushFiles(next)).rejects.toBeInstanceOf(MergeConflictError);
+    const dry = await pushFiles({ ...next, dryRun: true });
+    expect(dry.conflicts).toEqual(['tests/a.spec.ts']);
+    const kept = await pushFiles({ ...next, conflictChoice: 'keepMine' });
+    expect(kept.kept).toEqual(['tests/a.spec.ts']);
+    expect(show('main', 'playwright/tests/a.spec.ts')).toContain('d-mine');
+    const used = await pushFiles({
+      ...next,
+      conflictChoice: 'useFlowTest',
+      lastHashes: kept.hashes,
+      lastContents: kept.contents,
+    });
+    expect(used.status).toBe('ok');
+    expect(show('main', 'playwright/tests/a.spec.ts')).toContain('d-flowtest');
+  });
+
+  it('never touches files the engineer added, and removes only files FlowTest wrote and dropped', async () => {
+    const files = [
+      { path: 'tests/a.spec.ts', content: base },
+      { path: 'tests/old.spec.ts', content: 'old\n' },
+    ];
+    const r = await pushFiles(input({ files }));
+    editInGit('helpers/mine.ts', 'export const mine = 1;\n');
+    const r2 = await pushFiles(
+      input({
+        files: [files[0]!],
+        handEdits: 'merge',
+        lastHashes: r.hashes,
+        lastContents: r.contents,
+      }),
+    );
+    expect(r2.status).toBe('ok');
+    expect(show('main', 'playwright/helpers/mine.ts')).toBe('export const mine = 1;\n');
+    expect(() => show('main', 'playwright/tests/old.spec.ts')).toThrow();
+  });
+
+  it('previews new, changed and unchanged files with a diff, and pushes nothing', async () => {
+    const { last } = await first();
+    const before = sh(remote, 'rev-parse', 'main');
+    const dry = await pushFiles(
+      input({
+        files: [
+          { path: 'tests/a.spec.ts', content: base.replace('a\n', 'a2\n') },
+          { path: 'tests/new.spec.ts', content: 'n\n' },
+        ],
+        dryRun: true,
+        ...last,
+      }),
+    );
+    const byPath = Object.fromEntries((dry.preview ?? []).map((e) => [e.path, e]));
+    expect(byPath['tests/a.spec.ts']).toMatchObject({ status: 'changed' });
+    expect(byPath['tests/a.spec.ts']!.diff).toContain('+a2');
+    expect(byPath['tests/new.spec.ts']).toMatchObject({ status: 'new' });
+    expect(sh(remote, 'rev-parse', 'main')).toBe(before);
   });
 });
 

@@ -553,6 +553,14 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'projectId', body: G.GitPushRequestSchema, ok: G.GitPushResultSchema },
   );
   route(
+    'post',
+    '/api/v1/projects/{projectId}/git/preview',
+    'previewGit',
+    'Show which files a push would add, change or remove, with a diff, without pushing',
+    'git',
+    { params: 'projectId', body: G.GitPushRequestSchema, ok: G.GitPreviewSchema },
+  );
+  route(
     'get',
     '/api/v1/projects/{projectId}/git/history',
     'listGitPushes',
