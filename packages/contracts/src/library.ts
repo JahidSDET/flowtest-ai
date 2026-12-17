@@ -394,3 +394,19 @@ export const SaveElementVersionResultSchema = z.object({
   changed: z.boolean(),
   version: TestVersionSchema,
 });
+
+/** An element with its page and how many tests and step groups use it, for pickers and "used by". */
+export const ElementListItemSchema = ElementDetailSchema.extend({
+  pageName: z.string(),
+  pageKind: PageKindSchema,
+  pageArchived: z.boolean(),
+  usedBy: z.number().int(),
+});
+export const ElementListSchema = z.object({ items: z.array(ElementListItemSchema) });
+export const ElementListQuerySchema = z.object({
+  archived: z.enum(['exclude', 'include', 'only']).optional(),
+});
+export const ElementUsageSchema = z.object({
+  tests: z.array(z.object({ id: z.string(), name: z.string() })),
+  stepGroups: z.array(z.object({ id: z.string(), name: z.string() })),
+});

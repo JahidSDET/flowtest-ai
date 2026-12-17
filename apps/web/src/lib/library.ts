@@ -106,3 +106,20 @@ export function useVariableKeys(projectId: string) {
     },
   });
 }
+
+/** Elements of every page in a project, for the step editor's picker and "used by" counts. */
+export function useElements(
+  projectId: string | undefined,
+  archived: 'exclude' | 'include' = 'exclude',
+) {
+  return useQuery({
+    queryKey: ['elements', projectId, archived],
+    enabled: !!projectId,
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/projects/{projectId}/elements', {
+          params: { path: { projectId: projectId! }, query: { archived } },
+        })
+      ).data?.items ?? [],
+  });
+}

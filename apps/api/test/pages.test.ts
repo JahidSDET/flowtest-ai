@@ -234,4 +234,36 @@ describe.skipIf(!hasDb)('pages and elements (needs DATABASE_URL)', () => {
     expect(spec.content).not.toContain("name: 'Sign in'");
     expect(spec.content).not.toContain('elementId');
   });
+
+  it('lists elements for pickers and shows which tests and groups use them', async () => {
+    const w = await world();
+    const page = (
+      await w.qa.post(`/api/v1/projects/${w.projectId}/pages`).send({ name: 'Login' }).expect(201)
+    ).body;
+    const el = (
+      await w.qa
+        .post(`/api/v1/pages/${page.id}/elements`)
+        .send({ name: 'Sign in button', target: target('Sign in') })
+        .expect(201)
+    ).body;
+    const step = { id: 's1', type: 'click', target: { elementId: el.id, ...target('Sign in') } };
+    await w.qa
+      .post(`/api/v1/projects/${w.projectId}/tests`)
+      .send({ name: 'Login works', definition: { schemaVersion: 2, steps: [step] } })
+      .expect(201);
+    await w.qa
+      .post(`/api/v1/projects/${w.projectId}/step-groups`)
+      .send({ name: 'Sign in', definition: { schemaVersion: 2, steps: [step] } })
+      .expect(201);
+    const list = (await w.viewer.get(`/api/v1/projects/${w.projectId}/elements`).expect(200)).body;
+    expect(list.items).toHaveLength(1);
+    expect(list.items[0]).toMatchObject({ pageName: 'Login', usedBy: 2 });
+    const usage = (await w.viewer.get(`/api/v1/elements/${el.id}/usage`).expect(200)).body;
+    expect(usage.tests.map((t: { name: string }) => t.name)).toEqual(['Login works']);
+    expect(usage.stepGroups.map((t: { name: string }) => t.name)).toEqual(['Sign in']);
+    await w.qa.post(`/api/v1/pages/${page.id}/archive`).expect(200);
+    expect(
+      (await w.qa.get(`/api/v1/projects/${w.projectId}/elements`).expect(200)).body.items,
+    ).toHaveLength(0);
+  });
 });

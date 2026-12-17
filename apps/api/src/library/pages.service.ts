@@ -5,6 +5,7 @@ import type { Prisma, PrismaClient } from '@flowtest/db';
 import {
   CURRENT_SCHEMA_VERSION,
   TargetSchema,
+  elementsUsed,
   type ElementLibrary,
   type Target,
 } from '@flowtest/test-format';
@@ -158,6 +159,92 @@ export class PagesService {
         },
       ]),
     );
+  }
+
+  /**
+   * Which tests and step groups use each element, from their latest versions only. Reads stored JSON
+   * tolerantly (a definition from a newer format simply counts as using nothing).
+   */
+  private async usageMap(projectId: string) {
+    const out = new Map<string, { tests: Map<string, string>; groups: Map<string, string> }>();
+    const bucket = (id: string) => {
+      let b = out.get(id);
+      if (!b) out.set(id, (b = { tests: new Map(), groups: new Map() }));
+      return b;
+    };
+    const stepsOf = (def: unknown) =>
+      (def as { steps?: Parameters<typeof elementsUsed>[0] } | null)?.steps ?? [];
+    const tests = await this.prisma.testCase.findMany({
+      where: { projectId, archivedAt: null },
+      select: { id: true, name: true, currentVersion: true },
+    });
+    const tv = await this.prisma.testVersion.findMany({
+      where: { OR: tests.map((x) => ({ testCaseId: x.id, version: x.currentVersion })) },
+      select: { testCaseId: true, definition: true },
+    });
+    const testName = new Map(tests.map((x) => [x.id, x.name]));
+    for (const v of tv)
+      for (const e of elementsUsed(stepsOf(v.definition)))
+        bucket(e).tests.set(v.testCaseId, testName.get(v.testCaseId) ?? '');
+    const groups = await this.prisma.stepGroup.findMany({
+      where: { projectId, archivedAt: null },
+      select: { id: true, name: true, currentVersion: true },
+    });
+    const gv = await this.prisma.stepGroupVersion.findMany({
+      where: { OR: groups.map((x) => ({ stepGroupId: x.id, version: x.currentVersion })) },
+      select: { stepGroupId: true, definition: true },
+    });
+    const groupName = new Map(groups.map((x) => [x.id, x.name]));
+    for (const v of gv)
+      for (const e of elementsUsed(stepsOf(v.definition)))
+        bucket(e).groups.set(v.stepGroupId, groupName.get(v.stepGroupId) ?? '');
+    return out;
+  }
+
+  async listElements(
+    userId: string,
+    projectId: string,
+    q: z.output<typeof C.ElementListQuerySchema>,
+  ) {
+    await this.lib.project(userId, projectId, 'content.read');
+    const archived = q.archived ?? 'exclude';
+    const rows = await this.prisma.pageElement.findMany({
+      where: {
+        page: { projectId },
+        ...(archived === 'exclude' && { archivedAt: null, page: { projectId, archivedAt: null } }),
+        ...(archived === 'only' && { archivedAt: { not: null } }),
+      },
+      include: { page: true },
+      orderBy: [{ page: { name: 'asc' } }, { name: 'asc' }],
+    });
+    const versions = await this.prisma.elementVersion.findMany({
+      where: { OR: rows.map((e) => ({ elementId: e.id, version: e.currentVersion })) },
+    });
+    const byEl = new Map(versions.map((v) => [v.elementId, v.target]));
+    const usage = await this.usageMap(projectId);
+    return {
+      items: rows.map((e) => {
+        const u = usage.get(e.id);
+        return {
+          ...this.elementSummary(e),
+          target: this.readTarget(byEl.get(e.id)),
+          pageName: e.page.name,
+          pageKind: e.page.kind === 'COMPONENT' ? ('COMPONENT' as const) : ('PAGE' as const),
+          pageArchived: e.page.archivedAt !== null,
+          usedBy: (u?.tests.size ?? 0) + (u?.groups.size ?? 0),
+        };
+      }),
+    };
+  }
+
+  async usage(userId: string, id: string) {
+    const { page } = await this.lib.element(userId, id, 'content.read');
+    const u = (await this.usageMap(page.projectId)).get(id);
+    const list = (m?: Map<string, string>) =>
+      [...(m ?? [])]
+        .map(([id, name]) => ({ id, name }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    return { tests: list(u?.tests), stepGroups: list(u?.groups) };
   }
 
   // ---- pages ----

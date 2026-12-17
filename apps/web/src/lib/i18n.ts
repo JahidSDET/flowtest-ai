@@ -525,6 +525,17 @@ const en = {
   'step.groupNameLabel': 'Name the test steps group made from {n} selected steps',
   'step.makeGroup': 'Make test steps group',
   'step.groupHint': 'Tick the box next to steps to club them into a reusable test steps group.',
+  'step.savedElement': 'Use a saved element',
+  'step.savedElementNone': 'No, describe it here',
+  'step.savedElementGone': 'An element that no longer exists',
+  'step.savedElementHint':
+    'The locators come from the element, so fixing the element fixes every test that uses it.',
+  'step.savedElementOff': 'Pick an element you added under Pages to reuse it in other tests.',
+  'pages.usedBy': 'used by {n}',
+  'pages.usedByNone': 'not used yet',
+  'pages.usageTitle': 'Used by',
+  'pages.usageTests': 'Tests',
+  'pages.usageGroups': 'Test steps groups',
   'nav.pages': 'Pages',
   'pages.title': 'Pages and elements',
   'pages.intro':

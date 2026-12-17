@@ -976,6 +976,22 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'pageId', ok: L.PageSummarySchema },
   );
   route(
+    'get',
+    '/api/v1/projects/{projectId}/elements',
+    'listElements',
+    'Every element of a project with its page and how often it is used',
+    'pages',
+    { params: 'projectId', query: L.ElementListQuerySchema, ok: L.ElementListSchema },
+  );
+  route(
+    'get',
+    '/api/v1/elements/{elementId}/usage',
+    'getElementUsage',
+    'Tests and step groups that use an element (latest versions)',
+    'pages',
+    { params: 'elementId', ok: L.ElementUsageSchema },
+  );
+  route(
     'post',
     '/api/v1/pages/{pageId}/elements',
     'createElement',

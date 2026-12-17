@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
-import { useProject, useProjectId } from '@/lib/library';
+import { useElements, useProject, useProjectId } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
 type Kind = 'testId' | 'role' | 'label' | 'placeholder' | 'altText' | 'title' | 'text' | 'css';
@@ -18,6 +18,7 @@ export default function Page() {
   const project = useProject(projectId).data;
   const canWrite = useCan('tests.write') && !project?.archived;
   const [selected, setSelected] = useState<string>();
+  const [usageOf, setUsageOf] = useState<string>();
   const [error, setError] = useState<string>();
   const [pageName, setPageName] = useState('');
   const [url, setUrl] = useState('');
@@ -43,7 +44,19 @@ export default function Page() {
     queryFn: async () =>
       (await api.GET('/api/v1/pages/{pageId}', { params: { path: { pageId: open! } } })).data,
   });
+  const used = new Map((useElements(projectId, 'include').data ?? []).map((e) => [e.id, e.usedBy]));
+  const usage = useQuery({
+    queryKey: ['element-usage', usageOf],
+    enabled: !!usageOf,
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/elements/{elementId}/usage', {
+          params: { path: { elementId: usageOf! } },
+        })
+      ).data,
+  });
   const refresh = async () => {
+    await qc.invalidateQueries({ queryKey: ['elements', projectId] });
     await qc.invalidateQueries({ queryKey: ['pages', projectId] });
     await qc.invalidateQueries({ queryKey: ['page', open] });
   };
@@ -177,7 +190,33 @@ export default function Page() {
                           {first.name ? `${first.value} "${first.name}"` : first.value}
                           {' · '}
                           {t('pages.version', { n: String(el.currentVersion) })}
+                          {' · '}
+                          <button
+                            type="button"
+                            className="underline"
+                            onClick={() => setUsageOf(usageOf === el.id ? undefined : el.id)}
+                          >
+                            {used.get(el.id)
+                              ? t('pages.usedBy', { n: String(used.get(el.id)) })
+                              : t('pages.usedByNone')}
+                          </button>
                         </span>
+                        {usageOf === el.id && usage.data && (
+                          <span className="mt-1 block text-sm">
+                            {usage.data.tests.length > 0 && (
+                              <span className="block">
+                                {t('pages.usageTests')}:{' '}
+                                {usage.data.tests.map((x) => x.name).join(', ')}
+                              </span>
+                            )}
+                            {usage.data.stepGroups.length > 0 && (
+                              <span className="block">
+                                {t('pages.usageGroups')}:{' '}
+                                {usage.data.stepGroups.map((x) => x.name).join(', ')}
+                              </span>
+                            )}
+                          </span>
+                        )}
                       </span>
                       {canWrite && (
                         <Button

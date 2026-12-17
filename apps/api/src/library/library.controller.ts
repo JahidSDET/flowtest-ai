@@ -386,6 +386,18 @@ export class LibraryController {
   ) {
     return this.pages.createPage(u.id, id, b);
   }
+  @Get('projects/:projectId/elements')
+  listElements(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Query(new ZodPipe(C.ElementListQuerySchema)) q: Out<typeof C.ElementListQuerySchema>,
+  ) {
+    return this.pages.listElements(u.id, id, q);
+  }
+  @Get('elements/:elementId/usage')
+  getElementUsage(@CurrentUser() u: AuthUser, @Param('elementId') id: string) {
+    return this.pages.usage(u.id, id);
+  }
   @Get('pages/:pageId')
   getPage(@CurrentUser() u: AuthUser, @Param('pageId') id: string) {
     return this.pages.getPage(u.id, id);
