@@ -18,7 +18,7 @@ const ACTION_HELP: Partial<Record<Action, string>> = {
   'install.manage': 'Only an Owner can do this.',
 };
 
-export type Membership = { memberId: string; organizationId: string; userId: string; role: Role };
+type Membership = { memberId: string; organizationId: string; userId: string; role: Role };
 
 /** The one place that answers "is this user allowed to do this in this organization?" */
 @Injectable()

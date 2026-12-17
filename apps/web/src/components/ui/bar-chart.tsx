@@ -1,4 +1,4 @@
-export type Bar = { label: string; passed: number; failed: number; other: number };
+type Bar = { label: string; passed: number; failed: number; other: number };
 
 /** Stacked daily bars drawn in SVG. Pass/fail also differ by position and the data table below, not by colour alone. */
 export function StackedBars({

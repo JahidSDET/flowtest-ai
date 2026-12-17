@@ -8,7 +8,7 @@ import { projectIdFromPath } from '@/lib/palette';
 const KEY = 'ft-last-project';
 
 /** The project in the address, else the one used last (an id only, nothing sensitive). */
-export function useCurrentProjectId(): string | null {
+function useCurrentProjectId(): string | null {
   const path = usePathname();
   const fromPath = projectIdFromPath(path);
   const [last, setLast] = useState<string | null>(null);

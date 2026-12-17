@@ -9,7 +9,7 @@ export function resetTokenLimits(): void {
   hits.clear();
 }
 
-export function limitClass(method: string, path: string): keyof typeof TOKEN_LIMITS {
+function limitClass(method: string, path: string): keyof typeof TOKEN_LIMITS {
   if (method.toUpperCase() === 'POST' && /\/runs$/.test(path)) return 'run';
   return method.toUpperCase() === 'GET' ? 'read' : 'write';
 }

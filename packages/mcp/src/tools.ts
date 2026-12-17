@@ -10,7 +10,7 @@ const MAX_CHARS = 60_000;
 export type ToolResult = { content: { type: 'text'; text: string }[]; isError?: boolean };
 type Hints = { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean };
 
-export type ToolDef<S extends z.ZodRawShape = z.ZodRawShape> = {
+type ToolDef<S extends z.ZodRawShape = z.ZodRawShape> = {
   name: string;
   title: string;
   description: string;
@@ -232,7 +232,9 @@ export const TOOLS: ToolDef[] = [
         .string()
         .max(300)
         .optional()
-        .describe('Shown in the history for version 1. Leave out to mark the test as needing review.'),
+        .describe(
+          'Shown in the history for version 1. Leave out to mark the test as needing review.',
+        ),
     },
     run: async (c, a) => {
       const { projectId, ...body } = a;

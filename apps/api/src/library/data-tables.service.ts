@@ -19,7 +19,7 @@ type TableRow = {
 };
 
 /** Keeps only the table's own columns and fills gaps with empty text, so every row has every column. */
-export function normalizeRows(columns: string[], rows: Row[]): Row[] {
+function normalizeRows(columns: string[], rows: Row[]): Row[] {
   return rows.map((r) => Object.fromEntries(columns.map((c) => [c, r[c] ?? ''])));
 }
 

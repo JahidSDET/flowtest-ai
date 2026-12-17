@@ -111,7 +111,7 @@ function* all(doc: Document): Generator<Element> {
   yield* doc.querySelectorAll('*');
 }
 
-export function countMatches(doc: Document, l: Locator): number {
+function countMatches(doc: Document, l: Locator): number {
   switch (l.kind) {
     case 'testId':
       return doc.querySelectorAll(`[data-testid=${cssString(l.value)}]`).length;

@@ -1,6 +1,6 @@
 import type { MessageKey } from '@/lib/i18n';
 
-export interface PaletteAction {
+interface PaletteAction {
   id: string;
   label: MessageKey;
   href: string;

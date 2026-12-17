@@ -45,7 +45,7 @@ type Session = {
   closed: boolean;
 };
 
-export type StartLive = (o: LiveOptions) => Promise<LiveHandle>;
+type StartLive = (o: LiveOptions) => Promise<LiveHandle>;
 
 const line = (step: unknown) => {
   try {

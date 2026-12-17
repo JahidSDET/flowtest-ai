@@ -1,5 +1,5 @@
 export type CiProvider = 'github' | 'gitlab' | 'jenkins';
-export interface CiTarget {
+interface CiTarget {
   kind: 'test' | 'suite';
   id: string;
   name: string;

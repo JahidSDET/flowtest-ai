@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { parse as parseYaml } from 'yaml';
 
-export const METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head'] as const;
+const METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head'] as const;
 
 export interface Operation {
   /** "GET /pets/{petId}" */
@@ -67,7 +67,7 @@ function resolve(root: Obj, node: unknown, seen: string[] = []): unknown {
 }
 
 /** A small example value for a schema: its own example, default or first enum value, else a typical one. */
-export function exampleFor(root: Obj, schema: unknown, depth = 0): unknown {
+function exampleFor(root: Obj, schema: unknown, depth = 0): unknown {
   const s = resolve(root, schema);
   if (!isObj(s) || depth > 4) return null;
   if (s.example !== undefined) return s.example;

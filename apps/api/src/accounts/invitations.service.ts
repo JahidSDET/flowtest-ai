@@ -15,7 +15,7 @@ import type { Env } from '../config.js';
 import { AccessService } from './access.service.js';
 
 const DAY = 24 * 60 * 60 * 1000;
-export const INVITE_TTL_MS = 7 * DAY;
+const INVITE_TTL_MS = 7 * DAY;
 export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 const status = (i: Invitation) =>

@@ -107,7 +107,7 @@ export interface LogEntry {
   text: string;
 }
 
-export const MAX_LOG_ENTRIES = 300;
+const MAX_LOG_ENTRIES = 300;
 
 export interface RowEvent {
   rowIndex: number;

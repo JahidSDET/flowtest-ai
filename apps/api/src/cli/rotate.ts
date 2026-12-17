@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@flowtest/db';
 import { SecretBox } from '@flowtest/server-kit';
 
-export interface RotationReport {
+interface RotationReport {
   /** Values written with the current key already. */
   current: number;
   /** Values moved to the current key (or that would be, in a dry run). */

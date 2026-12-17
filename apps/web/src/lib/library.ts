@@ -37,7 +37,7 @@ export function useTags(projectId: string) {
   });
 }
 
-export type SuiteItem = NonNullable<ReturnType<typeof useSuites>['data']>[number];
+type SuiteItem = NonNullable<ReturnType<typeof useSuites>['data']>[number];
 
 /** Indented list of suites for a <select>: "Checkout", "  Payments"… */
 export function suiteOptions(suites: SuiteItem[]): { id: string; label: string }[] {

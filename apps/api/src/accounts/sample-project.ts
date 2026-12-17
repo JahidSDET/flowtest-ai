@@ -6,7 +6,7 @@ const label = (value: string) => ({ locators: [{ kind: 'label' as const, value }
 const text = (value: string) => ({ locators: [{ kind: 'text' as const, value }] });
 
 /** The public practice site the demo tests run against. Change the environment's address to point elsewhere. */
-export const DEMO_BASE_URL = 'https://the-internet.herokuapp.com';
+const DEMO_BASE_URL = 'https://the-internet.herokuapp.com';
 
 const signIn: Step[] = [
   { id: 'si1', type: 'navigate', url: '{{baseUrl}}/login' },
