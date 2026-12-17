@@ -3,10 +3,17 @@
 # Required variables (see deploy/staging/README.md): FLOWTEST_HOST, POSTGRES_PASSWORD,
 # BETTER_AUTH_SECRET, ENCRYPTION_KEY. Optional: IMAGE_TAG (default latest).
 name: flowtest-staging
+
+# Caps each service's log file so logs cannot grow without limit (3 files of 10 MB).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: '3' }
+
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: flowtest
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
@@ -26,10 +33,12 @@ services:
       DATABASE_URL: postgresql://flowtest:${POSTGRES_PASSWORD}@db:5432/flowtest
     depends_on: { db: { condition: service_healthy } }
     restart: 'no'
+    logging: *logging
 
   api:
     image: ghcr.io/jahidsdet/flowtest-api:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *logging
     environment:
       DATABASE_URL: postgresql://flowtest:${POSTGRES_PASSWORD}@db:5432/flowtest
       PORT: 4000
@@ -53,6 +62,7 @@ services:
   worker:
     image: ghcr.io/jahidsdet/flowtest-worker:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *logging
     init: true
     shm_size: 1gb
     environment:
@@ -66,6 +76,7 @@ services:
   web:
     image: ghcr.io/jahidsdet/flowtest-web:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *logging
     depends_on: [api]
     labels:
       traefik.enable: 'true'

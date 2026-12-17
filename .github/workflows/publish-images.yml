@@ -33,3 +33,8 @@ jobs:
           tags: |
             ghcr.io/jahidsdet/${{ matrix.name }}:latest
             ghcr.io/jahidsdet/${{ matrix.name }}:${{ github.sha }}
+      - name: Report image size
+        run: |
+          docker pull -q ghcr.io/jahidsdet/${{ matrix.name }}:${{ github.sha }} >/dev/null
+          size=$(docker image inspect ghcr.io/jahidsdet/${{ matrix.name }}:${{ github.sha }} --format '{{.Size}}')
+          echo "${{ matrix.name }}: $((size / 1024 / 1024)) MB on disk" >> "$GITHUB_STEP_SUMMARY"
