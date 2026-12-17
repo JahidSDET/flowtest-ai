@@ -36,7 +36,7 @@ Caddy serves everything on one origin: `/api/*` goes to the API, the rest to the
 
 ## Record a test (Chrome extension)
 
-The recorder lives in `apps/extension` (Manifest V3). Build it with `pnpm --filter @flowtest/extension build`, then in Chrome open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `apps/extension/dist`. `pnpm release` also writes `release/flowtest-recorder-<version>.zip` for clients. In the extension, enter the address you use to open FlowTest; it reuses your browser's FlowTest sign-in, so stay signed in. The in-app page **Record a test** explains the same steps for testers.
+The recorder lives in `apps/extension` (Manifest V3). Build it with `pnpm --filter @flowtest/extension build`, then in Chrome open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `apps/extension/dist`. `pnpm release` also writes `release/flowtest-recorder-<version>.zip` for clients. In the extension, enter the address you use to open FlowTest; it reuses your browser's FlowTest sign-in, so stay signed in. The in-app page **Chrome plugin** (open it from a test's Steps tab) explains the same steps for testers.
 
 Screenshots are stored through a storage driver. Set `STORAGE_PATH` (the Docker bundle mounts a volume at `/data/storage`); `STORAGE_DRIVER=local` is the only driver for now.
 

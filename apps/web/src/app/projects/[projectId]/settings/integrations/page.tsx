@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
@@ -57,6 +58,10 @@ export default function Page() {
 
   return (
     <div className="space-y-6">
+      <Link href={`/projects/${projectId}/settings`} className="text-sm underline">
+        {t('int.back')}
+      </Link>
+      <h1 className="text-2xl font-semibold">{t('int.title')}</h1>
       <ErrorNote>{error}</ErrorNote>
       {note && (
         <p role="status" className="text-sm text-muted">

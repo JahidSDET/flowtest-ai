@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import {
   useCallback,
   useEffect,
@@ -18,7 +17,6 @@ import { errorMessage, useCan } from '@/lib/session';
 
 type Live = { recordingId: string; width: number; height: number };
 type Input = ReturnType<typeof LiveInputSchema.parse>;
-type Saved = { testId: string; stepCount: number; missingVariables: string[] };
 
 const NAMED_KEYS = new Set([
   'Enter',
@@ -37,10 +35,7 @@ const NAMED_KEYS = new Set([
 ]);
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 
-/**
- * The built-in browser recorder. On its own page it ends by saving a new test; inside the test editor
- * (`testId` set) it hands the recorded steps back through `onAdded` and the editor saves them.
- */
+/** The built-in browser recorder. It lives in the test editor and hands the recorded steps back through `onAdded`; the editor saves them. */
 export function LiveRecorder({
   projectId,
   testId,
@@ -48,18 +43,17 @@ export function LiveRecorder({
   onCancel,
 }: {
   projectId: string;
-  testId?: string;
+  testId: string;
   onAdded?: (steps: Step[], missingVariables: string[]) => void;
   onCancel?: () => void;
 }) {
   const project = useProject(projectId).data;
   const canWrite = useCan('tests.write') && !project?.archived;
   const environments = useEnvironments(projectId).data ?? [];
-  const storeKey = `flowtest-live-${projectId}${testId ? `-${testId}` : ''}`;
+  const storeKey = `flowtest-live-${projectId}-${testId}`;
 
   const [live, setLive] = useState<Live | null>(null);
   const [startUrl, setStartUrl] = useState('');
-  const [name, setName] = useState('');
   const [viewport, setViewport] = useState<(typeof VIEWPORTS)[number]>('laptop');
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string>();
@@ -68,7 +62,6 @@ export function LiveRecorder({
   const [closed, setClosed] = useState<string>();
   const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState<Saved>();
 
   // Pre-fill the first page from the project's default environment.
   useEffect(() => {
@@ -172,14 +165,13 @@ export function LiveRecorder({
     setStarting(true);
     const res = await api.POST('/api/v1/projects/{projectId}/live-recordings', {
       params: { path: { projectId } },
-      body: { startUrl, viewport, ...(name.trim() && { name: name.trim() }) },
+      body: { startUrl, viewport },
     });
     setStarting(false);
     if (res.error || !res.data) return setError(errorMessage(res.error));
     sessionStorage.setItem(storeKey, JSON.stringify(res.data));
     setSteps([]);
     setClosed(undefined);
-    setSaved(undefined);
     setLive(res.data);
   }
 
@@ -197,25 +189,14 @@ export function LiveRecorder({
     await chain.current;
     setSaving(true);
     setError(undefined);
-    if (testId) {
-      const added = await api.POST('/api/v1/recordings/{recordingId}/add-to-test', {
-        params: { path: { recordingId: live.recordingId } },
-        body: { testId },
-      });
-      setSaving(false);
-      if (added.error || !added.data) return setError(errorMessage(added.error));
-      reset();
-      onAdded?.(added.data.steps as Step[], added.data.missingVariables);
-      return;
-    }
-    const res = await api.POST('/api/v1/recordings/{recordingId}/finish', {
+    const added = await api.POST('/api/v1/recordings/{recordingId}/add-to-test', {
       params: { path: { recordingId: live.recordingId } },
-      body: name.trim() ? { name: name.trim() } : {},
+      body: { testId },
     });
     setSaving(false);
-    if (res.error || !res.data) return setError(errorMessage(res.error));
-    setSaved(res.data);
+    if (added.error || !added.data) return setError(errorMessage(added.error));
     reset();
+    onAdded?.(added.data.steps as Step[], added.data.missingVariables);
   }
 
   async function discard() {
@@ -247,23 +228,6 @@ export function LiveRecorder({
       <div className="max-w-xl space-y-4">
         <p className="text-sm text-muted">{t('rec.intro')}</p>
         <ErrorNote>{error}</ErrorNote>
-        {saved && (
-          <Card>
-            <h2 className="font-semibold">{t('rec.savedTitle')}</h2>
-            <p className="text-sm">{t('rec.savedSteps', { n: String(saved.stepCount) })}</p>
-            {saved.missingVariables.length > 0 && (
-              <p className="text-sm text-muted">
-                {t('rec.savedMissing', { names: saved.missingVariables.join(', ') })}
-              </p>
-            )}
-            <Link
-              className="mt-2 inline-block text-sm font-medium underline"
-              href={`/projects/${projectId}/tests/${saved.testId}`}
-            >
-              {t('rec.openTest')}
-            </Link>
-          </Card>
-        )}
         <form onSubmit={start} className="space-y-3">
           <Field
             label={t('rec.startUrl')}
@@ -273,9 +237,6 @@ export function LiveRecorder({
             value={startUrl}
             onChange={(e) => setStartUrl(e.target.value)}
           />
-          {!testId && (
-            <Field label={t('rec.name')} value={name} onChange={(e) => setName(e.target.value)} />
-          )}
           <label className="block space-y-1 text-sm font-medium">
             {t('runs.viewport')}
             <select
@@ -395,9 +356,6 @@ export function LiveRecorder({
               {t('rec.undo')}
             </Button>
           </div>
-          {!testId && (
-            <Field label={t('rec.name')} value={name} onChange={(e) => setName(e.target.value)} />
-          )}
           <div className="flex gap-2">
             <Button disabled={saving || steps.length === 0} onClick={() => void save()}>
               {saving ? t('rec.saving') : t('rec.save')}

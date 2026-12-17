@@ -13,7 +13,7 @@ describe('command palette helpers', () => {
     expect(paletteActions(null).find((a) => a.id === 'record')?.href).toBe('/recorder');
     const inside = paletteActions('p1');
     expect(inside.map((a) => a.id)).toContain('new-test');
-    expect(inside.find((a) => a.id === 'record')?.href).toBe('/projects/p1/record');
+    expect(inside.find((a) => a.id === 'record')?.href).toBe('/recorder');
   });
   it('marks admin-only actions', () => {
     const admin = paletteActions(null)

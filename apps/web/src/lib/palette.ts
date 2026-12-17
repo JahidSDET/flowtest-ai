@@ -16,7 +16,7 @@ export function paletteActions(projectId: string | null): PaletteAction[] {
     {
       id: 'record',
       label: 'palette.record',
-      href: projectId ? `/projects/${projectId}/record` : '/recorder',
+      href: '/recorder',
       keywords: 'start recording recorder',
     },
     ...(projectId

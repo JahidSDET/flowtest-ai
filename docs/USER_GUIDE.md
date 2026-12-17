@@ -14,14 +14,14 @@ A **project** is one app you test. Open **Projects** and create one (QA Engineer
 
 **Login for the site.** An environment can also save a **login name** and a **password** (both optional). Tests read them as `{{username}}` and `{{password}}`, so a sign-in test uses `{{baseUrl}}`, `{{username}}` and `{{password}}` instead of real values, and the same test works on staging and production with different logins. The password is stored encrypted and is never shown again: the list only says "password saved". To change it, type a new one; leave the box empty to keep it; tick "Remove the saved password" to delete it. The password is masked in run logs and reports and left out of exports and the audit log (exports list `password` by name only, so put it in the exported project's `.env`). A variable with the same name as the login ({{username}}, {{password}}) is overridden by the environment's saved login. QA Engineers, Admins and Owners can edit it, like any environment.
 
-## 3. Record a test
+## 3. Record steps
 
-Two ways, same result:
+Two ways:
 
-- **In FlowTest:** Project > Record. Enter the start address and use the page that appears: click, type, scroll. Each action becomes a step with a screenshot.
-- **Chrome extension:** install it (instructions on **Record a test**), enter your FlowTest address, press Start on the page you want to test.
+- **In FlowTest:** open a test, go to **Steps** and press **Record steps**. Enter the start address and use the page that appears: click, type, scroll. Each action becomes a step added to that test. This browser runs on the FlowTest server, so it cannot reach sites behind your VPN.
+- **Chrome plugin:** for sites behind your VPN or on your own network. In the test's Steps tab, open **Record with the Chrome plugin** for the install steps, enter your FlowTest address in the plugin, and press Start on the page you want to test. Press **Stop and save test** and the recording appears in the project as a new draft test.
 
-Passwords you type are replaced by `{{password}}`, never saved. When done, press **Save** and name the test.
+Passwords you type are replaced by `{{password}}`, never saved.
 
 ## 4. Read and edit the steps
 
@@ -39,7 +39,7 @@ Status: **Draft** (still being built), **Ready** (trusted), **Deprecated** (kept
 
 ## 5. Run it
 
-Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Notifications tell your team on failure (Project > Integrations).
+Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Notifications tell your team on failure (Settings > Integrations).
 
 ## 6. Export
 
