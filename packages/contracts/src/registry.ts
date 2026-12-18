@@ -1473,6 +1473,22 @@ export function buildRegistry(): OpenAPIRegistry {
     'tests',
     { params: 'projectId', body: OA.ImportOpenApiSchema, ok: OA.OpenApiResultSchema },
   );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/postman/import',
+    'importPostman',
+    'Turn a Postman collection into suites (one per folder) with an API test for each request.',
+    'tests',
+    { params: 'projectId', body: OA.ImportPostmanSchema, ok: OA.ImportCollectionResultSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/curl/import',
+    'importCurl',
+    'Turn one cURL command into an API test.',
+    'tests',
+    { params: 'projectId', body: OA.ImportCurlSchema, ok: OA.ImportCollectionResultSchema },
+  );
 
   return registry;
 }
