@@ -330,6 +330,103 @@ export const TOOLS: ToolDef[] = [
       ),
   }),
   def({
+    name: 'create_page',
+    title: 'Create a page or shared component',
+    description:
+      "Adds a page (or a shared component such as a menu) to the project's page library. Then add its elements with add_page_element.",
+    needs: 'write',
+    hints: WRITE,
+    input: {
+      projectId: id('the project'),
+      name: z.string().min(1).max(120),
+      kind: z.enum(['PAGE', 'COMPONENT']).optional(),
+      description: z.string().max(2000).optional(),
+      urlPatterns: z.array(z.string().min(1).max(300)).max(20).optional(),
+    },
+    run: async (c, a) => {
+      const { projectId, ...body } = a;
+      return c.post(`/projects/${projectId}/pages`, body, 'create_page');
+    },
+  }),
+  def({
+    name: 'add_page_element',
+    title: 'Add an element to a page',
+    description:
+      'Adds a named element (for example "Login button") with its locators, best first, to a page. Steps then point at it with its id.',
+    needs: 'write',
+    hints: WRITE,
+    input: {
+      pageId: id('the page'),
+      name: z.string().min(1).max(120),
+      description: z.string().max(2000).optional(),
+      target: z
+        .object({
+          description: z.string().max(200).optional(),
+          locators: z
+            .array(
+              z.object({
+                kind: z.enum([
+                  'testId',
+                  'role',
+                  'label',
+                  'placeholder',
+                  'altText',
+                  'title',
+                  'text',
+                  'css',
+                ]),
+                value: z.string().min(1).max(500),
+                name: z.string().max(200).optional(),
+                exact: z.boolean().optional(),
+              }),
+            )
+            .min(1)
+            .max(10),
+        })
+        .describe('{ locators: [{ kind, value, name?, exact? }] }'),
+    },
+    run: async (c, a) => {
+      const { pageId, ...body } = a;
+      return c.post(`/pages/${pageId}/elements`, body, 'add_page_element');
+    },
+  }),
+  def({
+    name: 'create_data_table',
+    title: 'Create a data table',
+    description:
+      'Adds a data table. A test that uses it runs once per row, and each column is a {{variable}}. Column names use letters, numbers and underscores.',
+    needs: 'write',
+    hints: WRITE,
+    input: {
+      projectId: id('the project'),
+      name: z.string().min(1).max(120),
+      columns: z.array(z.string().min(1).max(80)).min(1).max(50),
+      rows: z.array(z.record(z.string(), z.string().max(1000))).max(1000),
+    },
+    run: async (c, a) => {
+      const { projectId, ...body } = a;
+      return c.post(`/projects/${projectId}/data-tables`, body, 'create_data_table');
+    },
+  }),
+  def({
+    name: 'create_step_group',
+    title: 'Create a test step group',
+    description:
+      'Adds a reusable group of steps (for example "Log in"). Tests use it with a useStepGroup step that names the returned id. Call get_test_format_guide for the step format.',
+    needs: 'write',
+    hints: WRITE,
+    input: {
+      projectId: id('the project'),
+      name: z.string().min(1).max(120),
+      description: z.string().max(2000).optional(),
+      definition: z.unknown().describe('{ schemaVersion, steps: [...] }'),
+    },
+    run: async (c, a) => {
+      const { projectId, ...body } = a;
+      return c.post(`/projects/${projectId}/step-groups`, body, 'create_step_group');
+    },
+  }),
+  def({
     name: 'create_test',
     title: 'Create a test',
     description:

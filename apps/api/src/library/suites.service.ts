@@ -176,6 +176,11 @@ export class SuitesService {
 
   async createTag(userId: string, projectId: string, input: z.output<typeof C.CreateTagSchema>) {
     const { project } = await this.lib.project(userId, projectId, 'tests.write', true);
+    const same = await this.prisma.tag.findFirst({
+      where: { projectId, name: { equals: input.name, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (same) throw new ConflictException('This project already has a tag with that name.');
     try {
       const tag = await this.prisma.tag.create({
         data: { projectId, name: input.name, ...(input.color && { color: input.color }) },

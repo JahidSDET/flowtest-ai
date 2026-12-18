@@ -6,7 +6,6 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
-import { CreateWithClaude } from '@/components/create-with-claude';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
@@ -385,9 +384,6 @@ export default function Page() {
           </Card>
         )}
 
-        {tests.isSuccess && items.length === 0 && !q && !tagId && !archived && canWrite && (
-          <CreateWithClaude />
-        )}
         {tests.isSuccess && items.length === 0 && (
           <p className="text-muted">
             {q || tagId || archived ? t('lib.emptyFiltered') : t('lib.empty')}
