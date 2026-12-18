@@ -316,7 +316,7 @@ test('another organization cannot see any of it, even with the IDs', async ({ br
   await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
   await expect(page.getByText('Rival secrets')).toHaveCount(0);
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox').fill('rival');
+  await page.getByRole('combobox', { name: 'Search and actions' }).fill('rival');
   await expect(page.getByText('Nothing found')).toBeVisible();
   await page.close();
   void browser;
