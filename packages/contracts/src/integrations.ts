@@ -20,6 +20,10 @@ export const ApiTokenSchema = z.object({
   /** Empty means every project of the organization. */
   projectIds: z.array(z.string()),
 });
+/** Revoked and expired tokens are hidden unless asked for. */
+export const ApiTokenListQuerySchema = z.object({
+  includeRevoked: z.enum(['true', 'false']).optional(),
+});
 export const ApiTokenListSchema = z.object({ items: z.array(ApiTokenSchema) });
 export const CreateApiTokenSchema = z.object({
   name: z.string().trim().min(1, 'Enter a name, for example "GitHub Actions".').max(80),

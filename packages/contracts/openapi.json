@@ -16505,6 +16505,18 @@
             "required": true,
             "name": "orgId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "includeRevoked",
+            "in": "query"
           }
         ],
         "responses": {

@@ -6,20 +6,36 @@ import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
 
-const SCOPES = ['run', 'read', 'write'] as const;
-type Scope = (typeof SCOPES)[number];
+/** The two choices people see. Older tokens may hold other combinations; they show a matching label. */
+type Access = 'read' | 'write';
+const ACCESS_SCOPES = {
+  read: ['read'],
+  // Read and write also lets the token run tests, so a token that can change tests can always check them.
+  write: ['read', 'write', 'run'],
+} as const;
+
+function accessLabel(scopes: readonly string[]): string {
+  if (scopes.includes('write')) return t('tok.access.write');
+  if (scopes.includes('read') && scopes.includes('run')) return t('tok.access.readRun');
+  if (scopes.includes('read')) return t('tok.access.read');
+  return t('tok.access.run');
+}
 
 /** Create and revoke API tokens for CI jobs. Owners and Admins only (the page checks). */
 export function ApiTokens({ orgId }: { orgId: string }) {
   const qc = useQueryClient();
+  const [showRevoked, setShowRevoked] = useState(false);
   const list = useQuery({
-    queryKey: ['api-tokens', orgId],
+    queryKey: ['api-tokens', orgId, showRevoked],
     queryFn: async () =>
-      (await api.GET('/api/v1/organizations/{orgId}/api-tokens', { params: { path: { orgId } } }))
-        .data?.items ?? [],
+      (
+        await api.GET('/api/v1/organizations/{orgId}/api-tokens', {
+          params: { path: { orgId }, query: { includeRevoked: showRevoked ? 'true' : 'false' } },
+        })
+      ).data?.items ?? [],
   });
   const [name, setName] = useState('');
-  const [scopes, setScopes] = useState<Scope[]>(['run']);
+  const [access, setAccess] = useState<Access>('read');
   const [projectIds, setProjectIds] = useState<string[]>([]);
   const projects = useQuery({
     queryKey: ['projects', 'token-form'],
@@ -33,10 +49,9 @@ export function ApiTokens({ orgId }: { orgId: string }) {
   async function create(e: FormEvent) {
     e.preventDefault();
     setError(undefined);
-    if (scopes.length === 0) return setError(t('tok.oneScope'));
     const res = await api.POST('/api/v1/organizations/{orgId}/api-tokens', {
       params: { path: { orgId } },
-      body: { name, scopes, projectIds },
+      body: { name, scopes: [...ACCESS_SCOPES[access]], projectIds },
     });
     if (!res.data) return setError(errorMessage(res.error));
     setFresh(res.data.token);
@@ -54,13 +69,22 @@ export function ApiTokens({ orgId }: { orgId: string }) {
           {t('tok.shownOnce')} <code className="break-all font-mono">{fresh}</code>
         </p>
       )}
+      <label className="mb-2 flex min-h-8 items-center gap-2 text-sm">
+        <input
+          className="h-6 w-6"
+          type="checkbox"
+          checked={showRevoked}
+          onChange={(e) => setShowRevoked(e.target.checked)}
+        />
+        {t('tok.showRevoked')}
+      </label>
       <ul className="mb-3 divide-y divide-border">
         {(list.data ?? []).map((k) => (
           <li key={k.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
             <span className="font-medium">{k.name}</span>
             <code className="text-muted">{k.prefix}…</code>
             <span className="text-xs text-muted">
-              {k.scopes.map((s) => t(`tok.scope.${s}` as 'tok.scope.run')).join(', ')} ·{' '}
+              {accessLabel(k.scopes)} ·{' '}
               {k.projectIds.length === 0
                 ? t('tok.allProjects')
                 : t('tok.limited', { count: String(k.projectIds.length) })}
@@ -106,17 +130,16 @@ export function ApiTokens({ orgId }: { orgId: string }) {
         </div>
         <fieldset className="basis-full text-sm">
           <legend className="mb-1 font-medium">{t('tok.scopes')}</legend>
-          {SCOPES.map((s) => (
-            <label key={s} className="flex min-h-8 items-center gap-2">
+          {(['read', 'write'] as const).map((a) => (
+            <label key={a} className="flex min-h-8 items-center gap-2">
               <input
                 className="h-6 w-6"
-                type="checkbox"
-                checked={scopes.includes(s)}
-                onChange={(e) =>
-                  setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))
-                }
+                type="radio"
+                name="token-access"
+                checked={access === a}
+                onChange={() => setAccess(a)}
               />
-              {t(`tok.scope.${s}` as 'tok.scope.run')}
+              {t(`tok.choice.${a}`)}
             </label>
           ))}
         </fieldset>

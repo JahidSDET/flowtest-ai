@@ -31,6 +31,8 @@ export function scopesFor(method: string, path: string): TokenScope[] {
     if (/^\/pages\/[^/]+$/.test(path)) return ['read'];
     return [];
   }
+  // Creating a project (UI or API type). Tokens limited to some projects are refused by the controller.
+  if (m === 'POST' && path === '/projects') return ['write'];
   if (m === 'POST' && /^\/projects\/[^/]+\/(suites|tests|environments)$/.test(path))
     return ['write'];
   if (m === 'PATCH' && /^\/(suites|tests|environments)\/[^/]+$/.test(path)) return ['write'];

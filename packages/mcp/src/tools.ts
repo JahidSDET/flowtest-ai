@@ -85,6 +85,20 @@ export const TOOLS: ToolDef[] = [
     run: async (c) => c.get('/projects', undefined, 'list_projects'),
   }),
   def({
+    name: 'create_project',
+    title: 'Create a project',
+    description:
+      'Creates a project. kind "UI" is for browser tests; kind "API" is for API tests (no environment needed when steps use full addresses). Needs a token for all projects.',
+    needs: 'write',
+    hints: WRITE,
+    input: {
+      name: z.string().min(1).max(120).describe('For example "Shop website".'),
+      kind: z.enum(['UI', 'API']).optional().describe('Default UI.'),
+      description: z.string().max(500).optional(),
+    },
+    run: async (c, a) => c.post('/projects', a, 'create_project'),
+  }),
+  def({
     name: 'list_suites',
     title: 'List suites',
     description: 'The suites (folders of tests) in a project.',

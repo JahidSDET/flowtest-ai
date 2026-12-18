@@ -12,6 +12,13 @@ describe('API token scopes', () => {
     expect(allows(['run'], 'PATCH', '/environments/e1')).toBe(false);
   });
 
+  it('write scope may create projects, read and run may not', () => {
+    expect(allows(['write'], 'POST', '/projects')).toBe(true);
+    expect(allows(['read'], 'POST', '/projects')).toBe(false);
+    expect(allows(['run'], 'POST', '/projects')).toBe(false);
+    expect(allows(['write'], 'DELETE', '/projects/p1')).toBe(false);
+  });
+
   it('read scope may look at pages and elements but never change them', () => {
     expect(allows(['read'], 'GET', '/projects/p1/elements')).toBe(true);
     expect(allows(['read'], 'GET', '/projects/p1/pages')).toBe(true);

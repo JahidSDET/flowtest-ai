@@ -26,8 +26,13 @@ export class IntegrationsController {
   ) {}
 
   @Get('organizations/:orgId/api-tokens')
-  tokens(@CurrentUser() u: AuthUser, @Param('orgId') orgId: string) {
-    return this.svc.listTokens(u.id, orgId);
+  tokens(
+    @CurrentUser() u: AuthUser,
+    @Param('orgId') orgId: string,
+    @Query(new ZodPipe(C.ApiTokenListQuerySchema))
+    q: ReturnType<typeof C.ApiTokenListQuerySchema.parse>,
+  ) {
+    return this.svc.listTokens(u.id, orgId, q.includeRevoked === 'true');
   }
   @Post('organizations/:orgId/api-tokens')
   createToken(

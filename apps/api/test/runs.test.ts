@@ -285,6 +285,40 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect(audit).toHaveLength(1);
   });
 
+  it('lets an API project run without an environment', async () => {
+    const { owner } = await world();
+    const api = await owner
+      .post('/api/v1/projects')
+      .send({ name: 'Plain API', kind: 'API' })
+      .expect(201);
+    const test = (
+      await owner
+        .post(`/api/v1/projects/${api.body.id}/tests`)
+        .send({
+          name: 'Full address',
+          definition: {
+            schemaVersion: 3,
+            steps: [
+              {
+                id: 'r1',
+                type: 'apiRequest',
+                method: 'GET',
+                url: 'https://api.example.test/objects',
+                save: [],
+              },
+            ],
+          },
+        })
+        .expect(201)
+    ).body;
+    const res = await owner.post(`/api/v1/tests/${test.id}/runs`).send({}).expect(201);
+    expect(res.body.environmentName).toBeNull();
+    // A UI project still needs an environment.
+    const ui = await owner.post('/api/v1/projects').send({ name: 'Plain UI' }).expect(201);
+    const uiTest = await makeTest(owner, ui.body.id, [goto]);
+    await owner.post(`/api/v1/tests/${uiTest.id}/runs`).send({}).expect(422);
+  });
+
   it('explains what is missing before queueing', async () => {
     const { owner, projectId } = await world();
     const test = await makeTest(owner, projectId, [goto]);
@@ -490,6 +524,29 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
         .expect(201)
     ).body;
     await request(http()).delete(`/api/v1/tests/${created.id}`).set(wr).expect(403);
+    // creating a project: refused for a token limited to some projects, allowed for an all-projects write token
+    await request(http()).post('/api/v1/projects').set(wr).send({ name: 'Nope' }).expect(403);
+    await request(http()).post('/api/v1/projects').set(rd).send({ name: 'Nope' }).expect(403);
+    const wide = await mint({ name: 'wide', scopes: ['read', 'write', 'run'] });
+    const made = await request(http())
+      .post('/api/v1/projects')
+      .set({ Authorization: `Bearer ${wide.token}` })
+      .send({ name: 'From a token', kind: 'API' })
+      .expect(201);
+    expect(made.body.kind).toBe('API');
+    // revoked tokens drop out of the list unless asked for
+    await owner
+      .delete(
+        `/api/v1/api-tokens/${(await prisma.apiToken.findFirstOrThrow({ where: { name: 'wide' } })).id}`,
+      )
+      .expect(204);
+    const active = (await owner.get(`/api/v1/organizations/${orgId}/api-tokens`).expect(200)).body
+      .items;
+    expect(active.map((t: { name: string }) => t.name)).not.toContain('wide');
+    const all = (
+      await owner.get(`/api/v1/organizations/${orgId}/api-tokens?includeRevoked=true`).expect(200)
+    ).body.items;
+    expect(all.map((t: { name: string }) => t.name)).toContain('wide');
     // limited to one project: the other one and its tests do not exist for this token
     expect(
       (await request(http()).get('/api/v1/projects').set(wr).expect(200)).body.items.map(

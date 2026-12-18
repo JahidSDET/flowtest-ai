@@ -18,7 +18,8 @@ export async function runSchedule(deps: Deps, boss: PgBoss, scheduleId: string):
     orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
   });
   const env = sch.environmentId ? envs.find((e) => e.id === sch.environmentId) : envs[0];
-  if (!env) return 0;
+  // API projects may run without an environment (steps use full addresses); UI projects need one.
+  if (!env && project.kind !== 'API') return 0;
 
   let testIds: string[] = [];
   if (sch.testCaseId) testIds = [sch.testCaseId];
@@ -61,7 +62,7 @@ export async function runSchedule(deps: Deps, boss: PgBoss, scheduleId: string):
 
   const common = {
     projectId: sch.projectId,
-    environmentId: env.id,
+    environmentId: env?.id ?? null,
     browser: sch.browser,
     viewport: sch.viewport,
     timeoutMs: Number(process.env.RUN_TIMEOUT_MS ?? 300_000),
@@ -74,7 +75,7 @@ export async function runSchedule(deps: Deps, boss: PgBoss, scheduleId: string):
           projectId: sch.projectId,
           suiteId: sch.suiteId,
           name: sch.name,
-          environmentId: env.id,
+          environmentId: env?.id ?? null,
           browser: sch.browser,
           viewport: sch.viewport,
         },

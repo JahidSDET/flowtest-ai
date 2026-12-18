@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   Inject,
@@ -59,6 +60,11 @@ export class LibraryController {
     @CurrentUser() u: AuthUser,
     @Body(new ZodPipe(C.CreateProjectSchema)) b: Out<typeof C.CreateProjectSchema>,
   ) {
+    // A token limited to some projects cannot make a new one: it would be unable to see it.
+    if (u.token && u.token.projectIds.length > 0)
+      throw new ForbiddenException(
+        'This token is limited to some projects, so it cannot create a new one. Use a token for all projects, or create the project in the app.',
+      );
     return this.projects.create(u.id, b);
   }
   @Get('projects/:projectId')
