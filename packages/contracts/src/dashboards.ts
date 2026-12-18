@@ -34,8 +34,6 @@ export const SaveLayoutSchema = z.object({
 export const DEFAULT_LAYOUT: z.output<typeof SaveLayoutSchema>['widgets'] = [
   { id: 'passRateTrend', size: 'm' },
   { id: 'passRateByType', size: 's' },
-  { id: 'recentRuns', size: 'm' },
-  { id: 'failuresByCause', size: 'm' },
   { id: 'flakyTests', size: 'm' },
   { id: 'scheduleStatus', size: 's' },
   { id: 'healedLocators', size: 's' },

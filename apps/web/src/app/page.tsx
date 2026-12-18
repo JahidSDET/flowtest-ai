@@ -12,7 +12,6 @@ import { RunKindBadge } from '@/components/run-status';
 import { StackedBars } from '@/components/ui/bar-chart';
 import { ChartCard } from '@/components/ui/chart-card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { ExecutionCard } from '@/components/ui/execution-card';
 import { MetricCard } from '@/components/ui/metric-card';
 import { PageHeader } from '@/components/ui/page-header';
 import { RightContextPanel } from '@/components/ui/right-context-panel';
@@ -289,8 +288,8 @@ export default function DashboardPage() {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('dash.section.activity')}
           </h2>
-          <div className="-mt-3 grid gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-2">
+          <div className="-mt-3 grid gap-6">
+            <div>
               <ChartCard
                 title={t('dash2.overview')}
                 summary={t('dash2.overviewSummary', {
@@ -310,39 +309,6 @@ export default function DashboardPage() {
                 />
               </ChartCard>
             </div>
-            <section aria-labelledby="dash-runs" className="min-w-0 space-y-3 lg:col-span-3">
-              <div className="flex items-center justify-between">
-                <h2 id="dash-runs" className="font-semibold">
-                  {t('dash2.recentRuns')}
-                </h2>
-              </div>
-              {d.recentRuns.length === 0 ? (
-                <EmptyState
-                  icon={<PlayCircle aria-hidden className="size-5" />}
-                  title={t('dash2.noRuns')}
-                >
-                  {t('dash2.noRunsHint')}
-                </EmptyState>
-              ) : (
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {d.recentRuns.map((r) => (
-                    <li key={r.id} className="min-w-0">
-                      <ExecutionCard
-                        href={`/projects/${r.projectId}/runs/${r.id}`}
-                        testName={r.testName}
-                        projectName={r.projectName}
-                        environment={r.environmentName}
-                        browser={r.browser}
-                        kind={r.kind}
-                        status={r.status}
-                        when={timeAgo(r.createdAt)}
-                        durationMs={r.durationMs}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </div>
 
           {shown.length > 0 && <DashboardWidgets projects={shown} />}
