@@ -508,15 +508,7 @@ async function perform(
       for (const inner of group.steps) {
         await ctx.checkStop();
         try {
-          await perform(
-            maybePage,
-            inner,
-            vars,
-            ctx,
-            ctx.remaining(timeout),
-            depth + 1,
-            refId,
-          );
+          await perform(maybePage, inner, vars, ctx, ctx.remaining(timeout), depth + 1, refId);
         } catch (e) {
           if (e instanceof Stop) throw e;
           throw new Error(`In test group "${group.name}": ${explainError(e, inner, timeout)}`, {

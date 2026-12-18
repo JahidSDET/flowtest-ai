@@ -30,7 +30,12 @@ export function bindApiTest(
   const base = baseUrl.replace(/\/$/, '');
   return steps.map((step) => {
     const bound = mapStrings(step, fill) as Step;
-    if (bound.type === 'apiRequest' && base && !SCHEME.test(bound.url) && !bound.url.startsWith('{{'))
+    if (
+      bound.type === 'apiRequest' &&
+      base &&
+      !SCHEME.test(bound.url) &&
+      !bound.url.startsWith('{{')
+    )
       return { ...bound, url: `${base}${bound.url.startsWith('/') ? '' : '/'}${bound.url}` };
     return bound;
   });
@@ -68,7 +73,10 @@ export async function loadCalledTests(
     const env =
       envs.find((e) => e.name === environmentName) ?? envs.find((e) => e.isDefault) ?? envs[0];
     const rows = await prisma.variable.findMany({
-      where: { projectId: test.projectId, OR: [{ environmentId: null }, { environmentId: env?.id ?? '-' }] },
+      where: {
+        projectId: test.projectId,
+        OR: [{ environmentId: null }, { environmentId: env?.id ?? '-' }],
+      },
     });
     const values: Record<string, string> = { baseUrl: env?.baseUrl ?? '' };
     for (const v of rows.sort((a, b) => Number(!!a.environmentId) - Number(!!b.environmentId))) {

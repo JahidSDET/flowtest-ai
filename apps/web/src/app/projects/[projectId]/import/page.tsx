@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import type { OpenApiPreview, OpenApiResult } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { CollectionImport } from '@/components/collection-import';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -20,6 +21,7 @@ export default function Page() {
   const [content, setContent] = useState('');
   const [url, setUrl] = useState('');
   const [mode, setMode] = useState<'file' | 'paste' | 'url'>('file');
+  const [gen, setGen] = useState<'contract' | 'security'>('contract');
   const [suiteId, setSuiteId] = useState('');
   const [suiteName, setSuiteName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -28,7 +30,7 @@ export default function Page() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<OpenApiResult>();
 
-  const source = () => (mode === 'url' ? { url: url.trim() } : { content });
+  const source = () => ({ ...(mode === 'url' ? { url: url.trim() } : { content }), mode: gen });
   const hasSource = mode === 'url' ? !!url.trim() : !!content.trim();
   const target = () => (suiteId ? { suiteId } : {});
 
@@ -182,6 +184,30 @@ export default function Page() {
             />
           )}
         </div>
+        <fieldset className="space-y-1">
+          <legend className="text-sm font-medium">{t('import.mode')}</legend>
+          {(['contract', 'security'] as const).map((m) => (
+            <label key={m} className="flex items-start gap-2 text-sm">
+              <input
+                type="radio"
+                name="gen-mode"
+                className="mt-1"
+                checked={gen === m}
+                onChange={() => {
+                  setGen(m);
+                  setPreview(undefined);
+                  setSuiteId('');
+                }}
+              />
+              <span>
+                <span className="font-medium">{t(`import.mode.${m}` as MessageKey)}</span>
+                <span className="block text-xs text-muted">
+                  {t(`import.mode.${m}Hint` as MessageKey)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
         <label className="block text-sm font-medium">
           {t('openapi.suite')}
           <select
@@ -220,6 +246,11 @@ export default function Page() {
           {preview.serverUrl && (
             <p className="text-sm text-muted">{t('openapi.server', { url: preview.serverUrl })}</p>
           )}
+          {preview.operations.some((o) => o.state === 'changed' || o.state === 'edited') && (
+            <p role="status" className="mt-2 rounded border border-border bg-soft p-2 text-sm">
+              {t('import.drift')}
+            </p>
+          )}
           <ul className="mt-3 divide-y divide-border text-sm">
             {preview.operations.map((o) => (
               <li key={o.key} className="flex flex-wrap items-center gap-3 py-2">
@@ -253,6 +284,14 @@ export default function Page() {
           )}
         </Card>
       )}
+      <h2 className="pt-2 text-xl font-semibold">
+        {t('import.postman')} / {t('import.curl')}
+      </h2>
+      <CollectionImport
+        projectId={projectId}
+        canWrite={canWrite}
+        isApiProject={project?.kind === 'API'}
+      />
     </div>
   );
 }

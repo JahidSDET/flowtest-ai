@@ -3,7 +3,14 @@ import type { Step } from '@flowtest/test-format';
 import { assertApi, hasWildcard, readJsonPath, type ApiExchange } from './api.js';
 
 type Assert = Extract<Step, { type: 'apiAssert' }>;
-const body = { items: [{ id: 1, name: 'a' }, { id: 2, name: 'b' }], status: 'ok', total: 5 };
+const body = {
+  items: [
+    { id: 1, name: 'a' },
+    { id: 2, name: 'b' },
+  ],
+  status: 'ok',
+  total: 5,
+};
 const ex = (status = 200): ApiExchange => ({
   status,
   headers: { 'content-type': 'application/json' },
@@ -20,7 +27,8 @@ const check = (p: Partial<Assert>): Assert => ({
   expected: '',
   ...p,
 });
-const passes = (p: Partial<Assert>, e = ex()) => expect(() => assertApi(check(p), e, {})).not.toThrow();
+const passes = (p: Partial<Assert>, e = ex()) =>
+  expect(() => assertApi(check(p), e, {})).not.toThrow();
 const fails = (p: Partial<Assert>, msg: RegExp, e = ex()) =>
   expect(() => assertApi(check(p), e, {})).toThrow(msg);
 
@@ -62,7 +70,10 @@ describe('new checks', () => {
     const schema = JSON.stringify({
       type: 'object',
       required: ['items', 'status'],
-      properties: { items: { type: 'array', items: { type: 'object', required: ['id'] } }, total: { type: 'string' } },
+      properties: {
+        items: { type: 'array', items: { type: 'object', required: ['id'] } },
+        total: { type: 'string' },
+      },
     });
     fails({ path: '', compare: 'jsonSchema', expected: schema }, /at \/total must be string/);
     const ok = JSON.stringify({ type: 'object', required: ['items'] });

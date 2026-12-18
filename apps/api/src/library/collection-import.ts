@@ -200,7 +200,8 @@ export function parseCurl(command: string): ParsedRequest {
     const ct = out.headers.find((h) => h.name.toLowerCase() === 'content-type')?.value ?? '';
     let kind: 'json' | 'form' | 'text' = 'text';
     if (json || /json/i.test(ct)) kind = 'json';
-    else if (/x-www-form-urlencoded/i.test(ct) || ct === '') kind = ct === '' ? guess(content) : 'form';
+    else if (/x-www-form-urlencoded/i.test(ct) || ct === '')
+      kind = ct === '' ? guess(content) : 'form';
     if (kind === 'json') {
       try {
         JSON.parse(content);
@@ -219,10 +220,15 @@ export function parseCurl(command: string): ParsedRequest {
     );
     out.body = { kind, content: kind === 'form' ? content.split('&').join('\n') : content };
   } else if (hasBody && m === 'GET') {
-    for (const d of data) for (const p of d.split('&')) {
-      const eq = p.indexOf('=');
-      if (p) out.query.push({ name: eq < 0 ? p : p.slice(0, eq), value: eq < 0 ? '' : p.slice(eq + 1) });
-    }
+    for (const d of data)
+      for (const p of d.split('&')) {
+        const eq = p.indexOf('=');
+        if (p)
+          out.query.push({
+            name: eq < 0 ? p : p.slice(0, eq),
+            value: eq < 0 ? '' : p.slice(eq + 1),
+          });
+      }
   }
   return out;
 }
@@ -294,7 +300,8 @@ function postmanRequest(r: Obj): ParsedRequest | string {
   const body = isObj(r.body) ? r.body : undefined;
   if (body && out.method !== 'GET' && out.method !== 'HEAD') {
     if (body.mode === 'raw') {
-      const lang = isObj(body.options) && isObj(body.options.raw) ? str(body.options.raw.language) : '';
+      const lang =
+        isObj(body.options) && isObj(body.options.raw) ? str(body.options.raw.language) : '';
       const content = str(body.raw);
       let kind: 'json' | 'text' = lang === 'json' ? 'json' : 'text';
       if (kind === 'json') {
@@ -377,7 +384,8 @@ export function parsePostman(text: string): ParsedCollection {
       if (list(raw.event).length) scripts++;
       const r = postmanRequest(raw.request);
       if (typeof r === 'string') skipped.push({ name: n, reason: r });
-      else if (count >= 2000) skipped.push({ name: n, reason: 'only the first 2000 requests are imported' });
+      else if (count >= 2000)
+        skipped.push({ name: n, reason: 'only the first 2000 requests are imported' });
       else {
         count++;
         folder.items.push({ name: n, request: r });

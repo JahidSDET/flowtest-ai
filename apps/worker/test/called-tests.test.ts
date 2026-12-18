@@ -3,12 +3,26 @@ import type { Step } from '@flowtest/test-format';
 import { bindApiTest } from '../src/called-tests.js';
 
 const req = (url: string, extra: object = {}): Step =>
-  ({ id: 's', type: 'apiRequest', method: 'GET', url, headers: [], query: [], save: [], ...extra }) as Step;
+  ({
+    id: 's',
+    type: 'apiRequest',
+    method: 'GET',
+    url,
+    headers: [],
+    query: [],
+    save: [],
+    ...extra,
+  }) as Step;
 
 describe('bindApiTest', () => {
   it('fills the API project variables, including in headers and bodies', () => {
     const [s] = bindApiTest(
-      [req('{{baseUrl}}/users', { headers: [{ name: 'x-key', value: '{{key}}' }], body: { kind: 'json', content: '{"a":"{{key}}"}' } })],
+      [
+        req('{{baseUrl}}/users', {
+          headers: [{ name: 'x-key', value: '{{key}}' }],
+          body: { kind: 'json', content: '{"a":"{{key}}"}' },
+        }),
+      ],
       { baseUrl: 'https://api.example.com', key: 'k1' },
       'https://api.example.com',
     );

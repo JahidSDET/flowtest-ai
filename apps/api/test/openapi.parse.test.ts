@@ -148,7 +148,9 @@ paths:
     const post = api.operations.find((o) => o.method === 'POST')!;
     expect(post.needsAuth).toBe(true);
     expect(api.operations.find((o) => o.method === 'GET')!.needsAuth).toBe(false);
-    expect(stepsFor(post, () => 'x')[0]).toMatchObject({ auth: { kind: 'bearer', token: '{{token}}' } });
+    expect(stepsFor(post, () => 'x')[0]).toMatchObject({
+      auth: { kind: 'bearer', token: '{{token}}' },
+    });
     const cases = negativeCases(post, () => 'x');
     expect(cases.map((c) => c.id)).toEqual([
       'no-auth',
@@ -164,6 +166,11 @@ paths:
     const missing = cases[2]!.steps[0] as { body: { content: string } };
     expect(JSON.parse(missing.body.content)).toEqual({ qty: 1 });
     expect(cases[2]!.steps[1]).toMatchObject({ compare: 'oneOf', expected: '400, 422' });
-    expect(negativeCases(api.operations.find((o) => o.method === 'GET')!, () => 'x')).toEqual([]);
+    expect(
+      negativeCases(
+        api.operations.find((o) => o.method === 'GET')!,
+        () => 'x',
+      ),
+    ).toEqual([]);
   });
 });

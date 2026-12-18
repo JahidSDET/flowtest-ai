@@ -17,6 +17,7 @@ export default function Page() {
   const toast = useToast();
   const [doomed, setDoomed] = useState<{ id: string; name: string }>();
   const [showArchived, setShowArchived] = useState(false);
+  const [kind, setKind] = useState<'UI' | 'API'>('UI');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState<string>();
@@ -34,11 +35,12 @@ export default function Page() {
     e.preventDefault();
     setError(undefined);
     const res = await api.POST('/api/v1/projects', {
-      body: { name, description: description || null },
+      body: { name, description: description || null, kind },
     });
     if (res.error) return setError(errorMessage(res.error));
     setName('');
     setDescription('');
+    setKind('UI');
     await qc.invalidateQueries({ queryKey: ['projects'] });
   }
 
@@ -68,6 +70,31 @@ export default function Page() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">{t('projects.kind')}</legend>
+                {(['UI', 'API'] as const).map((k) => (
+                  <label
+                    key={k}
+                    className={`flex cursor-pointer items-start gap-2 rounded-control border p-2 text-sm ${kind === k ? 'border-primary bg-soft' : 'border-border'}`}
+                  >
+                    <input
+                      type="radio"
+                      name="project-kind"
+                      className="mt-1"
+                      checked={kind === k}
+                      onChange={() => setKind(k)}
+                    />
+                    <span>
+                      <span className="block font-medium">
+                        {t(k === 'UI' ? 'projects.kind.ui' : 'projects.kind.api')}
+                      </span>
+                      <span className="block text-xs text-muted">
+                        {t(k === 'UI' ? 'projects.kind.uiHint' : 'projects.kind.apiHint')}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
               <Button type="submit">{t('projects.create')}</Button>
             </form>
           </Card>
@@ -118,6 +145,9 @@ export default function Page() {
                 >
                   <span className="flex items-center gap-2 font-medium">
                     {p.name}
+                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
+                      {p.kind === 'API' ? t('projects.badge.api') : t('projects.badge.ui')}
+                    </span>
                     {p.archived && (
                       <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
                         {t('projects.archivedBadge')}

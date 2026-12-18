@@ -399,8 +399,7 @@ export function assertApi(
     }
     case 'lengthEquals': {
       const n = found && Array.isArray(value) ? value.length : undefined;
-      const len =
-        n ?? (found && typeof value === 'string' ? value.length : undefined);
+      const len = n ?? (found && typeof value === 'string' ? value.length : undefined);
       if (len === undefined)
         throw new Error(`${label} is ${shown}, which is not a list, so it has no length to check.`);
       if (len !== Number(expected))
@@ -414,7 +413,8 @@ export function assertApi(
       return;
     }
     case 'jsonSchema': {
-      if (!found) throw new Error(`${label} is missing, so it cannot be checked against the schema.`);
+      if (!found)
+        throw new Error(`${label} is missing, so it cannot be checked against the schema.`);
       const errors = validateJsonSchema(expected, value);
       if (errors.length > 0)
         throw new Error(

@@ -1,12 +1,15 @@
 'use client';
 import { useState } from 'react';
+import type { SendApiResult } from '@flowtest/contracts';
 import { API_CHECKS, API_COMPARES, API_METHODS, type Step } from '@flowtest/test-format';
 import { Button, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
+import { inferSchema } from '@/lib/infer-schema';
 import { t, type MessageKey } from '@/lib/i18n';
 import { errorMessage, useCan } from '@/lib/session';
 
 type Req = Extract<Step, { type: 'apiRequest' }>;
+export type SendResult = SendApiResult;
 type Assert = Extract<Step, { type: 'apiAssert' }>;
 type Pair = { name: string; value: string };
 
@@ -75,23 +78,25 @@ export function ApiRequestFields({
   set,
   disabled,
   projectId,
+  environmentId,
+  variables,
+  onResult,
 }: {
   step: Req;
   set: (patch: object) => void;
   disabled?: boolean;
   projectId?: string | undefined;
+  /** Send with this environment instead of the default one. */
+  environmentId?: string | undefined;
+  /** Values kept by earlier sends, for {{variables}}. */
+  variables?: Record<string, string> | undefined;
+  /** When set, the answer goes to the caller (the workspace's response panel) instead of showing below the button. */
+  onResult?: ((r: SendResult) => void) | undefined;
 }) {
   const canSend = useCan('runs.start');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [out, setOut] = useState<{
-    record: {
-      response?: { status: number; statusText: string; body: string; truncated: boolean };
-      durationMs: number;
-    } | null;
-    error: string | null;
-    saved: Record<string, string>;
-  }>();
+  const [out, setOut] = useState<SendResult>();
 
   async function send() {
     if (!projectId) return;
@@ -100,11 +105,16 @@ export function ApiRequestFields({
     setOut(undefined);
     const res = await api.POST('/api/v1/projects/{projectId}/api-requests/send', {
       params: { path: { projectId } },
-      body: { step },
+      body: {
+        step,
+        ...(environmentId ? { environmentId } : {}),
+        ...(variables && Object.keys(variables).length ? { variables } : {}),
+      },
     });
     setBusy(false);
     if (!res.data) return setError(errorMessage(res.error));
     setOut(res.data);
+    onResult?.(res.data);
   }
   const auth = step.auth;
   return (
@@ -330,7 +340,7 @@ export function ApiRequestFields({
           </Button>
           <p className="text-xs text-muted">{t('api.sendHint')}</p>
           <ErrorNote>{error}</ErrorNote>
-          {out && (
+          {out && !onResult && (
             <div className="space-y-1 text-sm">
               {out.record?.response && (
                 <p className="font-medium">
@@ -366,12 +376,34 @@ export function ApiAssertFields({
   step,
   set,
   disabled,
+  lastBody,
 }: {
   step: Assert;
   set: (patch: object) => void;
   disabled?: boolean;
+  /** The body of the latest response, so a JSON Schema can be built from it. */
+  lastBody?: string | undefined;
 }) {
   const needsPath = step.check === 'header' || step.check === 'jsonPath';
+  const noValue = step.compare === 'exists' || step.compare === 'notExists';
+  // The checks that read one value or a list of values; the others make sense for any check.
+  const compares = API_COMPARES.filter(
+    (c) => step.check === 'jsonPath' || (c !== 'lengthEquals' && c !== 'jsonSchema'),
+  );
+  const [schemaNote, setSchemaNote] = useState<string>();
+  function buildSchema() {
+    try {
+      const sample: unknown = JSON.parse(lastBody ?? '');
+      set({ expected: JSON.stringify(inferSchema(sample), null, 2), compare: 'jsonSchema' });
+      setSchemaNote(undefined);
+    } catch {
+      setSchemaNote(t('api.schemaFromResponseNone'));
+    }
+  }
+  const hint =
+    step.compare === 'matches' || step.compare === 'oneOf' || step.compare === 'lengthEquals'
+      ? t(`api.hint.${step.compare}` as MessageKey)
+      : undefined;
   return (
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2">
@@ -398,7 +430,7 @@ export function ApiAssertFields({
             disabled={disabled}
             onChange={(e) => set({ compare: e.target.value })}
           >
-            {API_COMPARES.map((c) => (
+            {compares.map((c) => (
               <option key={c} value={c}>
                 {t(`api.compare.${c}` as MessageKey)}
               </option>
@@ -415,13 +447,37 @@ export function ApiAssertFields({
           disabled={disabled}
         />
       )}
-      {step.compare !== 'exists' && (
-        <Field
-          label={t('api.expected')}
-          value={step.expected}
-          onChange={(e) => set({ expected: e.target.value })}
-          disabled={disabled}
-        />
+      {step.compare === 'jsonSchema' ? (
+        <div className="space-y-2">
+          <label className="block text-sm font-medium">
+            {t('api.compare.jsonSchema')}
+            <textarea
+              className={`${selectClass} h-40 font-mono`}
+              value={step.expected}
+              disabled={disabled}
+              onChange={(e) => set({ expected: e.target.value })}
+            />
+            <span className="mt-1 block text-xs font-normal text-muted">
+              {t('api.hint.jsonSchema')}
+            </span>
+          </label>
+          {!disabled && (
+            <Button variant="plain" onClick={buildSchema}>
+              {t('api.schemaFromResponse')}
+            </Button>
+          )}
+          {schemaNote && <p className="text-xs text-muted">{schemaNote}</p>}
+        </div>
+      ) : (
+        !noValue && (
+          <Field
+            label={t('api.expected')}
+            hint={hint}
+            value={step.expected}
+            onChange={(e) => set({ expected: e.target.value })}
+            disabled={disabled}
+          />
+        )
       )}
     </div>
   );

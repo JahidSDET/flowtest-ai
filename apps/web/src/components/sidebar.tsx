@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ChevronsLeft, ChevronsRight, Workflow } from 'lucide-react';
 import { WorkspaceSwitcher } from '@/components/workspace-switcher';
 import { useKnownProjectId } from '@/lib/current-project';
+import { useProject } from '@/lib/library';
 import { t } from '@/lib/i18n';
 import { safeUrl } from '@/lib/safe-url';
 import { NAV_GROUPS, navHref } from '@/lib/nav';
@@ -24,6 +25,7 @@ export function SidebarContent({
   const me = useMe().data;
   const isAdmin = useCan('org.settings');
   const projectId = useKnownProjectId();
+  const kind = useProject(projectId ?? '').data?.kind;
   return (
     <div className="flex h-full flex-col gap-4 p-3 text-sidebar-text">
       <Link
@@ -53,7 +55,12 @@ export function SidebarContent({
         className={`-mx-1 flex-1 space-y-4 px-1 ${collapsed ? '' : 'overflow-y-auto'}`}
       >
         {NAV_GROUPS.map((g) => {
-          const items = g.items.filter((i) => !i.adminOnly || isAdmin);
+          const items = g.items.filter(
+            (i) =>
+              (!i.adminOnly || isAdmin) &&
+              !(i.uiOnly && kind === 'API') &&
+              !(i.apiOnly && kind !== 'API'),
+          );
           return (
             <div key={g.label}>
               {!collapsed && (

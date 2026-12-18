@@ -44,6 +44,7 @@ export function RunButton({
   const [browserChoice, setBrowser] = useState<(typeof BROWSER_NAMES)[number]>();
   const [viewportChoice, setViewport] = useState<(typeof VIEWPORTS)[number]>();
   const [environmentId, setEnvironmentId] = useState('');
+  const isApi = project?.kind === 'API';
   const browser = browserChoice ?? project?.defaultBrowser ?? 'chromium';
   const viewport = viewportChoice ?? project?.defaultViewport ?? 'desktop';
   const [busy, setBusy] = useState(false);
@@ -76,20 +77,22 @@ export function RunButton({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         {leading}
-        <label className="text-sm">
-          <span className="sr-only">{t('runs.browser')}</span>
-          <select
-            className={selectClass}
-            value={browser}
-            onChange={(e) => setBrowser(e.target.value as typeof browser)}
-          >
-            {BROWSER_NAMES.map((b) => (
-              <option key={b} value={b}>
-                {b.charAt(0).toUpperCase() + b.slice(1)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!isApi && (
+          <label className="text-sm">
+            <span className="sr-only">{t('runs.browser')}</span>
+            <select
+              className={selectClass}
+              value={browser}
+              onChange={(e) => setBrowser(e.target.value as typeof browser)}
+            >
+              {BROWSER_NAMES.map((b) => (
+                <option key={b} value={b}>
+                  {b.charAt(0).toUpperCase() + b.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <Button onClick={start} disabled={busy || !testId}>
           {busy ? t('runs.starting') : t('runs.runTest')}
         </Button>

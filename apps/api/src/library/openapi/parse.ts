@@ -184,7 +184,9 @@ function bodyFieldsOf(root: Obj, schema: unknown) {
     .slice(0, 12)
     .map(([name, sub]) => {
       const t = isObj(sub) ? sub.type : undefined;
-      const type = Array.isArray(t) ? String(t.find((x) => x !== 'null') ?? 'string') : String(t ?? 'string');
+      const type = Array.isArray(t)
+        ? String(t.find((x) => x !== 'null') ?? 'string')
+        : String(t ?? 'string');
       return { name, type, required: required.has(name) };
     });
 }

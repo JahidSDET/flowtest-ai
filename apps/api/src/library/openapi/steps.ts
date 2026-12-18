@@ -50,7 +50,12 @@ export function stepsFor(op: Operation, ids: () => string): Step[] {
   // The contract: the whole answer must fit the description. A drifted API fails here with the field named.
   if (op.responseSchema)
     steps.push(
-      check(ids, { check: 'jsonPath', path: '', compare: 'jsonSchema', expected: op.responseSchema }),
+      check(ids, {
+        check: 'jsonPath',
+        path: '',
+        compare: 'jsonSchema',
+        expected: op.responseSchema,
+      }),
     );
   return steps;
 }

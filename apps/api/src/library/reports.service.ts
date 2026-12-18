@@ -154,14 +154,27 @@ export class ReportsService {
   /** JUnit XML, the format CI tools such as Jenkins, GitLab and GitHub test reporters read. */
   private junit(
     suiteName: string,
-    cases: { name: string; className: string; seconds: number; failure?: string; error?: string; skipped?: boolean }[],
+    cases: {
+      name: string;
+      className: string;
+      seconds: number;
+      failure?: string;
+      error?: string;
+      skipped?: boolean;
+    }[],
   ) {
+    // Control characters are not allowed in XML 1.0, so they are dropped.
     const esc = (v: string) =>
-      // Control characters are not allowed in XML 1.0.
-      // eslint-disable-next-line no-control-regex
-      v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[<>&"']/g, (c) =>
-        ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!,
-      );
+      [...v]
+        .filter((ch) => {
+          const n = ch.charCodeAt(0);
+          return n >= 0x20 || n === 0x09 || n === 0x0a || n === 0x0d;
+        })
+        .join('')
+        .replace(
+          /[<>&"']/g,
+          (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!,
+        );
     const failures = cases.filter((c) => c.failure).length;
     const errors = cases.filter((c) => c.error).length;
     const skipped = cases.filter((c) => c.skipped).length;
@@ -206,7 +219,10 @@ export class ReportsService {
             : {}),
         };
       });
-      return { ...this.junitOut(this.junit(r.testName, cases)), name: `flowtest-run-${runId.slice(0, 8)}.xml` };
+      return {
+        ...this.junitOut(this.junit(r.testName, cases)),
+        name: `flowtest-run-${runId.slice(0, 8)}.xml`,
+      };
     }
     const out = await this.render(await this.runTable(userId, runId), format);
     return { ...out, name: `flowtest-run-${runId.slice(0, 8)}.${out.ext}` };
@@ -232,7 +248,10 @@ export class ReportsService {
             : {}),
         };
       });
-      return { ...this.junitOut(this.junit(sr.name, cases)), name: `flowtest-suite-run-${id.slice(0, 8)}.xml` };
+      return {
+        ...this.junitOut(this.junit(sr.name, cases)),
+        name: `flowtest-suite-run-${id.slice(0, 8)}.xml`,
+      };
     }
     const out = await this.render(await this.suiteTable(userId, id), format);
     return { ...out, name: `flowtest-suite-run-${id.slice(0, 8)}.${out.ext}` };

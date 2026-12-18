@@ -122,9 +122,7 @@ export class TestsService {
         );
     }
     const called = [
-      ...new Set(
-        definition.steps.flatMap((x) => (x.type === 'callApiTest' ? [x.testId] : [])),
-      ),
+      ...new Set(definition.steps.flatMap((x) => (x.type === 'callApiTest' ? [x.testId] : []))),
     ];
     if (called.length) {
       const found = await this.prisma.testCase.findMany({
