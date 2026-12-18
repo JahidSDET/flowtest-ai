@@ -1745,7 +1745,7 @@ export interface paths {
         get: operations["getStepGroup"];
         put?: never;
         post?: never;
-        /** Delete a test steps group (refused while a test or group still uses it) */
+        /** Delete a test step group (refused while a test or group still uses it) */
         delete: operations["deleteStepGroup"];
         options?: never;
         head?: never;

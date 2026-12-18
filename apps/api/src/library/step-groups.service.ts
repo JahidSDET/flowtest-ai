@@ -299,7 +299,7 @@ export class StepGroupsService {
       const shown = users.slice(0, 5).join(', ');
       const more = users.length > 5 ? ` and ${users.length - 5} more` : '';
       throw new ConflictException(
-        `This test steps group is still used by ${shown}${more}. Remove it from them first, then delete it.`,
+        `This test step group is still used by ${shown}${more}. Remove it from them first, then delete it.`,
       );
     }
     await this.prisma.stepGroup.delete({ where: { id } });

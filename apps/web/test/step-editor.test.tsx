@@ -91,11 +91,11 @@ describe('StepEditor: insert, duplicate and groups', () => {
         stepGroups={[{ id: 'grp', name: 'Sign in' }]}
       />,
     );
-    expect(screen.getByText('Run the test steps group "Sign in"')).toBeTruthy();
-    expect(screen.getByRole('option', { name: 'Run a test steps group' })).toBeTruthy();
+    expect(screen.getByText('Run the test step group "Sign in"')).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Run a test step group' })).toBeTruthy();
     unmount();
     render(<Harness />);
-    expect(screen.queryByRole('option', { name: 'Run a test steps group' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Run a test step group' })).toBeNull();
   });
 });
 
@@ -123,7 +123,7 @@ describe('suiteOptions', () => {
   });
 });
 
-describe('StepEditor: make a test steps group from steps', () => {
+describe('StepEditor: make a test step group from steps', () => {
   it('clubs the ticked steps into one group step and passes them to be saved', async () => {
     const saved: { name: string; ids: string[] }[] = [];
     function H() {
@@ -147,12 +147,12 @@ describe('StepEditor: make a test steps group from steps', () => {
       );
     }
     render(<H />);
-    fireEvent.click(screen.getByLabelText('Pick step 1 for a test steps group'));
-    fireEvent.click(screen.getByLabelText('Pick step 3 for a test steps group'));
-    fireEvent.change(screen.getByLabelText(/Name the test steps group/), {
+    fireEvent.click(screen.getByLabelText('Pick step 1 for a test step group'));
+    fireEvent.click(screen.getByLabelText('Pick step 3 for a test step group'));
+    fireEvent.change(screen.getByLabelText(/Name the test step group/), {
       target: { value: 'Login' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Make test steps group' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make test step group' }));
     await waitFor(() =>
       expect(screen.getByTestId('types').textContent).toBe('useStepGroup,navigate'),
     );

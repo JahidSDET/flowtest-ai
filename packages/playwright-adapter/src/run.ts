@@ -575,10 +575,10 @@ async function perform(
         throw new Error(
           step.type === 'callApiTest'
             ? 'This API test is not available any more. Pick another one, or remove the step.'
-            : 'This test group no longer exists. Replace or remove the step.',
+            : 'This test step group no longer exists. Replace or remove the step.',
         );
       if (depth > 10)
-        throw new Error(`The test group "${group.name}" runs itself. Remove that step.`);
+        throw new Error(`The test step group "${group.name}" runs itself. Remove that step.`);
       await walkSteps(group.steps, {
         async run(i, r) {
           const inner = group.steps[i]!;
@@ -596,9 +596,12 @@ async function perform(
             );
           } catch (e) {
             if (e instanceof Stop) throw e;
-            throw new Error(`In test group "${group.name}": ${explainError(e, inner, timeout)}`, {
-              cause: e,
-            });
+            throw new Error(
+              `In test step group "${group.name}": ${explainError(e, inner, timeout)}`,
+              {
+                cause: e,
+              },
+            );
           }
         },
       });
@@ -797,7 +800,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                 }
                 rowStatus = 'FAILED';
                 rowError = mask(
-                  e instanceof Error && e.message.startsWith('In test group')
+                  e instanceof Error && e.message.startsWith('In test step group')
                     ? e.message
                     : explainError(e, step, stepTimeout),
                   input.secretValues,
