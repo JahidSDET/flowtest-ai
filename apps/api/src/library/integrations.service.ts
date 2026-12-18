@@ -54,11 +54,19 @@ export class IntegrationsService {
     };
   }
 
-  async listTokens(userId: string, orgId: string) {
+  async listTokens(userId: string, orgId: string, includeRevoked = false) {
     await this.access.requireRoleFor(userId, orgId, 'org.settings', NO_ORG);
     const rows = await this.prisma.apiToken.findMany({
       // Access tokens of connected apps are listed under Connected apps, not here.
-      where: { organizationId: orgId, oauthGrantId: null },
+      where: {
+        organizationId: orgId,
+        oauthGrantId: null,
+        // Revoked and expired tokens are hidden unless asked for, so the list stays short.
+        ...(!includeRevoked && {
+          revokedAt: null,
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+        }),
+      },
       orderBy: { createdAt: 'desc' },
     });
     const users = await this.prisma.user.findMany({

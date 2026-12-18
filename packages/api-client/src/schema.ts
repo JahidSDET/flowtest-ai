@@ -9737,7 +9737,9 @@ export interface operations {
     };
     listApiTokens: {
         parameters: {
-            query?: never;
+            query?: {
+                includeRevoked?: "true" | "false";
+            };
             header?: never;
             path: {
                 orgId: string;

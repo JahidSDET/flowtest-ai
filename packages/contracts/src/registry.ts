@@ -575,7 +575,7 @@ export function buildRegistry(): OpenAPIRegistry {
     'listApiTokens',
     'API tokens for CI jobs',
     'integrations',
-    { params: 'orgId', ok: I.ApiTokenListSchema },
+    { params: 'orgId', query: I.ApiTokenListQuerySchema, ok: I.ApiTokenListSchema },
   );
   route(
     'post',

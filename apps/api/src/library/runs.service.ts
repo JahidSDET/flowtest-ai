@@ -162,7 +162,8 @@ export class RunsService {
     return version;
   }
 
-  private async environmentFor(projectId: string, input: StartInput) {
+  private async environmentFor(project: { id: string; kind: string }, input: StartInput) {
+    const projectId = project.id;
     const envs = await this.prisma.environment.findMany({
       where: { projectId },
       orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
@@ -172,6 +173,8 @@ export class RunsService {
       : envs[0];
     if (input.environmentId && !environment)
       throw new UnprocessableEntityException('That environment was not found in this project.');
+    // An API project can run without one: steps may use full addresses. Only {{baseUrl}} needs an environment.
+    if (!environment && project.kind === 'API') return null;
     if (!environment)
       throw new UnprocessableEntityException(
         'This project has no environment yet. Add one under Environments (the address of the site to test), then run again.',
@@ -209,7 +212,7 @@ export class RunsService {
   async start(userId: string, testId: string, input: StartInput) {
     const { test, project } = await this.lib.test(userId, testId, 'runs.start', true);
     const version = await this.prepareRun(project.id, test);
-    const environment = await this.environmentFor(project.id, input);
+    const environment = await this.environmentFor(project, input);
     if (input.idempotencyKey) {
       const existing = await this.prisma.run.findUnique({
         where: {
@@ -226,7 +229,7 @@ export class RunsService {
           testCaseId: testId,
           testVersionId: version.id,
           kind: await this.kindOf(project.id, version.definition),
-          environmentId: environment.id,
+          environmentId: environment?.id ?? null,
           ...this.options(input, project),
           startedById: userId,
           idempotencyKey: input.idempotencyKey ?? null,
@@ -276,7 +279,7 @@ export class RunsService {
       where: { projectId: project.id, suiteId: { in: [...ids] }, archivedAt: null },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
     });
-    const environment = await this.environmentFor(project.id, input);
+    const environment = await this.environmentFor(project, input);
     const prepared: { testId: string; versionId: string; kind: C.RunKind }[] = [];
     for (const t of tests) {
       try {
@@ -299,7 +302,7 @@ export class RunsService {
         projectId: project.id,
         suiteId: suite.id,
         name: suite.name,
-        environmentId: environment.id,
+        environmentId: environment?.id ?? null,
         browser: input.browser ?? project.defaultBrowser,
         viewport: input.viewport ?? project.defaultViewport,
         startedById: userId,
@@ -312,7 +315,7 @@ export class RunsService {
           testCaseId: p.testId,
           testVersionId: p.versionId,
           kind: p.kind,
-          environmentId: environment.id,
+          environmentId: environment?.id ?? null,
           ...this.options(input, project),
           startedById: userId,
           suiteRunId: suiteRun.id,
