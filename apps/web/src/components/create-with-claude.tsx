@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Card } from '@/components/form';
+import { ClaudeLogo, CodexLogo } from '@/components/ai-logos';
 import { Command } from '@/components/connect-claude';
 import { t } from '@/lib/i18n';
 
@@ -24,7 +25,11 @@ export function CreateWithClaude() {
     <Card className="border-primary/40 bg-soft">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-medium">
-          <Sparkles aria-hidden className="size-4 text-primary" /> {t('cwc.title')}
+          <span className="flex items-center gap-1">
+            <CodexLogo className="size-[1.1em]" />
+            <ClaudeLogo className="size-[1.1em]" />
+          </span>
+          {t('cwc.title')}
         </h2>
         <button
           type="button"
