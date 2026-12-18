@@ -40,7 +40,7 @@ export class OverviewService {
       orderBy: { name: 'asc' },
     });
     const ids = projects.map((p) => p.id);
-    const [tests, suites, lastTests, runs7, passed7, versions] = await Promise.all([
+    const [tests, suites, lastTests, runs7, passed7, versions, readyBy] = await Promise.all([
       this.prisma.testCase.groupBy({
         by: ['projectId'],
         where: { projectId: { in: ids }, archivedAt: null },
@@ -69,6 +69,11 @@ export class OverviewService {
             select: { id: true, name: true, project: { select: { id: true, name: true } } },
           },
         },
+      }),
+      this.prisma.testCase.groupBy({
+        by: ['projectId'],
+        where: { projectId: { in: ids }, archivedAt: null, status: 'READY' },
+        _count: true,
       }),
     ]);
     // One query for the newest run of each project, not one per project.
@@ -145,8 +150,10 @@ export class OverviewService {
       return {
         id: p.id,
         name: p.name,
+        kind: p.kind === 'API' ? ('API' as const) : ('UI' as const),
         description: p.description,
         testCount: testBy.get(p.id)?._count ?? 0,
+        readyCount: by(readyBy).get(p.id)?._count ?? 0,
         suiteCount: suiteBy.get(p.id)?._count ?? 0,
         lastRunStatus: runBy.get(p.id)?.status ?? null,
         health: health.get(p.id)?.health ?? ('NO_RUNS' as const),

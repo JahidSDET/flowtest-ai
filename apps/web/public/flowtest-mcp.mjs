@@ -62818,8 +62818,12 @@ var DashboardSchema = external_exports.object({
   projects: external_exports.array(external_exports.object({
     id: external_exports.string(),
     name: external_exports.string(),
+    /** UI or API project. The web app hides API projects while API testing is switched off. */
+    kind: external_exports.enum(["UI", "API"]),
     description: external_exports.string().nullable(),
     testCount: external_exports.number(),
+    /** Tests whose status is Ready. */
+    readyCount: external_exports.number(),
     suiteCount: external_exports.number(),
     lastRunStatus: RunStatusSchema.nullable(),
     health: external_exports.enum(PROJECT_HEALTH),

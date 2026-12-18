@@ -39,10 +39,10 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const isApiProject = project.data?.kind === 'API';
   const tabs = library
     ? [
+        tab('suites', 'tab.suites'),
         ...(isApiProject
           ? []
           : [{ href: base, label: t('tab.tests'), active: path === base || is('tests') }]),
-        tab('suites', 'tab.suites'),
         ...(isApiProject ? [] : [tab('step-groups', 'tab.groups'), tab('pages', 'tab.pages')]),
         tab('data-tables', 'tab.dataTables'),
       ]

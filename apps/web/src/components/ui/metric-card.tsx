@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 /** One headline number with an icon and a plain-words note. `hint` is read by screen readers too. */
@@ -7,12 +8,15 @@ export function MetricCard({
   icon,
   hint,
   tone = 'neutral',
+  href,
 }: {
   label: string;
   value: ReactNode;
   icon: ReactNode;
   hint?: string;
   tone?: 'neutral' | 'ok' | 'bad' | 'info';
+  /** Makes the whole card a link to the page that lists these things. */
+  href?: string;
 }) {
   const chip = {
     neutral: 'bg-neutral-soft text-text',
@@ -20,7 +24,7 @@ export function MetricCard({
     bad: 'bg-bad-soft text-bad',
     info: 'bg-info-soft text-info',
   }[tone];
-  return (
+  const card = (
     <div className="h-full rounded-card border border-border bg-surface p-4 shadow-card transition-shadow hover:shadow-pop motion-reduce:transition-none">
       <div className="flex items-start justify-between gap-2">
         <dl className="min-w-0">
@@ -33,5 +37,15 @@ export function MetricCard({
       </div>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
+  );
+  if (!href) return card;
+  return (
+    <Link
+      href={href}
+      aria-label={`${label}: ${value}`}
+      className="block h-full rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      {card}
+    </Link>
   );
 }

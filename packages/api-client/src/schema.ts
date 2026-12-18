@@ -24526,8 +24526,11 @@ export interface operations {
                         projects: {
                             id: string;
                             name: string;
+                            /** @enum {string} */
+                            kind: "UI" | "API";
                             description: string | null;
                             testCount: number;
+                            readyCount: number;
                             suiteCount: number;
                             /** @enum {string|null} */
                             lastRunStatus: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT" | null;

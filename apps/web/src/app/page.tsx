@@ -8,6 +8,8 @@ import { ProjectHealthBadge } from '@/components/project-health';
 import { CreateWithClaude } from '@/components/create-with-claude';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
 import { Button, Card, ErrorNote } from '@/components/form';
+import { API_TESTING_ENABLED } from '@/lib/features';
+import { useKnownProjectId } from '@/lib/current-project';
 import { RunKindBadge } from '@/components/run-status';
 import { StackedBars } from '@/components/ui/bar-chart';
 import { ChartCard } from '@/components/ui/chart-card';
@@ -23,6 +25,7 @@ import {
   CheckCircle2,
   FlaskConical,
   FolderKanban,
+  List,
   ListChecks,
   PlayCircle,
   Radio,
@@ -132,6 +135,13 @@ export default function DashboardPage() {
     queryFn: async () => (await api.GET('/api/v1/dashboard')).data,
   });
   const d = q.data;
+  const projectId = useKnownProjectId();
+  // API projects stay hidden while API testing is switched off, so they must not be counted either.
+  const shown = (d?.projects ?? []).filter((p) => API_TESTING_ENABLED || p.kind !== 'API');
+  const testsTotal = shown.reduce((n, p) => n + p.testCount, 0);
+  const readyTotal = shown.reduce((n, p) => n + p.readyCount, 0);
+  const testsHref = projectId ? `/projects/${projectId}` : '/p/cases';
+  const runsHref = projectId ? `/projects/${projectId}/runs` : '/p/runs';
   const runs7 = d?.totals.runsLast7Days ?? 0;
   const passRate = runs7 ? Math.round(((d?.totals.passedLast7Days ?? 0) / runs7) * 100) : null;
   const week = d?.runsByDay ?? [];
@@ -157,6 +167,12 @@ export default function DashboardPage() {
               </Link>
               <Link
                 href="/projects"
+                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
+              >
+                <List aria-hidden className="size-4" /> {t('dash2.allProjects')}
+              </Link>
+              <Link
+                href="/projects?new=1"
                 className="inline-flex min-h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-medium text-primary-contrast hover:brightness-90"
               >
                 <FolderKanban aria-hidden className="size-4" /> {t('dash2.newProject')}
@@ -170,7 +186,13 @@ export default function DashboardPage() {
       {d && (
         <div className="space-y-6">
           <CreateWithClaude />
-          <GetStarted totals={d.totals} />
+          <GetStarted
+            totals={{
+              projects: shown.length,
+              tests: testsTotal,
+              passedLast7Days: d.totals.passedLast7Days,
+            }}
+          />
           <NeedsAttention items={d.needsAttention} />
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('dash.section.overview')}
@@ -179,14 +201,16 @@ export default function DashboardPage() {
             <li>
               <MetricCard
                 label={t('dash2.m.projects')}
-                value={d.totals.projects}
+                value={shown.length}
+                href="/projects"
                 icon={<FolderKanban aria-hidden className="size-4" />}
               />
             </li>
             <li>
               <MetricCard
                 label={t('dash2.m.tests')}
-                value={d.totals.tests}
+                value={testsTotal}
+                href={testsHref}
                 icon={<ListChecks aria-hidden className="size-4" />}
               />
             </li>
@@ -194,6 +218,7 @@ export default function DashboardPage() {
               <MetricCard
                 label={t('dash2.m.runs')}
                 value={runs7}
+                href={runsHref}
                 icon={<PlayCircle aria-hidden className="size-4" />}
                 tone="info"
                 hint={runs7 ? undefined : t('dash2.m.noRuns')}
@@ -203,6 +228,7 @@ export default function DashboardPage() {
               <MetricCard
                 label={t('dash2.m.passed')}
                 value={d.totals.passedLast7Days}
+                href={runsHref}
                 icon={<CheckCircle2 aria-hidden className="size-4" />}
                 tone="ok"
                 hint={
@@ -214,6 +240,7 @@ export default function DashboardPage() {
               <MetricCard
                 label={t('dash2.m.failed')}
                 value={d.totals.failedLast7Days}
+                href={runsHref}
                 icon={<XCircle aria-hidden className="size-4" />}
                 tone={d.totals.failedLast7Days ? 'bad' : 'neutral'}
               />
@@ -221,11 +248,12 @@ export default function DashboardPage() {
             <li>
               <MetricCard
                 label={t('dash2.m.ready')}
-                value={d.totals.readyTests}
+                value={readyTotal}
+                href={testsHref}
                 icon={<FlaskConical aria-hidden className="size-4" />}
                 hint={t('dash2.m.readyHint', {
-                  n: String(d.totals.readyTests),
-                  total: String(d.totals.tests),
+                  n: String(readyTotal),
+                  total: String(testsTotal),
                 })}
               />
             </li>
@@ -319,9 +347,9 @@ export default function DashboardPage() {
             </section>
           </div>
 
-          {d.projects.length > 0 && <DashboardWidgets projects={d.projects} />}
+          {shown.length > 0 && <DashboardWidgets projects={shown} />}
 
-          {d.projects.length === 0 ? (
+          {shown.length === 0 ? (
             <EmptyState
               icon={<Rocket aria-hidden className="size-5" />}
               title={t('dash.emptyTitle')}
@@ -344,7 +372,7 @@ export default function DashboardPage() {
                 {t('dash2.projects')}
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {d.projects.map((p) => (
+                {shown.map((p) => (
                   <li key={p.id}>
                     <Link
                       href={`/projects/${p.id}`}

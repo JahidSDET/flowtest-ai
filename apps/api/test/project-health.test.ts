@@ -129,7 +129,13 @@ describe.skipIf(!hasDb)(
       expect(projects[0]).toMatchObject({ health: 'FLAKY', passRate: 50 });
 
       const dash = (await w.owner.get('/api/v1/dashboard').expect(200)).body;
-      expect(dash.projects[0]).toMatchObject({ health: 'FLAKY', passRate: 50 });
+      expect(dash.projects[0]).toMatchObject({
+        health: 'FLAKY',
+        passRate: 50,
+        kind: 'UI',
+        testCount: 2,
+        readyCount: 0,
+      });
       expect(dash.needsAttention).toEqual([
         expect.objectContaining({
           testId: bad.test.id,
