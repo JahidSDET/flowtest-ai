@@ -374,6 +374,10 @@ export function explainError(e: unknown, step: Step, timeoutMs: number): string 
   if (/expect\(/.test(clean) || /toBe|toHave|toContain/.test(first)) {
     const got = /Received (?:string|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
     const want = /Expected (?:string|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
+    if (step.type === 'assertHidden')
+      return 'The element was still visible. Check that the page really hides it at this point.';
+    if (step.type === 'assertCount')
+      return `The page had a different number of matching elements than expected. Update the number or the element.`;
     if (step.type === 'assertVisible')
       return 'The element was not visible. Check that the page really shows it at this point.';
     if (want && got)
@@ -540,6 +544,25 @@ async function perform(
     case 'assertValue':
       await expect(await loc(step.target)).toHaveValue(v(step.value), { timeout });
       return;
+    case 'assertHidden':
+      await expect(await loc(step.target)).toBeHidden({ timeout });
+      return;
+    case 'assertDisabled': {
+      const el = await loc(step.target);
+      if (step.state === 'disabled') await expect(el).toBeDisabled({ timeout });
+      else await expect(el).toBeEnabled({ timeout });
+      return;
+    }
+    case 'assertCount': {
+      const el = await loc(step.target);
+      if (step.compare === 'equals') await expect(el).toHaveCount(step.count, { timeout });
+      else {
+        const poll = expect.poll(() => el.count(), { timeout });
+        if (step.compare === 'atLeast') await poll.toBeGreaterThanOrEqual(step.count);
+        else await poll.toBeLessThanOrEqual(step.count);
+      }
+      return;
+    }
     case 'setVariable':
       vars[step.name] = v(step.value);
       return;

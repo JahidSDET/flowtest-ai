@@ -13157,6 +13157,68 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertHidden";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertCount";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "atLeast" | "atMost";
+                            count: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertDisabled";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default disabled
+                             * @enum {string}
+                             */
+                            state?: "disabled" | "enabled";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "useStepGroup";
                             stepGroupId: string;
                         } | {
@@ -13878,6 +13940,68 @@ export interface operations {
                                 }[];
                             };
                             value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertHidden";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertCount";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare: "equals" | "atLeast" | "atMost";
+                            count: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertDisabled";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default disabled
+                             * @enum {string}
+                             */
+                            state: "disabled" | "enabled";
                         } | {
                             id: string;
                             note?: string;
@@ -15389,6 +15513,68 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertHidden";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertCount";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "atLeast" | "atMost";
+                            count: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertDisabled";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default disabled
+                             * @enum {string}
+                             */
+                            state?: "disabled" | "enabled";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "useStepGroup";
                             stepGroupId: string;
                         } | {
@@ -15762,6 +15948,68 @@ export interface operations {
                                     }[];
                                 };
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertHidden";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertCount";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "atLeast" | "atMost";
+                                count: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertDisabled";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default disabled
+                                 * @enum {string}
+                                 */
+                                state: "disabled" | "enabled";
                             } | {
                                 id: string;
                                 note?: string;
@@ -16483,6 +16731,68 @@ export interface operations {
                                     }[];
                                 };
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertHidden";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertCount";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "atLeast" | "atMost";
+                                count: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertDisabled";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default disabled
+                                 * @enum {string}
+                                 */
+                                state: "disabled" | "enabled";
                             } | {
                                 id: string;
                                 note?: string;
@@ -17839,6 +18149,68 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertHidden";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertCount";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "atLeast" | "atMost";
+                            count: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertDisabled";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default disabled
+                             * @enum {string}
+                             */
+                            state?: "disabled" | "enabled";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "useStepGroup";
                             stepGroupId: string;
                         } | {
@@ -18324,6 +18696,68 @@ export interface operations {
                                     }[];
                                 };
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertHidden";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertCount";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "atLeast" | "atMost";
+                                count: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertDisabled";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default disabled
+                                 * @enum {string}
+                                 */
+                                state: "disabled" | "enabled";
                             } | {
                                 id: string;
                                 note?: string;
@@ -21267,6 +21701,68 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertHidden";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertCount";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "atLeast" | "atMost";
+                            count: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertDisabled";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default disabled
+                             * @enum {string}
+                             */
+                            state?: "disabled" | "enabled";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "useStepGroup";
                             stepGroupId: string;
                         } | {
@@ -21628,6 +22124,68 @@ export interface operations {
                                     }[];
                                 };
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertHidden";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertCount";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "atLeast" | "atMost";
+                                count: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertDisabled";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default disabled
+                                 * @enum {string}
+                                 */
+                                state: "disabled" | "enabled";
                             } | {
                                 id: string;
                                 note?: string;
@@ -22095,6 +22653,68 @@ export interface operations {
                                     }[];
                                 };
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertHidden";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertCount";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "atLeast" | "atMost";
+                                count: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertDisabled";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default disabled
+                                 * @enum {string}
+                                 */
+                                state: "disabled" | "enabled";
                             } | {
                                 id: string;
                                 note?: string;
@@ -23153,6 +23773,68 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertHidden";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertCount";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default equals
+                             * @enum {string}
+                             */
+                            compare?: "equals" | "atLeast" | "atMost";
+                            count: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertDisabled";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default disabled
+                             * @enum {string}
+                             */
+                            state?: "disabled" | "enabled";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "useStepGroup";
                             stepGroupId: string;
                         } | {
@@ -23637,6 +24319,68 @@ export interface operations {
                                     }[];
                                 };
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertHidden";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertCount";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default equals
+                                 * @enum {string}
+                                 */
+                                compare: "equals" | "atLeast" | "atMost";
+                                count: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertDisabled";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default disabled
+                                 * @enum {string}
+                                 */
+                                state: "disabled" | "enabled";
                             } | {
                                 id: string;
                                 note?: string;
@@ -26373,6 +27117,68 @@ export interface operations {
                             }[];
                         };
                         value: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "assertHidden";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "assertCount";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        /**
+                         * @default equals
+                         * @enum {string}
+                         */
+                        compare?: "equals" | "atLeast" | "atMost";
+                        count: number;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "assertDisabled";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        /**
+                         * @default disabled
+                         * @enum {string}
+                         */
+                        state?: "disabled" | "enabled";
                     } | {
                         id: string;
                         note?: string;

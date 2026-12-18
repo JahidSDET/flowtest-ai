@@ -146,6 +146,22 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
       expect(r.rows[0]!.error).toContain('never closed');
     });
 
+    it('checks not visible and element counts', async () => {
+      const { out } = await run([
+        step('n', 'navigate', { url: '{{baseUrl}}/login' }),
+        step('a', 'assertHidden', { target: target('No such field') }),
+        step('b', 'assertCount', { target: target('Email'), compare: 'equals', count: 1 }),
+        step('c', 'assertCount', { target: target('Email'), compare: 'atLeast', count: 1 }),
+        step('d', 'assertCount', { target: target('Email'), compare: 'atMost', count: 1 }),
+      ]);
+      expect(out.status).toBe('PASSED');
+      const bad = await run([
+        step('n', 'navigate', { url: '{{baseUrl}}/login' }),
+        step('a', 'assertCount', { target: target('Email'), compare: 'equals', count: 4 }),
+      ]);
+      expect(bad.out.status).toBe('FAILED');
+    });
+
     it('looks at the page: visible and not visible', async () => {
       const { out, r } = await run([
         step('n', 'navigate', { url: '{{baseUrl}}/login' }),
