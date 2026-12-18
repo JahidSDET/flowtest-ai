@@ -29,7 +29,7 @@ const size = (n: number) =>
       ? `${(n / 1024).toFixed(1)} KB`
       : `${(n / 1048576).toFixed(1)} MB`;
 
-export const statusTone = (s: number) =>
+const statusTone = (s: number) =>
   s < 300
     ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200'
     : s < 400

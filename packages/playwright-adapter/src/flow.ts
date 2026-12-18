@@ -1,7 +1,7 @@
 import { matchBlocks, type Step } from '@flowtest/test-format';
 
 /** A test may run at most this many steps in all (loops included), so nothing runs for ever. */
-export const MAX_EXECUTED_STEPS = 5000;
+const MAX_EXECUTED_STEPS = 5000;
 
 export interface FlowRunner {
   /**

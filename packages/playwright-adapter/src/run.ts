@@ -198,7 +198,7 @@ function toLocator(
 }
 
 /** The recorded element's identity, read from its locators and description: role and the names it had. */
-export function recordedIdentity(
+function recordedIdentity(
   t: Target,
   vars: Record<string, string>,
 ): { role?: string; names: string[] } {

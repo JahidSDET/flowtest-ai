@@ -4,7 +4,7 @@ import { Moon, Sun } from 'lucide-react';
 import { t } from '@/lib/i18n';
 
 /** Light or dark theme, remembered on this device. Nothing sensitive is stored. */
-export function useTheme() {
+function useTheme() {
   const [dark, setDark] = useState(false);
   useEffect(() => {
     // The inline script in layout.tsx already set the class; just mirror it into state.
