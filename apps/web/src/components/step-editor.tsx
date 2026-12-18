@@ -10,10 +10,11 @@ import {
   type Target,
 } from '@flowtest/test-format';
 import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields';
+import { ApiTestPicker } from '@/components/api-test-picker';
 import { DataValuePicker } from '@/components/data-value-picker';
 import { Button, Field } from '@/components/form';
 import { t, type MessageKey } from '@/lib/i18n';
-import { useApiTests, useElements } from '@/lib/library';
+import { useElements } from '@/lib/library';
 
 /** The data table chosen for the test, so values can be swapped for its columns. */
 type DataColumns = {
@@ -191,7 +192,6 @@ function StepFields({
   projectId?: string | undefined;
   api?: ApiHooks | undefined;
 }) {
-  const apiTests = useApiTests(step.type === 'callApiTest');
   const set = (patch: object) => onChange({ ...step, ...patch } as Step);
   const target = 'target' in step ? step.target : undefined;
   return (
@@ -210,41 +210,7 @@ function StepFields({
       {step.type === 'apiAssert' && (
         <ApiAssertFields step={step} set={set} disabled={disabled} lastBody={api?.lastBody} />
       )}
-      {step.type === 'callApiTest' && (
-        <div className="space-y-1">
-          <label className="block text-sm font-medium">
-            {t('step.apiTest')}
-            <select
-              className={selectClass}
-              value={step.testId}
-              disabled={disabled}
-              onChange={(e) =>
-                set({
-                  testId: e.target.value,
-                  testName: apiTests.data?.find((x) => x.id === e.target.value)?.name,
-                })
-              }
-            >
-              <option value="">{t('step.pickApiTest')}</option>
-              {(apiTests.data ?? []).map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.projectName} / {x.suiteName ? `${x.suiteName} / ` : ''}
-                  {x.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="text-xs text-muted">{t('step.apiTestHelp')}</p>
-          {apiTests.data?.length === 0 && (
-            <p className="text-xs text-muted">{t('step.noApiTests')}</p>
-          )}
-          {step.testId && apiTests.data && !apiTests.data.some((x) => x.id === step.testId) && (
-            <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-              {t('step.apiTestMissing')}
-            </p>
-          )}
-        </div>
-      )}
+      {step.type === 'callApiTest' && <ApiTestPicker step={step} set={set} disabled={disabled} />}
       {(step.type === 'navigate' || step.type === 'assertUrl') && (
         <Field
           label={t('step.url')}
