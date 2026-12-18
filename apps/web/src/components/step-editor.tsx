@@ -840,51 +840,52 @@ export function StepEditor({
         ))}
       </ol>
       {!readOnly && (
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="space-y-3">
           {beforeAdd}
-          <label className="block text-sm font-medium">
-            {t('test.addStep')}
-            <select
-              className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
-              value={adding}
-              onChange={(e) => setAdding(e.target.value as StepType)}
-            >
-              <optgroup label={t('step.group.actions')}>
+          <div className="flex items-end gap-2">
+            <label className="block text-sm font-medium">
+              {t('test.addStep')}
+              <select
+                className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                value={adding}
+                onChange={(e) => setAdding(e.target.value as StepType)}
+              >
                 {choices.map((type) => (
                   <option key={type} value={type}>
                     {t(`step.type.${type}` as MessageKey)}
                   </option>
                 ))}
-              </optgroup>
-              <optgroup label={t('step.group.checks')}>
+              </select>
+            </label>
+            <Button
+              className="shrink-0 whitespace-nowrap"
+              onClick={() => insertAt(steps.length, newStep(adding))}
+            >
+              {t('test.addStepButton')}
+            </Button>
+          </div>
+          <div className="flex items-end gap-2">
+            <label className="block text-sm font-medium">
+              {t('check.kind')}
+              <select
+                className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                value={addingCheck}
+                onChange={(e) => setAddingCheck(e.target.value as StepType)}
+              >
                 {checkChoices.map((type) => (
                   <option key={type} value={type}>
                     {t(`step.type.${type}` as MessageKey)}
                   </option>
                 ))}
-              </optgroup>
-            </select>
-          </label>
-          <Button onClick={() => insertAt(steps.length, newStep(adding))}>
-            {t('test.addStepButton')}
-          </Button>
-          <label className="block text-sm font-medium">
-            {t('check.kind')}
-            <select
-              className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
-              value={addingCheck}
-              onChange={(e) => setAddingCheck(e.target.value as StepType)}
+              </select>
+            </label>
+            <Button
+              className="shrink-0 whitespace-nowrap"
+              onClick={() => insertAt(steps.length, newStep(addingCheck))}
             >
-              {checkChoices.map((type) => (
-                <option key={type} value={type}>
-                  {t(`step.type.${type}` as MessageKey)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button onClick={() => insertAt(steps.length, newStep(addingCheck))}>
-            {t('check.add')}
-          </Button>
+              {t('check.add')}
+            </Button>
+          </div>
         </div>
       )}
     </div>

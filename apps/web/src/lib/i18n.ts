@@ -623,8 +623,6 @@ const en = {
   'test.variablesMissing':
     'Not defined anywhere: {names}. Add them under Environments, as a data table column, or with a "Set a variable" step.',
   'test.stepsKeys': 'Tip: press Ctrl+S to save.',
-  'step.group.actions': 'Actions',
-  'step.group.checks': 'Checks',
   'step.pickForGroup': 'Pick step {n} for a test steps group',
   'step.groupNameLabel': 'Name the test steps group made from {n} selected steps',
   'step.makeGroup': 'Make test steps group',
