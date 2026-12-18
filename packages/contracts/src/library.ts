@@ -20,9 +20,12 @@ const TestIdAttribute = z
   );
 
 // ---- projects ----
+export const PROJECT_KINDS = ['UI', 'API'] as const;
 export const ProjectSchema = z.object({
   id: z.string(),
   name: z.string(),
+  /** UI projects test pages in a browser; API projects hold request tests only. Chosen when the project is made. */
+  kind: z.enum(PROJECT_KINDS),
   description: z.string().nullable(),
   archived: z.boolean(),
   testCount: z.number().int(),
@@ -46,6 +49,7 @@ export const ProjectListQuerySchema = z.object({
 });
 export const CreateProjectSchema = z.object({
   name: Name('project'),
+  kind: z.enum(PROJECT_KINDS).default('UI'),
   description: Description.optional(),
 });
 export const UpdateProjectSchema = z.object({

@@ -184,6 +184,8 @@ model Project {
   organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name                 String
   description          String?
+  /// "UI" projects test pages in a browser. "API" projects hold HTTP request tests only (no browser steps).
+  kind                 String                @default("UI")
   archivedAt           DateTime?
   createdById          String?
   createdAt            DateTime              @default(now())

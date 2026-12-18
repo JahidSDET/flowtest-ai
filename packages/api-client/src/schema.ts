@@ -4277,6 +4277,8 @@ export interface operations {
                         items: {
                             id: string;
                             name: string;
+                            /** @enum {string} */
+                            kind: "UI" | "API";
                             description: string | null;
                             archived: boolean;
                             testCount: number;
@@ -4398,6 +4400,11 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
+                    /**
+                     * @default UI
+                     * @enum {string}
+                     */
+                    kind?: "UI" | "API";
                     description?: string | null;
                 };
             };
@@ -4412,6 +4419,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -4541,6 +4550,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -4795,6 +4806,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -4924,6 +4937,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -5053,6 +5068,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -13092,9 +13109,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         };
                     } | {
                         seq: number;
@@ -13757,9 +13781,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare: "equals" | "contains" | "exists" | "lessThan";
+                            compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                         missingVariables: string[];
                     };
@@ -15057,9 +15088,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                         dataTableId?: string;
                     };
@@ -15372,9 +15410,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -16031,9 +16076,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -17054,9 +17106,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                         dataTableId?: string;
                     };
@@ -17483,9 +17542,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -20362,9 +20428,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                     };
                 };
@@ -20667,9 +20740,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                         };
                     };
@@ -21074,9 +21154,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                         };
                     };
@@ -22068,9 +22155,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                     };
                     note?: string;
@@ -22496,9 +22590,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                         };
                     };
@@ -25156,9 +25257,16 @@ export interface operations {
                          * @default equals
                          * @enum {string}
                          */
-                        compare?: "equals" | "contains" | "exists" | "lessThan";
+                        compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                         /** @default  */
                         expected?: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "callApiTest";
+                        testId: string;
+                        testName?: string;
                     };
                     environmentId?: string;
                     variables?: {

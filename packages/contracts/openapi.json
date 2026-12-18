@@ -4496,6 +4496,13 @@
                           "name": {
                             "type": "string"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "UI",
+                              "API"
+                            ]
+                          },
                           "description": {
                             "type": [
                               "string",
@@ -4554,6 +4561,7 @@
                         "required": [
                           "id",
                           "name",
+                          "kind",
                           "description",
                           "archived",
                           "testCount",
@@ -4776,6 +4784,14 @@
                     "minLength": 1,
                     "maxLength": 120
                   },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "UI",
+                      "API"
+                    ],
+                    "default": "UI"
+                  },
                   "description": {
                     "type": [
                       "string",
@@ -4804,6 +4820,13 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
                     },
                     "description": {
                       "type": [
@@ -4863,6 +4886,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -5093,6 +5117,13 @@
                     "name": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
                     "description": {
                       "type": [
                         "string",
@@ -5151,6 +5182,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -5436,6 +5468,13 @@
                     "name": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
                     "description": {
                       "type": [
                         "string",
@@ -5494,6 +5533,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -5926,6 +5966,13 @@
                     "name": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
                     "description": {
                       "type": [
                         "string",
@@ -5984,6 +6031,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -6214,6 +6262,13 @@
                     "name": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
                     "description": {
                       "type": [
                         "string",
@@ -6272,6 +6327,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -24825,13 +24881,20 @@
                                         "equals",
                                         "contains",
                                         "exists",
-                                        "lessThan"
+                                        "lessThan",
+                                        "notEquals",
+                                        "notExists",
+                                        "greaterThan",
+                                        "matches",
+                                        "lengthEquals",
+                                        "oneOf",
+                                        "jsonSchema"
                                       ],
                                       "default": "equals"
                                     },
                                     "expected": {
                                       "type": "string",
-                                      "maxLength": 2000,
+                                      "maxLength": 20000,
                                       "default": ""
                                     }
                                   },
@@ -24839,6 +24902,40 @@
                                     "id",
                                     "type",
                                     "check"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "callApiTest"
+                                      ]
+                                    },
+                                    "testId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "testName": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "testId"
                                   ]
                                 }
                               ]
@@ -26904,13 +27001,20 @@
                                   "equals",
                                   "contains",
                                   "exists",
-                                  "lessThan"
+                                  "lessThan",
+                                  "notEquals",
+                                  "notExists",
+                                  "greaterThan",
+                                  "matches",
+                                  "lengthEquals",
+                                  "oneOf",
+                                  "jsonSchema"
                                 ],
                                 "default": "equals"
                               },
                               "expected": {
                                 "type": "string",
-                                "maxLength": 2000,
+                                "maxLength": 20000,
                                 "default": ""
                               }
                             },
@@ -26918,6 +27022,40 @@
                               "id",
                               "type",
                               "check"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "callApiTest"
+                                ]
+                              },
+                              "testId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "testName": {
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "testId"
                             ]
                           }
                         ]
@@ -30477,13 +30615,20 @@
                                     "equals",
                                     "contains",
                                     "exists",
-                                    "lessThan"
+                                    "lessThan",
+                                    "notEquals",
+                                    "notExists",
+                                    "greaterThan",
+                                    "matches",
+                                    "lengthEquals",
+                                    "oneOf",
+                                    "jsonSchema"
                                   ],
                                   "default": "equals"
                                 },
                                 "expected": {
                                   "type": "string",
-                                  "maxLength": 2000,
+                                  "maxLength": 20000,
                                   "default": ""
                                 }
                               },
@@ -30491,6 +30636,40 @@
                                 "id",
                                 "type",
                                 "check"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "callApiTest"
+                                  ]
+                                },
+                                "testId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "testName": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "testId"
                               ]
                             }
                           ]
@@ -31863,13 +32042,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -31877,6 +32063,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -33961,13 +34181,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -33975,6 +34202,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -36859,13 +37120,20 @@
                                     "equals",
                                     "contains",
                                     "exists",
-                                    "lessThan"
+                                    "lessThan",
+                                    "notEquals",
+                                    "notExists",
+                                    "greaterThan",
+                                    "matches",
+                                    "lengthEquals",
+                                    "oneOf",
+                                    "jsonSchema"
                                   ],
                                   "default": "equals"
                                 },
                                 "expected": {
                                   "type": "string",
-                                  "maxLength": 2000,
+                                  "maxLength": 20000,
                                   "default": ""
                                 }
                               },
@@ -36873,6 +37141,40 @@
                                 "id",
                                 "type",
                                 "check"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "callApiTest"
+                                  ]
+                                },
+                                "testId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "testName": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "testId"
                               ]
                             }
                           ]
@@ -38481,13 +38783,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -38495,6 +38804,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -45685,13 +46028,20 @@
                                     "equals",
                                     "contains",
                                     "exists",
-                                    "lessThan"
+                                    "lessThan",
+                                    "notEquals",
+                                    "notExists",
+                                    "greaterThan",
+                                    "matches",
+                                    "lengthEquals",
+                                    "oneOf",
+                                    "jsonSchema"
                                   ],
                                   "default": "equals"
                                 },
                                 "expected": {
                                   "type": "string",
-                                  "maxLength": 2000,
+                                  "maxLength": 20000,
                                   "default": ""
                                 }
                               },
@@ -45699,6 +46049,40 @@
                                 "id",
                                 "type",
                                 "check"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "callApiTest"
+                                  ]
+                                },
+                                "testId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "testName": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "testId"
                               ]
                             }
                           ]
@@ -47026,13 +47410,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -47040,6 +47431,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -48575,13 +49000,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -48589,6 +49021,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -51327,13 +51793,20 @@
                                     "equals",
                                     "contains",
                                     "exists",
-                                    "lessThan"
+                                    "lessThan",
+                                    "notEquals",
+                                    "notExists",
+                                    "greaterThan",
+                                    "matches",
+                                    "lengthEquals",
+                                    "oneOf",
+                                    "jsonSchema"
                                   ],
                                   "default": "equals"
                                 },
                                 "expected": {
                                   "type": "string",
-                                  "maxLength": 2000,
+                                  "maxLength": 20000,
                                   "default": ""
                                 }
                               },
@@ -51341,6 +51814,40 @@
                                 "id",
                                 "type",
                                 "check"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "callApiTest"
+                                  ]
+                                },
+                                "testId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "testName": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "testId"
                               ]
                             }
                           ]
@@ -52944,13 +53451,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -52958,6 +53472,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -59644,13 +60192,20 @@
                               "equals",
                               "contains",
                               "exists",
-                              "lessThan"
+                              "lessThan",
+                              "notEquals",
+                              "notExists",
+                              "greaterThan",
+                              "matches",
+                              "lengthEquals",
+                              "oneOf",
+                              "jsonSchema"
                             ],
                             "default": "equals"
                           },
                           "expected": {
                             "type": "string",
-                            "maxLength": 2000,
+                            "maxLength": 20000,
                             "default": ""
                           }
                         },
@@ -59658,6 +60213,40 @@
                           "id",
                           "type",
                           "check"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "callApiTest"
+                            ]
+                          },
+                          "testId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "testName": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "testId"
                         ]
                       }
                     ]
