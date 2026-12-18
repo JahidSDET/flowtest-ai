@@ -190,7 +190,7 @@ describe('navigation', () => {
   it('lights up exactly one item for a page', () => {
     for (const [path, label] of [
       ['/', 'nav.dashboard'],
-      ['/projects', 'nav.dashboard'],
+      ['/projects', 'nav.projects'],
       ['/projects/abc', 'nav.tests'],
       ['/projects/abc/tests/t1', 'nav.tests'],
       ['/projects/abc/suites', 'nav.tests'],
