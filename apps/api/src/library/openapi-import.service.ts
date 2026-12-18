@@ -10,18 +10,21 @@ import {
 import { CURRENT_SCHEMA_VERSION, type Step } from '@flowtest/test-format';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { ENV, PRISMA } from '../common/tokens.js';
 import type { Env } from '../config.js';
 import { LibraryAccess } from './library-access.service.js';
 import { describeApi, OpenApiError, readDocument, type ApiDescription } from './openapi/parse.js';
-import { stepsFor } from './openapi/steps.js';
+import { negativeCases, stepsFor } from './openapi/steps.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
 
 const IMPORTED = 'Imported from OpenAPI';
 const UPDATED = 'Updated from OpenAPI';
 const PREFIX = 'openapi:';
+const SEC_PREFIX = 'openapi-sec:';
+const SEC_NOTE = 'Generated security check';
+const fixedIds = () => 's';
 const MAX_BYTES = 5_000_000;
 
 @Injectable()
@@ -88,7 +91,12 @@ export class OpenApiImportService {
   private async load(
     userId: string,
     projectId: string,
-    input: { content?: string | undefined; url?: string | undefined; suiteId?: string | undefined },
+    input: {
+      content?: string | undefined;
+      url?: string | undefined;
+      suiteId?: string | undefined;
+      mode: 'contract' | 'security';
+    },
     forWrite: boolean,
   ) {
     const { project } = await this.lib.project(
@@ -106,34 +114,66 @@ export class OpenApiImportService {
       if (e instanceof OpenApiError) throw new UnprocessableEntityException(e.message);
       throw e;
     }
-    const existing = input.suiteId ? await this.existing(projectId, input.suiteId) : [];
-    return { project, api, existing };
+    const prefix = input.mode === 'security' ? SEC_PREFIX : PREFIX;
+    const existing = input.suiteId ? await this.existing(projectId, input.suiteId, prefix) : [];
+    return { project, api, existing, units: this.units(api, input.mode), prefix };
   }
 
-  private async existing(projectId: string, suiteId: string) {
+  /** What becomes a test: one per operation, or one per security check of an operation. */
+  private units(api: ApiDescription, mode: 'contract' | 'security'): Unit[] {
+    if (mode === 'contract')
+      return api.operations.map((op) => ({
+        key: op.key,
+        name: op.key,
+        method: op.method,
+        path: op.path,
+        summary: op.summary,
+        tag: op.tag,
+        hash: op.hash,
+        description: op.summary || undefined,
+        steps: (ids) => stepsFor(op, ids),
+      }));
+    return api.operations.flatMap((op) =>
+      negativeCases(op, fixedIds).map((c) => ({
+        key: `${op.key} | ${c.id}`,
+        name: `${op.key} ${c.title}`.slice(0, 200),
+        method: op.method,
+        path: op.path,
+        summary: c.title,
+        tag: op.tag,
+        hash: createHash('sha256').update(JSON.stringify(c.steps)).digest('hex').slice(0, 16),
+        description: `Security check: ${op.key} ${c.title}`,
+        steps: (ids) => negativeCases(op, ids).find((x) => x.id === c.id)!.steps,
+      })),
+    );
+  }
+
+  private async existing(projectId: string, suiteId: string, prefix: string) {
     const suite = await this.prisma.testSuite.findFirst({ where: { id: suiteId, projectId } });
     if (!suite) throw new UnprocessableEntityException('That suite was not found in this project.');
     const rows = await this.prisma.testCase.findMany({
-      where: { suiteId, archivedAt: null, sourceKey: { startsWith: PREFIX } },
+      where: { suiteId, archivedAt: null, sourceKey: { startsWith: prefix } },
       include: { versions: { orderBy: { version: 'desc' }, take: 1 } },
     });
     return rows.map((r) => ({
       id: r.id,
-      key: r.sourceKey!.slice(PREFIX.length),
+      key: r.sourceKey!.slice(prefix.length),
       hash: r.sourceHash,
-      edited: !/^(Imported|Updated) from OpenAPI/.test(r.versions[0]?.note ?? ''),
+      edited: !/^(Imported|Updated) from OpenAPI|^Generated security check/.test(
+        r.versions[0]?.note ?? '',
+      ),
     }));
   }
 
   async preview(userId: string, projectId: string, input: C.PreviewOpenApiInput) {
-    const { api, existing } = await this.load(userId, projectId, input, false);
+    const { api, existing, units } = await this.load(userId, projectId, input, false);
     const byKey = new Map(existing.map((e) => [e.key, e]));
-    const keys = new Set(api.operations.map((o) => o.key));
+    const keys = new Set(units.map((o) => o.key));
     return {
       title: api.title,
       version: api.version,
       serverUrl: api.serverUrl,
-      operations: api.operations.map((o) => {
+      operations: units.map((o) => {
         const e = byKey.get(o.key);
         const state: C.OpenApiPreview['operations'][number]['state'] = !e
           ? 'new'
@@ -156,12 +196,14 @@ export class OpenApiImportService {
   }
 
   async import(userId: string, projectId: string, input: C.ImportOpenApiInput) {
-    const { project, api, existing } = await this.load(userId, projectId, input, true);
+    const { api, existing, units, prefix } = await this.load(userId, projectId, input, true);
     const chosen = input.keys ? new Set(input.keys) : undefined;
+    const security = input.mode === 'security';
     let suiteId = input.suiteId;
     let suiteName = api.title;
     if (!suiteId) {
-      const s = await this.suites.create(userId, projectId, { name: input.suiteName ?? api.title });
+      const base = input.suiteName ?? (security ? `${api.title} security checks` : api.title);
+      const s = await this.suites.create(userId, projectId, { name: base });
       suiteId = s.id;
       suiteName = s.name;
     } else {
@@ -178,52 +220,64 @@ export class OpenApiImportService {
       kept: [] as string[],
       removed: [] as string[],
     };
-    for (const op of api.operations) {
-      if (chosen && !chosen.has(op.key)) continue;
-      const have = byKey.get(op.key);
+    const createdNote = security ? SEC_NOTE : IMPORTED;
+    for (const unit of units) {
+      if (chosen && !chosen.has(unit.key)) continue;
+      const have = byKey.get(unit.key);
       const definition = {
         schemaVersion: CURRENT_SCHEMA_VERSION,
-        steps: stepsFor(op, ids) as Step[],
+        steps: unit.steps(ids) as Step[],
       };
       if (!have) {
         let t;
         try {
           t = await this.tests.create(userId, projectId, {
-            name: op.key,
-            description: op.summary || undefined,
+            name: unit.name,
+            description: unit.description,
             suiteId,
             definition,
-            note: IMPORTED,
+            note: createdNote,
           });
         } catch (e) {
           // A test with this name already exists in the project: leave it alone and report it.
           if (e instanceof ConflictException) {
-            result.kept.push(op.key);
+            result.kept.push(unit.key);
             continue;
           }
           throw e;
         }
         await this.prisma.testCase.update({
           where: { id: t.id },
-          data: { sourceKey: PREFIX + op.key, sourceHash: op.hash },
+          data: { sourceKey: prefix + unit.key, sourceHash: unit.hash },
         });
         result.created++;
-      } else if (have.hash === op.hash) {
+      } else if (have.hash === unit.hash) {
         result.unchanged++;
       } else if (have.edited) {
-        result.kept.push(op.key);
+        result.kept.push(unit.key);
       } else {
         await this.tests.saveVersion(userId, have.id, { definition, note: UPDATED });
         await this.prisma.testCase.update({
           where: { id: have.id },
-          data: { sourceHash: op.hash },
+          data: { sourceHash: unit.hash },
         });
         result.updated++;
       }
     }
-    const keys = new Set(api.operations.map((o) => o.key));
+    const keys = new Set(units.map((o) => o.key));
     result.removed = existing.filter((e) => !keys.has(e.key)).map((e) => e.key);
-    void project;
     return result;
   }
+}
+
+interface Unit {
+  key: string;
+  name: string;
+  method: string;
+  path: string;
+  summary: string;
+  tag: string;
+  hash: string;
+  description: string | undefined;
+  steps: (ids: () => string) => Step[];
 }

@@ -62173,6 +62173,14 @@
                   },
                   "suiteId": {
                     "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "contract",
+                      "security"
+                    ],
+                    "default": "contract"
                   }
                 }
               }
@@ -62474,6 +62482,14 @@
                   },
                   "suiteId": {
                     "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "contract",
+                      "security"
+                    ],
+                    "default": "contract"
                   },
                   "suiteName": {
                     "type": "string",

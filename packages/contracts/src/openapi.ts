@@ -7,6 +7,8 @@ const Source = {
   url: z.string().trim().max(500).optional(),
   /** Compare with, and import into, a suite made by an earlier import. */
   suiteId: z.string().optional(),
+  /** contract: one test per operation that checks the status and the answer against the description. security: negative tests (no sign-in, missing fields, wrong types, broken body) that expect the API to refuse. */
+  mode: z.enum(['contract', 'security']).default('contract'),
 };
 const oneSource = (v: { content?: string | undefined; url?: string | undefined }) =>
   Boolean(v.content?.trim()) !== Boolean(v.url?.trim());

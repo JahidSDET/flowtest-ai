@@ -26098,6 +26098,11 @@ export interface operations {
                     content?: string;
                     url?: string;
                     suiteId?: string;
+                    /**
+                     * @default contract
+                     * @enum {string}
+                     */
+                    mode?: "contract" | "security";
                 };
             };
         };
@@ -26232,6 +26237,11 @@ export interface operations {
                     content?: string;
                     url?: string;
                     suiteId?: string;
+                    /**
+                     * @default contract
+                     * @enum {string}
+                     */
+                    mode?: "contract" | "security";
                     suiteName?: string;
                     keys?: string[];
                 };

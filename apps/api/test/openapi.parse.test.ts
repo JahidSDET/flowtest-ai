@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describeApi, OpenApiError, readDocument } from '../src/library/openapi/parse.js';
-import { stepsFor } from '../src/library/openapi/steps.js';
+import { negativeCases, stepsFor } from '../src/library/openapi/steps.js';
 
 const v3 = `
 openapi: 3.0.3
@@ -105,8 +105,65 @@ describe('describeApi', () => {
     let n = 0;
     const op = describeApi(readDocument(v3)).operations.find((o) => o.method === 'GET')!;
     const steps = stepsFor(op, () => `s${++n}`);
-    expect(steps.map((s) => s.type)).toEqual(['apiRequest', 'apiAssert', 'apiAssert', 'apiAssert']);
+    expect(steps.map((s) => s.type)).toEqual([
+      'apiRequest',
+      'apiAssert',
+      'apiAssert',
+      'apiAssert',
+      'apiAssert',
+    ]);
+    // The last check is the contract: the whole answer against the described schema.
+    expect(steps[4]).toMatchObject({ check: 'jsonPath', path: '', compare: 'jsonSchema' });
     expect(steps[0]).toMatchObject({ url: '{{baseUrl}}/v1/pets/1', method: 'GET' });
     expect(steps[2]).toMatchObject({ check: 'jsonPath', path: '$.id', compare: 'exists' });
+  });
+
+  it('fills in $refs for the schema and stops at cycles', () => {
+    const op = describeApi(readDocument(v3)).operations.find((o) => o.method === 'GET')!;
+    const schema = JSON.parse(op.responseSchema!);
+    expect(schema).toMatchObject({ type: 'object', required: ['id', 'name'] });
+    expect(schema.properties.name).toEqual({ type: 'string' });
+    expect(schema.properties.parent).toEqual({});
+    expect(op.responseSchema).not.toContain('$ref');
+  });
+
+  it('flags operations that need sign-in and sends a token by default', () => {
+    const doc = `
+openapi: 3.0.3
+info: { title: T, version: '1' }
+security: [{ bearer: [] }]
+paths:
+  /items:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [name, qty], properties: { name: { type: string }, qty: { type: integer } } }
+      responses: { '201': { description: ok } }
+    get:
+      security: []
+      responses: { '200': { description: ok } }
+`;
+    const api = describeApi(readDocument(doc));
+    const post = api.operations.find((o) => o.method === 'POST')!;
+    expect(post.needsAuth).toBe(true);
+    expect(api.operations.find((o) => o.method === 'GET')!.needsAuth).toBe(false);
+    expect(stepsFor(post, () => 'x')[0]).toMatchObject({ auth: { kind: 'bearer', token: '{{token}}' } });
+    const cases = negativeCases(post, () => 'x');
+    expect(cases.map((c) => c.id)).toEqual([
+      'no-auth',
+      'bad-token',
+      'missing-name',
+      'missing-qty',
+      'wrong-type-name',
+      'wrong-type-qty',
+      'broken-json',
+    ]);
+    const noAuth = cases[0]!.steps[0] as { auth?: unknown };
+    expect(noAuth.auth).toBeUndefined();
+    const missing = cases[2]!.steps[0] as { body: { content: string } };
+    expect(JSON.parse(missing.body.content)).toEqual({ qty: 1 });
+    expect(cases[2]!.steps[1]).toMatchObject({ compare: 'oneOf', expected: '400, 422' });
+    expect(negativeCases(api.operations.find((o) => o.method === 'GET')!, () => 'x')).toEqual([]);
   });
 });
