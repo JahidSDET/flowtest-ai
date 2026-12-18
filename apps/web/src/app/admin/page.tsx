@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Card, ErrorNote } from '@/components/form';
+import { MembersCard } from '@/components/members-card';
 import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -71,6 +72,9 @@ export default function Page() {
         <Link href="/admin/transfer" className="underline">
           {t('transfer.title')}
         </Link>
+        <Link href="#members" className="underline">
+          {t('members.title')}
+        </Link>
       </nav>
       {q.isError && <ErrorNote>{t('health.error')}</ErrorNote>}
       {h && (
@@ -110,6 +114,11 @@ export default function Page() {
         </Card>
       )}
       {me?.organization && allowed && <RunHealth orgId={me.organization.id} />}
+      {me?.organization && allowed && (
+        <div id="members" className="scroll-mt-16">
+          <MembersCard />
+        </div>
+      )}
     </div>
   );
 }

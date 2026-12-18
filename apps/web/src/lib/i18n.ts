@@ -65,6 +65,8 @@ const en = {
     'This reset link is not valid or has expired. Ask your administrator for a new one.',
   'reset.done': 'Your password was changed. You can sign in now.',
   'members.title': 'Members',
+  'members.movedHint': 'Invite people, change their roles or remove them in Admin.',
+  'members.openAdmin': 'Open Members in Admin',
   'members.invite': 'Invite someone',
   'members.inviteIntro':
     'No email is sent. Copy the link and share it yourself. It works once and expires in 7 days.',

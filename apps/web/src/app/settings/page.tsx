@@ -81,6 +81,7 @@ export default function Page() {
     setNote(t('settings.saved'));
     await qc.invalidateQueries({ queryKey: ['me'] });
   }
+  const canOrgAdmin = !!me.organization && me.role !== null && can(me.role, 'org.settings');
   const isAdmin = !!me.organization && me.role !== null && can(me.role, 'audit.view');
   const sections = [
     ...(isAdmin
@@ -234,7 +235,20 @@ export default function Page() {
         </div>
         <div className="min-w-0 space-y-4">
           <div id="sec-members" className="scroll-mt-16">
-            <MembersCard />
+            {canOrgAdmin ? (
+              <Card>
+                <h2 className="font-medium">{t('members.title')}</h2>
+                <p className="mt-1 text-sm text-muted">{t('members.movedHint')}</p>
+                <Link
+                  href="/admin#members"
+                  className="mt-3 inline-block rounded-control border border-border bg-surface px-4 py-2 text-sm font-medium hover:bg-soft"
+                >
+                  {t('members.openAdmin')}
+                </Link>
+              </Card>
+            ) : (
+              <MembersCard />
+            )}
           </div>
           <div id="sec-audit" className="scroll-mt-16">
             <AuditCard />
