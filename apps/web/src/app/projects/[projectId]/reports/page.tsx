@@ -16,6 +16,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MetricCard } from '@/components/ui/metric-card';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
+import { API_TESTING_ENABLED } from '@/lib/features';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useProjectId } from '@/lib/library';
@@ -124,7 +125,7 @@ export default function Page() {
           />
         </li>
       </ul>
-      {typeRows.length > 1 && (
+      {API_TESTING_ENABLED && typeRows.length > 1 && (
         <section aria-labelledby="rep-type" className="space-y-2">
           <h2 id="rep-type" className="font-semibold">
             {t('reports.byType')}

@@ -6,6 +6,7 @@ import { WIDGET_SIZES, type DashboardLayout, type WidgetData } from '@flowtest/c
 import { Button, Card, ErrorNote } from '@/components/form';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
+import { API_TESTING_ENABLED } from '@/lib/features';
 import { useEnvironments } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
@@ -141,6 +142,7 @@ export function DashboardWidgets({ projects }: { projects: { id: string; name: s
   const [error, setError] = useState<string>();
   const l = layout.data;
   if (!l) return null;
+  const apiWidget = (id: string) => !API_TESTING_ENABLED && id === 'passRateByType';
   const titles = new Map(l.available.map((a) => [a.id, a.title]));
   const shown = edit ?? l.widgets;
   const move = (i: number, to: number) => {
@@ -165,7 +167,7 @@ export function DashboardWidgets({ projects }: { projects: { id: string; name: s
     if (res.data) qc.setQueryData(['dashboard-layout'], res.data);
     setEdit(undefined);
   }
-  const addable = l.available.filter((a) => !shown.some((w) => w.id === a.id));
+  const addable = l.available.filter((a) => !apiWidget(a.id) && !shown.some((w) => w.id === a.id));
 
   return (
     <section aria-labelledby="dash-widgets" className="space-y-3">
@@ -263,52 +265,57 @@ export function DashboardWidgets({ projects }: { projects: { id: string; name: s
         </Card>
       )}
       <div className="grid gap-3 lg:grid-cols-4">
-        {shown.map((w, i) => (
-          <Card key={w.id} className={`${span[w.size]} min-w-0`}>
-            {edit && (
-              <div className="mb-2 flex flex-wrap items-center gap-1 text-xs">
-                <Button
-                  variant="plain"
-                  aria-label={t('widget.moveUp')}
-                  disabled={i === 0}
-                  onClick={() => move(i, i - 1)}
-                >
-                  ↑
-                </Button>
-                <Button
-                  variant="plain"
-                  aria-label={t('widget.moveDown')}
-                  disabled={i === edit.length - 1}
-                  onClick={() => move(i, i + 1)}
-                >
-                  ↓
-                </Button>
-                <select
-                  aria-label={t('widget.size')}
-                  className={selectClass}
-                  value={w.size}
-                  onChange={(e) =>
-                    setEdit(
-                      edit.map((x) =>
-                        x.id === w.id ? { ...x, size: e.target.value as Placement['size'] } : x,
-                      ),
-                    )
-                  }
-                >
-                  {WIDGET_SIZES.map((s) => (
-                    <option key={s} value={s}>
-                      {t(`widget.size.${s}` as MessageKey)}
-                    </option>
-                  ))}
-                </select>
-                <Button variant="plain" onClick={() => setEdit(edit.filter((x) => x.id !== w.id))}>
-                  {t('widget.remove')}
-                </Button>
-              </div>
-            )}
-            <Widget id={w.id} title={titles.get(w.id) ?? w.id} filters={filters} />
-          </Card>
-        ))}
+        {shown.map((w, i) =>
+          apiWidget(w.id) ? null : (
+            <Card key={w.id} className={`${span[w.size]} min-w-0`}>
+              {edit && (
+                <div className="mb-2 flex flex-wrap items-center gap-1 text-xs">
+                  <Button
+                    variant="plain"
+                    aria-label={t('widget.moveUp')}
+                    disabled={i === 0}
+                    onClick={() => move(i, i - 1)}
+                  >
+                    ↑
+                  </Button>
+                  <Button
+                    variant="plain"
+                    aria-label={t('widget.moveDown')}
+                    disabled={i === edit.length - 1}
+                    onClick={() => move(i, i + 1)}
+                  >
+                    ↓
+                  </Button>
+                  <select
+                    aria-label={t('widget.size')}
+                    className={selectClass}
+                    value={w.size}
+                    onChange={(e) =>
+                      setEdit(
+                        edit.map((x) =>
+                          x.id === w.id ? { ...x, size: e.target.value as Placement['size'] } : x,
+                        ),
+                      )
+                    }
+                  >
+                    {WIDGET_SIZES.map((s) => (
+                      <option key={s} value={s}>
+                        {t(`widget.size.${s}` as MessageKey)}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    variant="plain"
+                    onClick={() => setEdit(edit.filter((x) => x.id !== w.id))}
+                  >
+                    {t('widget.remove')}
+                  </Button>
+                </div>
+              )}
+              <Widget id={w.id} title={titles.get(w.id) ?? w.id} filters={filters} />
+            </Card>
+          ),
+        )}
       </div>
       {shown.length === 0 && <p className="text-sm text-muted">{t('widget.none')}</p>}
     </section>

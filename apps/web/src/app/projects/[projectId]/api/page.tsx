@@ -1,7 +1,13 @@
 'use client';
+import { ApiTestingGate } from '@/components/api-testing-gate';
 import { ApiWorkspace } from '@/components/api-workspace';
 import { useProjectId } from '@/lib/library';
 
 export default function ApiWorkspacePage() {
-  return <ApiWorkspace projectId={useProjectId()} />;
+  const projectId = useProjectId();
+  return (
+    <ApiTestingGate>
+      <ApiWorkspace projectId={projectId} />
+    </ApiTestingGate>
+  );
 }

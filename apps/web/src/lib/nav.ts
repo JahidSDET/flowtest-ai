@@ -31,6 +31,8 @@ type NavItem = {
   uiOnly?: boolean;
   /** Shown only while an API project is open. */
   apiOnly?: boolean;
+  /** Part of API testing: hidden while that feature is switched off. */
+  api?: boolean;
 };
 
 const inProject = (path: string, sub: string) =>
@@ -61,6 +63,7 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         project: { path: '/api', section: 'apiw' },
         match: (p) => inProject(p, 'api'),
         apiOnly: true,
+        api: true,
       },
       {
         label: 'nav.testSuites',
@@ -121,6 +124,7 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         icon: Webhook,
         project: { path: '/import', section: 'api' },
         match: (p) => inProject(p, 'import'),
+        api: true,
       },
     ],
   },

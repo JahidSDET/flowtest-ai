@@ -3,6 +3,7 @@ import { useState, type ChangeEvent } from 'react';
 import { useParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import type { OpenApiPreview, OpenApiResult } from '@flowtest/contracts';
+import { ApiTestingGate } from '@/components/api-testing-gate';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionImport } from '@/components/collection-import';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
@@ -11,7 +12,15 @@ import { t, type MessageKey } from '@/lib/i18n';
 import { useProject, useSuites } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
-export default function Page() {
+export default function ImportPage() {
+  return (
+    <ApiTestingGate>
+      <Page />
+    </ApiTestingGate>
+  );
+}
+
+function Page() {
   const { projectId } = useParams<{ projectId: string }>();
   const qc = useQueryClient();
   const project = useProject(projectId).data;
