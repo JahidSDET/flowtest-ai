@@ -36,7 +36,7 @@ export function IconButton({
           setTip(undefined);
           p.onClick?.(e);
         }}
-        className={`inline-flex h-7 w-7 items-center justify-center rounded-control text-muted transition-colors hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent ${tone === 'danger' ? 'hover:text-bad' : 'hover:text-foreground'}`}
+        className={`inline-flex h-7 w-7 items-center justify-center rounded-control text-muted transition-colors hover:bg-soft disabled:opacity-40 disabled:hover:bg-transparent ${tone === 'danger' ? 'hover:text-bad' : 'hover:text-text'}`}
       >
         {children}
       </button>
@@ -69,7 +69,7 @@ export function IconLink({
         onMouseLeave={() => setTip(undefined)}
         onFocus={(e) => show(e.currentTarget)}
         onBlur={() => setTip(undefined)}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-control text-muted transition-colors hover:bg-soft hover:text-foreground"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-control text-muted transition-colors hover:bg-soft hover:text-text"
       >
         {children}
       </Link>
@@ -88,7 +88,7 @@ function Tip({ x, y, label }: { x: number; y: number; label: string }) {
         top: y - 6,
         transform: 'translate(-50%, -100%)',
       }}
-      className="pointer-events-none z-50 whitespace-nowrap rounded-control bg-foreground px-2 py-1 text-xs text-background shadow"
+      className="pointer-events-none z-50 whitespace-nowrap rounded-control border border-border bg-text px-2.5 py-1.5 text-xs font-medium text-background shadow-pop"
     >
       {label}
     </span>,
