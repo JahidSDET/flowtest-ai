@@ -1,4 +1,5 @@
 'use client';
+import { RunVideo, failedMoments } from '@/components/run-video';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -99,6 +100,7 @@ export default function Page() {
               <span className="text-xs text-muted">{seconds(r.durationMs)}</span>
             )}
           </div>
+          {r.videoId && <RunVideo videoId={r.videoId} moments={failedMoments(r.steps)} />}
           <ol className="space-y-2">
             {r.steps.map((s) => (
               <li key={s.position} className="rounded-md border border-border p-3 text-sm">

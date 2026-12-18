@@ -84,9 +84,44 @@ export class RecordingsController {
   async artifact(
     @CurrentUser() u: AuthUser,
     @Param('artifactId') id: string,
+    @Req() req: Request,
     @Res() res: Response,
   ) {
     const { bytes, contentType } = await this.recordings.artifactContent(u.id, id);
+    // Videos are played in the page, and browsers can only jump around in one when the server answers byte ranges.
+    if (contentType.startsWith('video/')) {
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+      let start = 0;
+      let end = bytes.length - 1;
+      if (range && (range[1] || range[2])) {
+        if (range[1]) {
+          start = Number(range[1]);
+          if (range[2]) end = Math.min(Number(range[2]), end);
+        } else {
+          start = Math.max(0, bytes.length - Number(range[2])); // the last N bytes
+        }
+      }
+      const base = {
+        'Content-Type': contentType,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'private, max-age=300',
+        'X-Content-Type-Options': 'nosniff',
+      };
+      if (start > end || start >= bytes.length) {
+        res.status(416).set({ ...base, 'Content-Range': `bytes */${bytes.length}` }).end();
+        return;
+      }
+      const part = bytes.subarray(start, end + 1);
+      res
+        .status(range ? 206 : 200)
+        .set({
+          ...base,
+          'Content-Length': String(part.length),
+          ...(range ? { 'Content-Range': `bytes ${start}-${end}/${bytes.length}` } : {}),
+        })
+        .end(part);
+      return;
+    }
     res
       .status(200)
       .set({

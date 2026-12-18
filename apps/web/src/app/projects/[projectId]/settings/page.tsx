@@ -22,6 +22,7 @@ export default function Page() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const canWrite = useCan('projects.write');
   const canArchive = useCan('projects.archive');
+  const canAdmin = useCan('projects.video');
   const [name, setName] = useState<string>();
   const [description, setDescription] = useState<string>();
   const [error, setError] = useState<string>();
@@ -119,6 +120,29 @@ export default function Page() {
           <span>
             {t('rec.shotsLabel')}
             <span className="block text-xs text-muted">{t('rec.shotsHelp')}</span>
+          </span>
+        </label>
+      </Card>
+      <Card>
+        <h2 className="mb-1 font-medium">{t('video.settingTitle')}</h2>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={project.recordPassedVideo}
+            disabled={!canAdmin || project.archived}
+            onChange={async (e) => {
+              const res = await api.PATCH('/api/v1/projects/{projectId}', {
+                params: { path: { projectId } },
+                body: { recordPassedVideo: e.target.checked },
+              });
+              if (res.error) return setError(errorMessage(res.error));
+              await refresh();
+            }}
+          />
+          <span>
+            {t('video.settingLabel')}
+            <span className="block text-xs text-muted">{t('video.settingHelp')}</span>
           </span>
         </label>
       </Card>

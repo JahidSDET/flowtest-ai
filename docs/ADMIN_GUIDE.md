@@ -86,7 +86,9 @@ A widget is data, not screen code: the dashboard draws any widget that answers a
 
 ## Run settings
 
-In `.env`: `RETENTION_DAYS` (screenshots and traces are deleted after this many days; 0 keeps them), `WORKER_CONCURRENCY` (runs at the same time per worker). The worker needs about 1 GB of memory per concurrent browser.
+In `.env`: `RETENTION_DAYS` (screenshots, traces and videos are deleted after this many days; 0 keeps them), `WORKER_CONCURRENCY` (runs at the same time per worker). The worker needs about 1 GB of memory per concurrent browser.
+
+**Videos.** Every run is recorded as a small video (at most 960 pixels wide). A failed test always keeps its video, shown in the run report with a button that jumps to the failed step. Passing tests keep theirs only when an Admin or Owner turns on _Keep a video of passing tests too_ in the project's settings (off by default, to save disk). Set `VIDEO_MODE=off` for the worker to record nothing at all. Videos are stored like the other run files and removed after `RETENTION_DAYS`.
 
 ## Licensing
 

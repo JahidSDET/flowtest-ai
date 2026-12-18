@@ -8,6 +8,7 @@ const MATRIX = {
   'members.manage': ['OWNER', 'ADMIN'],
   'projects.write': ['OWNER', 'ADMIN', 'QA_ENGINEER'],
   'projects.archive': ['OWNER', 'ADMIN'],
+  'projects.video': ['OWNER', 'ADMIN'],
   'projects.delete': ['OWNER', 'ADMIN'],
   'environments.manage': ['OWNER', 'ADMIN', 'QA_ENGINEER'],
   'secrets.view': ['OWNER', 'ADMIN'],
