@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
 import { ConnectedApps } from '@/components/connected-apps';
 
-export function Command({ text }: { text: string }) {
+export function Command({ text, label }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="space-y-1.5">
@@ -25,7 +25,7 @@ export function Command({ text }: { text: string }) {
             setTimeout(() => setCopied(false), 1500);
           }}
         >
-          {copied ? t('claude.copied') : t('claude.copy')}
+          {copied ? t('claude.copied') : (label ?? t('claude.copy'))}
         </Button>
       </div>
     </div>
@@ -135,6 +135,8 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
         <Button onClick={create}>{t('claude.create')}</Button>
         {token && (
           <>
+            <p>{t('claude.tokenOnly')}</p>
+            <Command text={token} label={t('tok.copy')} />
             <p>{t('claude.step3')}</p>
             <p>{t('claude.remote')}</p>
             <Command text={remote} />

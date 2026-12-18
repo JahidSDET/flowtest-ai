@@ -1109,6 +1109,8 @@ const en = {
   'tok.limited': '{count} project(s) only',
   'tok.create': 'Create token',
   'tok.shownOnce': 'Copy this token now. It will not be shown again:',
+  'tok.copy': 'Copy token',
+  'claude.tokenOnly': 'Your new token. Copy it now, it will not be shown again:',
   'tok.revoke': 'Revoke',
   'tok.revoked': 'Revoked',
   'tok.lastUsed': 'Last used {when}',
