@@ -12,6 +12,7 @@ import {
   Post,
   Query,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import * as C from '@flowtest/contracts';
@@ -23,6 +24,8 @@ import { ProjectsService } from './projects.service.js';
 import { ExportService } from './export.service.js';
 import { PagesService } from './pages.service.js';
 import { StepGroupsService } from './step-groups.service.js';
+import { RateLimit, RateLimitGuard } from '../common/rate-limit.guard.js';
+import { CustomItemsService } from './custom-items.service.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
 
@@ -42,6 +45,7 @@ export class LibraryController {
     @Inject(SuitesService) private readonly suites: SuitesService,
     @Inject(TestsService) private readonly tests: TestsService,
     @Inject(StepGroupsService) private readonly groups: StepGroupsService,
+    @Inject(CustomItemsService) private readonly customItems: CustomItemsService,
     @Inject(PagesService) private readonly pages: PagesService,
     @Inject(DataTablesService) private readonly tables: DataTablesService,
     @Inject(ExportService) private readonly exports: ExportService,
@@ -314,6 +318,73 @@ export class LibraryController {
   }
 
   // ---- step groups ----
+  @Get('projects/:projectId/custom-items')
+  listCustomItems(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Query(new ZodPipe(C.CustomItemListQuerySchema)) q: Out<typeof C.CustomItemListQuerySchema>,
+  ) {
+    return this.customItems.list(u.id, projectId, q);
+  }
+  @Post('projects/:projectId/custom-items')
+  createCustomItem(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.CreateCustomItemSchema)) b: Out<typeof C.CreateCustomItemSchema>,
+  ) {
+    return this.customItems.create(u.id, projectId, b);
+  }
+  @Get('custom-items/:itemId')
+  getCustomItem(@CurrentUser() u: AuthUser, @Param('itemId') id: string) {
+    return this.customItems.get(u.id, id);
+  }
+  @Patch('custom-items/:itemId')
+  updateCustomItem(
+    @CurrentUser() u: AuthUser,
+    @Param('itemId') id: string,
+    @Body(new ZodPipe(C.UpdateCustomItemSchema)) b: Out<typeof C.UpdateCustomItemSchema>,
+  ) {
+    return this.customItems.update(u.id, id, b);
+  }
+  @Post('custom-items/:itemId/archive')
+  archiveCustomItem(@CurrentUser() u: AuthUser, @Param('itemId') id: string) {
+    return this.customItems.setArchived(u.id, id, true);
+  }
+  @Post('custom-items/:itemId/unarchive')
+  unarchiveCustomItem(@CurrentUser() u: AuthUser, @Param('itemId') id: string) {
+    return this.customItems.setArchived(u.id, id, false);
+  }
+  @Post('custom-items/:itemId/versions')
+  saveCustomVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('itemId') id: string,
+    @Body(new ZodPipe(C.SaveCustomVersionSchema)) b: Out<typeof C.SaveCustomVersionSchema>,
+  ) {
+    return this.customItems.saveVersion(u.id, id, b);
+  }
+  @Post('custom-items/:itemId/versions/:version/try')
+  @UseGuards(RateLimitGuard)
+  @RateLimit(20)
+  @HttpCode(200)
+  tryCustomVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('itemId') id: string,
+    @Param('version') version: string,
+    @Body(new ZodPipe(C.TryCustomSchema)) b: Out<typeof C.TryCustomSchema>,
+  ) {
+    return this.customItems.tryVersion(u.id, id, Number(version), b);
+  }
+  @Post('custom-items/:itemId/versions/:version/publish')
+  @HttpCode(200)
+  publishCustomVersion(
+    @CurrentUser() u: AuthUser,
+    @Param('itemId') id: string,
+    @Param('version') version: string,
+    @Body(new ZodPipe(C.PublishCustomSchema)) b: Out<typeof C.PublishCustomSchema>,
+  ) {
+    return this.customItems.publish(u.id, id, Number(version), b);
+  }
+
   @Get('projects/:projectId/step-groups')
   listStepGroups(
     @CurrentUser() u: AuthUser,

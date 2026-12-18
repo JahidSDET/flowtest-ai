@@ -1,4 +1,4 @@
-import type { Step, Target, TestDefinition } from '@flowtest/test-format';
+import type { CustomInput, CustomKind, Step, Target, TestDefinition } from '@flowtest/test-format';
 
 /** A project variable as the exporter sees it. Secret values are never passed in. */
 export interface ExportVariable {
@@ -45,6 +45,16 @@ export interface ExportStepGroup {
   steps: Step[];
 }
 
+/** One published version of a custom step or check, with the code the worker runs in its sandbox. */
+export interface ExportCustomItem {
+  id: string;
+  version: number;
+  name: string;
+  kind: CustomKind;
+  code: string;
+  inputs: CustomInput[];
+}
+
 export interface ExportInput {
   projectName: string;
   /** The environment's base address, used when BASE_URL is not set. */
@@ -53,6 +63,8 @@ export interface ExportInput {
   tests: ExportTest[];
   /** Every step group the tests use, including groups used by other groups. */
   stepGroups: ExportStepGroup[];
+  /** The published custom steps and checks the tests use; written to support/custom-steps.ts. */
+  customItems?: ExportCustomItem[];
   /** The attribute `getByTestId` reads. Defaults to data-testid. */
   testIdAttribute?: string;
   /**

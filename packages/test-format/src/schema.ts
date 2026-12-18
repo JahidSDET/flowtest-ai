@@ -3,7 +3,7 @@ import { findBlockError } from './blocks.js';
 import { ExtractSchema } from './extract.js';
 
 /** Bump when the stored shape changes, and add a migration in migrate.ts. */
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 /** The attribute Playwright's getByTestId reads unless a project sets another one. */
 export const DEFAULT_TEST_ID_ATTRIBUTE = 'data-testid';
@@ -79,6 +79,7 @@ export const STEP_TYPES = [
   'apiRequest',
   'apiAssert',
   'callApiTest',
+  'custom',
   'if',
   'else',
   'repeat',
@@ -278,6 +279,22 @@ export const StepSchema = z.discriminatedUnion('type', [
     testId: z.string().min(1).max(64),
     /** Shown in the editor when the test is not readable any more. */
     testName: z.string().max(200).optional(),
+  }),
+  /**
+   * Runs a custom step or check a project owner or admin wrote under Runs > Create steps and checks.
+   * The step only points at a published version; the code is never stored in the test.
+   */
+  z.object({
+    ...base,
+    type: z.literal('custom'),
+    itemId: z.string().min(1).max(64),
+    /** The published version this step runs. A newer version is used only after the step is updated. */
+    version: z.number().int().min(1),
+    /** Shown in the editor and the report when the item is not readable any more. */
+    name: z.string().max(200),
+    kind: z.enum(['step', 'check']).default('step'),
+    /** Values for the inputs the item asks for. May hold {{variables}}. */
+    inputs: z.record(z.string().max(100), z.string().max(2000)).default({}),
   }),
   /** Starts a block that runs only when the condition holds. Closed by `end`; may have one `else`. */
   z.object({ ...base, type: z.literal('if'), condition: ConditionSchema }),

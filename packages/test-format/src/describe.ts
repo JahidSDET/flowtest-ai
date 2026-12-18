@@ -118,6 +118,8 @@ export function describeStep(
       return describeApiCheck(s);
     case 'callApiTest':
       return s.testName ? `Run the API test "${s.testName}" first` : 'Run an API test first';
+    case 'custom':
+      return s.kind === 'check' ? `Custom check: ${s.name}` : `Custom step: ${s.name}`;
     case 'if':
       return `If ${describeCondition(s.condition)}`;
     case 'else':
@@ -165,6 +167,20 @@ export function stepGroupsUsed(steps: Step[]): string[] {
       ids.push(s.stepGroupId);
   }
   return ids;
+}
+
+/** The custom steps and checks a list of steps uses, once each, as `id@version`. */
+export function customsUsed(steps: Step[]): { itemId: string; version: number }[] {
+  const seen = new Set<string>();
+  const out: { itemId: string; version: number }[] = [];
+  for (const s of steps) {
+    if (s.type !== 'custom') continue;
+    const key = `${s.itemId}@${String(s.version)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ itemId: s.itemId, version: s.version });
+  }
+  return out;
 }
 
 /** What a test exercises: pages in a browser (UI), HTTP requests (API), or both. */

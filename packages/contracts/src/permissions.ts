@@ -18,6 +18,8 @@ const MATRIX = {
   'audit.view': ['OWNER', 'ADMIN'],
   'git.manage': ['OWNER', 'ADMIN'],
   'git.push': ['OWNER', 'ADMIN', 'QA_ENGINEER'],
+  /** Writing, testing and publishing custom steps and checks: their code runs on the worker. */
+  'custom.manage': ['OWNER', 'ADMIN'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Action = keyof typeof MATRIX;

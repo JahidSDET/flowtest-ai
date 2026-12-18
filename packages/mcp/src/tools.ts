@@ -164,6 +164,23 @@ export const TOOLS: ToolDef[] = [
       c.get(`/projects/${a.projectId}/elements`, undefined, 'list_page_elements'),
   }),
   def({
+    name: 'list_custom_items',
+    title: 'List custom steps and checks',
+    description:
+      'The custom steps and checks Owners and Admins published for a project (Runs > Create steps and checks): id, kind (step or check), name, currentVersion and the inputs each asks for. Use one in a test with a "custom" step (see get_test_format_guide). Only published items are usable; code is never shown or changed from here.',
+    needs: 'read',
+    hints: READ,
+    input: { projectId: id('the project') },
+    run: async (c, a) => {
+      const r = (await c.get(
+        `/projects/${a.projectId}/custom-items`,
+        undefined,
+        'list_custom_items',
+      )) as { items?: { currentVersion: number }[] };
+      return { items: (r.items ?? []).filter((i) => i.currentVersion > 0) };
+    },
+  }),
+  def({
     name: 'get_page',
     title: 'Get a page',
     description: 'One page of a project with its elements and their current locators.',

@@ -13,6 +13,8 @@ export const MIGRATIONS: Record<number, (def: Raw) => Raw> = {
   2: (def) => def,
   /** Version 4 added the If, Otherwise, Repeat and End steps. */
   3: (def) => def,
+  /** Version 5 added custom steps and checks (the Custom step type). */
+  4: (def) => def,
 };
 
 /** Upgrades a stored definition to the current format. Throws a plain-language error if it cannot. */

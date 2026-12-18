@@ -19,6 +19,7 @@ import { loadEnv } from './config.js';
 import { LiveRecorder } from './live.js';
 import { createLiveServer } from './live-server.js';
 import { look } from './look.js';
+import { tryCustom } from './try-custom.js';
 import { runSchedule } from './scheduled.js';
 import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from './execute.js';
 
@@ -56,6 +57,7 @@ async function main() {
         allowHosts: env.TARGET_ALLOW_HOSTS,
       }),
     (raw) => look(raw, env),
+    (raw) => tryCustom(raw, env),
   );
   liveServer.listen(env.LIVE_PORT, () => log.info({ port: env.LIVE_PORT }, 'recorder ready'));
   const sweep = async () => {

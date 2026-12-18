@@ -36,7 +36,19 @@ const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2
 const isCheck = (s: string) => s.startsWith('assert') || s === 'apiAssert';
 const CHECKS = STEP_TYPES.filter(isCheck);
 const API_ACTIONS: StepType[] = ['apiRequest', 'setVariable', 'callApiTest'];
-const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup');
+const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup' && s !== 'custom');
+
+/** A published custom step or check, as the editor offers it. */
+export type CustomChoice = {
+  id: string;
+  kind: 'step' | 'check';
+  name: string;
+  currentVersion: number;
+  inputs: { name: string; label: string; defaultValue?: string | undefined }[];
+  archived: boolean;
+};
+/** The value of a dropdown choice that adds a custom item. */
+const CUSTOM_PREFIX = 'custom:';
 
 const BLOCK_TYPES = new Set<string>(['if', 'else', 'repeat', 'end']);
 const newId = () => `s_${Math.random().toString(36).slice(2, 10)}`;
@@ -104,6 +116,8 @@ function newStep(type: StepType): Step {
       return { id, type, check: 'status', path: '', compare: 'equals', expected: '200' };
     case 'callApiTest':
       return { id, type, testId: '' };
+    case 'custom':
+      return { id, type, itemId: '', version: 1, name: '', kind: 'step', inputs: {} };
     case 'if':
       return { id, type, condition: { kind: 'visible', target: blankTarget(), text: '' } };
     case 'repeat':
@@ -297,6 +311,62 @@ function ConditionFields({
   );
 }
 
+/** The values a custom step or check asks for, and a nudge when a newer version has been added. */
+function CustomStepFields({
+  step,
+  item,
+  set,
+  disabled,
+}: {
+  step: Extract<Step, { type: 'custom' }>;
+  item: CustomChoice | undefined;
+  set: (patch: object) => void;
+  disabled?: boolean | undefined;
+}) {
+  if (!item)
+    return (
+      <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        {t('custom.step.missing', { kind: step.kind })}
+      </p>
+    );
+  return (
+    <div className="space-y-2">
+      {item.archived && <p className="text-xs text-muted">{t('custom.step.archived')}</p>}
+      {item.currentVersion > step.version && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>
+            {t('custom.step.newer', {
+              n: String(item.currentVersion),
+              v: String(step.version),
+            })}
+          </span>
+          {!disabled && (
+            <Button variant="plain" onClick={() => set({ version: item.currentVersion })}>
+              {t('custom.step.update', { n: String(item.currentVersion) })}
+            </Button>
+          )}
+        </div>
+      )}
+      {item.inputs.length === 0 && (
+        <p className="text-sm text-muted">{t('custom.step.noInputs')}</p>
+      )}
+      {item.inputs.map((inp) => (
+        <label key={inp.name} className="block text-sm font-medium">
+          {inp.label || inp.name}
+          <input
+            className={`${selectClass} mt-1`}
+            value={step.inputs[inp.name] ?? ''}
+            placeholder={inp.defaultValue ?? ''}
+            disabled={disabled}
+            maxLength={2000}
+            onChange={(e) => set({ inputs: { ...step.inputs, [inp.name]: e.target.value } })}
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
 function StepFields({
   step,
   onChange,
@@ -307,9 +377,11 @@ function StepFields({
   data,
   api,
   pageUrl,
+  customItems = [],
 }: {
   step: Step;
   pageUrl?: string;
+  customItems?: CustomChoice[];
   onChange: (s: Step) => void;
   data?: DataColumns;
   disabled?: boolean;
@@ -412,6 +484,14 @@ function StepFields({
             </a>
           )}
         </div>
+      )}
+      {step.type === 'custom' && (
+        <CustomStepFields
+          step={step}
+          item={customItems.find((c) => c.id === step.itemId)}
+          set={set}
+          disabled={disabled}
+        />
       )}
       {target && (
         <TargetFields
@@ -741,6 +821,7 @@ export function StepEditor({
   projectKind = 'UI',
   api,
   startOpen,
+  customItems = [],
 }: {
   steps: Step[];
   onChange: (steps: Step[]) => void;
@@ -762,13 +843,35 @@ export function StepEditor({
   api?: ApiHooks;
   /** Open the first step when the editor first shows. */
   startOpen?: boolean;
+  /** The project's custom steps and checks (archived ones included, so existing steps can still name them). */
+  customItems?: CustomChoice[];
 }) {
   const [open, setOpen] = useState<string | undefined>(startOpen ? steps[0]?.id : undefined);
   const [picked, setPicked] = useState<string[]>([]);
   const [groupName, setGroupName] = useState('');
   const [groupBusy, setGroupBusy] = useState(false);
-  const [adding, setAdding] = useState<StepType>('click');
-  const [addingCheck, setAddingCheck] = useState<StepType>(
+  const customChoices = customItems;
+  // Only published, not archived items can be added to a test.
+  const addable = (kind: 'step' | 'check') =>
+    projectKind === 'API'
+      ? []
+      : customChoices.filter((c) => c.kind === kind && c.currentVersion > 0 && !c.archived);
+  const makeStep = (value: string): Step => {
+    if (!value.startsWith(CUSTOM_PREFIX)) return newStep(value as StepType);
+    const c = customChoices.find((x) => x.id === value.slice(CUSTOM_PREFIX.length));
+    const base = newStep('custom') as Extract<Step, { type: 'custom' }>;
+    if (!c) return base;
+    return {
+      ...base,
+      itemId: c.id,
+      version: c.currentVersion,
+      name: c.name,
+      kind: c.kind,
+      inputs: {},
+    };
+  };
+  const [adding, setAdding] = useState<string>('click');
+  const [addingCheck, setAddingCheck] = useState<string>(
     projectKind === 'API' ? 'apiAssert' : 'assertVisible',
   );
   const [dragging, setDragging] = useState<number>();
@@ -967,7 +1070,7 @@ export function StepEditor({
                   <>
                     <IconButton
                       label={t('test.insertBelow')}
-                      onClick={() => insertAt(i + 1, newStep(adding))}
+                      onClick={() => insertAt(i + 1, makeStep(adding))}
                     >
                       <ListPlus size={15} aria-hidden="true" />
                     </IconButton>
@@ -996,6 +1099,7 @@ export function StepEditor({
                   pageUrl={pageUrlFor(i)}
                   data={data}
                   api={api}
+                  customItems={customChoices}
                   onChange={(next) => onChange(steps.map((x) => (x.id === s.id ? next : x)))}
                 />
               </div>
@@ -1012,18 +1116,27 @@ export function StepEditor({
               <select
                 className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
                 value={adding}
-                onChange={(e) => setAdding(e.target.value as StepType)}
+                onChange={(e) => setAdding(e.target.value)}
               >
                 {choices.map((type) => (
                   <option key={type} value={type}>
                     {t(`step.type.${type}` as MessageKey)}
                   </option>
                 ))}
+                {addable('step').length > 0 && (
+                  <optgroup label={t('custom.pickMine')}>
+                    {addable('step').map((c) => (
+                      <option key={c.id} value={`${CUSTOM_PREFIX}${c.id}`}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
             </label>
             <Button
               className="shrink-0 whitespace-nowrap"
-              onClick={() => insertAt(steps.length, newStep(adding))}
+              onClick={() => insertAt(steps.length, makeStep(adding))}
             >
               {t('test.addStepButton')}
             </Button>
@@ -1034,18 +1147,27 @@ export function StepEditor({
               <select
                 className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
                 value={addingCheck}
-                onChange={(e) => setAddingCheck(e.target.value as StepType)}
+                onChange={(e) => setAddingCheck(e.target.value)}
               >
                 {checkChoices.map((type) => (
                   <option key={type} value={type}>
                     {t(`step.type.${type}` as MessageKey)}
                   </option>
                 ))}
+                {addable('check').length > 0 && (
+                  <optgroup label={t('custom.pickMyChecks')}>
+                    {addable('check').map((c) => (
+                      <option key={c.id} value={`${CUSTOM_PREFIX}${c.id}`}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
             </label>
             <Button
               className="shrink-0 whitespace-nowrap"
-              onClick={() => insertAt(steps.length, newStep(addingCheck))}
+              onClick={() => insertAt(steps.length, makeStep(addingCheck))}
             >
               {t('check.add')}
             </Button>

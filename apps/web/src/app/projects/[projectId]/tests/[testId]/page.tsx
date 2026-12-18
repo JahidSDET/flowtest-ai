@@ -28,6 +28,7 @@ import {
   suiteOptions,
   useDataTables,
   useProject,
+  useCustomItems,
   useStepGroups,
   useSuites,
   useTags,
@@ -55,6 +56,7 @@ export default function Page() {
   const [tab, setTab] = useState<'steps' | 'code' | 'runs' | 'history'>('steps');
   const [recording, setRecording] = useState(false);
   const groups = useStepGroups(projectId).data ?? [];
+  const customItems = useCustomItems(projectId, 'include').data ?? [];
   const tables = useDataTables(projectId).data ?? [];
   const variableKeys = useVariableKeys(projectId).data ?? [];
   const [error, setError] = useState<string>();
@@ -374,6 +376,7 @@ export default function Page() {
                 </p>
               )}
               <StepEditor
+                customItems={customItems}
                 data={{
                   hasTable: !!dataTableId,
                   columns: tables.find((x) => x.id === dataTableId)?.columns ?? [],

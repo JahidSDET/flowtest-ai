@@ -11,6 +11,7 @@ const CHECKS = new Set([
   'assertDisabled',
   'apiAssert',
 ]);
+/** A custom item counts as a check only when its kind says so. */
 /** Steps that run other steps. They may hold checks we cannot see here, so they never trigger the warning. */
 const NESTED = new Set(['useStepGroup', 'callApiTest']);
 
@@ -20,5 +21,10 @@ const NESTED = new Set(['useStepGroup', 'callApiTest']);
  */
 export function hasNoChecks(steps: readonly Pick<Step, 'type'>[]): boolean {
   if (steps.length === 0) return false;
-  return !steps.some((s) => CHECKS.has(s.type) || NESTED.has(s.type));
+  return !steps.some(
+    (s) =>
+      CHECKS.has(s.type) ||
+      NESTED.has(s.type) ||
+      (s.type === 'custom' && (s as { kind?: string }).kind === 'check'),
+  );
 }

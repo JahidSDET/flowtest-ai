@@ -12,7 +12,7 @@ import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
-import { useProject, useStepGroups } from '@/lib/library';
+import { useCustomItems, useProject, useStepGroups } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
 export default function Page() {
@@ -23,6 +23,7 @@ export default function Page() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const project = useProject(projectId).data;
   const others = useStepGroups(projectId, 'exclude').data ?? [];
+  const customItems = useCustomItems(projectId, 'include').data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
@@ -183,6 +184,7 @@ export default function Page() {
         <h3 className="mb-1 font-medium">{t('test.steps')}</h3>
         <p className="mb-3 text-sm text-muted">{t('groups.newestNote')}</p>
         <StepEditor
+          customItems={customItems}
           projectId={projectId}
           steps={steps}
           onChange={setSteps}

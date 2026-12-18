@@ -1175,6 +1175,94 @@ export function buildRegistry(): OpenAPIRegistry {
     },
   );
 
+  // ---- custom steps and checks ----
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/custom-items',
+    'listCustomItems',
+    'Custom steps and checks of a project',
+    'custom-items',
+    { params: 'projectId', query: L.CustomItemListQuerySchema, ok: L.CustomItemListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/custom-items',
+    'createCustomItem',
+    'Create a custom step or check as a draft (Owners and Admins only)',
+    'custom-items',
+    {
+      params: 'projectId',
+      body: L.CreateCustomItemSchema,
+      ok: L.CustomItemDetailSchema,
+      status: 201,
+    },
+  );
+  route(
+    'get',
+    '/api/v1/custom-items/{itemId}',
+    'getCustomItem',
+    'A custom step or check with all its versions',
+    'custom-items',
+    { params: 'itemId', ok: L.CustomItemDetailSchema },
+  );
+  route(
+    'patch',
+    '/api/v1/custom-items/{itemId}',
+    'updateCustomItem',
+    'Rename a custom step or check',
+    'custom-items',
+    { params: 'itemId', body: L.UpdateCustomItemSchema, ok: L.CustomItemSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/custom-items/{itemId}/archive',
+    'archiveCustomItem',
+    'Hide a custom step or check from the editor (tests that use it keep working)',
+    'custom-items',
+    { params: 'itemId', ok: L.CustomItemSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/custom-items/{itemId}/unarchive',
+    'unarchiveCustomItem',
+    'Show an archived custom step or check again',
+    'custom-items',
+    { params: 'itemId', ok: L.CustomItemSummarySchema },
+  );
+  route(
+    'post',
+    '/api/v1/custom-items/{itemId}/versions',
+    'saveCustomVersion',
+    'Save the code as the draft (checked for syntax and banned names; failures stay as a draft)',
+    'custom-items',
+    {
+      params: 'itemId',
+      body: L.SaveCustomVersionSchema,
+      ok: L.CustomVersionSchema,
+      status: 201,
+    },
+  );
+  route(
+    'post',
+    '/api/v1/custom-items/{itemId}/versions/{version}/try',
+    'tryCustomVersion',
+    'Run a draft once in the worker sandbox on a page. A good run unlocks publishing.',
+    'custom-items',
+    {
+      params: ['itemId', 'version'],
+      body: L.TryCustomSchema,
+      ok: L.TryCustomResultSchema,
+    },
+  );
+  route(
+    'post',
+    '/api/v1/custom-items/{itemId}/versions/{version}/publish',
+    'publishCustomVersion',
+    'Publish a draft that checked clean and ran well, so tests can use it',
+    'custom-items',
+    { params: ['itemId', 'version'], body: L.PublishCustomSchema, ok: L.CustomItemDetailSchema },
+  );
+
   // ---- step groups ----
   route(
     'get',

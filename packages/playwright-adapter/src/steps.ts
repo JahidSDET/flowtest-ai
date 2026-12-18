@@ -67,6 +67,8 @@ export interface StepContext {
   groupName: (id: string) => string | undefined;
   /** Page-object style: the expression for a step target that uses a page element, e.g. loginPage.signInButton. */
   elementExpr?: (t: Target) => string | undefined;
+  /** Name of the exported function for a custom step or check (`id@version`). */
+  customFn?: (key: string) => string | undefined;
 }
 
 /** Playwright code for one step, preceded by its plain-language sentence. */
@@ -182,6 +184,17 @@ function body(s: Step, ctx: StepContext): string[] {
       return [
         `// The API test "${(s.testName ?? s.testId).replace(/[\r\n]/g, ' ')}" runs inside FlowTest only: add its requests here, or export that API project and run it first.`,
       ];
+    case 'custom': {
+      const fn = ctx.customFn?.(`${s.itemId}@${String(s.version)}`);
+      if (!fn)
+        return [
+          `// Custom ${s.kind} "${s.name.replace(/[\r\n]/g, ' ')}" is not available: publish it again and export.`,
+        ];
+      const inputs = Object.entries(s.inputs)
+        .map(([k, val]) => `${lit(k)}: ${expr(val)}`)
+        .join(', ');
+      return [`await ${fn}(page, vars, { ${inputs} });`];
+    }
     case 'if':
       return [`if (${conditionCode(s.condition, ctx)}) {`];
     case 'else':

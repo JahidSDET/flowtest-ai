@@ -1,4 +1,7 @@
 import {
+  CUSTOM_KINDS,
+  CustomInputsSchema,
+  MAX_CUSTOM_CODE,
   StepGroupDefinitionSchema,
   TargetSchema,
   TEST_ID_ATTRIBUTE_PATTERN,
@@ -501,3 +504,89 @@ export const OrganizeRunSchema = z.object({
   undoneAt: z.string().nullable(),
 });
 export const OrganizeRunListSchema = z.object({ items: z.array(OrganizeRunSchema) });
+
+// ---- custom steps and checks ----
+export const CustomItemKindSchema = z.enum(CUSTOM_KINDS);
+const CodeProblemSchema = z.object({ line: z.number().int().optional(), message: z.string() });
+const CustomCode = z
+  .string()
+  .max(MAX_CUSTOM_CODE, `Use at most ${String(MAX_CUSTOM_CODE)} characters.`);
+export const CustomVersionSchema = z.object({
+  version: z.number().int(),
+  status: z.enum(['DRAFT', 'PUBLISHED']),
+  inputs: CustomInputsSchema,
+  code: z.string(),
+  /** True when "Test this step" passed for exactly this code and these inputs. Publishing needs it. */
+  tested: z.boolean(),
+  testedAt: Iso.nullable(),
+  /** The problem found by the last check or test run. */
+  error: z.string().nullable(),
+  /** Problems found by checking the code now (syntax, names the sandbox does not offer). */
+  problems: z.array(CodeProblemSchema),
+  note: z.string().nullable(),
+  createdByName: z.string().nullable(),
+  createdAt: Iso,
+  updatedAt: Iso,
+});
+export const CustomItemSummarySchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  kind: CustomItemKindSchema,
+  name: z.string(),
+  description: z.string().nullable(),
+  archived: z.boolean(),
+  /** The newest published version; 0 when nothing is published yet. Only published versions reach the editor. */
+  currentVersion: z.number().int(),
+  /** The inputs of the newest published version, so the editor can show their fields. */
+  inputs: CustomInputsSchema,
+  hasDraft: z.boolean(),
+  updatedAt: Iso,
+});
+export const CustomItemDetailSchema = CustomItemSummarySchema.extend({
+  versions: z.array(CustomVersionSchema),
+});
+export const CustomItemListSchema = z.object({ items: z.array(CustomItemSummarySchema) });
+export const CustomItemListQuerySchema = z.object({
+  kind: CustomItemKindSchema.optional(),
+  archived: z.enum(['exclude', 'include', 'only']).optional(),
+  q: z.string().max(120).optional(),
+});
+export const CreateCustomItemSchema = z.object({
+  kind: CustomItemKindSchema,
+  name: Name('custom step or check'),
+  description: Description.optional(),
+  /** Left out, the starting template for the kind is used. */
+  inputs: CustomInputsSchema.optional(),
+  code: CustomCode.optional(),
+});
+export const UpdateCustomItemSchema = z.object({
+  name: Name('custom step or check').optional(),
+  description: Description.optional(),
+});
+export const SaveCustomVersionSchema = z.object({
+  inputs: CustomInputsSchema,
+  code: CustomCode,
+  note: z.string().trim().max(300).optional(),
+});
+export const TryCustomSchema = z.object({
+  /** The page to open before the code runs: a full address, or a path that starts from the environment address. */
+  url: z
+    .string()
+    .trim()
+    .min(1, 'Enter a page address, for example https://example.com or /login.')
+    .max(2000),
+  /** Values for the inputs. */
+  inputs: z.record(z.string().max(100), z.string().max(2000)).default({}),
+  environmentId: z.string().optional(),
+});
+export const TryCustomResultSchema = z.object({
+  ok: z.boolean(),
+  error: z.string().nullable(),
+  logs: z.array(z.string()),
+  /** Values the code saved with setVariable(). */
+  vars: z.record(z.string(), z.string()),
+  durationMs: z.number().int(),
+  /** The version after this run: `tested` says whether it can be published now. */
+  version: CustomVersionSchema,
+});
+export const PublishCustomSchema = z.object({ note: z.string().trim().max(300).optional() });

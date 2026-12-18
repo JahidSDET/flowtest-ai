@@ -20,11 +20,13 @@ import {
   type Page,
 } from '@playwright/test';
 import {
+  CUSTOM_TIMEOUT_MS,
   DEFAULT_TEST_ID_ATTRIBUTE,
   describeExtract,
   describeStep,
   extractPart,
   extractProblem,
+  withInputDefaults,
   type Condition,
   type ExtractChoice,
   type Locator as FlowLocator,
@@ -33,7 +35,8 @@ import {
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
 import { bestLocator, rankLocators } from './steps.js';
-import type { ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
+import { createPageHost, runInSandbox } from './sandbox.js';
+import type { ExportCustomItem, ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
 
 const API_ONLY: string[] = [
   'apiRequest',
@@ -64,6 +67,8 @@ export interface RunTestInput {
   /** Secret values, replaced by *** in every error message. */
   secretValues: string[];
   stepGroups: ExportStepGroup[];
+  /** The published versions of the custom steps and checks the test uses. */
+  customItems?: ExportCustomItem[];
   browser: BrowserName;
   /** Screen size of the page. Default 1280 x 720. */
   viewport?: { width: number; height: number };
@@ -389,6 +394,11 @@ export function explainError(e: unknown, step: Step, timeoutMs: number): string 
   const clean = raw.replace(/\u001b\[[0-9;]*m/g, '');
   const first = clean.split('\n').find((l) => l.trim()) ?? 'Unknown error';
   const seconds = Math.round(timeoutMs / 100) / 10;
+  if (step.type === 'custom') {
+    if (/Timeout .*exceeded|waiting for/i.test(clean))
+      return `The custom ${step.kind} "${step.name}" could not find an element within ${String(seconds)} seconds. Check the selector it uses and that the page shows it.`;
+    return `The custom ${step.kind} "${step.name}" failed: ${first.slice(0, 300)}`;
+  }
   if (/Timeout .*exceeded|waiting for/i.test(clean) && !/expect\(/.test(clean)) {
     if (step.type === 'navigate')
       return `The page did not load within ${seconds} seconds. Check the address and that the site is reachable from the FlowTest server.`;
@@ -626,6 +636,33 @@ async function perform(
       ctx.captured = `Saved "${shown}" as {{${step.name}}}${step.saveGlobal ? ' (also for other tests)' : ''}`;
       return;
     }
+    case 'custom': {
+      const item = ctx.customs.get(`${step.itemId}@${String(step.version)}`);
+      if (!item)
+        throw new Error(
+          `The custom ${step.kind} "${step.name}" (version ${String(step.version)}) is not available any more. Pick it again in the editor, or remove the step.`,
+        );
+      const given = Object.fromEntries(Object.entries(step.inputs).map(([k, val]) => [k, v(val)]));
+      const inputs = withInputDefaults(item.inputs, given);
+      const result = await runInSandbox({
+        code: item.code,
+        inputs,
+        timeoutMs: Math.min(CUSTOM_TIMEOUT_MS, Math.max(1000, ctx.remaining(CUSTOM_TIMEOUT_MS))),
+        host: createPageHost(page, {
+          timeoutMs: Math.min(timeout, 15_000),
+          resolveUrl: url,
+          ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
+        }),
+      });
+      Object.assign(vars, result.vars);
+      ctx.captured = [
+        ...result.logs.map((l) => mask(l, ctx.secrets)),
+        ...Object.keys(result.vars).map((k) => `Saved {{${k}}}`),
+      ].join('\n');
+      if (!ctx.captured) ctx.captured = undefined;
+      if (!result.ok) throw new Error(mask(result.error ?? 'The custom step failed.', ctx.secrets));
+      return;
+    }
     case 'callApiTest':
     case 'useStepGroup': {
       // An API test called by a step is passed in with the step groups, under the test's id.
@@ -687,6 +724,8 @@ interface Ctx {
   /** Locators replaced since the current step started. */
   heals: HealEvent[];
   groups: Map<string, ExportStepGroup>;
+  /** Custom steps and checks by `id@version`. */
+  customs: Map<string, ExportCustomItem>;
   checkStop(): Promise<void>;
   remaining(timeout: number): number;
 }
@@ -706,6 +745,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     testIdAttribute: input.testIdAttribute ?? DEFAULT_TEST_ID_ATTRIBUTE,
     heals: [],
     groups,
+    customs: new Map((input.customItems ?? []).map((c) => [`${c.id}@${String(c.version)}`, c])),
     saveGlobal: hooks.saveGlobalValue,
     async checkStop() {
       if (Date.now() >= input.deadline) throw new Stop('TIMED_OUT');
