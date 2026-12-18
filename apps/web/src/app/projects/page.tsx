@@ -77,31 +77,20 @@ export default function Page() {
                 onChange={(e) => setDescription(e.target.value)}
               />
               {API_TESTING_ENABLED && (
-                <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">{t('projects.kind')}</legend>
-                  {(['UI', 'API'] as const).map((k) => (
-                    <label
-                      key={k}
-                      className={`flex cursor-pointer items-start gap-2 rounded-control border p-2 text-sm ${kind === k ? 'border-primary bg-soft' : 'border-border'}`}
-                    >
-                      <input
-                        type="radio"
-                        name="project-kind"
-                        className="mt-1"
-                        checked={kind === k}
-                        onChange={() => setKind(k)}
-                      />
-                      <span>
-                        <span className="block font-medium">
-                          {t(k === 'UI' ? 'projects.kind.ui' : 'projects.kind.api')}
-                        </span>
-                        <span className="block text-xs text-muted">
-                          {t(k === 'UI' ? 'projects.kind.uiHint' : 'projects.kind.apiHint')}
-                        </span>
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
+                <label className="block space-y-1 text-sm">
+                  <span className="font-medium">{t('projects.kind')}</span>
+                  <select
+                    className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                    value={kind}
+                    onChange={(e) => setKind(e.target.value === 'API' ? 'API' : 'UI')}
+                  >
+                    <option value="UI">{t('projects.kind.ui')}</option>
+                    <option value="API">{t('projects.kind.api')}</option>
+                  </select>
+                  <span className="block text-xs text-muted">
+                    {t(kind === 'UI' ? 'projects.kind.uiHint' : 'projects.kind.apiHint')}
+                  </span>
+                </label>
               )}
               <Button type="submit">{t('projects.create')}</Button>
             </form>
@@ -152,7 +141,7 @@ export default function Page() {
                 <li key={p.id}>
                   <Link
                     href={`/projects/${p.id}`}
-                    className="block rounded-lg border border-border bg-surface p-4 hover:border-primary"
+                    className={`block rounded-lg border p-4 hover:border-primary ${p.kind === 'API' ? 'border-violet-300 bg-violet-50 dark:border-violet-800 dark:bg-violet-950/40' : 'border-border bg-surface'}`}
                   >
                     <span className="flex flex-wrap items-center gap-2 font-medium">
                       <span className="min-w-0 break-words">{p.name}</span>
