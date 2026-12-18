@@ -116,6 +116,18 @@ function body(s: Step, ctx: StepContext): string[] {
       ];
     case 'assertValue':
       return [`await expect(${loc(s.target, ctx)}).toHaveValue(${expr(s.value)});`];
+    case 'assertHidden':
+      return [`await expect(${loc(s.target, ctx)}).toBeHidden();`];
+    case 'assertCount':
+      return [
+        s.compare === 'equals'
+          ? `await expect(${loc(s.target, ctx)}).toHaveCount(${String(s.count)});`
+          : `await expect.poll(() => ${loc(s.target, ctx)}.count()).${s.compare === 'atLeast' ? 'toBeGreaterThanOrEqual' : 'toBeLessThanOrEqual'}(${String(s.count)});`,
+      ];
+    case 'assertDisabled':
+      return [
+        `await expect(${loc(s.target, ctx)}).${s.state === 'disabled' ? 'toBeDisabled' : 'toBeEnabled'}();`,
+      ];
     case 'useStepGroup': {
       const fn = ctx.groupFn(s.stepGroupId);
       return fn ? [`await ${fn}(page, vars);`] : [`// Test group not found: ${s.stepGroupId}`];

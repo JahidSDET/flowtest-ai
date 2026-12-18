@@ -1,7 +1,16 @@
 import type { Step } from './schema.js';
 
 /** Steps that prove something about the page or an API answer. Everything else only does things. */
-const CHECKS = new Set(['assertVisible', 'assertText', 'assertUrl', 'assertValue', 'apiAssert']);
+const CHECKS = new Set([
+  'assertVisible',
+  'assertText',
+  'assertUrl',
+  'assertValue',
+  'assertHidden',
+  'assertCount',
+  'assertDisabled',
+  'apiAssert',
+]);
 /** Steps that run other steps. They may hold checks we cannot see here, so they never trigger the warning. */
 const NESTED = new Set(['useStepGroup', 'callApiTest']);
 

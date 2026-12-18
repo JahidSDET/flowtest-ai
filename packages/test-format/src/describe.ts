@@ -93,6 +93,12 @@ export function describeStep(
       return `Check that the address ${s.match === 'equals' ? 'is' : 'contains'} ${s.url}`;
     case 'assertValue':
       return `Check that ${describeTarget(s.target)} has the value "${s.value}"`;
+    case 'assertHidden':
+      return `Check that ${describeTarget(s.target)} is not visible`;
+    case 'assertCount':
+      return `Check that ${s.compare === 'equals' ? 'there are' : s.compare === 'atLeast' ? 'there are at least' : 'there are at most'} ${String(s.count)} of ${describeTarget(s.target)}`;
+    case 'assertDisabled':
+      return `Check that ${describeTarget(s.target)} is ${s.state}`;
     case 'useStepGroup': {
       const name = names?.stepGroup?.(s.stepGroupId);
       return name ? `Run the test steps group "${name}"` : 'Run a reusable test steps group';
