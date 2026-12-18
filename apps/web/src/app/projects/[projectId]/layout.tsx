@@ -39,8 +39,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
     is('suite-runs') ||
     is('schedules') ||
     is('reports') ||
-    is('metrics') ||
-    is('custom');
+    is('metrics');
   const config = is('environments') || is('settings') || is('git');
   // The menu has four items, so the parts of testing are tabs: Tests, Suites, Groups, Pages, Data tables.
   const isApiProject = project.data?.kind === 'API';
@@ -68,7 +67,6 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
           tab('schedules', 'sched.tab', '#3f76e4'),
           tab('reports', 'tab.reports', '#6c6cea'),
           tab('metrics', 'tab.metrics', '#c2548f'),
-          tab('custom', 'tab.custom', '#945fdd'),
         ]
       : config
         ? [
