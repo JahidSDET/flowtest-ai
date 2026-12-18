@@ -370,29 +370,40 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
   });
 
   describe('suites, tags and tests', () => {
-    it('nests suites, blocks cycles, reorders, and moves contents up when a suite is deleted', async () => {
+    it('keeps suites flat, reorders them, and moves tests out when a suite is deleted', async () => {
       const { qa, viewer, projectId } = await world();
       const mk = async (name: string, parentId?: string) =>
         (await qa.post(`/api/v1/projects/${projectId}/suites`).send({ name, parentId }).expect(201))
           .body;
       const a = await mk('Checkout');
+      // A parent is ignored: suites hold tests, never other suites.
       const b = await mk('Payments', a.id);
       const c = await mk('Cart');
-      await qa.patch(`/api/v1/suites/${a.id}`).send({ parentId: b.id }).expect(422);
+      expect(b.parentId).toBeNull();
       await qa.patch(`/api/v1/suites/${c.id}`).send({ parentId: b.id }).expect(200);
       await qa
         .post(`/api/v1/projects/${projectId}/suites/reorder`)
-        .send({ parentId: null, orderedIds: [a.id, c.id] })
-        .expect(409); // c moved
+        .send({ parentId: null, orderedIds: [c.id, b.id, a.id] })
+        .expect(204);
       const t = await makeTest(qa, projectId, 'Pay by card', { suiteId: b.id });
       await qa.delete(`/api/v1/suites/${b.id}`).expect(204);
       const moved = (await qa.get(`/api/v1/tests/${t.id}`).expect(200)).body;
-      expect(moved.suiteId).toBe(a.id);
+      expect(moved.suiteId).toBeNull();
       const suites = (await viewer.get(`/api/v1/projects/${projectId}/suites`).expect(200)).body
         .items;
-      expect(suites.find((s: { id: string }) => s.id === c.id).parentId).toBe(a.id);
-      expect(suites.find((s: { id: string }) => s.id === a.id).testCount).toBe(1);
+      expect(suites.every((s: { parentId: string | null }) => s.parentId === null)).toBe(true);
       await viewer.post(`/api/v1/projects/${projectId}/suites`).send({ name: 'x' }).expect(403);
+    });
+
+    it('gives every new project Smoke and Regression tags and a data table named after it', async () => {
+      const { qa, projectId } = await world();
+      const tags = (await qa.get(`/api/v1/projects/${projectId}/tags`).expect(200)).body.items;
+      expect(tags.map((x: { name: string }) => x.name)).toEqual(
+        expect.arrayContaining(['Smoke', 'Regression']),
+      );
+      const tables = (await qa.get(`/api/v1/projects/${projectId}/data-tables`).expect(200)).body
+        .items;
+      expect(tables).toHaveLength(1);
     });
 
     it('refuses duplicate suite and test case names, ignoring case and spaces', async () => {

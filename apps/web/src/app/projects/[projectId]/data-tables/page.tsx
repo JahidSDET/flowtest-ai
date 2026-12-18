@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Table2 } from 'lucide-react';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -21,6 +21,15 @@ export default function Page() {
   const canWrite = useCan('tests.write') && !project?.archived;
   const tables = useDataTables(projectId);
   const [name, setName] = useState('');
+  // A table belongs to one project. The one you are in is picked, and you can choose another.
+  const [chosen, setChosen] = useState<string>();
+  const target = chosen ?? projectId;
+  const projects = useQuery({
+    queryKey: ['projects', false],
+    queryFn: async () =>
+      (await api.GET('/api/v1/projects', { params: { query: { status: 'active' } } })).data
+        ?.items ?? [],
+  });
   const [error, setError] = useState<string>();
 
   async function create(e: FormEvent) {
@@ -28,13 +37,18 @@ export default function Page() {
     setError(undefined);
     // A table needs at least one key; "key" is a starting point you can rename inside the table.
     const res = await api.POST('/api/v1/projects/{projectId}/data-tables', {
-      params: { path: { projectId } },
+      params: { path: { projectId: target } },
       body: { name, columns: ['key'], rows: [] },
     });
     if (!res.data) return setError(errorMessage(res.error));
     setName('');
-    toast.success(t('tables.created'));
-    await qc.invalidateQueries({ queryKey: ['data-tables', projectId] });
+    const where = projects.data?.find((p) => p.id === target)?.name;
+    toast.success(
+      target === projectId || !where
+        ? t('tables.created')
+        : t('tables.createdIn', { project: where }),
+    );
+    await qc.invalidateQueries({ queryKey: ['data-tables', target] });
   }
 
   return (
@@ -54,6 +68,23 @@ export default function Page() {
                 required
               />
             </div>
+            <label className="block text-sm font-medium sm:w-56">
+              {t('tables.project')}
+              <select
+                value={target}
+                onChange={(e) => setChosen(e.target.value)}
+                className="mt-1 w-full rounded-control border border-border bg-surface px-3 py-2 text-sm"
+              >
+                {(projects.data ?? []).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+                {!projects.data?.some((p) => p.id === projectId) && (
+                  <option value={projectId}>{project?.name ?? ''}</option>
+                )}
+              </select>
+            </label>
             <Button type="submit">{t('tables.create')}</Button>
           </form>
         </Card>

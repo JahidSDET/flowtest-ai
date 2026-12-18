@@ -24,7 +24,6 @@ export default function Page() {
   const suites = suitesQ.data ?? [];
   const canWrite = useCan('tests.write') && !project?.archived;
   const [name, setName] = useState('');
-  const [parentId, setParentId] = useState('');
   const [error, setError] = useState<string>();
   const options = suiteOptions(suites);
   const byId = new Map(suites.map((s) => [s.id, s]));
@@ -34,7 +33,7 @@ export default function Page() {
     setError(undefined);
     const res = await api.POST('/api/v1/projects/{projectId}/suites', {
       params: { path: { projectId } },
-      body: { name, parentId: parentId || null },
+      body: { name },
     });
     if (res.error) return setError(errorMessage(res.error));
     setName('');
@@ -98,21 +97,6 @@ export default function Page() {
               required
             />
           </div>
-          <label className="block text-sm font-medium sm:w-56">
-            {t('suites.parent')}
-            <select
-              value={parentId}
-              onChange={(e) => setParentId(e.target.value)}
-              className="mt-1 w-full rounded-control border border-border bg-surface px-3 py-2 text-sm"
-            >
-              <option value="">{t('suites.topLevel')}</option>
-              {options.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
           <Button type="submit">{t('suites.add')}</Button>
         </form>
       )}
