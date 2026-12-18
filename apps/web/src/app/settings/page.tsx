@@ -117,117 +117,116 @@ export default function Page() {
           }))}
         />
       </div>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <div className="min-w-0 space-y-4">
-          {me.organization && me.role !== null && can(me.role, 'audit.view') && (
-            <>
-              <div id="sec-runs" className="scroll-mt-16">
-                <RunHealth orgId={me.organization.id} />
-              </div>
-              <div id="sec-claude" className="scroll-mt-16">
-                <ConnectToClaude orgId={me.organization.id} />
-              </div>
-              <div id="sec-tokens" className="scroll-mt-16">
-                <ApiTokens orgId={me.organization.id} />
-              </div>
-            </>
-          )}
-          {me.role !== null && !can(me.role, 'audit.view') && (
-            <Card>
-              <ConnectedApps canManageOthers={false} />
-            </Card>
-          )}
-          <Card className="scroll-mt-16" id="sec-integrations">
-            <h2 className="mb-1 font-medium">{t('nav.integrations')}</h2>
-            <p className="mb-3 text-sm text-muted">{t('int.cardHelp')}</p>
-            <Link
-              href={projectId ? `/projects/${projectId}/settings/integrations` : '/p/integrations'}
-              className="text-sm font-medium underline"
-            >
-              {t('int.open')}
-            </Link>
+      {/* Cards flow top to bottom, then into the second column on wide screens, so the page is shorter. */}
+      <div className="space-y-4 lg:block lg:columns-2 lg:gap-4 lg:space-y-0 [&>*]:break-inside-avoid lg:[&>*]:mb-4">
+        {me.organization && me.role !== null && can(me.role, 'audit.view') && (
+          <>
+            <div id="sec-runs" className="scroll-mt-16">
+              <RunHealth orgId={me.organization.id} />
+            </div>
+            <div id="sec-claude" className="scroll-mt-16">
+              <ConnectToClaude orgId={me.organization.id} />
+            </div>
+            <div id="sec-tokens" className="scroll-mt-16">
+              <ApiTokens orgId={me.organization.id} />
+            </div>
+          </>
+        )}
+        {me.role !== null && !can(me.role, 'audit.view') && (
+          <Card>
+            <ConnectedApps canManageOthers={false} />
           </Card>
-          <Card className="scroll-mt-16" id="sec-profile">
-            <h2 className="mb-3 font-medium">{t('settings.profile')}</h2>
-            <form onSubmit={saveProfile} className="space-y-3">
+        )}
+        <Card className="scroll-mt-16" id="sec-integrations">
+          <h2 className="mb-1 font-medium">{t('nav.integrations')}</h2>
+          <p className="mb-3 text-sm text-muted">{t('int.cardHelp')}</p>
+          <Link
+            href={projectId ? `/projects/${projectId}/settings/integrations` : '/p/integrations'}
+            className="text-sm font-medium underline"
+          >
+            {t('int.open')}
+          </Link>
+        </Card>
+        <Card className="scroll-mt-16" id="sec-profile">
+          <h2 className="mb-3 font-medium">{t('settings.profile')}</h2>
+          <form onSubmit={saveProfile} className="space-y-3">
+            <Field
+              label={t('common.name')}
+              value={name ?? me.user.name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+            <Field label={t('common.email')} value={me.user.email} readOnly />
+            <Button type="submit">{t('common.save')}</Button>
+          </form>
+        </Card>
+        {me.organization && canEditOrg && (
+          <Card className="scroll-mt-16" id="sec-branding">
+            <h2 className="mb-1 font-medium">{t('brand.title')}</h2>
+            <p className="mb-3 text-sm text-muted">{t('brand.intro')}</p>
+            <form onSubmit={saveBranding} className="space-y-3">
+              <div className="space-y-1">
+                <label htmlFor="brand-color" className="block text-sm font-medium">
+                  {t('brand.color')}
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    id="brand-color"
+                    type="color"
+                    value={accent ?? me.organization.accentColor ?? '#1d4ed8'}
+                    onChange={(e) => setAccent(e.target.value)}
+                    className="h-9 w-14 rounded-md border border-border bg-surface"
+                  />
+                  <span
+                    className="rounded-md px-3 py-1.5 text-sm font-medium"
+                    style={{
+                      background: accent ?? me.organization.accentColor ?? '#1d4ed8',
+                      color: readableOn(accent ?? me.organization.accentColor ?? '#1d4ed8').text,
+                    }}
+                  >
+                    {t('brand.preview')}
+                  </span>
+                </div>
+                <p className="text-xs text-muted">
+                  {t('brand.contrast', {
+                    ratio: contrastRatio(
+                      accent ?? me.organization.accentColor ?? '#1d4ed8',
+                      readableOn(accent ?? me.organization.accentColor ?? '#1d4ed8').text,
+                    ).toFixed(1),
+                  })}
+                </p>
+              </div>
               <Field
-                label={t('common.name')}
-                value={name ?? me.user.name}
-                onChange={(e) => setName(e.target.value)}
-                required
+                label={t('brand.logo')}
+                hint={t('brand.logoHint')}
+                type="url"
+                value={logo ?? me.organization.logo ?? ''}
+                onChange={(e) => setLogo(e.target.value)}
               />
-              <Field label={t('common.email')} value={me.user.email} readOnly />
-              <Button type="submit">{t('common.save')}</Button>
+              <div className="flex gap-2">
+                <Button type="submit">{t('common.save')}</Button>
+                <Button variant="plain" onClick={(e) => void saveBranding(e, true)}>
+                  {t('brand.reset')}
+                </Button>
+              </div>
             </form>
           </Card>
-          {me.organization && canEditOrg && (
-            <Card className="scroll-mt-16" id="sec-branding">
-              <h2 className="mb-1 font-medium">{t('brand.title')}</h2>
-              <p className="mb-3 text-sm text-muted">{t('brand.intro')}</p>
-              <form onSubmit={saveBranding} className="space-y-3">
-                <div className="space-y-1">
-                  <label htmlFor="brand-color" className="block text-sm font-medium">
-                    {t('brand.color')}
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      id="brand-color"
-                      type="color"
-                      value={accent ?? me.organization.accentColor ?? '#1d4ed8'}
-                      onChange={(e) => setAccent(e.target.value)}
-                      className="h-9 w-14 rounded-md border border-border bg-surface"
-                    />
-                    <span
-                      className="rounded-md px-3 py-1.5 text-sm font-medium"
-                      style={{
-                        background: accent ?? me.organization.accentColor ?? '#1d4ed8',
-                        color: readableOn(accent ?? me.organization.accentColor ?? '#1d4ed8').text,
-                      }}
-                    >
-                      {t('brand.preview')}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted">
-                    {t('brand.contrast', {
-                      ratio: contrastRatio(
-                        accent ?? me.organization.accentColor ?? '#1d4ed8',
-                        readableOn(accent ?? me.organization.accentColor ?? '#1d4ed8').text,
-                      ).toFixed(1),
-                    })}
-                  </p>
-                </div>
-                <Field
-                  label={t('brand.logo')}
-                  hint={t('brand.logoHint')}
-                  type="url"
-                  value={logo ?? me.organization.logo ?? ''}
-                  onChange={(e) => setLogo(e.target.value)}
-                />
-                <div className="flex gap-2">
-                  <Button type="submit">{t('common.save')}</Button>
-                  <Button variant="plain" onClick={(e) => void saveBranding(e, true)}>
-                    {t('brand.reset')}
-                  </Button>
-                </div>
-              </form>
-            </Card>
-          )}
-          {me.organization && (
-            <Card className="scroll-mt-16" id="sec-org">
-              <h2 className="mb-3 font-medium">{t('settings.org')}</h2>
-              <form onSubmit={saveOrg} className="space-y-3">
-                <Field
-                  label={t('settings.orgName')}
-                  value={orgName ?? me.organization.name}
-                  onChange={(e) => setOrgName(e.target.value)}
-                  readOnly={!canEditOrg}
-                  required
-                />
-                {canEditOrg && <Button type="submit">{t('common.save')}</Button>}
-              </form>
-            </Card>
-          )}
-        </div>
+        )}
+        {me.organization && (
+          <Card className="scroll-mt-16" id="sec-org">
+            <h2 className="mb-3 font-medium">{t('settings.org')}</h2>
+            <form onSubmit={saveOrg} className="space-y-3">
+              <Field
+                label={t('settings.orgName')}
+                value={orgName ?? me.organization.name}
+                onChange={(e) => setOrgName(e.target.value)}
+                readOnly={!canEditOrg}
+                required
+              />
+              {canEditOrg && <Button type="submit">{t('common.save')}</Button>}
+            </form>
+          </Card>
+        )}
       </div>
     </div>
   );
