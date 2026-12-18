@@ -21,3 +21,7 @@ export { sendApiRequest, saveFromResponse, assertApi, readJsonPath, ApiSendError
 export type { ApiRecord, ApiExchange } from './api.js';
 export { lookAtPage, LookError } from './look.js';
 export type { LookElement, LookOptions, LookResult } from './look.js';
+export { checkCustomCode, runInSandbox, createPageHost } from './sandbox.js';
+export type { PageHost, SandboxOp, SandboxResult } from './sandbox.js';
+export { tryCustomCode, TryCustomError } from './try-custom.js';
+export type { TryCustomOptions } from './try-custom.js';

@@ -1734,6 +1734,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/custom-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Custom steps and checks of a project */
+        get: operations["listCustomItems"];
+        put?: never;
+        /** Create a custom step or check as a draft (Owners and Admins only) */
+        post: operations["createCustomItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/custom-items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A custom step or check with all its versions */
+        get: operations["getCustomItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename a custom step or check */
+        patch: operations["updateCustomItem"];
+        trace?: never;
+    };
+    "/api/v1/custom-items/{itemId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide a custom step or check from the editor (tests that use it keep working) */
+        post: operations["archiveCustomItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/custom-items/{itemId}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show an archived custom step or check again */
+        post: operations["unarchiveCustomItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/custom-items/{itemId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save the code as the draft (checked for syntax and banned names; failures stay as a draft) */
+        post: operations["saveCustomVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/custom-items/{itemId}/versions/{version}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run a draft once in the worker sandbox on a page. A good run unlocks publishing. */
+        post: operations["tryCustomVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/custom-items/{itemId}/versions/{version}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a draft that checked clean and ran well, so tests can use it */
+        post: operations["publishCustomVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/step-groups": {
         parameters: {
             query?: never;
@@ -13576,6 +13697,23 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "custom";
+                            itemId: string;
+                            version: number;
+                            name: string;
+                            /**
+                             * @default step
+                             * @enum {string}
+                             */
+                            kind?: "step" | "check";
+                            /** @default {} */
+                            inputs?: {
+                                [key: string]: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "if";
                             condition: {
                                 /** @enum {string} */
@@ -14430,6 +14568,23 @@ export interface operations {
                             type: "callApiTest";
                             testId: string;
                             testName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "custom";
+                            itemId: string;
+                            version: number;
+                            name: string;
+                            /**
+                             * @default step
+                             * @enum {string}
+                             */
+                            kind: "step" | "check";
+                            /** @default {} */
+                            inputs: {
+                                [key: string]: string;
+                            };
                         } | {
                             id: string;
                             note?: string;
@@ -16074,6 +16229,23 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "custom";
+                            itemId: string;
+                            version: number;
+                            name: string;
+                            /**
+                             * @default step
+                             * @enum {string}
+                             */
+                            kind?: "step" | "check";
+                            /** @default {} */
+                            inputs?: {
+                                [key: string]: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "if";
                             condition: {
                                 /** @enum {string} */
@@ -16580,6 +16752,23 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "custom";
+                                itemId: string;
+                                version: number;
+                                name: string;
+                                /**
+                                 * @default step
+                                 * @enum {string}
+                                 */
+                                kind: "step" | "check";
+                                /** @default {} */
+                                inputs: {
+                                    [key: string]: string;
+                                };
                             } | {
                                 id: string;
                                 note?: string;
@@ -17434,6 +17623,23 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "custom";
+                                itemId: string;
+                                version: number;
+                                name: string;
+                                /**
+                                 * @default step
+                                 * @enum {string}
+                                 */
+                                kind: "step" | "check";
+                                /** @default {} */
+                                inputs: {
+                                    [key: string]: string;
+                                };
                             } | {
                                 id: string;
                                 note?: string;
@@ -18924,6 +19130,23 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "custom";
+                            itemId: string;
+                            version: number;
+                            name: string;
+                            /**
+                             * @default step
+                             * @enum {string}
+                             */
+                            kind?: "step" | "check";
+                            /** @default {} */
+                            inputs?: {
+                                [key: string]: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "if";
                             condition: {
                                 /** @enum {string} */
@@ -19542,6 +19765,23 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "custom";
+                                itemId: string;
+                                version: number;
+                                name: string;
+                                /**
+                                 * @default step
+                                 * @enum {string}
+                                 */
+                                kind: "step" | "check";
+                                /** @default {} */
+                                inputs: {
+                                    [key: string]: string;
+                                };
                             } | {
                                 id: string;
                                 note?: string;
@@ -22160,6 +22400,1302 @@ export interface operations {
             };
         };
     };
+    listCustomItems: {
+        parameters: {
+            query?: {
+                kind?: "step" | "check";
+                archived?: "exclude" | "include" | "only";
+                q?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            projectId: string;
+                            /** @enum {string} */
+                            kind: "step" | "check";
+                            name: string;
+                            description: string | null;
+                            archived: boolean;
+                            currentVersion: number;
+                            inputs: {
+                                name: string;
+                                label: string;
+                                defaultValue?: string;
+                            }[];
+                            hasDraft: boolean;
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    createCustomItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "step" | "check";
+                    name: string;
+                    description?: string | null;
+                    inputs?: {
+                        name: string;
+                        label: string;
+                        defaultValue?: string;
+                    }[];
+                    code?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        /** @enum {string} */
+                        kind: "step" | "check";
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        inputs: {
+                            name: string;
+                            label: string;
+                            defaultValue?: string;
+                        }[];
+                        hasDraft: boolean;
+                        updatedAt: string;
+                        versions: {
+                            version: number;
+                            /** @enum {string} */
+                            status: "DRAFT" | "PUBLISHED";
+                            inputs: {
+                                name: string;
+                                label: string;
+                                defaultValue?: string;
+                            }[];
+                            code: string;
+                            tested: boolean;
+                            testedAt: string | null;
+                            error: string | null;
+                            problems: {
+                                line?: number;
+                                message: string;
+                            }[];
+                            note: string | null;
+                            createdByName: string | null;
+                            createdAt: string;
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getCustomItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        /** @enum {string} */
+                        kind: "step" | "check";
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        inputs: {
+                            name: string;
+                            label: string;
+                            defaultValue?: string;
+                        }[];
+                        hasDraft: boolean;
+                        updatedAt: string;
+                        versions: {
+                            version: number;
+                            /** @enum {string} */
+                            status: "DRAFT" | "PUBLISHED";
+                            inputs: {
+                                name: string;
+                                label: string;
+                                defaultValue?: string;
+                            }[];
+                            code: string;
+                            tested: boolean;
+                            testedAt: string | null;
+                            error: string | null;
+                            problems: {
+                                line?: number;
+                                message: string;
+                            }[];
+                            note: string | null;
+                            createdByName: string | null;
+                            createdAt: string;
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    updateCustomItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        /** @enum {string} */
+                        kind: "step" | "check";
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        inputs: {
+                            name: string;
+                            label: string;
+                            defaultValue?: string;
+                        }[];
+                        hasDraft: boolean;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    archiveCustomItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        /** @enum {string} */
+                        kind: "step" | "check";
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        inputs: {
+                            name: string;
+                            label: string;
+                            defaultValue?: string;
+                        }[];
+                        hasDraft: boolean;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    unarchiveCustomItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        /** @enum {string} */
+                        kind: "step" | "check";
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        inputs: {
+                            name: string;
+                            label: string;
+                            defaultValue?: string;
+                        }[];
+                        hasDraft: boolean;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    saveCustomVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    inputs: {
+                        name: string;
+                        label: string;
+                        defaultValue?: string;
+                    }[];
+                    code: string;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        version: number;
+                        /** @enum {string} */
+                        status: "DRAFT" | "PUBLISHED";
+                        inputs: {
+                            name: string;
+                            label: string;
+                            defaultValue?: string;
+                        }[];
+                        code: string;
+                        tested: boolean;
+                        testedAt: string | null;
+                        error: string | null;
+                        problems: {
+                            line?: number;
+                            message: string;
+                        }[];
+                        note: string | null;
+                        createdByName: string | null;
+                        createdAt: string;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    tryCustomVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    url: string;
+                    /** @default {} */
+                    inputs?: {
+                        [key: string]: string;
+                    };
+                    environmentId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                        error: string | null;
+                        logs: string[];
+                        vars: {
+                            [key: string]: string;
+                        };
+                        durationMs: number;
+                        version: {
+                            version: number;
+                            /** @enum {string} */
+                            status: "DRAFT" | "PUBLISHED";
+                            inputs: {
+                                name: string;
+                                label: string;
+                                defaultValue?: string;
+                            }[];
+                            code: string;
+                            tested: boolean;
+                            testedAt: string | null;
+                            error: string | null;
+                            problems: {
+                                line?: number;
+                                message: string;
+                            }[];
+                            note: string | null;
+                            createdByName: string | null;
+                            createdAt: string;
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    publishCustomVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        /** @enum {string} */
+                        kind: "step" | "check";
+                        name: string;
+                        description: string | null;
+                        archived: boolean;
+                        currentVersion: number;
+                        inputs: {
+                            name: string;
+                            label: string;
+                            defaultValue?: string;
+                        }[];
+                        hasDraft: boolean;
+                        updatedAt: string;
+                        versions: {
+                            version: number;
+                            /** @enum {string} */
+                            status: "DRAFT" | "PUBLISHED";
+                            inputs: {
+                                name: string;
+                                label: string;
+                                defaultValue?: string;
+                            }[];
+                            code: string;
+                            tested: boolean;
+                            testedAt: string | null;
+                            error: string | null;
+                            problems: {
+                                line?: number;
+                                message: string;
+                            }[];
+                            note: string | null;
+                            createdByName: string | null;
+                            createdAt: string;
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     listStepGroups: {
         parameters: {
             query?: {
@@ -22728,6 +24264,23 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "custom";
+                            itemId: string;
+                            version: number;
+                            name: string;
+                            /**
+                             * @default step
+                             * @enum {string}
+                             */
+                            kind?: "step" | "check";
+                            /** @default {} */
+                            inputs?: {
+                                [key: string]: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "if";
                             condition: {
                                 /** @enum {string} */
@@ -23222,6 +24775,23 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "custom";
+                                itemId: string;
+                                version: number;
+                                name: string;
+                                /**
+                                 * @default step
+                                 * @enum {string}
+                                 */
+                                kind: "step" | "check";
+                                /** @default {} */
+                                inputs: {
+                                    [key: string]: string;
+                                };
                             } | {
                                 id: string;
                                 note?: string;
@@ -23822,6 +25392,23 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "custom";
+                                itemId: string;
+                                version: number;
+                                name: string;
+                                /**
+                                 * @default step
+                                 * @enum {string}
+                                 */
+                                kind: "step" | "check";
+                                /** @default {} */
+                                inputs: {
+                                    [key: string]: string;
+                                };
                             } | {
                                 id: string;
                                 note?: string;
@@ -25013,6 +26600,23 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "custom";
+                            itemId: string;
+                            version: number;
+                            name: string;
+                            /**
+                             * @default step
+                             * @enum {string}
+                             */
+                            kind?: "step" | "check";
+                            /** @default {} */
+                            inputs?: {
+                                [key: string]: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "if";
                             condition: {
                                 /** @enum {string} */
@@ -25630,6 +27234,23 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "custom";
+                                itemId: string;
+                                version: number;
+                                name: string;
+                                /**
+                                 * @default step
+                                 * @enum {string}
+                                 */
+                                kind: "step" | "check";
+                                /** @default {} */
+                                inputs: {
+                                    [key: string]: string;
+                                };
                             } | {
                                 id: string;
                                 note?: string;
@@ -28499,6 +30120,23 @@ export interface operations {
                         type: "callApiTest";
                         testId: string;
                         testName?: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "custom";
+                        itemId: string;
+                        version: number;
+                        name: string;
+                        /**
+                         * @default step
+                         * @enum {string}
+                         */
+                        kind?: "step" | "check";
+                        /** @default {} */
+                        inputs?: {
+                            [key: string]: string;
+                        };
                     } | {
                         id: string;
                         note?: string;

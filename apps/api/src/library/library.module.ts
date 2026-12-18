@@ -31,6 +31,7 @@ import { OverviewService } from './overview.service.js';
 import { ProjectsService } from './projects.service.js';
 import { PagesService } from './pages.service.js';
 import { StepGroupsService } from './step-groups.service.js';
+import { CustomItemsService } from './custom-items.service.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
 import { ApiToolsController } from './api-tools.controller.js';
@@ -63,6 +64,7 @@ import { OAuthService } from '../oauth/oauth.service.js';
     SuitesService,
     TestsService,
     StepGroupsService,
+    CustomItemsService,
     PagesService,
     DataTablesService,
     ExportService,

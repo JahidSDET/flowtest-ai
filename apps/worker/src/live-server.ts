@@ -7,13 +7,15 @@ import { LiveError, type LiveRecorder } from './live.js';
 type SendApiFn = (input: unknown) => Promise<unknown>;
 
 const MAX_BODY = 8 * 1024;
+/** Custom code can be 8000 characters long, so its test run may send a bigger body. */
+const MAX_CODE_BODY = 64 * 1024;
 
-async function body(req: IncomingMessage): Promise<unknown> {
+async function body(req: IncomingMessage, limit = MAX_BODY): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const c of req) {
     size += (c as Buffer).length;
-    if (size > MAX_BODY) throw new LiveError('That request is too large.', 400);
+    if (size > limit) throw new LiveError('That request is too large.', 400);
     chunks.push(c as Buffer);
   }
   try {
@@ -37,6 +39,7 @@ export function createLiveServer(
   token: string,
   sendApi?: SendApiFn,
   lookAtPage?: (input: unknown) => Promise<unknown>,
+  tryCustom?: (input: unknown) => Promise<unknown>,
 ): Server {
   return createServer((req, res) => {
     void (async () => {
@@ -50,6 +53,8 @@ export function createLiveServer(
           return send(res, 200, await sendApi(await body(req)));
         if (parts[0] === 'look' && req.method === 'POST' && lookAtPage)
           return send(res, 200, await lookAtPage(await body(req)));
+        if (parts[0] === 'try-custom' && req.method === 'POST' && tryCustom)
+          return send(res, 200, await tryCustom(await body(req, MAX_CODE_BODY)));
         if (parts[0] !== 'sessions') return send(res, 404, { error: 'Not found.' });
         const id = parts[1];
 

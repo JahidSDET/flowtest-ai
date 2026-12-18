@@ -198,6 +198,7 @@ model Project {
   recordings           Recording[]
   artifacts            Artifact[]
   stepGroups           StepGroup[]
+  customItems          CustomItem[]
   pages                Page[]
   organizeRuns         OrganizeRun[]
   dataTables           DataTable[]
@@ -943,4 +944,51 @@ model OrganizeRun {
   undoneById        String?
 
   @@index([projectId, createdAt])
+}
+
+/// A custom step or check that an owner or admin wrote for one project (Runs > Create steps and checks).
+/// The code lives only in versions. A test points at a published version; it never holds code itself.
+model CustomItem {
+  id             String              @id @default(uuid())
+  projectId      String
+  project        Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// "step" or "check".
+  kind           String
+  name           String
+  description    String?
+  archivedAt     DateTime?
+  /// The newest published version; 0 while every version is still a draft.
+  currentVersion Int                 @default(0)
+  createdById    String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  versions       CustomItemVersion[]
+
+  @@unique([projectId, kind, name])
+  @@index([projectId, archivedAt])
+}
+
+/// Published versions are immutable. At most one draft (the highest version) can be edited in place.
+model CustomItemVersion {
+  id          String     @id @default(uuid())
+  itemId      String
+  item        CustomItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  version     Int
+  /// "DRAFT" or "PUBLISHED".
+  status      String
+  /// CustomInput[] (name, label, defaultValue).
+  inputs      Json
+  code        String
+  /// Hash of inputs + code. A good "Test this step" run stores it in testedHash; publishing needs them equal.
+  codeHash    String
+  testedHash  String?
+  testedAt    DateTime?
+  /// The problem found by the last check or try, shown next to the draft.
+  error       String?
+  note        String?
+  createdById String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([itemId, version])
 }

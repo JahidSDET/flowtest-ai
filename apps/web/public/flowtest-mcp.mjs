@@ -61600,7 +61600,9 @@ var MATRIX = {
   "content.read": ["OWNER", "ADMIN", "QA_ENGINEER", "VIEWER"],
   "audit.view": ["OWNER", "ADMIN"],
   "git.manage": ["OWNER", "ADMIN"],
-  "git.push": ["OWNER", "ADMIN", "QA_ENGINEER"]
+  "git.push": ["OWNER", "ADMIN", "QA_ENGINEER"],
+  /** Writing, testing and publishing custom steps and checks: their code runs on the worker. */
+  "custom.manage": ["OWNER", "ADMIN"]
 };
 var ACTIONS = Object.keys(MATRIX);
 
@@ -61789,7 +61791,7 @@ function describeExtract(e) {
 }
 
 // ../test-format/dist/schema.js
-var CURRENT_SCHEMA_VERSION = 4;
+var CURRENT_SCHEMA_VERSION = 5;
 var TEST_ID_ATTRIBUTE_PATTERN = /^data-[a-z][a-z0-9-]*$/;
 var LOCATOR_KINDS = [
   "testId",
@@ -61853,6 +61855,7 @@ var STEP_TYPES = [
   "apiRequest",
   "apiAssert",
   "callApiTest",
+  "custom",
   "if",
   "else",
   "repeat",
@@ -62036,6 +62039,22 @@ var StepSchema = external_exports.discriminatedUnion("type", [
     /** Shown in the editor when the test is not readable any more. */
     testName: external_exports.string().max(200).optional()
   }),
+  /**
+   * Runs a custom step or check a project owner or admin wrote under Runs > Create steps and checks.
+   * The step only points at a published version; the code is never stored in the test.
+   */
+  external_exports.object({
+    ...base,
+    type: external_exports.literal("custom"),
+    itemId: external_exports.string().min(1).max(64),
+    /** The published version this step runs. A newer version is used only after the step is updated. */
+    version: external_exports.number().int().min(1),
+    /** Shown in the editor and the report when the item is not readable any more. */
+    name: external_exports.string().max(200),
+    kind: external_exports.enum(["step", "check"]).default("step"),
+    /** Values for the inputs the item asks for. May hold {{variables}}. */
+    inputs: external_exports.record(external_exports.string().max(100), external_exports.string().max(2e3)).default({})
+  }),
   /** Starts a block that runs only when the condition holds. Closed by `end`; may have one `else`. */
   external_exports.object({ ...base, type: external_exports.literal("if"), condition: ConditionSchema }),
   external_exports.object({ ...base, type: external_exports.literal("else") }),
@@ -62169,6 +62188,8 @@ function describeStep(s, names) {
       return describeApiCheck(s);
     case "callApiTest":
       return s.testName ? `Run the API test "${s.testName}" first` : "Run an API test first";
+    case "custom":
+      return s.kind === "check" ? `Custom check: ${s.name}` : `Custom step: ${s.name}`;
     case "if":
       return `If ${describeCondition(s.condition)}`;
     case "else":
@@ -62209,8 +62230,23 @@ var NESTED = /* @__PURE__ */ new Set(["useStepGroup", "callApiTest"]);
 function hasNoChecks(steps) {
   if (steps.length === 0)
     return false;
-  return !steps.some((s) => CHECKS.has(s.type) || NESTED.has(s.type));
+  return !steps.some((s) => CHECKS.has(s.type) || NESTED.has(s.type) || s.type === "custom" && s.kind === "check");
 }
+
+// ../test-format/dist/custom.js
+var CUSTOM_KINDS = ["step", "check"];
+var MAX_CUSTOM_CODE = 8e3;
+var MAX_CUSTOM_INPUTS = 10;
+var identifier = external_exports.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,39}$/, "Use letters, numbers and underscores; start with a letter.");
+var CustomInputSchema = external_exports.object({
+  name: identifier,
+  label: external_exports.string().trim().min(1, "Give the input a label.").max(80),
+  /** Used when a test leaves the input empty. */
+  defaultValue: external_exports.string().max(500).optional()
+});
+var CustomInputsSchema = external_exports.array(CustomInputSchema).max(MAX_CUSTOM_INPUTS, `Use at most ${String(MAX_CUSTOM_INPUTS)} inputs.`).refine((l) => new Set(l.map((i) => i.name)).size === l.length, {
+  message: "Every input needs its own name."
+});
 
 // ../contracts/dist/library.js
 var Name2 = (what) => external_exports.string().trim().min(1, `Enter a name for the ${what}.`).max(120, "Use at most 120 characters.");
@@ -62640,6 +62676,84 @@ var OrganizeRunSchema = external_exports.object({
   undoneAt: external_exports.string().nullable()
 });
 var OrganizeRunListSchema = external_exports.object({ items: external_exports.array(OrganizeRunSchema) });
+var CustomItemKindSchema = external_exports.enum(CUSTOM_KINDS);
+var CodeProblemSchema = external_exports.object({ line: external_exports.number().int().optional(), message: external_exports.string() });
+var CustomCode = external_exports.string().max(MAX_CUSTOM_CODE, `Use at most ${String(MAX_CUSTOM_CODE)} characters.`);
+var CustomVersionSchema = external_exports.object({
+  version: external_exports.number().int(),
+  status: external_exports.enum(["DRAFT", "PUBLISHED"]),
+  inputs: CustomInputsSchema,
+  code: external_exports.string(),
+  /** True when "Test this step" passed for exactly this code and these inputs. Publishing needs it. */
+  tested: external_exports.boolean(),
+  testedAt: Iso.nullable(),
+  /** The problem found by the last check or test run. */
+  error: external_exports.string().nullable(),
+  /** Problems found by checking the code now (syntax, names the sandbox does not offer). */
+  problems: external_exports.array(CodeProblemSchema),
+  note: external_exports.string().nullable(),
+  createdByName: external_exports.string().nullable(),
+  createdAt: Iso,
+  updatedAt: Iso
+});
+var CustomItemSummarySchema = external_exports.object({
+  id: external_exports.string(),
+  projectId: external_exports.string(),
+  kind: CustomItemKindSchema,
+  name: external_exports.string(),
+  description: external_exports.string().nullable(),
+  archived: external_exports.boolean(),
+  /** The newest published version; 0 when nothing is published yet. Only published versions reach the editor. */
+  currentVersion: external_exports.number().int(),
+  /** The inputs of the newest published version, so the editor can show their fields. */
+  inputs: CustomInputsSchema,
+  hasDraft: external_exports.boolean(),
+  updatedAt: Iso
+});
+var CustomItemDetailSchema = CustomItemSummarySchema.extend({
+  versions: external_exports.array(CustomVersionSchema)
+});
+var CustomItemListSchema = external_exports.object({ items: external_exports.array(CustomItemSummarySchema) });
+var CustomItemListQuerySchema = external_exports.object({
+  kind: CustomItemKindSchema.optional(),
+  archived: external_exports.enum(["exclude", "include", "only"]).optional(),
+  q: external_exports.string().max(120).optional()
+});
+var CreateCustomItemSchema = external_exports.object({
+  kind: CustomItemKindSchema,
+  name: Name2("custom step or check"),
+  description: Description.optional(),
+  /** Left out, the starting template for the kind is used. */
+  inputs: CustomInputsSchema.optional(),
+  code: CustomCode.optional()
+});
+var UpdateCustomItemSchema = external_exports.object({
+  name: Name2("custom step or check").optional(),
+  description: Description.optional()
+});
+var SaveCustomVersionSchema = external_exports.object({
+  inputs: CustomInputsSchema,
+  code: CustomCode,
+  note: external_exports.string().trim().max(300).optional()
+});
+var TryCustomSchema = external_exports.object({
+  /** The page to open before the code runs: a full address, or a path that starts from the environment address. */
+  url: external_exports.string().trim().min(1, "Enter a page address, for example https://example.com or /login.").max(2e3),
+  /** Values for the inputs. */
+  inputs: external_exports.record(external_exports.string().max(100), external_exports.string().max(2e3)).default({}),
+  environmentId: external_exports.string().optional()
+});
+var TryCustomResultSchema = external_exports.object({
+  ok: external_exports.boolean(),
+  error: external_exports.string().nullable(),
+  logs: external_exports.array(external_exports.string()),
+  /** Values the code saved with setVariable(). */
+  vars: external_exports.record(external_exports.string(), external_exports.string()),
+  durationMs: external_exports.number().int(),
+  /** The version after this run: `tested` says whether it can be published now. */
+  version: CustomVersionSchema
+});
+var PublishCustomSchema = external_exports.object({ note: external_exports.string().trim().max(300).optional() });
 
 // ../contracts/dist/runs.js
 var RUN_STATUSES = [
@@ -63610,7 +63724,10 @@ Examples:
 { "id": "s8d", "type": "extractText", "source": "{{message}}", "keep": { "mode": "after", "text": "order number" }, "name": "orderNo", "whenMissing": "fail", "saveGlobal": false, "secret": false }
 { "id": "s8c", "type": "addNote", "text": "Order created: {{orderNumber}}" }
 { "id": "s9", "type": "callApiTest", "testId": "<id of a test in an API project>" }
+{ "id": "s9b", "type": "custom", "itemId": "<id from list_custom_items>", "version": 1, "name": "Apply coupon", "kind": "step", "inputs": { "code": "SAVE10" } }
 API checks (apiAssert): check is status, header, jsonPath or responseTime; compare is equals, notEquals, contains, exists, notExists, lessThan, greaterThan, matches (regular expression), lengthEquals (items in a list), oneOf (comma-separated values) or jsonSchema (expected holds the schema; use path "" for the whole body). A path with * (for example $.items[*].id) checks every match. API projects hold only apiRequest, apiAssert, setVariable and callApiTest steps; browser steps are refused there.
+
+Custom steps and checks: an Owner or Admin writes small pieces of code under Runs > Create steps and checks. Call list_custom_items to see the published ones (id, kind "step" or "check", currentVersion, and the inputs each one asks for). Use one with a "custom" step: itemId, version (use currentVersion), name and kind copied from the list, and "inputs" with a value (or {{variable}}) for each input name. A "custom" step with kind "check" counts as a check. You cannot write or change their code from here, and a test can only point at a published version; saving a test that points at anything else is refused.
 
 Blocks: the list of steps stays flat. An "if" step (with "condition": { "kind": "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals", "target", "name", "text" }) runs the steps after it until the matching "end" only when the condition holds; one "else" step may split the block. A "repeat" step ("times" up to 50, optional "until": <target>, stops early once that element is visible) repeats the steps up to its "end". Blocks can nest 3 deep and every if/repeat needs its own "end". Example: if, click, else, click, end. Use them sparingly: most tests need none.
 
@@ -63742,6 +63859,22 @@ var TOOLS = [
     hints: READ,
     input: { projectId: id("the project") },
     run: async (c, a) => c.get(`/projects/${a.projectId}/elements`, void 0, "list_page_elements")
+  }),
+  def({
+    name: "list_custom_items",
+    title: "List custom steps and checks",
+    description: 'The custom steps and checks Owners and Admins published for a project (Runs > Create steps and checks): id, kind (step or check), name, currentVersion and the inputs each asks for. Use one in a test with a "custom" step (see get_test_format_guide). Only published items are usable; code is never shown or changed from here.',
+    needs: "read",
+    hints: READ,
+    input: { projectId: id("the project") },
+    run: async (c, a) => {
+      const r = await c.get(
+        `/projects/${a.projectId}/custom-items`,
+        void 0,
+        "list_custom_items"
+      );
+      return { items: (r.items ?? []).filter((i) => i.currentVersion > 0) };
+    }
   }),
   def({
     name: "get_page",

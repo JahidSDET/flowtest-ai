@@ -133,3 +133,20 @@ export function useApiTests(enabled = true) {
     queryFn: async () => (await api.GET('/api/v1/api-tests')).data?.items ?? [],
   });
 }
+
+/** Custom steps and checks of a project. The step editor lists the published ones. */
+export function useCustomItems(
+  projectId: string | undefined,
+  archived: 'exclude' | 'include' = 'exclude',
+) {
+  return useQuery({
+    queryKey: ['custom-items', projectId, archived],
+    enabled: !!projectId,
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/projects/{projectId}/custom-items', {
+          params: { path: { projectId: projectId! }, query: { archived } },
+        })
+      ).data?.items ?? [],
+  });
+}

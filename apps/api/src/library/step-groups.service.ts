@@ -11,6 +11,7 @@ import type { Prisma, PrismaClient } from '@flowtest/db';
 import {
   CURRENT_SCHEMA_VERSION,
   canonicalJson,
+  customsUsed,
   emptyDefinition,
   migrateDefinition,
   stepGroupsUsed,
@@ -106,10 +107,34 @@ export class StepGroupsService {
   }
 
   /**
+   * A test only points at a custom step or check; it can never carry code. Every pointer must name a
+   * published version in this project, so nobody can sneak code in through a saved test.
+   */
+  async assertCustomUsable(projectId: string, steps: Step[]) {
+    const used = customsUsed(steps);
+    if (!used.length) return;
+    const rows = await this.prisma.customItemVersion.findMany({
+      where: {
+        OR: used.map((u) => ({ itemId: u.itemId, version: u.version })),
+        item: { projectId },
+      },
+      select: { itemId: true, version: true, status: true },
+    });
+    for (const u of used) {
+      const row = rows.find((r) => r.itemId === u.itemId && r.version === u.version);
+      if (!row || row.status !== 'PUBLISHED')
+        throw new UnprocessableEntityException(
+          'A custom step or check in these steps is not published in this project. Pick it again from the list, or ask an Owner or Admin to publish it.',
+        );
+    }
+  }
+
+  /**
    * Checks that every group a definition uses exists in the project, and that no group
    * ends up running itself, directly or through other groups. `selfId` is the group being saved.
    */
   async assertUsable(projectId: string, steps: Step[], selfId?: string) {
+    await this.assertCustomUsable(projectId, steps);
     const direct = stepGroupsUsed(steps);
     if (!direct.length) return;
     const all = await this.prisma.stepGroup.findMany({

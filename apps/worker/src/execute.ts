@@ -2,6 +2,7 @@ import type { PrismaClient } from '@flowtest/db';
 import {
   runTest,
   type BrowserName,
+  type ExportCustomItem,
   type ExportDataTable,
   type ExportStepGroup,
   type RunHooks,
@@ -15,6 +16,8 @@ import {
   type StorageDriver,
 } from '@flowtest/server-kit';
 import {
+  CustomInputsSchema,
+  customsUsed,
   elementProblem,
   elementsUsed,
   migrateDefinition,
@@ -165,6 +168,29 @@ async function prepare(deps: Deps, runId: string) {
   }
   definition = { ...definition, steps: resolveElements(definition.steps, library).steps };
   for (const g of stepGroups) g.steps = resolveElements(g.steps, library).steps;
+  // Custom steps and checks: only published versions of this project run, and their code comes from
+  // the database, never from the test itself.
+  const wanted = [definition.steps, ...stepGroups.map((g) => g.steps)].flatMap(customsUsed);
+  const customItems: ExportCustomItem[] = [];
+  if (wanted.length) {
+    const rows = await prisma.customItemVersion.findMany({
+      where: {
+        status: 'PUBLISHED',
+        item: { projectId: run.projectId },
+        OR: wanted.map((w) => ({ itemId: w.itemId, version: w.version })),
+      },
+      include: { item: { select: { id: true, name: true, kind: true } } },
+    });
+    for (const r of rows)
+      customItems.push({
+        id: r.item.id,
+        version: r.version,
+        name: r.item.name,
+        kind: r.item.kind === 'check' ? 'check' : 'step',
+        code: r.code,
+        inputs: CustomInputsSchema.safeParse(r.inputs).data ?? [],
+      });
+  }
   const healing = (['off', 'suggest', 'heal'] as const).find((h) => h === run.project.selfHealing);
   return {
     run,
@@ -173,6 +199,7 @@ async function prepare(deps: Deps, runId: string) {
     secretValues,
     dataTable,
     stepGroups,
+    customItems,
     healing: healing ?? 'heal',
     testIdAttribute: run.project.testIdAttribute,
     recordPassedVideo: run.project.recordPassedVideo,
@@ -360,6 +387,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           variables: p.variables,
           secretValues: p.secretValues,
           stepGroups: p.stepGroups,
+          customItems: p.customItems,
           browser: p.run.browser as BrowserName,
           viewport:
             VIEWPORT_SIZES[p.run.viewport as keyof typeof VIEWPORT_SIZES] ?? VIEWPORT_SIZES.desktop,
