@@ -74,13 +74,15 @@ export default function Page() {
   }
 
   return (
-    <div className="max-w-xl space-y-4">
-      <ErrorNote>{error}</ErrorNote>
-      {saved && (
-        <p role="status" className="text-sm text-muted">
-          {t('settings.saved')}
-        </p>
-      )}
+    <div className="grid max-w-6xl items-start gap-4 lg:grid-cols-2">
+      <div className="space-y-2 lg:col-span-2 empty:hidden">
+        <ErrorNote>{error}</ErrorNote>
+        {saved && (
+          <p role="status" className="text-sm text-muted">
+            {t('settings.saved')}
+          </p>
+        )}
+      </div>
       <Card>
         <h2 className="mb-3 font-medium">{t('projects.rename')}</h2>
         <form onSubmit={save} className="space-y-3">
