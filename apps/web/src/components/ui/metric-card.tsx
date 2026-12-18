@@ -42,7 +42,6 @@ export function MetricCard({
   return (
     <Link
       href={href}
-      aria-label={`${label}: ${value}`}
       className="block h-full rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {card}

@@ -154,8 +154,8 @@ export default function Page() {
                     href={`/projects/${p.id}`}
                     className="block rounded-lg border border-border bg-surface p-4 hover:border-primary"
                   >
-                    <span className="flex items-center gap-2 font-medium">
-                      {p.name}
+                    <span className="flex flex-wrap items-center gap-2 font-medium">
+                      <span className="min-w-0 break-words">{p.name}</span>
                       <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
                         {p.kind === 'API' ? t('projects.badge.api') : t('projects.badge.ui')}
                       </span>

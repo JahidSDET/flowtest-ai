@@ -1,17 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Bell,
-  CircleHelp,
-  Keyboard,
-  LogOut,
-  Menu,
-  Moon,
-  RotateCcw,
-  Search,
-  Sun,
-} from 'lucide-react';
+import { Bell, CircleHelp, Keyboard, LogOut, Menu, RotateCcw, Search } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Logo } from '@/components/logo';
 import { Popover } from '@/components/ui/popover';
@@ -19,7 +9,7 @@ import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { authPost, useMe } from '@/lib/session';
-import { ThemeToggle, useTheme } from '@/components/theme-toggle';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const press = (init: KeyboardEventInit) => window.dispatchEvent(new KeyboardEvent('keydown', init));
 
@@ -87,7 +77,6 @@ export function AppHeader({ onMenu }: { onMenu: () => void }) {
   const me = useMe().data;
   const router = useRouter();
   const qc = useQueryClient();
-  const { dark, toggle } = useTheme();
   if (!me) return null;
   async function signOut() {
     await authPost('sign-out', {});
@@ -147,14 +136,6 @@ export function AppHeader({ onMenu }: { onMenu: () => void }) {
               {me.role ? ` · ${t(`role.${me.role}`)}` : ''}
             </p>
           </div>
-          <button type="button" className={row} onClick={toggle} aria-pressed={dark}>
-            {dark ? (
-              <Sun aria-hidden className="size-4" />
-            ) : (
-              <Moon aria-hidden className="size-4" />
-            )}
-            {dark ? t('theme.light') : t('theme.dark')}
-          </button>
           <button type="button" data-close className={`${row} text-bad`} onClick={signOut}>
             <LogOut aria-hidden className="size-4" /> {t('nav.signOut')}
           </button>
