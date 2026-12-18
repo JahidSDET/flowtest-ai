@@ -426,7 +426,7 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       await makeTest(qa, projectId, 'Logout works', { description: 'ends the session' });
       await makeTest(qa, projectId, 'Search finds shoes');
       expect(t1.currentVersion).toBe(1);
-      expect(t1.definition).toEqual({ schemaVersion: 3, steps: [] });
+      expect(t1.definition).toEqual({ schemaVersion: 4, steps: [] });
       const get = async (qs: string, who = viewer) =>
         (await who.get(`/api/v1/projects/${projectId}/tests${qs}`).expect(200)).body;
       expect((await get('?q=log')).items).toHaveLength(2);
