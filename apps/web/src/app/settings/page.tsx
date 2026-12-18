@@ -96,7 +96,7 @@ export default function Page() {
     ...(me.organization ? [{ id: 'sec-org', label: t('settings.sec.org') }] : []),
   ];
   return (
-    <div className="max-w-6xl space-y-4">
+    <div className="space-y-4">
       <Breadcrumbs
         items={[{ label: t('nav.dashboard'), href: '/' }, { label: t('nav.settings') }]}
       />

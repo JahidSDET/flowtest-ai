@@ -74,7 +74,7 @@ export default function Page() {
   }
 
   return (
-    <div className="grid max-w-6xl items-start gap-4 lg:grid-cols-2">
+    <div className="grid items-start gap-4 lg:grid-cols-2">
       <div className="space-y-2 lg:col-span-2 empty:hidden">
         <ErrorNote>{error}</ErrorNote>
         {saved && (
