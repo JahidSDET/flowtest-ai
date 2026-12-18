@@ -46,6 +46,8 @@ type VersionRow = {
 
 const withTags = { tags: { include: { tag: true }, orderBy: { tag: { name: 'asc' as const } } } };
 
+const API_PROJECT_STEPS: string[] = ['apiRequest', 'apiAssert', 'setVariable', 'callApiTest'];
+
 @Injectable()
 export class TestsService {
   constructor(
@@ -107,6 +109,35 @@ export class TestsService {
 
   /** The step groups and data table a definition points at must exist in the same project. */
   private async assertReferences(projectId: string, definition: TestDefinition) {
+    const project = await this.prisma.project.findUniqueOrThrow({
+      where: { id: projectId },
+      select: { kind: true, organizationId: true },
+    });
+    if (project.kind === 'API') {
+      // API projects hold request tests only: no browser steps and no browser step groups.
+      const bad = definition.steps.find((x) => !API_PROJECT_STEPS.includes(x.type));
+      if (bad)
+        throw new UnprocessableEntityException(
+          'This is an API project, so tests can only have request, check, variable and "run API test" steps. Move browser steps to a UI project.',
+        );
+    }
+    const called = [
+      ...new Set(definition.steps.flatMap((x) => (x.type === 'callApiTest' ? [x.testId] : []))),
+    ];
+    if (called.length) {
+      const found = await this.prisma.testCase.findMany({
+        where: {
+          id: { in: called },
+          archivedAt: null,
+          project: { organizationId: project.organizationId, kind: 'API', archivedAt: null },
+        },
+        select: { id: true },
+      });
+      if (found.length !== called.length)
+        throw new UnprocessableEntityException(
+          'A step runs an API test that was not found. Pick an active test from an API project in this workspace.',
+        );
+    }
     await this.groups.assertUsable(projectId, definition.steps);
     if (definition.dataTableId) {
       const t = await this.prisma.dataTable.findFirst({

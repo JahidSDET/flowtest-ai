@@ -10,6 +10,7 @@ import {
   type Target,
 } from '@flowtest/test-format';
 import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields';
+import { ApiTestPicker } from '@/components/api-test-picker';
 import { DataValuePicker } from '@/components/data-value-picker';
 import { Button, Field } from '@/components/form';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -25,6 +26,7 @@ type DataColumns = {
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 const isCheck = (s: string) => s.startsWith('assert') || s === 'apiAssert';
 const CHECKS = STEP_TYPES.filter(isCheck);
+const API_ACTIONS: StepType[] = ['apiRequest', 'setVariable', 'callApiTest'];
 const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup');
 
 const newId = () => `s_${Math.random().toString(36).slice(2, 10)}`;
@@ -62,6 +64,8 @@ function newStep(type: StepType): Step {
       return { id, type, method: 'GET', url: '{{baseUrl}}/', headers: [], query: [], save: [] };
     case 'apiAssert':
       return { id, type, check: 'status', path: '', compare: 'equals', expected: '200' };
+    case 'callApiTest':
+      return { id, type, testId: '' };
   }
 }
 
@@ -159,6 +163,14 @@ function TargetFields({
   );
 }
 
+/** What the API workspace listens to: answers of "Send now", for its response panel and checks. */
+export type ApiHooks = {
+  environmentId?: string | undefined;
+  variables?: Record<string, string> | undefined;
+  onResult?: ((r: import('@/components/api-step-fields').SendResult) => void) | undefined;
+  lastBody?: string | undefined;
+};
+
 type GroupChoice = { id: string; name: string; archived?: boolean };
 
 function StepFields({
@@ -169,6 +181,7 @@ function StepFields({
   groupHref,
   projectId,
   data,
+  api,
 }: {
   step: Step;
   onChange: (s: Step) => void;
@@ -177,15 +190,27 @@ function StepFields({
   groups: GroupChoice[];
   groupHref?: (id: string) => string;
   projectId?: string | undefined;
+  api?: ApiHooks | undefined;
 }) {
   const set = (patch: object) => onChange({ ...step, ...patch } as Step);
   const target = 'target' in step ? step.target : undefined;
   return (
     <div className="space-y-3">
       {step.type === 'apiRequest' && (
-        <ApiRequestFields step={step} set={set} disabled={disabled} projectId={projectId} />
+        <ApiRequestFields
+          step={step}
+          set={set}
+          disabled={disabled}
+          projectId={projectId}
+          environmentId={api?.environmentId}
+          variables={api?.variables}
+          onResult={api?.onResult}
+        />
       )}
-      {step.type === 'apiAssert' && <ApiAssertFields step={step} set={set} disabled={disabled} />}
+      {step.type === 'apiAssert' && (
+        <ApiAssertFields step={step} set={set} disabled={disabled} lastBody={api?.lastBody} />
+      )}
+      {step.type === 'callApiTest' && <ApiTestPicker step={step} set={set} disabled={disabled} />}
       {(step.type === 'navigate' || step.type === 'assertUrl') && (
         <Field
           label={t('step.url')}
@@ -365,6 +390,9 @@ export function StepEditor({
   onMakeGroup,
   beforeAdd,
   data,
+  projectKind = 'UI',
+  api,
+  startOpen,
 }: {
   steps: Step[];
   onChange: (steps: Step[]) => void;
@@ -381,8 +409,13 @@ export function StepEditor({
   /** Shown in front of the add-step controls, e.g. a Record steps button. */
   beforeAdd?: ReactNode;
   data?: DataColumns;
+  /** API projects only offer request, check, variable and "run an API test" steps. */
+  projectKind?: 'UI' | 'API';
+  api?: ApiHooks;
+  /** Open the first step when the editor first shows. */
+  startOpen?: boolean;
 }) {
-  const [open, setOpen] = useState<string>();
+  const [open, setOpen] = useState<string | undefined>(startOpen ? steps[0]?.id : undefined);
   const [picked, setPicked] = useState<string[]>([]);
   const [groupName, setGroupName] = useState('');
   const [groupBusy, setGroupBusy] = useState(false);
@@ -409,7 +442,11 @@ export function StepEditor({
     const copy = { ...steps[i]!, id: newId() } as Step;
     insertAt(i + 1, copy);
   };
-  const choices = [...(stepGroups.length ? (['useStepGroup'] as StepType[]) : []), ...ACTIONS];
+  const choices: StepType[] =
+    projectKind === 'API'
+      ? API_ACTIONS
+      : [...(stepGroups.length ? (['useStepGroup'] as StepType[]) : []), ...ACTIONS];
+  const checkChoices = projectKind === 'API' ? CHECKS.filter((c) => c === 'apiAssert') : CHECKS;
   const canPick = !!onMakeGroup && !readOnly;
   async function makeGroup() {
     if (!onMakeGroup || !groupName.trim()) return;
@@ -580,6 +617,7 @@ export function StepEditor({
                   groupHref={groupHref}
                   projectId={projectId}
                   data={data}
+                  api={api}
                   onChange={(next) => onChange(steps.map((x) => (x.id === s.id ? next : x)))}
                 />
               </div>
@@ -605,7 +643,7 @@ export function StepEditor({
                 ))}
               </optgroup>
               <optgroup label={t('step.group.checks')}>
-                {CHECKS.map((type) => (
+                {checkChoices.map((type) => (
                   <option key={type} value={type}>
                     {t(`step.type.${type}` as MessageKey)}
                   </option>

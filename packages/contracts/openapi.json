@@ -4496,6 +4496,13 @@
                           "name": {
                             "type": "string"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "UI",
+                              "API"
+                            ]
+                          },
                           "description": {
                             "type": [
                               "string",
@@ -4554,6 +4561,7 @@
                         "required": [
                           "id",
                           "name",
+                          "kind",
                           "description",
                           "archived",
                           "testCount",
@@ -4776,6 +4784,14 @@
                     "minLength": 1,
                     "maxLength": 120
                   },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "UI",
+                      "API"
+                    ],
+                    "default": "UI"
+                  },
                   "description": {
                     "type": [
                       "string",
@@ -4804,6 +4820,13 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
                     },
                     "description": {
                       "type": [
@@ -4863,6 +4886,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -5093,6 +5117,13 @@
                     "name": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
                     "description": {
                       "type": [
                         "string",
@@ -5151,6 +5182,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -5436,6 +5468,13 @@
                     "name": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
                     "description": {
                       "type": [
                         "string",
@@ -5494,6 +5533,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -5926,6 +5966,13 @@
                     "name": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
                     "description": {
                       "type": [
                         "string",
@@ -5984,6 +6031,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -6214,6 +6262,13 @@
                     "name": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
                     "description": {
                       "type": [
                         "string",
@@ -6272,6 +6327,7 @@
                   "required": [
                     "id",
                     "name",
+                    "kind",
                     "description",
                     "archived",
                     "testCount",
@@ -20925,7 +20981,7 @@
     "/api/v1/runs/{runId}/report": {
       "get": {
         "operationId": "downloadRunReport",
-        "summary": "Download a report of a run as CSV, Excel or PDF",
+        "summary": "Download a report of a run as CSV, Excel, PDF or JUnit XML",
         "tags": [
           "reports"
         ],
@@ -20944,7 +21000,8 @@
               "enum": [
                 "csv",
                 "xlsx",
-                "pdf"
+                "pdf",
+                "junit"
               ],
               "default": "csv"
             },
@@ -20958,6 +21015,11 @@
             "description": "The report file",
             "content": {
               "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/xml": {
                 "schema": {
                   "type": "string"
                 }
@@ -21162,7 +21224,7 @@
     "/api/v1/suite-runs/{suiteRunId}/report": {
       "get": {
         "operationId": "downloadSuiteRunReport",
-        "summary": "Download a report of a suite run as CSV, Excel or PDF",
+        "summary": "Download a report of a suite run as CSV, Excel, PDF or JUnit XML",
         "tags": [
           "reports"
         ],
@@ -21181,7 +21243,8 @@
               "enum": [
                 "csv",
                 "xlsx",
-                "pdf"
+                "pdf",
+                "junit"
               ],
               "default": "csv"
             },
@@ -21195,6 +21258,11 @@
             "description": "The report file",
             "content": {
               "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/xml": {
                 "schema": {
                   "type": "string"
                 }
@@ -24825,13 +24893,20 @@
                                         "equals",
                                         "contains",
                                         "exists",
-                                        "lessThan"
+                                        "lessThan",
+                                        "notEquals",
+                                        "notExists",
+                                        "greaterThan",
+                                        "matches",
+                                        "lengthEquals",
+                                        "oneOf",
+                                        "jsonSchema"
                                       ],
                                       "default": "equals"
                                     },
                                     "expected": {
                                       "type": "string",
-                                      "maxLength": 2000,
+                                      "maxLength": 20000,
                                       "default": ""
                                     }
                                   },
@@ -24839,6 +24914,40 @@
                                     "id",
                                     "type",
                                     "check"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "callApiTest"
+                                      ]
+                                    },
+                                    "testId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "testName": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "testId"
                                   ]
                                 }
                               ]
@@ -26904,13 +27013,20 @@
                                   "equals",
                                   "contains",
                                   "exists",
-                                  "lessThan"
+                                  "lessThan",
+                                  "notEquals",
+                                  "notExists",
+                                  "greaterThan",
+                                  "matches",
+                                  "lengthEquals",
+                                  "oneOf",
+                                  "jsonSchema"
                                 ],
                                 "default": "equals"
                               },
                               "expected": {
                                 "type": "string",
-                                "maxLength": 2000,
+                                "maxLength": 20000,
                                 "default": ""
                               }
                             },
@@ -26918,6 +27034,40 @@
                               "id",
                               "type",
                               "check"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "callApiTest"
+                                ]
+                              },
+                              "testId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "testName": {
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "testId"
                             ]
                           }
                         ]
@@ -30477,13 +30627,20 @@
                                     "equals",
                                     "contains",
                                     "exists",
-                                    "lessThan"
+                                    "lessThan",
+                                    "notEquals",
+                                    "notExists",
+                                    "greaterThan",
+                                    "matches",
+                                    "lengthEquals",
+                                    "oneOf",
+                                    "jsonSchema"
                                   ],
                                   "default": "equals"
                                 },
                                 "expected": {
                                   "type": "string",
-                                  "maxLength": 2000,
+                                  "maxLength": 20000,
                                   "default": ""
                                 }
                               },
@@ -30491,6 +30648,40 @@
                                 "id",
                                 "type",
                                 "check"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "callApiTest"
+                                  ]
+                                },
+                                "testId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "testName": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "testId"
                               ]
                             }
                           ]
@@ -31863,13 +32054,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -31877,6 +32075,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -33961,13 +34193,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -33975,6 +34214,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -36859,13 +37132,20 @@
                                     "equals",
                                     "contains",
                                     "exists",
-                                    "lessThan"
+                                    "lessThan",
+                                    "notEquals",
+                                    "notExists",
+                                    "greaterThan",
+                                    "matches",
+                                    "lengthEquals",
+                                    "oneOf",
+                                    "jsonSchema"
                                   ],
                                   "default": "equals"
                                 },
                                 "expected": {
                                   "type": "string",
-                                  "maxLength": 2000,
+                                  "maxLength": 20000,
                                   "default": ""
                                 }
                               },
@@ -36873,6 +37153,40 @@
                                 "id",
                                 "type",
                                 "check"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "callApiTest"
+                                  ]
+                                },
+                                "testId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "testName": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "testId"
                               ]
                             }
                           ]
@@ -38481,13 +38795,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -38495,6 +38816,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -45685,13 +46040,20 @@
                                     "equals",
                                     "contains",
                                     "exists",
-                                    "lessThan"
+                                    "lessThan",
+                                    "notEquals",
+                                    "notExists",
+                                    "greaterThan",
+                                    "matches",
+                                    "lengthEquals",
+                                    "oneOf",
+                                    "jsonSchema"
                                   ],
                                   "default": "equals"
                                 },
                                 "expected": {
                                   "type": "string",
-                                  "maxLength": 2000,
+                                  "maxLength": 20000,
                                   "default": ""
                                 }
                               },
@@ -45699,6 +46061,40 @@
                                 "id",
                                 "type",
                                 "check"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "callApiTest"
+                                  ]
+                                },
+                                "testId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "testName": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "testId"
                               ]
                             }
                           ]
@@ -47026,13 +47422,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -47040,6 +47443,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -48575,13 +49012,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -48589,6 +49033,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -51327,13 +51805,20 @@
                                     "equals",
                                     "contains",
                                     "exists",
-                                    "lessThan"
+                                    "lessThan",
+                                    "notEquals",
+                                    "notExists",
+                                    "greaterThan",
+                                    "matches",
+                                    "lengthEquals",
+                                    "oneOf",
+                                    "jsonSchema"
                                   ],
                                   "default": "equals"
                                 },
                                 "expected": {
                                   "type": "string",
-                                  "maxLength": 2000,
+                                  "maxLength": 20000,
                                   "default": ""
                                 }
                               },
@@ -51341,6 +51826,40 @@
                                 "id",
                                 "type",
                                 "check"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "callApiTest"
+                                  ]
+                                },
+                                "testId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "testName": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "testId"
                               ]
                             }
                           ]
@@ -52944,13 +53463,20 @@
                                       "equals",
                                       "contains",
                                       "exists",
-                                      "lessThan"
+                                      "lessThan",
+                                      "notEquals",
+                                      "notExists",
+                                      "greaterThan",
+                                      "matches",
+                                      "lengthEquals",
+                                      "oneOf",
+                                      "jsonSchema"
                                     ],
                                     "default": "equals"
                                   },
                                   "expected": {
                                     "type": "string",
-                                    "maxLength": 2000,
+                                    "maxLength": 20000,
                                     "default": ""
                                   }
                                 },
@@ -52958,6 +53484,40 @@
                                   "id",
                                   "type",
                                   "check"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "callApiTest"
+                                    ]
+                                  },
+                                  "testId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "testName": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "testId"
                                 ]
                               }
                             ]
@@ -59644,13 +60204,20 @@
                               "equals",
                               "contains",
                               "exists",
-                              "lessThan"
+                              "lessThan",
+                              "notEquals",
+                              "notExists",
+                              "greaterThan",
+                              "matches",
+                              "lengthEquals",
+                              "oneOf",
+                              "jsonSchema"
                             ],
                             "default": "equals"
                           },
                           "expected": {
                             "type": "string",
-                            "maxLength": 2000,
+                            "maxLength": 20000,
                             "default": ""
                           }
                         },
@@ -59658,6 +60225,40 @@
                           "id",
                           "type",
                           "check"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "callApiTest"
+                            ]
+                          },
+                          "testId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "testName": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "testId"
                         ]
                       }
                     ]
@@ -61584,6 +62185,14 @@
                   },
                   "suiteId": {
                     "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "contract",
+                      "security"
+                    ],
+                    "default": "contract"
                   }
                 }
               }
@@ -61886,6 +62495,14 @@
                   "suiteId": {
                     "type": "string"
                   },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "contract",
+                      "security"
+                    ],
+                    "default": "contract"
+                  },
                   "suiteName": {
                     "type": "string",
                     "minLength": 1,
@@ -61947,6 +62564,846 @@
                     "unchanged",
                     "kept",
                     "removed"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/api-tests": {
+      "get": {
+        "operationId": "listApiTests",
+        "summary": "Active tests of every API project in the workspace, for a step that runs an API test first",
+        "tags": [
+          "tests"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "type": "string"
+                          },
+                          "suiteName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "projectId",
+                          "projectName",
+                          "suiteName"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/postman/import": {
+      "post": {
+        "operationId": "importPostman",
+        "summary": "Turn a Postman collection into suites (one per folder) with an API test for each request.",
+        "tags": [
+          "tests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 10000000
+                  },
+                  "suiteName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "suiteId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "suiteName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "created": {
+                      "type": "integer"
+                    },
+                    "folders": {
+                      "type": "integer"
+                    },
+                    "variables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "reason"
+                        ]
+                      }
+                    },
+                    "scripts": {
+                      "type": "integer"
+                    },
+                    "testIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "suiteId",
+                    "suiteName",
+                    "created",
+                    "folders",
+                    "variables",
+                    "skipped",
+                    "scripts",
+                    "testIds"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/curl/import": {
+      "post": {
+        "operationId": "importCurl",
+        "summary": "Turn one cURL command into an API test.",
+        "tags": [
+          "tests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "command": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 100000
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "suiteId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "command"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "suiteId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "suiteName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "created": {
+                      "type": "integer"
+                    },
+                    "folders": {
+                      "type": "integer"
+                    },
+                    "variables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "reason"
+                        ]
+                      }
+                    },
+                    "scripts": {
+                      "type": "integer"
+                    },
+                    "testIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "suiteId",
+                    "suiteName",
+                    "created",
+                    "folders",
+                    "variables",
+                    "skipped",
+                    "scripts",
+                    "testIds"
                   ]
                 }
               }

@@ -20,6 +20,14 @@ export interface Operation {
   status: number;
   /** Required top-level properties of a JSON object answer. */
   answerFields: string[];
+  /** The 2xx answer's JSON Schema with every $ref filled in, as JSON text. Absent when the description gives none. */
+  responseSchema?: string;
+  /** The request body's JSON Schema, filled in the same way. */
+  bodySchema?: string;
+  /** Top-level fields of a JSON object body, for generated negative tests. */
+  bodyFields: { name: string; type: string; required: boolean }[];
+  /** True when the description says the operation needs sign-in (a security requirement). */
+  needsAuth: boolean;
   /** Changes when anything FlowTest uses from this operation changes. */
   hash: string;
 }
@@ -115,6 +123,74 @@ function exampleFor(root: Obj, schema: unknown, depth = 0): unknown {
   }
 }
 
+/** Keys that only describe documentation or OpenAPI details, not what a value must look like. */
+const DROP = new Set([
+  'discriminator',
+  'xml',
+  'externalDocs',
+  'example',
+  'examples',
+  'deprecated',
+  'x-nullable',
+  'nullable',
+  '$ref',
+]);
+
+/** A standalone JSON Schema: every local $ref filled in, nullable turned into a type list. Cycles become {}. */
+export function inlineSchema(root: Obj, node: unknown, depth = 0, seen: string[] = []): unknown {
+  if (Array.isArray(node)) return node.map((n) => inlineSchema(root, n, depth, seen));
+  if (!isObj(node)) return node;
+  if (typeof node.$ref === 'string') {
+    const ref = node.$ref;
+    if (!ref.startsWith('#/') || seen.includes(ref) || depth > 8) return {};
+    let cur: unknown = root;
+    for (const part of ref.slice(2).split('/'))
+      cur = isObj(cur) ? cur[part.replace(/~1/g, '/').replace(/~0/g, '~')] : undefined;
+    return inlineSchema(root, cur, depth + 1, [...seen, ref]);
+  }
+  const out: Obj = {};
+  for (const [k, v] of Object.entries(node)) {
+    if (DROP.has(k)) continue;
+    // Property names are data, not keywords: keep them even when they look like one.
+    if (k === 'properties' && isObj(v))
+      out[k] = Object.fromEntries(
+        Object.entries(v).map(([name, sub]) => [name, inlineSchema(root, sub, depth + 1, seen)]),
+      );
+    else out[k] = inlineSchema(root, v, depth + 1, seen);
+  }
+  if ((node.nullable === true || node['x-nullable'] === true) && typeof out.type === 'string')
+    out.type = [out.type, 'null'];
+  return out;
+}
+
+function schemaText(root: Obj, schema: unknown): string | undefined {
+  if (!isObj(schema) || Object.keys(schema).length === 0) return undefined;
+  const text = JSON.stringify(inlineSchema(root, schema), null, 2);
+  return text.length <= 18_000 && text !== '{}' ? text : undefined;
+}
+
+function bodyFieldsOf(root: Obj, schema: unknown) {
+  const inlined = inlineSchema(root, schema);
+  if (!isObj(inlined)) return [];
+  const parts = Array.isArray(inlined.allOf) ? inlined.allOf.filter(isObj) : [inlined];
+  const props: Record<string, unknown> = Object.assign(
+    {},
+    ...parts.map((p) => (isObj(p.properties) ? p.properties : {})),
+  );
+  const required = new Set(
+    parts.flatMap((p) => (Array.isArray(p.required) ? (p.required as unknown[]) : [])),
+  );
+  return Object.entries(props)
+    .slice(0, 12)
+    .map(([name, sub]) => {
+      const t = isObj(sub) ? sub.type : undefined;
+      const type = Array.isArray(t)
+        ? String(t.find((x) => x !== 'null') ?? 'string')
+        : String(t ?? 'string');
+      return { name, type, required: required.has(name) };
+    });
+}
+
 function requiredFields(root: Obj, schema: unknown): string[] {
   const s = resolve(root, schema);
   if (!isObj(s)) return [];
@@ -189,26 +265,34 @@ export function describeApi(doc: Obj): ApiDescription {
         .filter((p) => p.in === 'query' && p.required === true && typeof p.name === 'string')
         .map((p) => ({ name: p.name as string, value: exampleOf(p) }));
       let body: string | undefined;
+      let bodySchemaNode: unknown;
       if (v3 && isObj(op.requestBody)) {
         const rb = resolve(doc, op.requestBody) as Obj;
         const json = isObj(rb.content) ? rb.content['application/json'] : undefined;
-        if (isObj(json))
+        if (isObj(json)) {
           body = JSON.stringify(json.example ?? exampleFor(doc, json.schema), null, 2);
+          bodySchemaNode = json.schema;
+        }
       } else if (swagger2) {
         const b = params.find((p) => p.in === 'body');
-        if (b) body = JSON.stringify(exampleFor(doc, b.schema), null, 2);
+        if (b) {
+          body = JSON.stringify(exampleFor(doc, b.schema), null, 2);
+          bodySchemaNode = b.schema;
+        }
       }
       const responses = isObj(op.responses) ? op.responses : {};
       const ok = Object.keys(responses)
         .filter((c) => /^2\d\d$/.test(c))
         .sort()[0];
       let answerFields: string[] = [];
+      let responseSchema: string | undefined;
       if (ok) {
         const r = resolve(doc, responses[ok]);
         if (isObj(r)) {
           const json = isObj(r.content) ? r.content['application/json'] : undefined;
           const schema = swagger2 ? r.schema : isObj(json) ? json.schema : undefined;
           answerFields = requiredFields(doc, schema).slice(0, 5);
+          responseSchema = schemaText(doc, schema);
         }
       }
       const tag = Array.isArray(op.tags) && typeof op.tags[0] === 'string' ? op.tags[0] : '';
@@ -229,6 +313,15 @@ export function describeApi(doc: Obj): ApiDescription {
         ...(body !== undefined ? { body } : {}),
         status: ok ? Number(ok) : 200,
         answerFields,
+        ...(responseSchema ? { responseSchema } : {}),
+        ...(bodySchemaNode && schemaText(doc, bodySchemaNode)
+          ? { bodySchema: schemaText(doc, bodySchemaNode) as string }
+          : {}),
+        bodyFields: bodySchemaNode ? bodyFieldsOf(doc, bodySchemaNode) : [],
+        needsAuth: Array.isArray(op.security)
+          ? op.security.some((r) => isObj(r) && Object.keys(r).length > 0)
+          : Array.isArray(doc.security) &&
+            doc.security.some((r) => isObj(r) && Object.keys(r).length > 0),
       };
       operations.push({
         ...base,

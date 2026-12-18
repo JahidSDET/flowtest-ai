@@ -9,6 +9,8 @@ type Raw = { schemaVersion: number } & Record<string, unknown>;
 export const MIGRATIONS: Record<number, (def: Raw) => Raw> = {
   /** Version 2 added the API request and API check steps; existing steps are unchanged. */
   1: (def) => def,
+  /** Version 3 added more API checks (not equals, regex, array length, one of, JSON Schema) and the step that calls an API test. */
+  2: (def) => def,
 };
 
 /** Upgrades a stored definition to the current format. Throws a plain-language error if it cannot. */

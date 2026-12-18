@@ -984,7 +984,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Download a report of a run as CSV, Excel or PDF */
+        /** Download a report of a run as CSV, Excel, PDF or JUnit XML */
         get: operations["downloadRunReport"];
         put?: never;
         post?: never;
@@ -1001,7 +1001,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Download a report of a suite run as CSV, Excel or PDF */
+        /** Download a report of a suite run as CSV, Excel, PDF or JUnit XML */
         get: operations["downloadSuiteRunReport"];
         put?: never;
         post?: never;
@@ -2094,6 +2094,57 @@ export interface paths {
         put?: never;
         /** Create or update a suite with a starter API test for each operation. Edited tests are kept. */
         post: operations["importOpenApi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active tests of every API project in the workspace, for a step that runs an API test first */
+        get: operations["listApiTests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/postman/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn a Postman collection into suites (one per folder) with an API test for each request. */
+        post: operations["importPostman"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/curl/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn one cURL command into an API test. */
+        post: operations["importCurl"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4277,6 +4328,8 @@ export interface operations {
                         items: {
                             id: string;
                             name: string;
+                            /** @enum {string} */
+                            kind: "UI" | "API";
                             description: string | null;
                             archived: boolean;
                             testCount: number;
@@ -4398,6 +4451,11 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
+                    /**
+                     * @default UI
+                     * @enum {string}
+                     */
+                    kind?: "UI" | "API";
                     description?: string | null;
                 };
             };
@@ -4412,6 +4470,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -4541,6 +4601,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -4795,6 +4857,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -4924,6 +4988,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -5053,6 +5119,8 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
                         description: string | null;
                         archived: boolean;
                         testCount: number;
@@ -11716,7 +11784,7 @@ export interface operations {
     downloadRunReport: {
         parameters: {
             query?: {
-                format?: "csv" | "xlsx" | "pdf";
+                format?: "csv" | "xlsx" | "pdf" | "junit";
             };
             header?: never;
             path: {
@@ -11733,6 +11801,7 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                    "application/xml": string;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "application/pdf": string;
                 };
@@ -11832,7 +11901,7 @@ export interface operations {
     downloadSuiteRunReport: {
         parameters: {
             query?: {
-                format?: "csv" | "xlsx" | "pdf";
+                format?: "csv" | "xlsx" | "pdf" | "junit";
             };
             header?: never;
             path: {
@@ -11849,6 +11918,7 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                    "application/xml": string;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "application/pdf": string;
                 };
@@ -13092,9 +13162,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         };
                     } | {
                         seq: number;
@@ -13757,9 +13834,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare: "equals" | "contains" | "exists" | "lessThan";
+                            compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                         missingVariables: string[];
                     };
@@ -15057,9 +15141,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                         dataTableId?: string;
                     };
@@ -15372,9 +15463,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -16031,9 +16129,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -17054,9 +17159,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                         dataTableId?: string;
                     };
@@ -17483,9 +17595,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                             dataTableId?: string;
                         };
@@ -20362,9 +20481,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                     };
                 };
@@ -20667,9 +20793,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                         };
                     };
@@ -21074,9 +21207,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                         };
                     };
@@ -22068,9 +22208,16 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                             /** @default  */
                             expected?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "callApiTest";
+                            testId: string;
+                            testName?: string;
                         })[];
                     };
                     note?: string;
@@ -22496,9 +22643,16 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                                 /** @default  */
                                 expected: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "callApiTest";
+                                testId: string;
+                                testName?: string;
                             })[];
                         };
                     };
@@ -25156,9 +25310,16 @@ export interface operations {
                          * @default equals
                          * @enum {string}
                          */
-                        compare?: "equals" | "contains" | "exists" | "lessThan";
+                        compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
                         /** @default  */
                         expected?: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "callApiTest";
+                        testId: string;
+                        testName?: string;
                     };
                     environmentId?: string;
                     variables?: {
@@ -25990,6 +26151,11 @@ export interface operations {
                     content?: string;
                     url?: string;
                     suiteId?: string;
+                    /**
+                     * @default contract
+                     * @enum {string}
+                     */
+                    mode?: "contract" | "security";
                 };
             };
         };
@@ -26124,6 +26290,11 @@ export interface operations {
                     content?: string;
                     url?: string;
                     suiteId?: string;
+                    /**
+                     * @default contract
+                     * @enum {string}
+                     */
+                    mode?: "contract" | "security";
                     suiteName?: string;
                     keys?: string[];
                 };
@@ -26144,6 +26315,387 @@ export interface operations {
                         unchanged: number;
                         kept: string[];
                         removed: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listApiTests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            name: string;
+                            projectId: string;
+                            projectName: string;
+                            suiteName: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    importPostman: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    content: string;
+                    suiteName?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suiteId: string | null;
+                        suiteName: string | null;
+                        created: number;
+                        folders: number;
+                        variables: string[];
+                        skipped: {
+                            name: string;
+                            reason: string;
+                        }[];
+                        scripts: number;
+                        testIds: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    importCurl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    command: string;
+                    name?: string;
+                    suiteId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suiteId: string | null;
+                        suiteName: string | null;
+                        created: number;
+                        folders: number;
+                        variables: string[];
+                        skipped: {
+                            name: string;
+                            reason: string;
+                        }[];
+                        scripts: number;
+                        testIds: string[];
                     };
                 };
             };

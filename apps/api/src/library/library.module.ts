@@ -5,6 +5,7 @@ import type { Env } from '../config.js';
 import { AccountsModule } from '../accounts/accounts.module.js';
 import { ApiTryService } from './api-try.service.js';
 import { DashboardService } from './dashboard.service.js';
+import { CollectionImportService } from './collection-import.service.js';
 import { OpenApiImportService } from './openapi-import.service.js';
 import { DataTablesService } from './data-tables.service.js';
 import { EnvironmentsService } from './environments.service.js';
@@ -70,6 +71,7 @@ import { OAuthService } from '../oauth/oauth.service.js';
     HealingService,
     ApiTryService,
     OpenApiImportService,
+    CollectionImportService,
     DashboardService,
     SchedulesService,
     IntegrationsService,

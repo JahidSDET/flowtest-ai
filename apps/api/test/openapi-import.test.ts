@@ -116,7 +116,9 @@ describe.skipIf(!hasDb)('OpenAPI import (needs DATABASE_URL)', () => {
       type: 'apiRequest',
       url: '{{baseUrl}}/pets/1',
     });
-    expect(detail.definition.steps.at(-1)).toMatchObject({ check: 'jsonPath', path: '$.id' });
+    expect(detail.definition.steps.at(-2)).toMatchObject({ check: 'jsonPath', path: '$.id' });
+    // The last check is the contract: the whole answer against the described schema.
+    expect(detail.definition.steps.at(-1)).toMatchObject({ compare: 'jsonSchema', path: '' });
 
     const again = (
       await owner

@@ -5,7 +5,7 @@ export function ReportLinks({ kind, id }: { kind: 'runs' | 'suite-runs'; id: str
   return (
     <p className="text-sm">
       <span className="text-muted">{t('rep.title')}: </span>
-      {(['csv', 'xlsx', 'pdf'] as const).map((f, i) => (
+      {(['csv', 'xlsx', 'pdf', 'junit'] as const).map((f, i) => (
         <span key={f}>
           {i > 0 && ' · '}
           <a className="underline" href={`/api/v1/${kind}/${id}/report?format=${f}`} download>

@@ -29,6 +29,8 @@ import {
 import { bestLocator, rankLocators } from './steps.js';
 import type { ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
 
+const API_ONLY: string[] = ['apiRequest', 'apiAssert', 'setVariable', 'callApiTest'];
+
 export const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
 export type BrowserName = (typeof BROWSERS)[number];
 
@@ -431,7 +433,12 @@ async function perform(
     assertApi(step, ctx.lastApi, vars);
     return;
   }
-  if (!maybePage && step.type !== 'setVariable' && step.type !== 'useStepGroup')
+  if (
+    !maybePage &&
+    step.type !== 'setVariable' &&
+    step.type !== 'useStepGroup' &&
+    step.type !== 'callApiTest'
+  )
     throw new Error(
       'This step needs a browser, but the test only has API steps before it. Add a "Go to" step first, or move browser steps into a test of their own.',
     );
@@ -485,23 +492,23 @@ async function perform(
     case 'setVariable':
       vars[step.name] = v(step.value);
       return;
+    case 'callApiTest':
     case 'useStepGroup': {
-      const group = ctx.groups.get(step.stepGroupId);
-      if (!group) throw new Error('This test group no longer exists. Replace or remove the step.');
+      // An API test called by a step is passed in with the step groups, under the test's id.
+      const refId = step.type === 'callApiTest' ? step.testId : step.stepGroupId;
+      const group = ctx.groups.get(refId);
+      if (!group)
+        throw new Error(
+          step.type === 'callApiTest'
+            ? 'This API test is not available any more. Pick another one, or remove the step.'
+            : 'This test group no longer exists. Replace or remove the step.',
+        );
       if (depth > 10)
         throw new Error(`The test group "${group.name}" runs itself. Remove that step.`);
       for (const inner of group.steps) {
         await ctx.checkStop();
         try {
-          await perform(
-            maybePage,
-            inner,
-            vars,
-            ctx,
-            ctx.remaining(timeout),
-            depth + 1,
-            step.stepGroupId,
-          );
+          await perform(maybePage, inner, vars, ctx, ctx.remaining(timeout), depth + 1, refId);
         } catch (e) {
           if (e instanceof Stop) throw e;
           throw new Error(`In test group "${group.name}": ${explainError(e, inner, timeout)}`, {
@@ -557,11 +564,11 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   const stepsAll = input.test.definition.steps;
   /** Tests made only of API steps never open a browser. */
   const needsBrowser = stepsAll.some((x) =>
-    x.type === 'useStepGroup'
-      ? (groups.get(x.stepGroupId)?.steps ?? []).some(
-          (g) => !['apiRequest', 'apiAssert', 'setVariable'].includes(g.type),
-        ) || !groups.has(x.stepGroupId)
-      : !['apiRequest', 'apiAssert', 'setVariable'].includes(x.type),
+    x.type === 'useStepGroup' || x.type === 'callApiTest'
+      ? (groups.get(x.type === 'callApiTest' ? x.testId : x.stepGroupId)?.steps ?? []).some(
+          (g) => !API_ONLY.includes(g.type),
+        ) || !groups.has(x.type === 'callApiTest' ? x.testId : x.stepGroupId)
+      : !API_ONLY.includes(x.type),
   );
   let browser: Browser | undefined;
   try {

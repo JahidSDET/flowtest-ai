@@ -3,7 +3,7 @@ import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
 import { RunsService } from './runs.service.js';
 
-type Format = 'csv' | 'xlsx' | 'pdf';
+type Format = 'csv' | 'xlsx' | 'pdf' | 'junit';
 interface Table {
   title: string;
   /** Lines under the title. */
@@ -151,12 +151,108 @@ export class ReportsService {
     return { bytes: await done, type: 'application/pdf', ext: 'pdf' };
   }
 
+  /** JUnit XML, the format CI tools such as Jenkins, GitLab and GitHub test reporters read. */
+  private junit(
+    suiteName: string,
+    cases: {
+      name: string;
+      className: string;
+      seconds: number;
+      failure?: string;
+      error?: string;
+      skipped?: boolean;
+    }[],
+  ) {
+    // Control characters are not allowed in XML 1.0, so they are dropped.
+    const esc = (v: string) =>
+      [...v]
+        .filter((ch) => {
+          const n = ch.charCodeAt(0);
+          return n >= 0x20 || n === 0x09 || n === 0x0a || n === 0x0d;
+        })
+        .join('')
+        .replace(
+          /[<>&"']/g,
+          (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!,
+        );
+    const failures = cases.filter((c) => c.failure).length;
+    const errors = cases.filter((c) => c.error).length;
+    const skipped = cases.filter((c) => c.skipped).length;
+    const time = cases.reduce((n, c) => n + c.seconds, 0).toFixed(3);
+    const body = cases
+      .map((c) => {
+        const open = `    <testcase name="${esc(c.name)}" classname="${esc(c.className)}" time="${c.seconds.toFixed(3)}"`;
+        if (c.failure)
+          return `${open}>\n      <failure message="${esc(c.failure.split('\n')[0]!.slice(0, 300))}">${esc(c.failure)}</failure>\n    </testcase>`;
+        if (c.error)
+          return `${open}>\n      <error message="${esc(c.error.split('\n')[0]!.slice(0, 300))}">${esc(c.error)}</error>\n    </testcase>`;
+        if (c.skipped) return `${open}>\n      <skipped/>\n    </testcase>`;
+        return `${open}/>`;
+      })
+      .join('\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites name="${esc(suiteName)}" tests="${cases.length}" failures="${failures}" errors="${errors}" skipped="${skipped}" time="${time}">\n  <testsuite name="${esc(suiteName)}" tests="${cases.length}" failures="${failures}" errors="${errors}" skipped="${skipped}" time="${time}">\n${body}\n  </testsuite>\n</testsuites>\n`;
+  }
+
+  private junitOut(xml: string) {
+    return { bytes: Buffer.from(xml), type: 'application/xml; charset=utf-8', ext: 'xml' };
+  }
+
   async runReport(userId: string, runId: string, format: Format) {
+    if (format === 'junit') {
+      const r = await this.runs.get(userId, runId);
+      const finalAttempt = Math.max(1, ...r.results.map((x) => x.attempt));
+      const rows = r.results.filter((x) => x.attempt === finalAttempt);
+      const cases = (rows.length ? rows : [null]).map((res) => {
+        const status = res?.status ?? r.status;
+        const message =
+          res?.steps.find((s) => s.error)?.error ?? res?.error ?? r.error ?? `The run ${status}.`;
+        const failed = status === 'FAILED';
+        const broken = status === 'ERROR' || status === 'TIMED_OUT';
+        return {
+          name: res?.rowLabel ? `${r.testName} (${res.rowLabel})` : r.testName,
+          className: r.testName,
+          seconds: (res?.durationMs ?? 0) / 1000,
+          ...(failed ? { failure: message } : {}),
+          ...(broken ? { error: message } : {}),
+          ...(status === 'CANCELLED' || status === 'QUEUED' || status === 'RUNNING'
+            ? { skipped: true }
+            : {}),
+        };
+      });
+      return {
+        ...this.junitOut(this.junit(r.testName, cases)),
+        name: `flowtest-run-${runId.slice(0, 8)}.xml`,
+      };
+    }
     const out = await this.render(await this.runTable(userId, runId), format);
     return { ...out, name: `flowtest-run-${runId.slice(0, 8)}.${out.ext}` };
   }
 
   async suiteRunReport(userId: string, id: string, format: Format) {
+    if (format === 'junit') {
+      const sr = await this.runs.getSuiteRun(userId, id);
+      const cases = sr.runs.map((r) => {
+        const secs =
+          r.startedAt && r.finishedAt
+            ? (Date.parse(r.finishedAt) - Date.parse(r.startedAt)) / 1000
+            : 0;
+        const message = r.error ?? `The test ${r.status}.`;
+        return {
+          name: r.testName,
+          className: sr.name,
+          seconds: secs,
+          ...(r.status === 'FAILED' ? { failure: message } : {}),
+          ...(r.status === 'ERROR' || r.status === 'TIMED_OUT' ? { error: message } : {}),
+          ...(r.status === 'CANCELLED' || r.status === 'QUEUED' || r.status === 'RUNNING'
+            ? { skipped: true }
+            : {}),
+        };
+      });
+      return {
+        ...this.junitOut(this.junit(sr.name, cases)),
+        name: `flowtest-suite-run-${id.slice(0, 8)}.xml`,
+      };
+    }
     const out = await this.render(await this.suiteTable(userId, id), format);
     return { ...out, name: `flowtest-suite-run-${id.slice(0, 8)}.${out.ext}` };
   }

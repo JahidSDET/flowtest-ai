@@ -245,6 +245,106 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     }
   });
 
+  it("runs an API test from another project first, with that project's own address and secrets", async () => {
+    const api = createServer((req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ id: 42, auth: req.headers.authorization ?? null }));
+    });
+    await new Promise<void>((r) => api.listen(0, '127.0.0.1', r));
+    const apiUrl = `http://127.0.0.1:${(api.address() as AddressInfo).port}`;
+    try {
+      // The calling (UI-side) project has no variable called token and a different address.
+      const id = await queueRun('unused', [
+        { id: 'k1', type: 'callApiTest', testId: 'placeholder' },
+      ]);
+      const run = await prisma.run.findUniqueOrThrow({
+        where: { id },
+        include: { project: true, testVersion: true },
+      });
+      const apiProject = await prisma.project.create({
+        data: { organizationId: run.project.organizationId, name: 'Orders API', kind: 'API' },
+      });
+      await prisma.environment.create({
+        data: { projectId: apiProject.id, name: 'Local', baseUrl: apiUrl, isDefault: true },
+      });
+      await prisma.variable.create({
+        data: {
+          projectId: apiProject.id,
+          key: 'token',
+          value: secrets.encrypt('api-token-secret'),
+          isSecret: true,
+        },
+      });
+      const apiTest = await prisma.testCase.create({
+        data: { projectId: apiProject.id, name: 'Create order' },
+      });
+      await prisma.testVersion.create({
+        data: {
+          testCaseId: apiTest.id,
+          version: 1,
+          schemaVersion: 3,
+          definition: {
+            schemaVersion: 3,
+            steps: [
+              {
+                id: 'r1',
+                type: 'apiRequest',
+                method: 'POST',
+                url: '{{baseUrl}}/orders',
+                headers: [],
+                query: [],
+                auth: { kind: 'bearer', token: '{{token}}' },
+                save: [{ variable: 'orderId', from: 'jsonPath', path: '$.id' }],
+              },
+            ],
+          },
+        },
+      });
+      await prisma.testVersion.update({
+        where: { id: run.testVersionId },
+        data: {
+          schemaVersion: 3,
+          definition: {
+            schemaVersion: 3,
+            steps: [
+              { id: 'k1', type: 'callApiTest', testId: apiTest.id },
+              // The id the API test saved is a variable here.
+              { id: 'k2', type: 'setVariable', name: 'seen', value: '{{orderId}}' },
+              {
+                id: 'k3',
+                type: 'apiRequest',
+                method: 'GET',
+                url: `${apiUrl}/orders/{{orderId}}`,
+                headers: [],
+                query: [],
+                save: [],
+              },
+              {
+                id: 'k4',
+                type: 'apiAssert',
+                check: 'jsonPath',
+                path: '$.id',
+                compare: 'equals',
+                expected: '42',
+              },
+            ],
+          },
+        },
+      });
+      await executeRun(deps, id);
+      const done = await load(id);
+      expect(done.status).toBe('PASSED');
+      const steps = done.results[0]!.steps;
+      expect(steps.map((x) => x.status)).toEqual(['PASSED', 'PASSED', 'PASSED', 'PASSED']);
+      const stored = JSON.stringify(steps[0]!.api);
+      expect(stored).toContain('/orders');
+      expect(stored).not.toContain('api-token-secret');
+      expect(stored).toContain('***');
+    } finally {
+      api.close();
+    }
+  });
+
   it('stops a running run when cancel is requested', async () => {
     const id = await queueRun('demo-pass', [
       { id: 'w1', type: 'navigate', url: '{{baseUrl}}/login' },

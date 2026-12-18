@@ -118,6 +118,10 @@ function body(s: Step, ctx: StepContext): string[] {
       return [`vars.${s.name} = ${expr(s.value)};`];
     case 'apiRequest':
       return apiRequestCode(s);
+    case 'callApiTest':
+      return [
+        `// The API test "${(s.testName ?? s.testId).replace(/[\r\n]/g, ' ')}" runs inside FlowTest only: add its requests here, or export that API project and run it first.`,
+      ];
     case 'apiAssert':
       return [
         `await checkApi(page, { check: ${lit(s.check)}, path: ${expr(s.path)}, compare: ${lit(s.compare)}, expected: ${expr(s.expected)} });`,

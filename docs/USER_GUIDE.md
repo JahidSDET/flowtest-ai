@@ -69,9 +69,25 @@ To write, change and run tests by talking to Claude, ask your admin for the conn
 
 Besides browser steps, a test can hold "Send an API request" and "Check the API response" steps. A request has a method, an address (a full address, or a path like /users that starts from the environment's address), query values, headers, a body (JSON, form or text) and optional sign-in (bearer token, username and password, or API key). Put tokens in secret variables such as {{API_TOKEN}}: they are hidden in every result. "Keep values from the response" saves, for example, a new id as {{itemId}} for later steps. A check can look at the status, a header, a value in the JSON body (a path like $.data.id) or the response time. "Send now" tries one request once without saving anything. A test made only of API steps runs without opening a browser. The run page shows what was sent and received, with secrets hidden and long bodies cut. Exported Playwright projects send the same requests with Playwright's request support. Cookies from browser steps are not shared with API steps in FlowTest runs.
 
+## API projects
+
+When you create a project you choose what it tests. A UI project tests web pages in a browser. An API project tests an API: it has its own suites, tests, environments and variables, and no browser steps (no recorder, pages or test groups). Existing projects stay UI projects, and tests that mix browser and API steps keep working there.
+
+Open an API project and you land in the API workspace: your requests in folders on the left, the request builder in the middle (method, address, query, headers, sign-in, body, values to keep, and the checks), and the answer on the right with status, time, size, headers and a JSON viewer with colors that folds. Click a value in the answer to add a check for it ("Check it exists" or "Check it equals"). Along the bottom you see the latest runs of the request.
+
+Checks for an API response: is, is not, contains, exists, is not there, less than, greater than, matches a pattern (regular expression), has this many items, is one of (a comma-separated list), and fits a JSON Schema ("Build a schema from the last response" writes one for you). A path with a star, such as $.items[*].id, checks every item.
+
+To run one request over many inputs, choose a data table on the request: it runs once per row and each row gets its own result. To use data from an API in a browser test, add the step "Run an API test first" to the UI test and choose a test from any API project; values that test keeps become variables for the next steps.
+
+Reports: a run or suite run can be downloaded as JUnit XML (the "JUnit XML" link next to CSV, Excel and PDF) for CI tools.
+
 ## Import an API description
 
 On a project's test library, "Import an API description" reads an OpenAPI 3 or Swagger 2 file (JSON or YAML). Choose a file, paste the text, or (Owners and Admins) enter an address. You see every operation, pick the ones you want, and FlowTest creates a suite with one starter test for each: it sends the request with example data and checks the status and the fields the description marks as required. Import the same file again later, into the same suite, to see what changed: new operations get tests, untouched tests are updated, tests that someone edited are kept as they are, and operations that disappeared from the file are listed but never deleted.
+
+Choose what to make. "Contract tests" also check that the whole answer fits the schema in the description, so a live API that drifts from its description fails with the field named. "Security and negative checks" make tests that send something wrong (no sign-in, a wrong token, a missing required field, a wrong type, broken JSON) and expect the API to refuse it with a 4xx status. Operations that need sign-in send {{token}} as a bearer token: add a secret variable called token to the environment.
+
+Collections and commands: "Postman collection" imports a collection exported as v2.1 (folders become folders in the suite; scripts are not imported and are counted), and "cURL command" turns one pasted command, such as "Copy as cURL" from the browser, into a test.
 
 ## Your dashboard
 

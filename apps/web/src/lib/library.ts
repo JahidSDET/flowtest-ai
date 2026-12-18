@@ -8,6 +8,7 @@ export const useProjectId = () => useParams<{ projectId: string }>().projectId;
 export function useProject(projectId: string) {
   return useQuery({
     queryKey: ['project', projectId],
+    enabled: !!projectId,
     queryFn: async () => {
       const res = await api.GET('/api/v1/projects/{projectId}', {
         params: { path: { projectId } },
@@ -121,5 +122,14 @@ export function useElements(
           params: { path: { projectId: projectId! }, query: { archived } },
         })
       ).data?.items ?? [],
+  });
+}
+
+/** Active tests of every API project in the workspace, for a step that runs an API test first. */
+export function useApiTests(enabled = true) {
+  return useQuery({
+    queryKey: ['api-tests'],
+    enabled,
+    queryFn: async () => (await api.GET('/api/v1/api-tests')).data?.items ?? [],
   });
 }

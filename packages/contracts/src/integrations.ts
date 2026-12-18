@@ -83,7 +83,7 @@ export const TestNotificationResultSchema = z.object({
   message: z.string(),
 });
 
-export const REPORT_FORMATS = ['csv', 'xlsx', 'pdf'] as const;
+export const REPORT_FORMATS = ['csv', 'xlsx', 'pdf', 'junit'] as const;
 export const ReportQuerySchema = z.object({ format: z.enum(REPORT_FORMATS).default('csv') });
 
 // ---- OAuth sign-in for apps such as Claude ("Connected apps") ----

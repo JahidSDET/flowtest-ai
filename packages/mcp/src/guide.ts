@@ -21,6 +21,9 @@ Examples:
 { "id": "s5", "type": "assertText", "target": <target>, "text": "Welcome", "match": "contains" }
 { "id": "s6", "type": "apiRequest", "method": "GET", "url": "/api/health", "save": [ { "variable": "status", "from": "status" } ] }
 { "id": "s7", "type": "apiAssert", "check": "status", "compare": "equals", "expected": "200" }
+{ "id": "s8", "type": "apiAssert", "check": "jsonPath", "path": "$.items[*].id", "compare": "greaterThan", "expected": "0" }
+{ "id": "s9", "type": "callApiTest", "testId": "<id of a test in an API project>" }
+API checks (apiAssert): check is status, header, jsonPath or responseTime; compare is equals, notEquals, contains, exists, notExists, lessThan, greaterThan, matches (regular expression), lengthEquals (items in a list), oneOf (comma-separated values) or jsonSchema (expected holds the schema; use path "" for the whole body). A path with * (for example $.items[*].id) checks every match. API projects hold only apiRequest, apiAssert, setVariable and callApiTest steps; browser steps are refused there.
 
 Variables: write {{name}} in any text field. {{baseUrl}} is the environment's address; {{username}} and {{password}} are the environment's saved login (use them in sign-in steps, never type real credentials into a step). Other variables come from the project's variables and data tables (secret values are never shown to you).
 Rules: navigate to {{baseUrl}}/path rather than a hard-coded host; add an assertion after the important actions; keep one idea per test; use plain names such as "Customer can sign in".

@@ -717,7 +717,7 @@ export function buildRegistry(): OpenAPIRegistry {
       method: 'get',
       path,
       operationId: id === 'runId' ? 'downloadRunReport' : 'downloadSuiteRunReport',
-      summary: `Download a report of ${what} as CSV, Excel or PDF`,
+      summary: `Download a report of ${what} as CSV, Excel, PDF or JUnit XML`,
       tags: ['reports'],
       request: { params: idParam(id), query: I.ReportQuerySchema },
       responses: {
@@ -725,6 +725,7 @@ export function buildRegistry(): OpenAPIRegistry {
           description: 'The report file',
           content: {
             'text/csv': { schema: z.string() },
+            'application/xml': { schema: z.string() },
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': {
               schema: z.string().openapi({ format: 'binary' }),
             },
@@ -1472,6 +1473,30 @@ export function buildRegistry(): OpenAPIRegistry {
     'Create or update a suite with a starter API test for each operation. Edited tests are kept.',
     'tests',
     { params: 'projectId', body: OA.ImportOpenApiSchema, ok: OA.OpenApiResultSchema },
+  );
+  route(
+    'get',
+    '/api/v1/api-tests',
+    'listApiTests',
+    'Active tests of every API project in the workspace, for a step that runs an API test first',
+    'tests',
+    { ok: OA.ApiTestChoiceListSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/postman/import',
+    'importPostman',
+    'Turn a Postman collection into suites (one per folder) with an API test for each request.',
+    'tests',
+    { params: 'projectId', body: OA.ImportPostmanSchema, ok: OA.ImportCollectionResultSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/curl/import',
+    'importCurl',
+    'Turn one cURL command into an API test.',
+    'tests',
+    { params: 'projectId', body: OA.ImportCurlSchema, ok: OA.ImportCollectionResultSchema },
   );
 
   return registry;

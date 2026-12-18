@@ -14,6 +14,7 @@ type ProjectRow = {
   id: string;
   name: string;
   description: string | null;
+  kind: string;
   archivedAt: Date | null;
   createdAt: Date;
   defaultBrowser: string;
@@ -63,6 +64,7 @@ export class ProjectsService {
       id: p.id,
       name: p.name,
       description: p.description,
+      kind: p.kind === 'API' ? 'API' : 'UI',
       archived: p.archivedAt !== null,
       testCount: c.tests.get(p.id) ?? 0,
       environmentCount: c.envs.get(p.id) ?? 0,
@@ -131,6 +133,7 @@ export class ProjectsService {
           organizationId: m.organizationId,
           name: input.name,
           description: input.description ?? null,
+          kind: input.kind,
           createdById: userId,
         },
       });
@@ -140,7 +143,7 @@ export class ProjectsService {
         actorUserId: userId,
         resourceType: 'project',
         resourceId: project.id,
-        metadata: { name: project.name },
+        metadata: { name: project.name, kind: project.kind },
       });
       return this.one(project);
     } catch (e) {

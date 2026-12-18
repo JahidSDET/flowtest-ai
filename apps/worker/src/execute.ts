@@ -25,6 +25,7 @@ import {
   type Step,
 } from '@flowtest/test-format';
 import type { WorkerEnv } from './config.js';
+import { loadCalledTests } from './called-tests.js';
 import { notifyFinished } from './notify.js';
 
 export interface Deps {
@@ -140,6 +141,16 @@ async function prepare(deps: Deps, runId: string) {
     stepGroups.push({ id, name: g.name, steps });
     queue.push(...stepGroupsUsed(steps));
   }
+  // API tests called by a step run like step groups, with their own project's variables filled in.
+  const called = await loadCalledTests(
+    prisma,
+    secrets,
+    run.project.organizationId,
+    run.environment?.name ?? null,
+    [definition.steps, ...stepGroups.map((g) => g.steps)],
+  );
+  stepGroups.push(...called.groups);
+  secretValues.push(...called.secretValues);
   // Page elements: runs use each element's current locators, so fixing an element once fixes every test.
   const library = await loadElements(prisma, run.projectId, [
     ...elementsUsed(definition.steps),

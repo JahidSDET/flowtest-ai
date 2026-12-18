@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Bump when the stored shape changes, and add a migration in migrate.ts. */
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 /** The attribute Playwright's getByTestId reads unless a project sets another one. */
 export const DEFAULT_TEST_ID_ATTRIBUTE = 'data-testid';
@@ -70,6 +70,7 @@ export const STEP_TYPES = [
   'setVariable',
   'apiRequest',
   'apiAssert',
+  'callApiTest',
 ] as const;
 export type StepType = (typeof STEP_TYPES)[number];
 
@@ -102,7 +103,19 @@ export const ApiSaveSchema = z.object({
   path: z.string().max(500).default(''),
 });
 export const API_CHECKS = ['status', 'header', 'jsonPath', 'responseTime'] as const;
-export const API_COMPARES = ['equals', 'contains', 'exists', 'lessThan'] as const;
+export const API_COMPARES = [
+  'equals',
+  'contains',
+  'exists',
+  'lessThan',
+  'notEquals',
+  'notExists',
+  'greaterThan',
+  'matches',
+  'lengthEquals',
+  'oneOf',
+  'jsonSchema',
+] as const;
 
 export const StepSchema = z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('navigate'), url: text.min(1, 'Enter a web address.') }),
@@ -173,7 +186,16 @@ export const StepSchema = z.discriminatedUnion('type', [
     /** Header name for `header`, JSON path such as $.data.id for `jsonPath`. */
     path: z.string().max(500).default(''),
     compare: z.enum(API_COMPARES).default('equals'),
-    expected: text.default(''),
+    /** For `oneOf`, a comma-separated list; for `matches`, a regular expression; for `jsonSchema`, the schema. */
+    expected: z.string().max(20_000).default(''),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('callApiTest'),
+    /** An API test, from an API project in the same organization, that runs first. Its saved values become variables here. */
+    testId: z.string().min(1).max(64),
+    /** Shown in the editor when the test is not readable any more. */
+    testName: z.string().max(200).optional(),
   }),
 ]);
 export type Step = z.output<typeof StepSchema>;

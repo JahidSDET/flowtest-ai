@@ -41,6 +41,20 @@ function describeApiCheck(s: Extract<Step, { type: 'apiAssert' }>): string {
       return `Check that ${what} contains "${s.expected}"`;
     case 'lessThan':
       return `Check that ${what} is under ${s.expected}${s.check === 'responseTime' ? ' ms' : ''}`;
+    case 'greaterThan':
+      return `Check that ${what} is over ${s.expected}${s.check === 'responseTime' ? ' ms' : ''}`;
+    case 'notExists':
+      return `Check that ${what} is not there`;
+    case 'notEquals':
+      return `Check that ${what} is not "${s.expected}"`;
+    case 'matches':
+      return `Check that ${what} matches the pattern ${s.expected}`;
+    case 'lengthEquals':
+      return `Check that ${what} has ${s.expected} items`;
+    case 'oneOf':
+      return `Check that ${what} is one of ${s.expected}`;
+    case 'jsonSchema':
+      return `Check that ${what} fits the JSON Schema`;
     case 'equals':
       return `Check that ${what} is "${s.expected}"`;
   }
@@ -89,6 +103,8 @@ export function describeStep(
       return `Send ${s.method} ${s.url}`;
     case 'apiAssert':
       return describeApiCheck(s);
+    case 'callApiTest':
+      return s.testName ? `Run the API test "${s.testName}" first` : 'Run an API test first';
   }
 }
 
@@ -130,7 +146,7 @@ export function testKind(
   let ui = false;
   let api = false;
   for (const s of steps) {
-    if (s.type === 'apiRequest' || s.type === 'apiAssert') api = true;
+    if (s.type === 'apiRequest' || s.type === 'apiAssert' || s.type === 'callApiTest') api = true;
     else if (s.type === 'useStepGroup') {
       if (seen.has(s.stepGroupId)) continue;
       seen.add(s.stepGroupId);

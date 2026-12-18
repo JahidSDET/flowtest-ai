@@ -11,6 +11,7 @@ import {
   Settings,
   ShieldCheck,
   Webhook,
+  Send,
   type LucideIcon,
 } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n';
@@ -26,6 +27,10 @@ type NavItem = {
   /** Which paths light this item up. */
   match: (path: string) => boolean;
   adminOnly?: boolean;
+  /** Browser features: hidden while an API project is open. */
+  uiOnly?: boolean;
+  /** Shown only while an API project is open. */
+  apiOnly?: boolean;
 };
 
 const inProject = (path: string, sub: string) =>
@@ -50,6 +55,14 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         match: (p) => p === '/projects',
       },
       {
+        label: 'nav.apiWorkspace',
+        color: '#618a28',
+        icon: Send,
+        project: { path: '/api', section: 'apiw' },
+        match: (p) => inProject(p, 'api'),
+        apiOnly: true,
+      },
+      {
         label: 'nav.testSuites',
         color: '#288a7a',
         icon: Layers,
@@ -62,6 +75,7 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         icon: FileText,
         project: { path: '', section: 'cases' },
         match: (p) => /^\/projects\/[^/]+$/.test(p) || inProject(p, 'tests'),
+        uiOnly: true,
       },
       {
         label: 'nav.testGroups',
@@ -69,6 +83,7 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         icon: Blocks,
         project: { path: '/step-groups', section: 'groups' },
         match: (p) => inProject(p, 'step-groups'),
+        uiOnly: true,
       },
       {
         label: 'nav.pages',
@@ -76,6 +91,7 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         icon: LayoutTemplate,
         project: { path: '/pages', section: 'pages' },
         match: (p) => inProject(p, 'pages'),
+        uiOnly: true,
       },
       {
         label: 'nav.dataTables',
@@ -151,5 +167,6 @@ export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }>
   runs: { path: '/runs', title: 'nav.runs' },
   reports: { path: '/reports', title: 'nav.reports' },
   api: { path: '/import', title: 'nav.apiTesting' },
+  apiw: { path: '/api', title: 'nav.apiWorkspace' },
   integrations: { path: '/settings/integrations', title: 'nav.integrations' },
 };

@@ -367,8 +367,9 @@ export default function Page() {
                   columns: tables.find((x) => x.id === dataTableId)?.columns ?? [],
                   onCreateColumn: editable ? createColumn : undefined,
                 }}
+                projectKind={project?.kind ?? 'UI'}
                 beforeAdd={
-                  editable ? (
+                  editable && project?.kind !== 'API' ? (
                     <Button onClick={() => setRecording(true)}>{t('test.record')}</Button>
                   ) : undefined
                 }
