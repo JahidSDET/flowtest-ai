@@ -8,6 +8,20 @@ describe('API token scopes', () => {
     expect(allows(['write'], 'PATCH', '/environments/e1')).toBe(true);
     expect(allows(['write'], 'DELETE', '/environments/e1')).toBe(false);
     expect(allows(['read'], 'POST', '/projects/p1/environments')).toBe(false);
+    for (const path of [
+      '/projects/p1/pages',
+      '/projects/p1/step-groups',
+      '/projects/p1/data-tables',
+      '/pages/pg1/elements',
+    ]) {
+      expect(allows(['write'], 'POST', path)).toBe(true);
+      expect(allows(['read'], 'POST', path)).toBe(false);
+    }
+    // Changing or deleting existing library items still needs a signed-in person.
+    expect(allows(['write'], 'PATCH', '/pages/pg1')).toBe(false);
+    expect(allows(['write'], 'PATCH', '/data-tables/d1')).toBe(false);
+    expect(allows(['write'], 'DELETE', '/step-groups/g1')).toBe(false);
+    expect(allows(['write'], 'POST', '/step-groups/g1/versions')).toBe(false);
     expect(allows(['read'], 'PATCH', '/environments/e1')).toBe(false);
     expect(allows(['run'], 'PATCH', '/environments/e1')).toBe(false);
   });
@@ -19,13 +33,15 @@ describe('API token scopes', () => {
     expect(allows(['write'], 'DELETE', '/projects/p1')).toBe(false);
   });
 
-  it('read scope may look at pages and elements but never change them', () => {
+  it('read scope may look at pages and elements; write scope may only add new ones', () => {
     expect(allows(['read'], 'GET', '/projects/p1/elements')).toBe(true);
     expect(allows(['read'], 'GET', '/projects/p1/pages')).toBe(true);
     expect(allows(['read'], 'GET', '/pages/pg1')).toBe(true);
     expect(allows(['run'], 'GET', '/pages/pg1')).toBe(false);
-    expect(allows(['write'], 'POST', '/projects/p1/pages')).toBe(false);
-    expect(allows(['write'], 'POST', '/pages/pg1/elements')).toBe(false);
+    expect(allows(['read'], 'POST', '/projects/p1/pages')).toBe(false);
+    expect(allows(['read'], 'POST', '/pages/pg1/elements')).toBe(false);
+    expect(allows(['write'], 'POST', '/projects/p1/pages')).toBe(true);
+    expect(allows(['write'], 'POST', '/pages/pg1/elements')).toBe(true);
     expect(allows(['write'], 'POST', '/projects/p1/organize/apply')).toBe(false);
     expect(targetOf('/pages/pg1')).toEqual({ kind: 'page', id: 'pg1' });
   });
