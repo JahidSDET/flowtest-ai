@@ -588,7 +588,7 @@ export function StepEditor({
   groupHref?: (id: string) => string;
   /** Lets an API step try its request. Without it the "Send" button is hidden. */
   projectId?: string;
-  /** Saves the given steps as a new test group and returns its id. Without it, steps cannot be picked for a group. */
+  /** Saves the given steps as a new test step group and returns its id. Without it, steps cannot be picked for a group. */
   onMakeGroup?: (name: string, steps: Step[]) => Promise<string | undefined>;
   /** Shown in front of the add-step controls, e.g. a Record steps button. */
   beforeAdd?: ReactNode;

@@ -71,7 +71,7 @@ Besides browser steps, a test can hold "Send an API request" and "Check the API 
 
 ## API projects
 
-When you create a project you choose what it tests. A UI project tests web pages in a browser. An API project tests an API: it has its own suites, tests, environments and variables, and no browser steps (no recorder, pages or test groups). Existing projects stay UI projects, and tests that mix browser and API steps keep working there.
+When you create a project you choose what it tests. A UI project tests web pages in a browser. An API project tests an API: it has its own suites, tests, environments and variables, and no browser steps (no recorder, pages or test step groups). Existing projects stay UI projects, and tests that mix browser and API steps keep working there.
 
 Open an API project and you land in the API workspace: your requests in folders on the left, the request builder in the middle (method, address, query, headers, sign-in, body, values to keep, and the checks), and the answer on the right with status, time, size, headers and a JSON viewer with colors that folds. Click a value in the answer to add a check for it ("Check it exists" or "Check it equals"). Along the bottom you see the latest runs of the request.
 

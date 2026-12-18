@@ -55825,7 +55825,7 @@
       },
       "delete": {
         "operationId": "deleteStepGroup",
-        "summary": "Delete a test steps group (refused while a test or group still uses it)",
+        "summary": "Delete a test step group (refused while a test or group still uses it)",
         "tags": [
           "step-groups"
         ],

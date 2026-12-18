@@ -1209,7 +1209,7 @@ export function buildRegistry(): OpenAPIRegistry {
     'delete',
     '/api/v1/step-groups/{stepGroupId}',
     'deleteStepGroup',
-    'Delete a test steps group (refused while a test or group still uses it)',
+    'Delete a test step group (refused while a test or group still uses it)',
     'step-groups',
     { params: 'stepGroupId', status: 204 },
   );

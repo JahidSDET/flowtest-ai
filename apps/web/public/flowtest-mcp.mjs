@@ -62074,7 +62074,7 @@ function describeStep(s, names) {
       return `Check that ${describeTarget(s.target)} is ${s.state}`;
     case "useStepGroup": {
       const name = names?.stepGroup?.(s.stepGroupId);
-      return name ? `Run the test steps group "${name}"` : "Run a reusable test steps group";
+      return name ? `Run the test step group "${name}"` : "Run a reusable test step group";
     }
     case "setVariable":
       return `Set {{${s.name}}} to "${s.value}"`;

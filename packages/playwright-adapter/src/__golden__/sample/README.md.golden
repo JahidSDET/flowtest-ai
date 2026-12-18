@@ -23,6 +23,6 @@ To run against another environment, copy its file from `config/environments/` (f
 - `tests/accounts/sign-in-and-see-the-dashboard.spec.ts`
 - `tests/accounts/sign-in-attempts.spec.ts`
 - `tests/pick-a-plan.spec.ts`
-- `support/` holds shared settings and reusable test groups.
+- `support/` holds shared settings and reusable test step groups.
 
 Every step has a plain-language comment above it. To change a test, edit it in FlowTest and export again; editing these files by hand is not synced back.

@@ -125,7 +125,7 @@ test('the menu has five items; suites, groups, data tables and reports are tabs'
   const tabs = page.getByRole('navigation', { name: 'Project' });
   for (const [label, url] of [
     ['Suites', /\/suites$/],
-    ['Test groups', /\/step-groups$/],
+    ['Test step groups', /\/step-groups$/],
     ['Data tables', /\/data-tables$/],
     ['Tests', /\/projects\/[^/]+$/],
   ] as const) {
@@ -160,7 +160,7 @@ test('the menu has five items; suites, groups, data tables and reports are tabs'
     'page',
   );
   await expect(page.getByRole('heading', { name: 'Run a suite' })).toBeVisible();
-  await expect(tabs.getByRole('link', { name: 'Test groups' })).toHaveCount(0);
+  await expect(tabs.getByRole('link', { name: 'Test step groups' })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: 'Suites' })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: 'Schedules' })).toBeVisible();
   await expect(tabs.getByRole('link', { name: 'Reports' })).toBeVisible();
