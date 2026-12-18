@@ -3,7 +3,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { Sparkles } from 'lucide-react';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { CreateWithClaude } from '@/components/create-with-claude';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { DeleteTestDialog } from '@/components/delete-test';
@@ -381,6 +384,9 @@ export default function Page() {
           </Card>
         )}
 
+        {tests.isSuccess && items.length === 0 && !q && !tagId && !archived && canWrite && (
+          <CreateWithClaude />
+        )}
         {tests.isSuccess && items.length === 0 && (
           <p className="text-muted">
             {q || tagId || archived ? t('lib.emptyFiltered') : t('lib.empty')}
@@ -440,6 +446,16 @@ export default function Page() {
                       >
                         {i.name}
                       </Link>
+                      {i.createdByClaude && (
+                        <span className="ml-2 align-middle">
+                          <StatusBadge
+                            tone={i.reviewNeeded ? 'warn' : 'neutral'}
+                            icon={<Sparkles aria-hidden className="size-3.5" />}
+                          >
+                            {i.reviewNeeded ? t('test.reviewNeeded') : t('test.byClaude')}
+                          </StatusBadge>
+                        </span>
+                      )}
                       {i.archived && (
                         <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs">
                           {t('projects.archivedBadge')}

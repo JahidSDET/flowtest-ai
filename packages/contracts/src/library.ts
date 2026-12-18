@@ -180,6 +180,10 @@ export const TestSummarySchema = z.object({
   position: z.number().int(),
   currentVersion: z.number().int(),
   tags: z.array(TagSchema),
+  /** Made through the Claude connector. */
+  createdByClaude: z.boolean(),
+  /** Made by Claude and no person has approved it yet. */
+  reviewNeeded: z.boolean(),
   updatedAt: Iso,
 });
 export const TestListSchema = z.object({

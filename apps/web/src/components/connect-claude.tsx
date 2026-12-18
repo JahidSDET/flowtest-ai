@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
 import { ConnectedApps } from '@/components/connected-apps';
 
-function Command({ text }: { text: string }) {
+export function Command({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="relative">

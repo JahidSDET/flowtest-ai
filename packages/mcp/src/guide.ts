@@ -13,6 +13,8 @@ Locator kinds, best first: testId (the project's test id attribute, data-testid 
 Playwright matches names, labels, placeholders, alt text, titles and text case-insensitively and by "contains". Add "exact": true to a locator when a shorter name also appears in another element (for example "Save" and "Save as draft").
 Example target: { "description": "Email field", "locators": [ { "kind": "label", "value": "Email" }, { "kind": "css", "value": "#email" } ] }
 
+Before writing: call look_at_page for each page the test touches. It returns the real buttons, links and fields with ready locators; copy those instead of guessing. It only looks (no clicking or logging in), so for pages behind a login describe the steps from the recorder or the user's words, then run the test and fix what the run shows.
+
 Examples:
 { "id": "s1", "type": "navigate", "url": "{{baseUrl}}/login" }
 { "id": "s2", "type": "fill", "target": <target>, "value": "{{username}}" }

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { CreateWithClaude } from '@/components/create-with-claude';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
@@ -123,6 +124,7 @@ export default function DashboardPage() {
       {!d && !q.isError && <LoadingSkeleton label={t('common.loading')} rows={4} />}
       {d && (
         <div className="space-y-6">
+          <CreateWithClaude />
           <GetStarted />
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('dash.section.overview')}

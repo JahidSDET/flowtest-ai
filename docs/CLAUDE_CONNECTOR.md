@@ -29,13 +29,14 @@ Needs: FlowTest reachable from the internet over https at `APP_URL` (Claude's se
 
 ## What Claude can do
 
-| Tool                                                                                                                                  | What it does                                             | Token scope |
-| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------- |
-| `get_test_format_guide`, `validate_test`                                                                                              | Learn the step format, check steps without saving        | none        |
-| `list_projects`, `list_suites`, `list_tests`, `get_test`, `list_test_versions`, `list_environments`, `list_page_elements`, `get_page` | Look around                                              | read        |
-| `list_runs`, `get_run`, `wait_for_run`                                                                                                | Read results                                             | read        |
-| `create_suite`, `create_test`, `update_test_details`, `save_test_steps`, `create_environment`, `update_environment`                   | Write tests (every save is a new version; old ones stay) | write       |
-| `run_test`, `run_suite`, `cancel_run`                                                                                                 | Run tests                                                | run         |
+| Tool                                                                                                                                  | What it does                                                                                                                                                                                                                                   | Token scope |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `get_test_format_guide`, `validate_test`                                                                                              | Learn the step format, check steps without saving                                                                                                                                                                                              | none        |
+| `list_projects`, `list_suites`, `list_tests`, `get_test`, `list_test_versions`, `list_environments`, `list_page_elements`, `get_page` | Look around                                                                                                                                                                                                                                    | read        |
+| `list_runs`, `get_run`, `wait_for_run`                                                                                                | Read results                                                                                                                                                                                                                                   | read        |
+| `create_suite`, `create_test`, `update_test_details`, `save_test_steps`, `create_environment`, `update_environment`                   | Write tests (every save is a new version; old ones stay)                                                                                                                                                                                       | write       |
+| `look_at_page`                                                                                                                        | Open one page in a private browser on the worker and read its buttons, links, fields (with ready locators), text and a picture. Look only: never clicks, types or logs in. Needs the run scope; subject to the install's blocked-address rules | run         |
+| `run_test`, `run_suite`, `cancel_run`                                                                                                 | Run tests                                                                                                                                                                                                                                      | run         |
 
 `create_environment` and `update_environment` can save an environment's login (`username`, `password`). The password is stored encrypted and no tool ever returns it, but anything you type to Claude passes through that conversation, so prefer entering passwords in the Environments tab and let Claude use `{{username}}` and `{{password}}` in steps.
 
@@ -60,3 +61,7 @@ Claude explores with it, then saves the test with `create_test` and runs it with
 - "Could not reach FlowTest": open the address in your browser from the same computer; check `FLOWTEST_URL`.
 - "That API token is not valid": the token was revoked or mistyped; create a new one.
 - "Not allowed" or "not found": the token lacks the scope or the project. Create one with the right access.
+
+## Tests made by Claude
+
+A test created through the connector is marked "Made by Claude" and "Review needed" in the test list. Open it, read the steps, run it, then press **Looks good**. Only a signed-in person can do that; a token cannot.

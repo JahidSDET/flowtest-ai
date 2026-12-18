@@ -226,7 +226,7 @@ export class LibraryController {
     @Param('projectId') id: string,
     @Body(new ZodPipe(C.CreateTestSchema)) b: Out<typeof C.CreateTestSchema>,
   ) {
-    return this.tests.create(u.id, id, b);
+    return this.tests.create(u.id, id, b, u.viaClaude === true);
   }
   @Post('projects/:projectId/tests/reorder')
   @HttpCode(204)
@@ -262,6 +262,11 @@ export class LibraryController {
   @HttpCode(204)
   async deleteTest(@CurrentUser() u: AuthUser, @Param('testId') id: string) {
     await this.tests.remove(u.id, id);
+  }
+  @Post('tests/:testId/review')
+  @HttpCode(200)
+  approveTest(@CurrentUser() u: AuthUser, @Param('testId') id: string) {
+    return this.tests.markReviewed(u.id, id);
   }
   @Post('tests/:testId/archive')
   @HttpCode(200)

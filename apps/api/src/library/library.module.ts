@@ -4,6 +4,7 @@ import { LocalDiskStorage, defaultStorageDir } from '@flowtest/server-kit';
 import type { Env } from '../config.js';
 import { AccountsModule } from '../accounts/accounts.module.js';
 import { ApiTryService } from './api-try.service.js';
+import { PageLookService } from './page-look.service.js';
 import { DashboardService } from './dashboard.service.js';
 import { CollectionImportService } from './collection-import.service.js';
 import { OpenApiImportService } from './openapi-import.service.js';
@@ -70,6 +71,7 @@ import { OAuthService } from '../oauth/oauth.service.js';
     RunsService,
     HealingService,
     ApiTryService,
+    PageLookService,
     OpenApiImportService,
     CollectionImportService,
     DashboardService,

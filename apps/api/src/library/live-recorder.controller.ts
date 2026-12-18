@@ -16,13 +16,28 @@ import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { LiveRecorderService } from './live-recorder.service.js';
+import { PageLookService } from './page-look.service.js';
 
 type Out<T extends { parse: (x: unknown) => unknown }> = ReturnType<T['parse']>;
 
 @Controller()
 @UseGuards(RateLimitGuard)
 export class LiveRecorderController {
-  constructor(@Inject(LiveRecorderService) private readonly live: LiveRecorderService) {}
+  constructor(
+    @Inject(LiveRecorderService) private readonly live: LiveRecorderService,
+    @Inject(PageLookService) private readonly looks: PageLookService,
+  ) {}
+
+  @Post('projects/:projectId/page-looks')
+  @RateLimit(20)
+  @HttpCode(200)
+  look(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.LookAtPageSchema)) b: Out<typeof C.LookAtPageSchema>,
+  ) {
+    return this.looks.look(u.id, projectId, b);
+  }
 
   @Post('projects/:projectId/live-recordings')
   @RateLimit(10)

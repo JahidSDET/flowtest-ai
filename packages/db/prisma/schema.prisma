@@ -296,6 +296,10 @@ model TestCase {
   sourceKey      String?
   /// Fingerprint of the operation when it was imported; a re-import compares against it.
   sourceHash     String?
+  /// "CLAUDE" when the test was created through the Claude connector; null otherwise.
+  createdVia     String?
+  /// When a person looked at a Claude-made test and approved it.
+  reviewedAt     DateTime?
   versions       TestVersion[]
   tags           TestCaseTag[]
   artifacts      Artifact[]

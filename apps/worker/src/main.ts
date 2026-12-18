@@ -18,6 +18,7 @@ import { trySendApi } from './api-send.js';
 import { loadEnv } from './config.js';
 import { LiveRecorder } from './live.js';
 import { createLiveServer } from './live-server.js';
+import { look } from './look.js';
 import { runSchedule } from './scheduled.js';
 import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from './execute.js';
 
@@ -46,11 +47,15 @@ async function main() {
     'utf8',
   );
   const live = new LiveRecorder(deps, injectScript);
-  const liveServer = createLiveServer(live, liveToken(env.ENCRYPTION_KEY), (raw) =>
-    trySendApi(raw, {
-      blockPrivate: env.BLOCK_PRIVATE_TARGETS,
-      allowHosts: env.TARGET_ALLOW_HOSTS,
-    }),
+  const liveServer = createLiveServer(
+    live,
+    liveToken(env.ENCRYPTION_KEY),
+    (raw) =>
+      trySendApi(raw, {
+        blockPrivate: env.BLOCK_PRIVATE_TARGETS,
+        allowHosts: env.TARGET_ALLOW_HOSTS,
+      }),
+    (raw) => look(raw, env),
   );
   liveServer.listen(env.LIVE_PORT, () => log.info({ port: env.LIVE_PORT }, 'recorder ready'));
   const sweep = async () => {

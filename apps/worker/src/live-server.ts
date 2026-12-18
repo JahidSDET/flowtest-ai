@@ -32,7 +32,12 @@ const send = (res: ServerResponse, status: number, payload: unknown) => {
  * The worker's private HTTP side: the API calls it to open a recorder browser, send clicks and typing,
  * and watch the pictures. It is never published to the internet; every call carries a shared token.
  */
-export function createLiveServer(live: LiveRecorder, token: string, sendApi?: SendApiFn): Server {
+export function createLiveServer(
+  live: LiveRecorder,
+  token: string,
+  sendApi?: SendApiFn,
+  lookAtPage?: (input: unknown) => Promise<unknown>,
+): Server {
   return createServer((req, res) => {
     void (async () => {
       try {
@@ -43,6 +48,8 @@ export function createLiveServer(live: LiveRecorder, token: string, sendApi?: Se
         const parts = url.pathname.split('/').filter(Boolean); // sessions[/:id[/stream|input]]
         if (parts[0] === 'api-send' && req.method === 'POST' && sendApi)
           return send(res, 200, await sendApi(await body(req)));
+        if (parts[0] === 'look' && req.method === 'POST' && lookAtPage)
+          return send(res, 200, await lookAtPage(await body(req)));
         if (parts[0] !== 'sessions') return send(res, 404, { error: 'Not found.' });
         const id = parts[1];
 
