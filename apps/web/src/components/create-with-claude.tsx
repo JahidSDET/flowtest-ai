@@ -30,7 +30,7 @@ export function CreateWithClaude() {
           type="button"
           aria-expanded={open}
           onClick={toggle}
-          className="flex min-h-8 items-center gap-1 rounded-control px-2 text-xs underline"
+          className="flex min-h-8 items-center gap-1 rounded-control border border-border bg-surface px-3 text-xs font-medium hover:bg-soft"
         >
           {open ? t('cwc.hide') : t('cwc.show')}
           <Chevron aria-hidden className="size-4" />
@@ -42,12 +42,12 @@ export function CreateWithClaude() {
           <ol className="mt-3 space-y-3 text-sm">
             <li>
               <p className="mb-1">1. {t('cwc.step1')}</p>
-              <Command text={`${origin}/api/v1/mcp`} />
+              <Command inline text={`${origin}/api/v1/mcp`} />
             </li>
             <li>2. {t('cwc.step2')}</li>
             <li>
               <p className="mb-1">3. {t('cwc.step3')}</p>
-              <Command text={t('cwc.prompt')} />
+              <Command inline text={t('cwc.prompt')} />
             </li>
           </ol>
           <Link href="/settings#sec-claude" className="mt-3 inline-block text-xs underline">
