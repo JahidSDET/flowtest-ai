@@ -202,8 +202,6 @@ describe('navigation', () => {
       ['/projects/abc/schedules', 'nav.runs'],
       ['/projects/abc/reports', 'nav.runs'],
       ['/projects/abc/reports/r1', 'nav.runs'],
-      ['/settings/members', 'nav.settings'],
-      ['/settings/audit', 'nav.settings'],
       ['/settings', 'nav.settings'],
     ] as const) {
       const hits = all.filter((i) => i.match(path)).map((i) => i.label);

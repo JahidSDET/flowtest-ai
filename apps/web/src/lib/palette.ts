@@ -40,7 +40,7 @@ export function paletteActions(projectId: string | null): PaletteAction[] {
     {
       id: 'go-members',
       label: 'palette.goMembers',
-      href: '/settings/members',
+      href: '/admin#members',
       keywords: 'team invite',
     },
     { id: 'go-audit', label: 'palette.goAudit', href: '/admin#audit', keywords: 'log history' },

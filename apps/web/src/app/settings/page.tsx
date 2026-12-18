@@ -9,7 +9,6 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ApiTokens } from '@/components/api-tokens';
 import { ConnectToClaude } from '@/components/connect-claude';
 import { ConnectedApps } from '@/components/connected-apps';
-import { MembersCard } from '@/components/members-card';
 import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
 import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
@@ -80,7 +79,6 @@ export default function Page() {
     setNote(t('settings.saved'));
     await qc.invalidateQueries({ queryKey: ['me'] });
   }
-  const canOrgAdmin = !!me.organization && me.role !== null && can(me.role, 'org.settings');
   const isAdmin = !!me.organization && me.role !== null && can(me.role, 'audit.view');
   const sections = [
     ...(isAdmin
@@ -96,7 +94,6 @@ export default function Page() {
       ? [{ id: 'sec-branding', label: t('settings.sec.branding') }]
       : []),
     ...(me.organization ? [{ id: 'sec-org', label: t('settings.sec.org') }] : []),
-    { id: 'sec-members', label: t('settings.sec.members') },
   ];
   return (
     <div className="max-w-6xl space-y-4">
@@ -230,24 +227,6 @@ export default function Page() {
               </form>
             </Card>
           )}
-        </div>
-        <div className="min-w-0 space-y-4">
-          <div id="sec-members" className="scroll-mt-16">
-            {canOrgAdmin ? (
-              <Card>
-                <h2 className="font-medium">{t('members.title')}</h2>
-                <p className="mt-1 text-sm text-muted">{t('members.movedHint')}</p>
-                <Link
-                  href="/admin#members"
-                  className="mt-3 inline-block rounded-control border border-border bg-surface px-4 py-2 text-sm font-medium hover:bg-soft"
-                >
-                  {t('members.openAdmin')}
-                </Link>
-              </Card>
-            ) : (
-              <MembersCard />
-            )}
-          </div>
         </div>
       </div>
     </div>

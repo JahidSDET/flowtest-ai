@@ -77,12 +77,7 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         color: '#3580b6',
         icon: Settings,
         href: '/settings',
-        match: (p) =>
-          p === '/settings' ||
-          p.startsWith('/settings/members') ||
-          p.startsWith('/settings/audit') ||
-          p === '/recorder' ||
-          inProject(p, 'settings'),
+        match: (p) => p === '/settings' || p === '/recorder' || inProject(p, 'settings'),
       },
       {
         label: 'nav.admin',
