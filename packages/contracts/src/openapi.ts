@@ -93,3 +93,13 @@ export const ImportCollectionResultSchema = z.object({
 export type ImportPostmanInput = z.output<typeof ImportPostmanSchema>;
 export type ImportCurlInput = z.output<typeof ImportCurlSchema>;
 export type ImportCollectionResult = z.output<typeof ImportCollectionResultSchema>;
+
+// ---- API tests a UI test can call ----
+export const ApiTestChoiceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  projectId: z.string(),
+  projectName: z.string(),
+  suiteName: z.string().nullable(),
+});
+export const ApiTestChoiceListSchema = z.object({ items: z.array(ApiTestChoiceSchema) });

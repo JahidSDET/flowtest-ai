@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Inject, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, UseGuards } from '@nestjs/common';
 import * as C from '@flowtest/contracts';
 import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
@@ -15,6 +15,11 @@ export class ApiToolsController {
     @Inject(OpenApiImportService) private readonly openapi: OpenApiImportService,
     @Inject(CollectionImportService) private readonly collections: CollectionImportService,
   ) {}
+
+  @Get('api-tests')
+  listApiTests(@CurrentUser() u: AuthUser) {
+    return this.collections.listApiTests(u.id);
+  }
 
   @Post('projects/:projectId/openapi/preview')
   @RateLimit(20)

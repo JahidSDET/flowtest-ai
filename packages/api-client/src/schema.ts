@@ -984,7 +984,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Download a report of a run as CSV, Excel or PDF */
+        /** Download a report of a run as CSV, Excel, PDF or JUnit XML */
         get: operations["downloadRunReport"];
         put?: never;
         post?: never;
@@ -1001,7 +1001,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Download a report of a suite run as CSV, Excel or PDF */
+        /** Download a report of a suite run as CSV, Excel, PDF or JUnit XML */
         get: operations["downloadSuiteRunReport"];
         put?: never;
         post?: never;
@@ -2094,6 +2094,23 @@ export interface paths {
         put?: never;
         /** Create or update a suite with a starter API test for each operation. Edited tests are kept. */
         post: operations["importOpenApi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active tests of every API project in the workspace, for a step that runs an API test first */
+        get: operations["listApiTests"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11767,7 +11784,7 @@ export interface operations {
     downloadRunReport: {
         parameters: {
             query?: {
-                format?: "csv" | "xlsx" | "pdf";
+                format?: "csv" | "xlsx" | "pdf" | "junit";
             };
             header?: never;
             path: {
@@ -11784,6 +11801,7 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                    "application/xml": string;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "application/pdf": string;
                 };
@@ -11883,7 +11901,7 @@ export interface operations {
     downloadSuiteRunReport: {
         parameters: {
             query?: {
-                format?: "csv" | "xlsx" | "pdf";
+                format?: "csv" | "xlsx" | "pdf" | "junit";
             };
             header?: never;
             path: {
@@ -11900,6 +11918,7 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                    "application/xml": string;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "application/pdf": string;
                 };
@@ -26296,6 +26315,124 @@ export interface operations {
                         unchanged: number;
                         kept: string[];
                         removed: string[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listApiTests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            name: string;
+                            projectId: string;
+                            projectName: string;
+                            suiteName: string | null;
+                        }[];
                     };
                 };
             };

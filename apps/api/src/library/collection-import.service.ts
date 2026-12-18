@@ -9,6 +9,9 @@ import {
   type CollectionFolder,
   type ParsedRequest,
 } from './collection-import.js';
+import type { PrismaClient } from '@flowtest/db';
+import { AccessService } from '../accounts/access.service.js';
+import { PRISMA } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 import { SuitesService } from './suites.service.js';
 import { TestsService } from './tests.service.js';
@@ -19,10 +22,40 @@ const MAX_SUITE_NAME = 120;
 @Injectable()
 export class CollectionImportService {
   constructor(
+    @Inject(PRISMA) private readonly prisma: PrismaClient,
+    @Inject(AccessService) private readonly access: AccessService,
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(SuitesService) private readonly suites: SuitesService,
     @Inject(TestsService) private readonly tests: TestsService,
   ) {}
+
+  /** API tests anyone in the workspace can pick for a "run an API test first" step. */
+  async listApiTests(userId: string) {
+    const m = await this.access.organizationOf(userId);
+    const rows = await this.prisma.testCase.findMany({
+      where: {
+        archivedAt: null,
+        project: { organizationId: m.organizationId, kind: 'API', archivedAt: null },
+      },
+      select: {
+        id: true,
+        name: true,
+        project: { select: { id: true, name: true } },
+        suite: { select: { name: true } },
+      },
+      orderBy: [{ project: { name: 'asc' } }, { name: 'asc' }],
+      take: 2000,
+    });
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        projectId: r.project.id,
+        projectName: r.project.name,
+        suiteName: r.suite?.name ?? null,
+      })),
+    };
+  }
 
   private definition(request: ParsedRequest) {
     const id = () => `s_${randomBytes(4).toString('hex')}`;
