@@ -1,3 +1,4 @@
+import { describeExtract } from './extract.js';
 import type { Condition, Step, Target } from './schema.js';
 
 /** The plain-language name of an element, for sentences like "Click the Sign in button". */
@@ -105,6 +106,12 @@ export function describeStep(
     }
     case 'setVariable':
       return `Set {{${s.name}}} to "${s.value}"`;
+    case 'addNote':
+      return `Note for the report: ${s.text}`;
+    case 'extractText':
+      return `Take ${describeExtract(s.keep)} from ${s.source} and save it as {{${s.name}}}${s.saveGlobal ? ' for every test' : ''}`;
+    case 'saveValue':
+      return `Save ${s.keep ? `${describeExtract(s.keep)} of the ${s.source === 'value' ? 'value' : 'text'} of` : `the ${s.source === 'value' ? 'value' : 'text'} of`} ${describeTarget(s.target)} as {{${s.name}}}${s.saveGlobal ? ' for every test' : ''}`;
     case 'apiRequest':
       return `Send ${s.method} ${s.url}`;
     case 'apiAssert':
@@ -170,7 +177,7 @@ export type TestKind = (typeof TEST_KINDS)[number];
  * browser or API step at all counts as UI.
  */
 /** Steps that are neither browser nor API work. */
-const NEUTRAL = new Set(['setVariable', 'if', 'else', 'end', 'repeat']);
+const NEUTRAL = new Set(['setVariable', 'addNote', 'extractText', 'if', 'else', 'end', 'repeat']);
 
 export function testKind(
   steps: Step[],

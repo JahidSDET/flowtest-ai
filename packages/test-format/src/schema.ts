@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { findBlockError } from './blocks.js';
+import { ExtractSchema } from './extract.js';
 
 /** Bump when the stored shape changes, and add a migration in migrate.ts. */
 export const CURRENT_SCHEMA_VERSION = 4;
@@ -72,6 +73,9 @@ export const STEP_TYPES = [
   'assertDisabled',
   'useStepGroup',
   'setVariable',
+  'saveValue',
+  'extractText',
+  'addNote',
   'apiRequest',
   'apiAssert',
   'callApiTest',
@@ -206,6 +210,41 @@ export const StepSchema = z.discriminatedUnion('type', [
         'Use letters, numbers and underscores; start with a letter.',
       ),
     value: text,
+  }),
+  z.object({
+    ...base,
+    type: z.literal('addNote'),
+    /** Shown in the run report at this step. May hold saved values, for example "Order created: {{orderNumber}}". */
+    text: z.string().min(1, 'Write the note.').max(1000),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('extractText'),
+    /** The long text to cut a part from. Usually a saved value such as {{message}}, or typed text. */
+    source: z.string().min(1, 'Choose or type the text to take a part from.').max(5000),
+    keep: ExtractSchema,
+    /** The name of the new value; later steps use it as {{name}}. A new run replaces the old value. */
+    name: varName,
+    /** What to do when nothing matches: stop with a clear message, or save an empty value. */
+    whenMissing: z.enum(['fail', 'empty']).default('fail'),
+    saveGlobal: z.boolean().default(false),
+    secret: z.boolean().default(false),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('saveValue'),
+    /** The element whose text is read. */
+    target: TargetSchema,
+    /** Later steps use it as {{name}}. A new run replaces the old value. */
+    name: varName,
+    /** Read what the element shows, or what is typed in a field. */
+    source: z.enum(['text', 'value']).default('text'),
+    /** Keep only a part of what was read, for example the number in "Order number 555". */
+    keep: ExtractSchema.optional(),
+    /** Also keep it as a project value so other tests can use it. Each run replaces it. */
+    saveGlobal: z.boolean().default(false),
+    /** Hide the value in results and logs (for tokens and the like). */
+    secret: z.boolean().default(false),
   }),
   z.object({
     ...base,

@@ -21,8 +21,12 @@ import {
 } from '@playwright/test';
 import {
   DEFAULT_TEST_ID_ATTRIBUTE,
+  describeExtract,
   describeStep,
+  extractPart,
+  extractProblem,
   type Condition,
+  type ExtractChoice,
   type Locator as FlowLocator,
   type Step,
   type Target,
@@ -142,6 +146,8 @@ export interface RunHooks {
   rowFinished(e: RowEvent): Promise<void>;
   /** Called between steps; return true when someone cancelled the run. */
   isCancelled(): Promise<boolean>;
+  /** A "Save value from page" step asked to keep its value for other tests. The new value replaces the old one. */
+  saveGlobalValue?(e: { name: string; value: string; secret: boolean }): Promise<void>;
 }
 
 export interface RunOutcome {
@@ -357,6 +363,23 @@ async function resolve(
   return primary;
 }
 
+/** Cuts the part the choice describes out of a text, or explains in plain words why it cannot. */
+function keepPart(raw: string, keep: ExtractChoice, vars: Record<string, string>): string {
+  const spec: ExtractChoice = {
+    ...keep,
+    text: interpolate(keep.text, vars),
+    endText: interpolate(keep.endText, vars),
+  };
+  const problem = extractProblem(spec);
+  if (problem) throw new Error(problem);
+  const part = extractPart(raw, spec);
+  if (part === null)
+    throw new Error(
+      `Could not find ${describeExtract(spec)} in "${raw.slice(0, 80)}". Check the choice, or set the step to save an empty value when nothing matches.`,
+    );
+  return part;
+}
+
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Turns a Playwright error into one plain sentence that says how to fix it. */
@@ -493,6 +516,8 @@ async function perform(
   if (
     !maybePage &&
     step.type !== 'setVariable' &&
+    step.type !== 'addNote' &&
+    step.type !== 'extractText' &&
     step.type !== 'useStepGroup' &&
     step.type !== 'callApiTest'
   )
@@ -566,6 +591,41 @@ async function perform(
     case 'setVariable':
       vars[step.name] = v(step.value);
       return;
+    case 'addNote':
+      ctx.captured = `Note: ${mask(v(step.text), ctx.secrets)}`;
+      return;
+    case 'extractText': {
+      const raw = v(step.source);
+      let value = '';
+      if (raw.includes('{{'))
+        throw new Error(
+          'The text to take a part from still holds a {{name}} that has no value. Save that value in an earlier step, or fix the name.',
+        );
+      try {
+        value = keepPart(raw, step.keep, vars);
+      } catch (e) {
+        if (step.whenMissing === 'fail') throw e;
+      }
+      vars[step.name] = value;
+      if (step.secret && value) ctx.secrets.push(value);
+      if (step.saveGlobal) await ctx.saveGlobal?.({ name: step.name, value, secret: step.secret });
+      const shown = step.secret ? '***' : value.length > 120 ? `${value.slice(0, 120)}…` : value;
+      ctx.captured = `Saved "${shown}" as {{${step.name}}}${step.saveGlobal ? ' (also for other tests)' : ''}`;
+      return;
+    }
+    case 'saveValue': {
+      const el = await loc(step.target);
+      const raw = (
+        step.source === 'value' ? await el.inputValue({ timeout }) : await el.innerText({ timeout })
+      ).trim();
+      const value = step.keep ? keepPart(raw, step.keep, vars) : raw;
+      vars[step.name] = value;
+      if (step.secret && value) ctx.secrets.push(value);
+      if (step.saveGlobal) await ctx.saveGlobal?.({ name: step.name, value, secret: step.secret });
+      const shown = step.secret ? '***' : value.length > 120 ? `${value.slice(0, 120)}…` : value;
+      ctx.captured = `Saved "${shown}" as {{${step.name}}}${step.saveGlobal ? ' (also for other tests)' : ''}`;
+      return;
+    }
     case 'callApiTest':
     case 'useStepGroup': {
       // An API test called by a step is passed in with the step groups, under the test's id.
@@ -618,6 +678,9 @@ interface Ctx {
   lastApi?: ApiExchange | undefined;
   /** What to show on the run page for the step that just ran. */
   apiRecord?: ApiRecord | undefined;
+  /** For a "Save value from page" step: the sentence to show on the run page, with the value (hidden when secret). */
+  captured?: string | undefined;
+  saveGlobal?: RunHooks['saveGlobalValue'];
   healing: 'off' | 'suggest' | 'heal';
   healAfterMs: number;
   testIdAttribute: string;
@@ -643,6 +706,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     testIdAttribute: input.testIdAttribute ?? DEFAULT_TEST_ID_ATTRIBUTE,
     heals: [],
     groups,
+    saveGlobal: hooks.saveGlobalValue,
     async checkStop() {
       if (Date.now() >= input.deadline) throw new Stop('TIMED_OUT');
       if (await hooks.isCancelled()) throw new Stop('CANCELLED');
@@ -757,6 +821,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               const t0 = Date.now();
               ctx.heals.length = 0;
               ctx.apiRecord = undefined;
+              ctx.captured = undefined;
               try {
                 await ctx.checkStop();
                 const answer = await perform(
@@ -773,7 +838,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                   rowIndex,
                   position,
                   step,
-                  description,
+                  description: ctx.captured ?? description,
                   status: 'PASSED',
                   durationMs: Date.now() - t0,
                   atMs: Date.now() - started,

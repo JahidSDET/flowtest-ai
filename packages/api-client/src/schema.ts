@@ -13232,6 +13232,77 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "addNote";
+                            text: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "extractText";
+                            source: string;
+                            keep: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            name: string;
+                            /**
+                             * @default fail
+                             * @enum {string}
+                             */
+                            whenMissing?: "fail" | "empty";
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "saveValue";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            name: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            source?: "text" | "value";
+                            keep?: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "apiRequest";
                             /**
                              * @default GET
@@ -14015,6 +14086,77 @@ export interface operations {
                             type: "setVariable";
                             name: string;
                             value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "addNote";
+                            text: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "extractText";
+                            source: string;
+                            keep: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text: string;
+                                /** @default  */
+                                endText: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            name: string;
+                            /**
+                             * @default fail
+                             * @enum {string}
+                             */
+                            whenMissing: "fail" | "empty";
+                            /** @default false */
+                            saveGlobal: boolean;
+                            /** @default false */
+                            secret: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "saveValue";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            name: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            source: "text" | "value";
+                            keep?: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text: string;
+                                /** @default  */
+                                endText: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            /** @default false */
+                            saveGlobal: boolean;
+                            /** @default false */
+                            secret: boolean;
                         } | {
                             id: string;
                             note?: string;
@@ -15588,6 +15730,77 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "addNote";
+                            text: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "extractText";
+                            source: string;
+                            keep: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            name: string;
+                            /**
+                             * @default fail
+                             * @enum {string}
+                             */
+                            whenMissing?: "fail" | "empty";
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "saveValue";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            name: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            source?: "text" | "value";
+                            keep?: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "apiRequest";
                             /**
                              * @default GET
@@ -16023,6 +16236,77 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "addNote";
+                                text: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "extractText";
+                                source: string;
+                                keep: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                name: string;
+                                /**
+                                 * @default fail
+                                 * @enum {string}
+                                 */
+                                whenMissing: "fail" | "empty";
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "saveValue";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                source: "text" | "value";
+                                keep?: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
                             } | {
                                 id: string;
                                 note?: string;
@@ -16806,6 +17090,77 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "addNote";
+                                text: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "extractText";
+                                source: string;
+                                keep: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                name: string;
+                                /**
+                                 * @default fail
+                                 * @enum {string}
+                                 */
+                                whenMissing: "fail" | "empty";
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "saveValue";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                source: "text" | "value";
+                                keep?: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
                             } | {
                                 id: string;
                                 note?: string;
@@ -18224,6 +18579,77 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "addNote";
+                            text: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "extractText";
+                            source: string;
+                            keep: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            name: string;
+                            /**
+                             * @default fail
+                             * @enum {string}
+                             */
+                            whenMissing?: "fail" | "empty";
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "saveValue";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            name: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            source?: "text" | "value";
+                            keep?: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "apiRequest";
                             /**
                              * @default GET
@@ -18771,6 +19197,77 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "addNote";
+                                text: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "extractText";
+                                source: string;
+                                keep: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                name: string;
+                                /**
+                                 * @default fail
+                                 * @enum {string}
+                                 */
+                                whenMissing: "fail" | "empty";
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "saveValue";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                source: "text" | "value";
+                                keep?: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
                             } | {
                                 id: string;
                                 note?: string;
@@ -21776,6 +22273,77 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "addNote";
+                            text: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "extractText";
+                            source: string;
+                            keep: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            name: string;
+                            /**
+                             * @default fail
+                             * @enum {string}
+                             */
+                            whenMissing?: "fail" | "empty";
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "saveValue";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            name: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            source?: "text" | "value";
+                            keep?: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "apiRequest";
                             /**
                              * @default GET
@@ -22199,6 +22767,77 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "addNote";
+                                text: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "extractText";
+                                source: string;
+                                keep: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                name: string;
+                                /**
+                                 * @default fail
+                                 * @enum {string}
+                                 */
+                                whenMissing: "fail" | "empty";
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "saveValue";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                source: "text" | "value";
+                                keep?: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
                             } | {
                                 id: string;
                                 note?: string;
@@ -22728,6 +23367,77 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "addNote";
+                                text: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "extractText";
+                                source: string;
+                                keep: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                name: string;
+                                /**
+                                 * @default fail
+                                 * @enum {string}
+                                 */
+                                whenMissing: "fail" | "empty";
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "saveValue";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                source: "text" | "value";
+                                keep?: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
                             } | {
                                 id: string;
                                 note?: string;
@@ -23848,6 +24558,77 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "addNote";
+                            text: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "extractText";
+                            source: string;
+                            keep: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            name: string;
+                            /**
+                             * @default fail
+                             * @enum {string}
+                             */
+                            whenMissing?: "fail" | "empty";
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "saveValue";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            name: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            source?: "text" | "value";
+                            keep?: {
+                                /** @enum {string} */
+                                mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                /** @default  */
+                                text?: string;
+                                /** @default  */
+                                endText?: string;
+                                from?: number;
+                                to?: number;
+                                count?: number;
+                            };
+                            /** @default false */
+                            saveGlobal?: boolean;
+                            /** @default false */
+                            secret?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "apiRequest";
                             /**
                              * @default GET
@@ -24394,6 +25175,77 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "addNote";
+                                text: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "extractText";
+                                source: string;
+                                keep: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                name: string;
+                                /**
+                                 * @default fail
+                                 * @enum {string}
+                                 */
+                                whenMissing: "fail" | "empty";
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "saveValue";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                source: "text" | "value";
+                                keep?: {
+                                    /** @enum {string} */
+                                    mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                                    /** @default  */
+                                    text: string;
+                                    /** @default  */
+                                    endText: string;
+                                    from?: number;
+                                    to?: number;
+                                    count?: number;
+                                };
+                                /** @default false */
+                                saveGlobal: boolean;
+                                /** @default false */
+                                secret: boolean;
                             } | {
                                 id: string;
                                 note?: string;
@@ -27192,6 +28044,77 @@ export interface operations {
                         type: "setVariable";
                         name: string;
                         value: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "addNote";
+                        text: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "extractText";
+                        source: string;
+                        keep: {
+                            /** @enum {string} */
+                            mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                            /** @default  */
+                            text?: string;
+                            /** @default  */
+                            endText?: string;
+                            from?: number;
+                            to?: number;
+                            count?: number;
+                        };
+                        name: string;
+                        /**
+                         * @default fail
+                         * @enum {string}
+                         */
+                        whenMissing?: "fail" | "empty";
+                        /** @default false */
+                        saveGlobal?: boolean;
+                        /** @default false */
+                        secret?: boolean;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "saveValue";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        name: string;
+                        /**
+                         * @default text
+                         * @enum {string}
+                         */
+                        source?: "text" | "value";
+                        keep?: {
+                            /** @enum {string} */
+                            mode: "number" | "after" | "before" | "between" | "characters" | "last" | "pattern";
+                            /** @default  */
+                            text?: string;
+                            /** @default  */
+                            endText?: string;
+                            from?: number;
+                            to?: number;
+                            count?: number;
+                        };
+                        /** @default false */
+                        saveGlobal?: boolean;
+                        /** @default false */
+                        secret?: boolean;
                     } | {
                         id: string;
                         note?: string;

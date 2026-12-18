@@ -161,6 +161,8 @@ export class ReportsService {
       failure?: string;
       error?: string;
       skipped?: boolean;
+      /** Notes and saved values from the run, shown as system-out in CI tools. */
+      output?: string;
     }[],
   ) {
     // Control characters are not allowed in XML 1.0, so they are dropped.
@@ -182,12 +184,13 @@ export class ReportsService {
     const body = cases
       .map((c) => {
         const open = `    <testcase name="${esc(c.name)}" classname="${esc(c.className)}" time="${c.seconds.toFixed(3)}"`;
+        const out = c.output ? `\n      <system-out>${esc(c.output)}</system-out>` : '';
         if (c.failure)
-          return `${open}>\n      <failure message="${esc(c.failure.split('\n')[0]!.slice(0, 300))}">${esc(c.failure)}</failure>\n    </testcase>`;
+          return `${open}>\n      <failure message="${esc(c.failure.split('\n')[0]!.slice(0, 300))}">${esc(c.failure)}</failure>${out}\n    </testcase>`;
         if (c.error)
-          return `${open}>\n      <error message="${esc(c.error.split('\n')[0]!.slice(0, 300))}">${esc(c.error)}</error>\n    </testcase>`;
-        if (c.skipped) return `${open}>\n      <skipped/>\n    </testcase>`;
-        return `${open}/>`;
+          return `${open}>\n      <error message="${esc(c.error.split('\n')[0]!.slice(0, 300))}">${esc(c.error)}</error>${out}\n    </testcase>`;
+        if (c.skipped) return `${open}>\n      <skipped/>${out}\n    </testcase>`;
+        return out ? `${open}>${out}\n    </testcase>` : `${open}/>`;
       })
       .join('\n');
     return `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites name="${esc(suiteName)}" tests="${cases.length}" failures="${failures}" errors="${errors}" skipped="${skipped}" time="${time}">\n  <testsuite name="${esc(suiteName)}" tests="${cases.length}" failures="${failures}" errors="${errors}" skipped="${skipped}" time="${time}">\n${body}\n  </testsuite>\n</testsuites>\n`;
@@ -212,6 +215,15 @@ export class ReportsService {
           name: res?.rowLabel ? `${r.testName} (${res.rowLabel})` : r.testName,
           className: r.testName,
           seconds: (res?.durationMs ?? 0) / 1000,
+          // "Add a note to the report" and "Save value from page" steps write their text into the step description.
+          ...(res?.steps.some((s) => /^(Note: |Saved ")/.test(s.description))
+            ? {
+                output: res.steps
+                  .filter((s) => /^(Note: |Saved ")/.test(s.description))
+                  .map((s) => s.description)
+                  .join('\n'),
+              }
+            : {}),
           ...(failed ? { failure: message } : {}),
           ...(broken ? { error: message } : {}),
           ...(status === 'CANCELLED' || status === 'QUEUED' || status === 'RUNNING'
