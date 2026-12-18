@@ -484,7 +484,8 @@ describe.skipIf(!hasDb)(
           dataTableId: string;
         };
         expect(imported.steps[0]!.stepGroupId).toBe(copy.stepGroups[0]!.id); // not the original's id
-        expect(imported.dataTableId).toBe(copy.dataTables[0]!.id);
+        // The copy also holds the project's default table, so look the table up instead of taking the first.
+        expect(copy.dataTables.map((x) => x.id)).toContain(imported.dataTableId);
         expect(copy.tests[0]!.suiteId).toBe(copy.suites[0]!.id);
         expect(copy.environments).toHaveLength(1);
         const secret = copy.variables.find((v) => v.key === 'PASSWORD')!;

@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { NeedsAttention } from '@/components/needs-attention';
-import { ProjectHealthBadge } from '@/components/project-health';
 import { CreateWithClaude } from '@/components/create-with-claude';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
 import { Button, Card, ErrorNote } from '@/components/form';
@@ -365,38 +364,7 @@ export default function DashboardPage() {
             >
               {canWrite ? t('dash.emptyHint') : t('projects.emptyViewer')}
             </EmptyState>
-          ) : (
-            <section aria-labelledby="dash-projects" className="space-y-3">
-              <h2 id="dash-projects" className="font-semibold">
-                {t('dash2.projects')}
-              </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {shown.map((p) => (
-                  <li key={p.id}>
-                    <Link
-                      href={`/projects/${p.id}`}
-                      className="block h-full rounded-card border border-border bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                    >
-                      <span className="flex items-start justify-between gap-2">
-                        <span className="min-w-0 break-words font-medium">{p.name}</span>
-                        <ProjectHealthBadge health={p.health} passRate={p.passRate} />
-                      </span>
-                      {p.description && (
-                        <span className="mt-1 line-clamp-2 block text-sm text-muted">
-                          {p.description}
-                        </span>
-                      )}
-                      <span className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-                        <span>{t('dash.testCount', { n: String(p.testCount) })}</span>
-                        <span>{t('dash.suiteCount', { n: String(p.suiteCount) })}</span>
-                        <span>{t('dash.changed', { when: timeAgo(p.lastActivityAt) })}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          ) : null}
         </div>
       )}
       {d && (

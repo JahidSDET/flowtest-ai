@@ -201,7 +201,8 @@ describe.skipIf(!hasDb)('API projects (needs DATABASE_URL)', () => {
     expect(res).toMatchObject({ created: 2, folders: 1, suiteName: 'Shop' });
     const suites = (await owner.get(`/api/v1/projects/${apiProject.id}/suites`)).body.items;
     const orders = suites.find((s: { name: string }) => s.name === 'Orders');
-    expect(orders.parentId).toBe(res.suiteId);
+    // Suites are flat: a Postman folder becomes its own top-level suite.
+    expect(orders.parentId).toBeNull();
     // Importing again does not fail on the names that are taken.
     await owner
       .post(`/api/v1/projects/${apiProject.id}/postman/import`)

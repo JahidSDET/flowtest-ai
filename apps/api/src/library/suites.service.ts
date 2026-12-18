@@ -1,10 +1,4 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException,
-  UnprocessableEntityException,
-} from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
@@ -62,27 +56,6 @@ export class SuitesService {
     return { items: rows.map((r) => this.shape(r, byId.get(r.id) ?? 0)) };
   }
 
-  private async assertParent(
-    projectId: string,
-    parentId: string | null | undefined,
-    selfId?: string,
-  ) {
-    if (!parentId) return;
-    const parent = await this.prisma.testSuite.findFirst({ where: { id: parentId, projectId } });
-    if (!parent) throw new NotFoundException('That parent suite was not found in this project.');
-    // A suite cannot be placed inside itself or one of its own descendants.
-    for (let cur: string | null = parentId; cur && selfId;) {
-      if (cur === selfId) {
-        throw new UnprocessableEntityException('A suite cannot be moved inside itself.');
-      }
-      const up: { parentId: string | null } | null = await this.prisma.testSuite.findUnique({
-        where: { id: cur },
-        select: { parentId: true },
-      });
-      cur = up?.parentId ?? null;
-    }
-  }
-
   private async nextPosition(projectId: string, parentId: string | null) {
     const agg = await this.prisma.testSuite.aggregate({
       where: { projectId, parentId },
@@ -106,8 +79,8 @@ export class SuitesService {
 
   async create(userId: string, projectId: string, input: z.output<typeof C.CreateSuiteSchema>) {
     const { project } = await this.lib.project(userId, projectId, 'tests.write', true);
-    const parentId = input.parentId ?? null;
-    await this.assertParent(projectId, parentId);
+    // Suites are flat: they hold tests, never other suites, so any parentId sent is ignored.
+    const parentId = null;
     await this.assertNameFree(projectId, input.name);
     const suite = await this.prisma.testSuite.create({
       data: {
@@ -130,8 +103,6 @@ export class SuitesService {
 
   async update(userId: string, id: string, input: z.output<typeof C.UpdateSuiteSchema>) {
     const { suite, project } = await this.lib.suite(userId, id, 'tests.write');
-    const moving = input.parentId !== undefined && input.parentId !== suite.parentId;
-    if (moving) await this.assertParent(suite.projectId, input.parentId, id);
     if (input.name !== undefined && input.name !== suite.name) {
       await this.assertNameFree(suite.projectId, input.name, id);
     }
@@ -139,10 +110,6 @@ export class SuitesService {
       where: { id },
       data: {
         ...(input.name !== undefined && { name: input.name }),
-        ...(moving && {
-          parentId: input.parentId ?? null,
-          position: await this.nextPosition(suite.projectId, input.parentId ?? null),
-        }),
       },
     });
     await this.audit.record({

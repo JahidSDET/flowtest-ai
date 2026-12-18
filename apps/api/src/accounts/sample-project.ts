@@ -1,5 +1,6 @@
 import type { Prisma } from '@flowtest/db';
 import type { SecretBox } from '@flowtest/server-kit';
+import { seedProjectDefaults } from '../library/project-defaults.js';
 import type { Step, TestDefinition } from '@flowtest/test-format';
 
 const label = (value: string) => ({ locators: [{ kind: 'label' as const, value }] });
@@ -117,5 +118,6 @@ export async function createSampleProject(
       },
     });
   }
+  await seedProjectDefaults(tx, project);
   return project;
 }

@@ -11,6 +11,7 @@ import { isUniqueViolation } from '../common/db-errors.js';
 import { assertNameFree } from '../common/unique-name.js';
 import { PRISMA, SECRET_BOX, STORAGE } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
+import { seedProjectDefaults } from './project-defaults.js';
 
 type ProjectRow = {
   id: string;
@@ -138,14 +139,18 @@ export class ProjectsService {
     this.access.assertCan(m.role, 'projects.write');
     await this.assertNameFree(m.organizationId, input.name);
     try {
-      const project = await this.prisma.project.create({
-        data: {
-          organizationId: m.organizationId,
-          name: input.name,
-          description: input.description ?? null,
-          kind: input.kind,
-          createdById: userId,
-        },
+      const project = await this.prisma.$transaction(async (tx) => {
+        const row = await tx.project.create({
+          data: {
+            organizationId: m.organizationId,
+            name: input.name,
+            description: input.description ?? null,
+            kind: input.kind,
+            createdById: userId,
+          },
+        });
+        await seedProjectDefaults(tx, row);
+        return row;
       });
       await this.audit.record({
         action: 'project.created',
