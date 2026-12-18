@@ -41,6 +41,8 @@ export const ProjectSchema = z.object({
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']),
   /** False means recorders save the steps only, with no screenshot for each one. */
   captureScreenshots: z.boolean(),
+  /** True keeps a video of passing tests too. Failed tests always keep one. */
+  recordPassedVideo: z.boolean(),
   /** What runs do when a step's best locator finds nothing: off, suggest, or heal and carry on. */
   selfHealing: z.enum(['off', 'suggest', 'heal']),
   /** The attribute that holds test ids in this project's app, such as data-testid, data-cy or data-qa. */
@@ -60,6 +62,8 @@ export const CreateProjectSchema = z.object({
 });
 export const UpdateProjectSchema = z.object({
   captureScreenshots: z.boolean().optional(),
+  /** Owners and Admins only. */
+  recordPassedVideo: z.boolean().optional(),
   selfHealing: z.enum(['off', 'suggest', 'heal']).optional(),
   testIdAttribute: TestIdAttribute.optional(),
   defaultBrowser: z.enum(['chromium', 'firefox', 'webkit']).optional(),

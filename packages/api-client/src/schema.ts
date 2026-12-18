@@ -4410,6 +4410,7 @@ export interface operations {
                             /** @enum {string} */
                             defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                             captureScreenshots: boolean;
+                            recordPassedVideo: boolean;
                             /** @enum {string} */
                             selfHealing: "off" | "suggest" | "heal";
                             testIdAttribute: string;
@@ -4555,6 +4556,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
+                        recordPassedVideo: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
@@ -4689,6 +4691,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
+                        recordPassedVideo: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
@@ -4912,6 +4915,7 @@ export interface operations {
             content: {
                 "application/json": {
                     captureScreenshots?: boolean;
+                    recordPassedVideo?: boolean;
                     /** @enum {string} */
                     selfHealing?: "off" | "suggest" | "heal";
                     testIdAttribute?: string;
@@ -4948,6 +4952,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
+                        recordPassedVideo: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
@@ -5082,6 +5087,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
+                        recordPassedVideo: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
@@ -5216,6 +5222,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
+                        recordPassedVideo: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
@@ -7705,6 +7712,7 @@ export interface operations {
                                 text: string;
                             }[];
                             traceId: string | null;
+                            videoId: string | null;
                             steps: {
                                 position: number;
                                 stepId: string | null;
@@ -17859,6 +17867,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
+                        recordPassedVideo: boolean;
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;

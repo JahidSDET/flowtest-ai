@@ -175,6 +175,7 @@ async function prepare(deps: Deps, runId: string) {
     stepGroups,
     healing: healing ?? 'heal',
     testIdAttribute: run.project.testIdAttribute,
+    recordPassedVideo: run.project.recordPassedVideo,
     library,
   };
 }
@@ -311,6 +312,22 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           });
           traceId = a.id;
         }
+        let videoId: string | null = null;
+        if (e.video) {
+          const key = await deps.storage.put(e.video, 'webm');
+          const a = await prisma.artifact.create({
+            data: {
+              projectId: p.run.projectId,
+              kind: 'run-video',
+              runId,
+              testCaseId: p.run.testCaseId,
+              storageKey: key,
+              contentType: 'video/webm',
+              bytes: e.video.length,
+            },
+          });
+          videoId = a.id;
+        }
         await prisma.runResult.update({
           where: { id: await resultId(e.rowIndex) },
           data: {
@@ -319,6 +336,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
             error: e.error ?? null,
             logs: e.logs as unknown as object, // plain JSON objects
             traceId,
+            videoId,
           },
         });
       },
@@ -349,6 +367,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           testIdAttribute: p.testIdAttribute,
           deadline,
           trace: deps.env.TRACE_MODE,
+          video: deps.env.VIDEO_MODE === 'on' ? (p.recordPassedVideo ? 'always' : 'failed') : 'off',
           headless: deps.env.HEADLESS,
           ...(deps.env.FLOWTEST_BROWSER_PATH
             ? { executablePath: deps.env.FLOWTEST_BROWSER_PATH }
@@ -428,6 +447,10 @@ export async function purgeOldArtifacts(deps: Deps, days: number): Promise<numbe
   await deps.prisma.runResult.updateMany({
     where: { traceId: { in: ids } },
     data: { traceId: null },
+  });
+  await deps.prisma.runResult.updateMany({
+    where: { videoId: { in: ids } },
+    data: { videoId: null },
   });
   for (const a of old) await deps.storage.remove(a.storageKey).catch(() => undefined);
   await deps.prisma.artifact.deleteMany({ where: { id: { in: ids } } });

@@ -30,6 +30,8 @@ const EnvSchema = z.object({
   SMTP_FROM: z.string().optional(),
   /** Delete run screenshots and traces older than this many days. 0 keeps them forever. */
   RETENTION_DAYS: z.coerce.number().int().min(0).default(30),
+  /** Screen videos of runs: on keeps failed passes (and passing ones when the project asks); off records nothing. */
+  VIDEO_MODE: z.enum(['on', 'off']).default('on'),
   /** Keep a Playwright trace for: no pass, only failed passes, or every pass. */
   TRACE_MODE: z.enum(['off', 'failed', 'always']).default('failed'),
   /** Use an installed browser instead of the one Playwright downloaded (Chromium only). */

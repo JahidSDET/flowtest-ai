@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDemoServer } from '../demo/server.mjs';
 import { sampleExport } from './fixtures.js';
-import { runTest, type RowEvent, type RunHooks, type StepEvent } from './run.js';
+import { runTest, videoSize, type RowEvent, type RunHooks, type StepEvent } from './run.js';
 
 const executablePath = process.env.FLOWTEST_BROWSER_PATH ?? chromium.executablePath();
 const haveBrowser = existsSync(executablePath);
@@ -61,6 +61,28 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
     expect(r.steps.at(-1)?.status).toBe('SKIPPED');
     // A failed pass keeps its trace (a zip file).
     expect(r.rows[0]!.trace?.subarray(0, 2).toString()).toBe('PK');
+  });
+
+  it('keeps a video of a failed pass, and of a passing one only when asked', async () => {
+    const bad = recorder();
+    await runTest(input('wrong-pass'), bad.hooks);
+    const webm = bad.rows[0]!.video!;
+    expect(webm.length).toBeGreaterThan(1000);
+    expect(webm.subarray(0, 4).toString('hex')).toBe('1a45dfa3'); // the webm/Matroska header
+    const quiet = recorder();
+    await runTest(input('demo-pass'), quiet.hooks);
+    expect(quiet.rows[0]!.video).toBeUndefined();
+    const loud = recorder();
+    await runTest(input('demo-pass', { video: 'always' }), loud.hooks);
+    expect(loud.rows[0]!.video?.length).toBeGreaterThan(1000);
+    const off = recorder();
+    await runTest(input('wrong-pass', { video: 'off' }), off.hooks);
+    expect(off.rows[0]!.video).toBeUndefined();
+  }, 60_000);
+
+  it('scales videos down to at most 960 pixels wide', () => {
+    expect(videoSize({ width: 1920, height: 1080 })).toEqual({ width: 960, height: 540 });
+    expect(videoSize({ width: 390, height: 844 })).toEqual({ width: 390, height: 844 });
   });
 
   it('keeps no trace for a passing pass unless asked, and records page logs', async () => {

@@ -1351,6 +1351,13 @@ const en = {
   'fail.tried': 'Also tried',
   'fail.page': 'On page',
   'fail.trace': 'Open the trace',
+  'video.title': 'Video of this run',
+  'video.jump': 'Jump to step {n} (failed)',
+  'video.download': 'Download video',
+  'video.settingTitle': 'Video of test runs',
+  'video.settingLabel': 'Keep a video of passing tests too',
+  'video.settingHelp':
+    'A failed test always keeps a video you can watch in its report. Turn this on to keep one for passing tests as well. Videos are small, but they use disk space, and they are removed with the other run files after the retention period. Only Admins and Owners can change this.',
   'fail.rerun': 'Rerun',
   'fail.edit': 'Edit this test',
   'checks.title': 'No checks.',

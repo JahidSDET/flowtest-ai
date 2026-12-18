@@ -121,6 +121,17 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(run.results).toHaveLength(1);
     expect(run.results[0]!.steps.map((s) => s.status)).toEqual(Array(5).fill('PASSED'));
     expect(run.results[0]!.traceId).toBeNull(); // passes keep no trace by default
+    expect(run.results[0]!.videoId).toBeNull(); // nor a video, unless the project asks
+  });
+
+  it('keeps a video of a passing test when the project asks for it', async () => {
+    const id = await queueRun('demo-pass');
+    const { projectId } = await prisma.run.findUniqueOrThrow({ where: { id } });
+    await prisma.project.update({ where: { id: projectId }, data: { recordPassedVideo: true } });
+    await executeRun(deps, id);
+    const run = await load(id);
+    expect(run.status).toBe('PASSED');
+    expect(run.results[0]!.videoId).toBeTruthy();
   });
 
   /** Adds a page with one element to the run's project and points the sign-in click at it. */
@@ -198,6 +209,12 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
       where: { id: run.results[0]!.traceId! },
     });
     expect(trace.contentType).toBe('application/zip');
+    // ...and always a video, whatever the project setting says.
+    const video = await prisma.artifact.findUniqueOrThrow({
+      where: { id: run.results[0]!.videoId! },
+    });
+    expect(video.contentType).toBe('video/webm');
+    expect((await deps.storage.get(video.storageKey)).length).toBeGreaterThan(1000);
     expect(Array.isArray(run.results[0]!.logs)).toBe(true);
     expect(steps.slice(0, -1).every((s) => s.status === 'PASSED')).toBe(true);
   });
@@ -398,6 +415,7 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     const run = await load(id);
     expect(run.status).toBe('FAILED');
     expect(run.results[0]!.traceId).toBeNull();
+    expect(run.results[0]!.videoId).toBeNull();
     expect(run.results[0]!.steps.every((s) => s.screenshotId === null)).toBe(true);
     expect(await prisma.artifact.count({ where: { runId: id } })).toBe(0);
     expect(await purgeOldArtifacts(deps, 0)).toBe(0);

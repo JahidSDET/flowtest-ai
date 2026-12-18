@@ -153,6 +153,8 @@ export const RunResultSchema = z.object({
   logs: z.array(RunLogEntrySchema),
   /** Download with GET /artifacts/{id}/content; open it at trace.playwright.dev. */
   traceId: z.string().nullable(),
+  /** Play with GET /artifacts/{id}/content (video/webm, supports seeking). */
+  videoId: z.string().nullable(),
   steps: z.array(StepResultSchema),
 });
 

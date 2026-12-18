@@ -204,6 +204,8 @@ model Project {
   /// Browser and screen size used when a run does not choose.
   /// When false, recorders (extension and in-app) do not save a screenshot for each step.
   captureScreenshots   Boolean               @default(true)
+  /// Keep a screen video of passing tests too. Failed tests always keep one. Off by default (videos use disk).
+  recordPassedVideo    Boolean               @default(false)
   /// AI help is allowed in this project (also needs AI turned on for the install).
   aiEnabled            Boolean               @default(false)
   /// What a run does when a step's best locator finds nothing: "off", "suggest" or "heal".
@@ -542,6 +544,8 @@ model RunResult {
   logs       Json         @default("[]")
   /// Artifact id of the Playwright trace (zip) for this pass, when one was kept.
   traceId    String?
+  /// Artifact id of the screen video (webm) for this pass, when one was kept.
+  videoId    String?
   steps      StepResult[]
 
   @@unique([runId, rowIndex, attempt])

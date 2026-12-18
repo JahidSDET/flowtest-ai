@@ -8,6 +8,7 @@ import { isFinishedRun } from '@flowtest/contracts';
 import { ApiExchange } from '@/components/api-exchange';
 import { ErrorNote } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
+import { RunVideo, failedMoments } from '@/components/run-video';
 import { ReportLinks } from '@/components/report-links';
 import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -222,6 +223,7 @@ export default function Page() {
             </summary>
             <div className="space-y-2 border-t border-border px-4 py-3">
               {r.error && <ErrorNote>{r.error}</ErrorNote>}
+              {r.videoId && <RunVideo videoId={r.videoId} moments={failedMoments(r.steps)} />}
               {shown.length === 0 && <p className="text-sm text-muted">{t('reports.noSteps')}</p>}
               <ol className="divide-y divide-border">
                 {shown.map((s) => (

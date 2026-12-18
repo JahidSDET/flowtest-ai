@@ -23,6 +23,7 @@ type ProjectRow = {
   defaultBrowser: string;
   defaultViewport: string;
   captureScreenshots: boolean;
+  recordPassedVideo: boolean;
   selfHealing: string;
   testIdAttribute: string;
   updatedAt: Date;
@@ -82,6 +83,7 @@ export class ProjectsService {
       defaultBrowser: p.defaultBrowser as 'chromium' | 'firefox' | 'webkit',
       defaultViewport: p.defaultViewport as 'desktop' | 'laptop' | 'tablet' | 'mobile',
       captureScreenshots: p.captureScreenshots,
+      recordPassedVideo: p.recordPassedVideo,
       selfHealing: p.selfHealing as 'off' | 'suggest' | 'heal',
       testIdAttribute: p.testIdAttribute,
       createdAt: p.createdAt.toISOString(),
@@ -188,6 +190,9 @@ export class ProjectsService {
 
   async update(userId: string, projectId: string, input: z.output<typeof C.UpdateProjectSchema>) {
     const { project } = await this.lib.project(userId, projectId, 'projects.write', true);
+    if (input.recordPassedVideo !== undefined) {
+      await this.lib.project(userId, projectId, 'projects.video', true);
+    }
     if (input.name !== undefined && input.name !== project.name) {
       await this.assertNameFree(project.organizationId, input.name, projectId);
     }
@@ -201,6 +206,9 @@ export class ProjectsService {
           ...(input.defaultViewport && { defaultViewport: input.defaultViewport }),
           ...(input.selfHealing && { selfHealing: input.selfHealing }),
           ...(input.testIdAttribute && { testIdAttribute: input.testIdAttribute }),
+          ...(input.recordPassedVideo !== undefined && {
+            recordPassedVideo: input.recordPassedVideo,
+          }),
           ...(input.captureScreenshots !== undefined && {
             captureScreenshots: input.captureScreenshots,
           }),

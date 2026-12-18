@@ -319,6 +319,48 @@ describe.skipIf(!hasDb)('recorder API (needs DATABASE_URL)', () => {
       .expect(422);
   });
 
+  it('only Admins and Owners choose whether passing tests keep a video', async () => {
+    const { owner, qa, projectId } = await world();
+    expect(
+      (await owner.get(`/api/v1/projects/${projectId}`).expect(200)).body.recordPassedVideo,
+    ).toBe(false);
+    await qa.patch(`/api/v1/projects/${projectId}`).send({ recordPassedVideo: true }).expect(403);
+    await owner
+      .patch(`/api/v1/projects/${projectId}`)
+      .send({ recordPassedVideo: true })
+      .expect(200);
+    expect(
+      (await owner.get(`/api/v1/projects/${projectId}`).expect(200)).body.recordPassedVideo,
+    ).toBe(true);
+    // Other settings stay open to QA Engineers.
+    await qa.patch(`/api/v1/projects/${projectId}`).send({ captureScreenshots: false }).expect(200);
+  });
+
+  it('serves a run video in byte ranges so the player can jump around', async () => {
+    const { owner, projectId } = await world();
+    const bytes = Buffer.from('0123456789'.repeat(10));
+    const key = await new LocalDiskStorage(storageDir).put(bytes, 'webm');
+    const a = await prisma.artifact.create({
+      data: {
+        projectId,
+        kind: 'run-video',
+        storageKey: key,
+        contentType: 'video/webm',
+        bytes: bytes.length,
+      },
+    });
+    const url = `/api/v1/artifacts/${a.id}/content`;
+    const whole = await owner.get(url).buffer(true).expect(200);
+    expect(whole.headers['accept-ranges']).toBe('bytes');
+    expect(whole.body.length).toBe(100);
+    const part = await owner.get(url).set('Range', 'bytes=10-19').buffer(true).expect(206);
+    expect(part.headers['content-range']).toBe('bytes 10-19/100');
+    expect(part.body.toString()).toBe('0123456789');
+    const tail = await owner.get(url).set('Range', 'bytes=95-').buffer(true).expect(206);
+    expect(tail.body.toString()).toBe('56789');
+    await owner.get(url).set('Range', 'bytes=500-600').expect(416);
+  });
+
   it('keeps screenshots private to the project and removes them when a recording is discarded', async () => {
     const { qa, viewer, owner, projectId } = await world();
     const rec = await start(qa, projectId);

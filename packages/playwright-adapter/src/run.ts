@@ -82,6 +82,11 @@ export interface RunTestInput {
   deadline: number;
   /** Keep a Playwright trace: never, only when the pass failed, or always. Default failed. */
   trace?: 'off' | 'failed' | 'always';
+  /**
+   * Keep a screen video of each pass: never, only when the pass did not pass, or always.
+   * Default failed. The video is recorded either way (it cannot be added afterwards) and dropped when not kept.
+   */
+  video?: 'off' | 'failed' | 'always';
   headless?: boolean;
   /** Use an installed browser instead of the one Playwright downloaded. */
   executablePath?: string;
@@ -129,6 +134,18 @@ export interface LogEntry {
 
 const MAX_LOG_ENTRIES = 300;
 
+/** Videos are kept small to save disk: the page is scaled down to at most 960 pixels wide. */
+export function videoSize(viewport?: { width: number; height: number }): {
+  width: number;
+  height: number;
+} {
+  const w = viewport?.width ?? 1280;
+  const h = viewport?.height ?? 720;
+  const scale = Math.min(1, 960 / w);
+  const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
+  return { width: even(w * scale), height: even(h * scale) };
+}
+
 export interface RowEvent {
   rowIndex: number;
   label: string | null;
@@ -139,6 +156,8 @@ export interface RowEvent {
   logs: LogEntry[];
   /** Playwright trace (zip), kept according to `trace` in the input. */
   trace?: Buffer;
+  /** Screen video of the pass (webm), kept according to `video` in the input. Small: at most 960 pixels wide. */
+  video?: Buffer;
 }
 
 export interface RunHooks {
@@ -751,10 +770,18 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   try {
     for (const [rowIndex, row] of rows.entries()) {
       const started = Date.now();
+      const videoMode = input.video ?? 'failed';
+      const videoDir =
+        browser && videoMode !== 'off'
+          ? await mkdtemp(path.join(tmpdir(), 'flowtest-video-'))
+          : undefined;
       const context = browser
         ? await browser.newContext({
             baseURL: input.baseUrl,
             ...(input.viewport ? { viewport: input.viewport } : {}),
+            ...(videoDir
+              ? { recordVideo: { dir: videoDir, size: videoSize(input.viewport) } }
+              : {}),
           })
         : undefined;
       const guard = input.checkUrl;
@@ -807,6 +834,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       let rowStatus = 'PASSED' as RunStatus;
       let rowError: string | undefined;
       let trace: Buffer | undefined;
+      let video: Buffer | undefined;
       try {
         const reported = new Set<number>();
         const report = (e: Parameters<RunHooks['stepFinished']>[0]) => {
@@ -917,6 +945,17 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           await rm(dir, { recursive: true, force: true });
         }
         await context?.close().catch(() => undefined);
+        // The video file is complete only once the context is closed.
+        if (videoDir) {
+          if (videoMode === 'always' || rowStatus !== 'PASSED') {
+            const file = await page
+              ?.video()
+              ?.path()
+              .catch(() => undefined);
+            if (file) video = await readFile(file).catch(() => undefined);
+          }
+          await rm(videoDir, { recursive: true, force: true });
+        }
       }
       await hooks.rowFinished({
         rowIndex,
@@ -926,6 +965,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         ...(rowError ? { error: rowError } : {}),
         logs,
         ...(trace ? { trace } : {}),
+        ...(video ? { video } : {}),
       });
       if (rowStatus === 'CANCELLED' || rowStatus === 'TIMED_OUT') {
         return { status: rowStatus, ...(rowError ? { error: rowError } : {}) };

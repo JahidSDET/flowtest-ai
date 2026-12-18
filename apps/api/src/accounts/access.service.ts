@@ -9,6 +9,7 @@ const ACTION_HELP: Partial<Record<Action, string>> = {
   'audit.view': 'The audit log is visible to Admins and Owners.',
   'org.settings': 'Changing organization settings needs the Admin or Owner role.',
   'projects.write': 'Creating or editing projects needs the QA Engineer, Admin or Owner role.',
+  'projects.video': 'Choosing whether passing tests keep a video needs the Admin or Owner role.',
   'projects.archive': 'Archiving projects needs the Admin or Owner role.',
   'environments.manage':
     'Changing environments and variables needs the QA Engineer, Admin or Owner role.',

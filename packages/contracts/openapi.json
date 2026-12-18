@@ -4553,6 +4553,9 @@
                           "captureScreenshots": {
                             "type": "boolean"
                           },
+                          "recordPassedVideo": {
+                            "type": "boolean"
+                          },
                           "selfHealing": {
                             "type": "string",
                             "enum": [
@@ -4586,6 +4589,7 @@
                           "defaultBrowser",
                           "defaultViewport",
                           "captureScreenshots",
+                          "recordPassedVideo",
                           "selfHealing",
                           "testIdAttribute",
                           "createdAt",
@@ -4895,6 +4899,9 @@
                     "captureScreenshots": {
                       "type": "boolean"
                     },
+                    "recordPassedVideo": {
+                      "type": "boolean"
+                    },
                     "selfHealing": {
                       "type": "string",
                       "enum": [
@@ -4928,6 +4935,7 @@
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
+                    "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
                     "createdAt",
@@ -5208,6 +5216,9 @@
                     "captureScreenshots": {
                       "type": "boolean"
                     },
+                    "recordPassedVideo": {
+                      "type": "boolean"
+                    },
                     "selfHealing": {
                       "type": "string",
                       "enum": [
@@ -5241,6 +5252,7 @@
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
+                    "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
                     "createdAt",
@@ -5458,6 +5470,9 @@
                   "captureScreenshots": {
                     "type": "boolean"
                   },
+                  "recordPassedVideo": {
+                    "type": "boolean"
+                  },
                   "selfHealing": {
                     "type": "string",
                     "enum": [
@@ -5576,6 +5591,9 @@
                     "captureScreenshots": {
                       "type": "boolean"
                     },
+                    "recordPassedVideo": {
+                      "type": "boolean"
+                    },
                     "selfHealing": {
                       "type": "string",
                       "enum": [
@@ -5609,6 +5627,7 @@
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
+                    "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
                     "createdAt",
@@ -6091,6 +6110,9 @@
                     "captureScreenshots": {
                       "type": "boolean"
                     },
+                    "recordPassedVideo": {
+                      "type": "boolean"
+                    },
                     "selfHealing": {
                       "type": "string",
                       "enum": [
@@ -6124,6 +6146,7 @@
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
+                    "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
                     "createdAt",
@@ -6404,6 +6427,9 @@
                     "captureScreenshots": {
                       "type": "boolean"
                     },
+                    "recordPassedVideo": {
+                      "type": "boolean"
+                    },
                     "selfHealing": {
                       "type": "string",
                       "enum": [
@@ -6437,6 +6463,7 @@
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
+                    "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
                     "createdAt",
@@ -11714,6 +11741,12 @@
                               "null"
                             ]
                           },
+                          "videoId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "steps": {
                             "type": "array",
                             "items": {
@@ -11967,6 +12000,7 @@
                           "error",
                           "logs",
                           "traceId",
+                          "videoId",
                           "steps"
                         ]
                       }
@@ -40018,6 +40052,9 @@
                     "captureScreenshots": {
                       "type": "boolean"
                     },
+                    "recordPassedVideo": {
+                      "type": "boolean"
+                    },
                     "selfHealing": {
                       "type": "string",
                       "enum": [
@@ -40051,6 +40088,7 @@
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
+                    "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
                     "createdAt",
