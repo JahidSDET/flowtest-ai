@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ChevronsLeft, ChevronsRight, Workflow } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { Logo } from '@/components/logo';
 import { WorkspaceSwitcher } from '@/components/workspace-switcher';
 import { useKnownProjectId } from '@/lib/current-project';
 import { useProject } from '@/lib/library';
@@ -42,9 +43,7 @@ export function SidebarContent({
             className="h-7 max-w-24 object-contain"
           />
         ) : (
-          <span className="grid size-8 shrink-0 place-items-center rounded-control bg-[var(--ft-accent)] text-[#0f1b1a]">
-            <Workflow aria-hidden className="size-5" />
-          </span>
+          <Logo />
         )}
         {!collapsed && (
           <span className="text-lg font-semibold tracking-tight">{t('app.name')}</span>

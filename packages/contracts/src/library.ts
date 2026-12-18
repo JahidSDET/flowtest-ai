@@ -21,6 +21,8 @@ const TestIdAttribute = z
 
 // ---- projects ----
 export const PROJECT_KINDS = ['UI', 'API'] as const;
+export const PROJECT_HEALTH = ['PASSING', 'FLAKY', 'FAILING', 'NO_RUNS'] as const;
+export type ProjectHealth = (typeof PROJECT_HEALTH)[number];
 export const ProjectSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -30,6 +32,10 @@ export const ProjectSchema = z.object({
   archived: z.boolean(),
   testCount: z.number().int(),
   environmentCount: z.number().int(),
+  /** From the last 20 finished runs: passing, flaky (some failures), failing, or no runs yet. */
+  health: z.enum(PROJECT_HEALTH),
+  /** Percent of the last 20 finished runs that passed; null when there are none. */
+  passRate: z.number().int().nullable(),
   /** Used by runs that do not choose a browser or screen size. */
   defaultBrowser: z.enum(['chromium', 'firefox', 'webkit']),
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']),

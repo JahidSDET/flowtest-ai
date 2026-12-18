@@ -971,6 +971,14 @@ export function buildRegistry(): OpenAPIRegistry {
   );
   route(
     'post',
+    '/api/v1/projects/sample',
+    'createSampleProject',
+    'Add the demo project: a practice site, a sign-in step group and two small tests',
+    'projects',
+    { ok: L.ProjectSchema, status: 201 },
+  );
+  route(
+    'post',
     '/api/v1/tests/{testId}/review',
     'approveTest',
     'Mark a test made by Claude as reviewed by a person',

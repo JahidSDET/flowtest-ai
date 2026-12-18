@@ -1,17 +1,9 @@
 import {
   BarChart3,
-  FileBarChart,
-  Blocks,
-  LayoutTemplate,
   FileText,
-  Table2,
-  Layers,
-  FolderKanban,
   LayoutDashboard,
   Settings,
   ShieldCheck,
-  Webhook,
-  Send,
   type LucideIcon,
 } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n';
@@ -47,84 +39,28 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         color: '#3f76e4',
         icon: LayoutDashboard,
         href: '/',
-        match: (p) => p === '/',
+        // The list of projects is part of the home area, so it lights Dashboard too.
+        match: (p) => p === '/' || p === '/projects',
       },
       {
-        label: 'nav.projects',
-        color: '#a17317',
-        icon: FolderKanban,
-        href: '/projects',
-        match: (p) => p === '/projects',
-      },
-      {
-        label: 'nav.apiWorkspace',
-        color: '#618a28',
-        icon: Send,
-        project: { path: '/api', section: 'apiw' },
-        match: (p) => inProject(p, 'api'),
-        apiOnly: true,
-        api: true,
-      },
-      {
-        label: 'nav.testSuites',
-        color: '#288a7a',
-        icon: Layers,
-        project: { path: '/suites', section: 'suites' },
-        match: (p) => inProject(p, 'suites'),
-      },
-      {
-        label: 'nav.testCases',
+        label: 'nav.tests',
         color: '#b66435',
         icon: FileText,
         project: { path: '', section: 'cases' },
-        match: (p) => /^\/projects\/[^/]+$/.test(p) || inProject(p, 'tests'),
-        uiOnly: true,
-      },
-      {
-        label: 'nav.testGroups',
-        color: '#945fdd',
-        icon: Blocks,
-        project: { path: '/step-groups', section: 'groups' },
-        match: (p) => inProject(p, 'step-groups'),
-        uiOnly: true,
-      },
-      {
-        label: 'nav.pages',
-        color: '#c2548f',
-        icon: LayoutTemplate,
-        project: { path: '/pages', section: 'pages' },
-        match: (p) => inProject(p, 'pages'),
-        uiOnly: true,
-      },
-      {
-        label: 'nav.dataTables',
-        color: '#16869c',
-        icon: Table2,
-        project: { path: '/data-tables', section: 'data' },
-        match: (p) => inProject(p, 'data-tables'),
+        // Suites, step groups, pages and data tables are tabs inside Tests, so the menu stays short.
+        match: (p) =>
+          /^\/projects\/[^/]+$/.test(p) ||
+          ['tests', 'suites', 'step-groups', 'pages', 'data-tables', 'api', 'import'].some((x) =>
+            inProject(p, x),
+          ),
       },
       {
         label: 'nav.runs',
         color: '#288a49',
         icon: BarChart3,
         project: { path: '/runs', section: 'runs' },
-        match: (p) =>
-          inProject(p, 'runs') || inProject(p, 'suite-runs') || inProject(p, 'schedules'),
-      },
-      {
-        label: 'nav.reports',
-        color: '#6c6cea',
-        icon: FileBarChart,
-        project: { path: '/reports', section: 'reports' },
-        match: (p) => inProject(p, 'reports'),
-      },
-      {
-        label: 'nav.apiTesting',
-        color: '#618a28',
-        icon: Webhook,
-        project: { path: '/import', section: 'api' },
-        match: (p) => inProject(p, 'import'),
-        api: true,
+        // Reports and schedules are tabs inside Runs.
+        match: (p) => ['runs', 'suite-runs', 'schedules', 'reports'].some((x) => inProject(p, x)),
       },
     ],
   },
@@ -164,7 +100,7 @@ export function navHref(item: NavItem, projectId: string | null): string {
 
 export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }> = {
   suites: { path: '/suites', title: 'nav.testSuites' },
-  cases: { path: '', title: 'nav.testCases' },
+  cases: { path: '', title: 'nav.tests' },
   data: { path: '/data-tables', title: 'nav.dataTables' },
   groups: { path: '/step-groups', title: 'nav.testGroups' },
   pages: { path: '/pages', title: 'nav.pages' },

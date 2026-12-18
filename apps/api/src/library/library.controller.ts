@@ -55,6 +55,12 @@ export class LibraryController {
   ) {
     return this.projects.list(u.id, q, u.token);
   }
+  @Post('projects/sample')
+  createSampleProject(@CurrentUser() u: AuthUser) {
+    if (u.token)
+      throw new ForbiddenException('Add the demo project from the app, signed in as a person.');
+    return this.projects.createSample(u.id);
+  }
   @Post('projects')
   createProject(
     @CurrentUser() u: AuthUser,

@@ -1,4 +1,5 @@
 'use client';
+import { ProjectHealthBadge } from '@/components/project-health';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -154,6 +155,7 @@ export default function Page() {
                       <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
                         {p.kind === 'API' ? t('projects.badge.api') : t('projects.badge.ui')}
                       </span>
+                      <ProjectHealthBadge health={p.health} passRate={p.passRate} />
                       {p.archived && (
                         <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
                           {t('projects.archivedBadge')}

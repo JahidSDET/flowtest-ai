@@ -25,15 +25,33 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   });
   // Each section shows only its own tabs, never the other sections'.
   const library =
-    path === base || is('api') || is('suites') || is('tests') || is('data-tables') || is('pages');
-  const execution = is('runs') || is('suite-runs') || is('schedules');
+    path === base ||
+    is('api') ||
+    is('suites') ||
+    is('tests') ||
+    is('data-tables') ||
+    is('pages') ||
+    is('step-groups') ||
+    is('import');
+  const execution = is('runs') || is('suite-runs') || is('schedules') || is('reports');
   const config = is('environments') || is('settings') || is('git');
-  // The library sections (suites, test cases, data tables) are reached from the sidebar, so they
-  // show no tab bar: inside one, you see only that section.
+  // The menu has four items, so the parts of testing are tabs: Tests, Suites, Groups, Pages, Data tables.
+  const isApiProject = project.data?.kind === 'API';
   const tabs = library
-    ? []
+    ? [
+        ...(isApiProject
+          ? []
+          : [{ href: base, label: t('tab.tests'), active: path === base || is('tests') }]),
+        tab('suites', 'tab.suites'),
+        ...(isApiProject ? [] : [tab('step-groups', 'tab.groups'), tab('pages', 'tab.pages')]),
+        tab('data-tables', 'tab.dataTables'),
+      ]
     : execution
-      ? [tab('runs', 'exec.tab', is('runs') || is('suite-runs')), tab('schedules', 'sched.tab')]
+      ? [
+          tab('runs', 'exec.tab', is('runs') || is('suite-runs')),
+          tab('schedules', 'sched.tab'),
+          tab('reports', 'tab.reports'),
+        ]
       : config
         ? [
             tab('environments', 'tab.environments'),

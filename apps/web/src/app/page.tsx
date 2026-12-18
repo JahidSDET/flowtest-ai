@@ -1,11 +1,14 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { NeedsAttention } from '@/components/needs-attention';
+import { ProjectHealthBadge } from '@/components/project-health';
 import { CreateWithClaude } from '@/components/create-with-claude';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
 import { Button, Card, ErrorNote } from '@/components/form';
-import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
+import { RunKindBadge } from '@/components/run-status';
 import { StackedBars } from '@/components/ui/bar-chart';
 import { ChartCard } from '@/components/ui/chart-card';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -28,30 +31,72 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
-import { useCan, useMe } from '@/lib/session';
+import { errorMessage, useCan, useMe } from '@/lib/session';
 
 const TOUR_KEY = 'flowtest.tourDismissed';
 
-function GetStarted() {
+/** What a new person should do first, ticked off from what really exists. It goes away once a run has passed. */
+function GetStarted({
+  totals,
+}: {
+  totals: { projects: number; tests: number; passedLast7Days: number };
+}) {
   const canWrite = useCan('projects.write');
+  const router = useRouter();
+  const qc = useQueryClient();
   const [hidden, setHidden] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
   useEffect(() => setHidden(localStorage.getItem(TOUR_KEY) === '1'), []);
-  if (hidden) return null;
+  const steps = [
+    { done: totals.projects > 0, text: t('dash.tour1') },
+    { done: totals.tests > 0, text: t('dash.tour2') },
+    { done: totals.passedLast7Days > 0, text: t('dash.tour3') },
+  ];
+  if (hidden || steps.every((s) => s.done)) return null;
+  async function addDemo() {
+    setBusy(true);
+    setError(undefined);
+    const res = await api.POST('/api/v1/projects/sample', {});
+    setBusy(false);
+    if (!res.data) return setError(errorMessage(res.error));
+    await qc.invalidateQueries({ queryKey: ['dashboard'] });
+    router.push(`/projects/${res.data.id}`);
+  }
   return (
     <Card className="border-primary/40 bg-soft">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="font-medium">{t('dash.tourTitle')}</h2>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
-            <li>{t('dash.tour1')}</li>
-            <li>{t('dash.tour2')}</li>
-            <li>{t('dash.tour3')}</li>
+          <ol className="mt-2 space-y-1 text-sm">
+            {steps.map((s, n) => (
+              <li key={n} className={`flex items-start gap-2 ${s.done ? 'text-muted' : ''}`}>
+                {s.done ? (
+                  <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border text-[10px]"
+                  >
+                    {n + 1}
+                  </span>
+                )}
+                <span className={s.done ? 'line-through' : ''}>{s.text}</span>
+                {s.done && <span className="sr-only"> {t('dash.tourDone')}</span>}
+              </li>
+            ))}
           </ol>
+          <ErrorNote>{error}</ErrorNote>
           {canWrite && (
             <div className="mt-3 flex flex-wrap gap-2">
+              {totals.projects === 0 && (
+                <Button onClick={addDemo} disabled={busy}>
+                  {busy ? t('dash.tourAdding') : t('dash.tourDemo')}
+                </Button>
+              )}
               <Link
                 href="/projects"
-                className="inline-flex min-h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-medium text-primary-contrast hover:brightness-90"
+                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
               >
                 <FolderKanban aria-hidden className="size-4" /> {t('dash.tourNewProject')}
               </Link>
@@ -125,7 +170,8 @@ export default function DashboardPage() {
       {d && (
         <div className="space-y-6">
           <CreateWithClaude />
-          <GetStarted />
+          <GetStarted totals={d.totals} />
+          <NeedsAttention items={d.needsAttention} />
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('dash.section.overview')}
           </h2>
@@ -306,13 +352,7 @@ export default function DashboardPage() {
                     >
                       <span className="flex items-start justify-between gap-2">
                         <span className="min-w-0 break-words font-medium">{p.name}</span>
-                        {p.lastRunStatus ? (
-                          <RunStatusBadge status={p.lastRunStatus} />
-                        ) : (
-                          <span className="whitespace-nowrap text-xs text-muted">
-                            {t('dash2.neverRun')}
-                          </span>
-                        )}
+                        <ProjectHealthBadge health={p.health} passRate={p.passRate} />
                       </span>
                       {p.description && (
                         <span className="mt-1 line-clamp-2 block text-sm text-muted">

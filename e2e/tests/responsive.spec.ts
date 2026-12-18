@@ -48,8 +48,8 @@ test('on a phone the menu opens as a drawer, navigates and closes', async ({ pag
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
   const drawer = page.getByRole('dialog', { name: 'Main navigation' });
   await expect(drawer).toBeVisible();
-  await drawer.getByRole('link', { name: 'Projects' }).click();
-  await expect(page).toHaveURL(/\/projects$/);
+  await drawer.getByRole('link', { name: 'Settings' }).click();
+  await expect(page).toHaveURL(/\/settings$/);
   await expect(drawer).toBeHidden();
   // Escape closes it too.
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
@@ -77,11 +77,11 @@ test('the desktop sidebar collapses to icons with tooltips and remembers it', as
 
 test('the current page is marked in the navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/projects');
+  await page.goto('/settings');
   await expect(
     page
       .getByRole('navigation', { name: 'Main navigation' })
-      .getByRole('link', { name: 'Projects' }),
+      .getByRole('link', { name: 'Settings' }),
   ).toHaveAttribute('aria-current', 'page');
 });
 
@@ -107,7 +107,7 @@ test('a forged cross-site change is refused by the server even with a valid sess
   expect(forged.status()).toBe(403);
 });
 
-test('Test suites and Test cases are separate pages; Test Execution and Reports too', async ({
+test('the menu has four items; suites, groups, data tables and reports are tabs', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -118,17 +118,21 @@ test('Test suites and Test cases are separate pages; Test Execution and Reports 
     .click();
   await expect(page).toHaveURL(/\/projects\/[^/]+$/);
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const label of ['Dashboard', 'Tests', 'Runs', 'Settings']) {
+    await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
+  }
+  await expect(nav.getByRole('link', { name: 'Reports', exact: true })).toHaveCount(0);
+  const tabs = page.getByRole('navigation', { name: 'Project' });
   for (const [label, url] of [
-    ['Test suites', /\/suites$/],
-    ['Test cases', /\/projects\/[^/]+$/],
-    ['Test steps group', /\/step-groups$/],
+    ['Suites', /\/suites$/],
+    ['Step groups', /\/step-groups$/],
     ['Data tables', /\/data-tables$/],
-    ['Test Execution', /\/runs$/],
-    ['Reports', /\/reports$/],
+    ['Tests', /\/projects\/[^/]+$/],
   ] as const) {
-    await nav.getByRole('link', { name: label, exact: true }).click();
+    await tabs.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(url);
-    await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute(
+    // The menu keeps "Tests" lit while you move between its tabs.
+    await expect(nav.getByRole('link', { name: 'Tests', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -139,24 +143,27 @@ test('Test suites and Test cases are separate pages; Test Execution and Reports 
     expect(m[0]).toBeLessThanOrEqual(m[1]!);
   }
   // Suites are cards; a suite opens to show its test cases and lets you add one. Nothing here runs tests.
-  await nav.getByRole('link', { name: 'Test suites', exact: true }).click();
+  await tabs.getByRole('link', { name: 'Suites', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Run/ })).toHaveCount(0);
   await page.getByRole('link', { name: /Not in a suite/ }).click();
   await expect(page).toHaveURL(/\/suites\/none$/);
   await expect(page.getByRole('button', { name: /^Run/ })).toHaveCount(0);
-  // Inside Test suites you see only that section: no Test cases or Data tables tabs.
-  await expect(page.getByRole('navigation', { name: 'Project' })).toHaveCount(0);
-  // The Test cases page lists every case with its suite and an Edit and Delete action.
-  await nav.getByRole('link', { name: 'Test cases', exact: true }).click();
+  // The Tests tab lists every case with its suite and an Edit and Delete action.
+  await tabs.getByRole('link', { name: 'Tests', exact: true }).click();
   await expect(page.getByRole('columnheader', { name: 'Test suite' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'ID' })).toBeVisible();
-  // Execution is the one place to start runs, and shows no suite or test case tabs.
-  await nav.getByRole('link', { name: 'Test Execution', exact: true }).click();
+  // Runs is the one place to start runs; its tabs are Runs, Schedules and Reports only.
+  await nav.getByRole('link', { name: 'Runs', exact: true }).click();
+  await expect(page).toHaveURL(/\/runs$/);
+  await expect(nav.getByRole('link', { name: 'Runs', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await expect(page.getByRole('heading', { name: 'Run a suite' })).toBeVisible();
-  const tabs = page.getByRole('navigation', { name: 'Project' });
-  await expect(tabs.getByRole('link', { name: 'Test steps group' })).toHaveCount(0);
-  await expect(tabs.getByRole('link', { name: /Suites/ })).toHaveCount(0);
+  await expect(tabs.getByRole('link', { name: 'Step groups' })).toHaveCount(0);
+  await expect(tabs.getByRole('link', { name: 'Suites' })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: 'Schedules' })).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Reports' })).toBeVisible();
   // Two finished executions, put straight into the database (no browser worker in this suite).
   const prisma = createPrisma();
   const pid = page.url().match(/\/projects\/([^/?]+)/)![1]!;
@@ -203,7 +210,7 @@ test('Test suites and Test cases are separate pages; Test Execution and Reports 
   await prisma.$disconnect();
   // Reports shows only reports: executions newest first, each opening its own report.
   await page.goto(`/projects/${pid}/reports`);
-  await expect(page.getByRole('navigation', { name: 'Project' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Project' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Executions' })).toBeVisible();
   await page
     .getByRole('link', { name: /Open report/ })
@@ -212,8 +219,12 @@ test('Test suites and Test cases are separate pages; Test Execution and Reports 
   await expect(page).toHaveURL(/\/reports\/[^/]+$/);
   await expect(page.getByText('Started', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Failed/ }).click();
-  await expect(page.getByText('Could not find the Sign in button')).toBeVisible();
+  await expect(page.getByText('Could not find the Sign in button').first()).toBeVisible();
   await expect(page.getByText('Open the page')).toHaveCount(0);
-  await expect(page.getByText('Click "Sign in"')).toBeVisible();
+  await expect(page.getByText('Click "Sign in"').first()).toBeVisible();
+  // The failed run opens with a summary: where it broke, plus Rerun and Edit buttons.
+  await expect(page.getByRole('heading', { name: 'Failed at step 2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Rerun' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Edit this test' })).toBeVisible();
   await expect(page.getByRole('link', { name: /All executions/ })).toBeVisible();
 });

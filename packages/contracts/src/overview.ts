@@ -1,5 +1,6 @@
 import { z } from './zod.js';
 import { RunKindSchema, RunStatusSchema } from './runs.js';
+import { PROJECT_HEALTH } from './library.js';
 
 /** Dashboard: project cards with counts, plus the latest saved changes. */
 export const DashboardSchema = z.object({
@@ -41,7 +42,23 @@ export const DashboardSchema = z.object({
       testCount: z.number(),
       suiteCount: z.number(),
       lastRunStatus: RunStatusSchema.nullable(),
+      health: z.enum(PROJECT_HEALTH),
+      passRate: z.number().int().nullable(),
       lastActivityAt: z.string(),
+    }),
+  ),
+  /** Tests whose newest finished run failed, worst and newest first, with what to look at. */
+  needsAttention: z.array(
+    z.object({
+      testId: z.string(),
+      testName: z.string(),
+      projectId: z.string(),
+      projectName: z.string(),
+      runId: z.string(),
+      finishedAt: z.string(),
+      /** "Step 8: Click Sign in", or null when the run failed before any step. */
+      failedStep: z.string().nullable(),
+      error: z.string().nullable(),
     }),
   ),
   recentChanges: z.array(

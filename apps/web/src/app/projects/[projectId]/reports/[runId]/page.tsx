@@ -7,12 +7,16 @@ import { CheckCircle2, CircleDashed, XCircle } from 'lucide-react';
 import { isFinishedRun } from '@flowtest/contracts';
 import { ApiExchange } from '@/components/api-exchange';
 import { ErrorNote } from '@/components/form';
+import { RunNowButton } from '@/components/run-now';
 import { ReportLinks } from '@/components/report-links';
 import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useRun } from '@/lib/runs';
 
 type Filter = 'ALL' | 'PASSED' | 'FAILED' | 'SKIPPED';
+/** A locator in a few plain words, for example: button "Sign in". */
+const describeLocator = (l: { kind: string; value: string; name?: string | undefined }) =>
+  l.kind === 'role' && l.name ? `${l.value} "${l.name}"` : `${l.kind} "${l.value}"`;
 const seconds = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`);
 
 function StepIcon({ status }: { status: 'PASSED' | 'FAILED' | 'SKIPPED' }) {
@@ -35,6 +39,10 @@ export default function Page() {
   const d = run.data;
   if (!d) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   const steps = d.results.flatMap((r) => r.steps);
+  // The first step that failed in the last attempt: the one place to start looking.
+  const lastPass = d.results[d.results.length - 1];
+  const failedStep = lastPass?.steps.find((s) => s.status === 'FAILED');
+  const failed = failedStep && lastPass ? { step: failedStep, traceId: lastPass.traceId } : null;
   const apiCalls = (d.results[0]?.steps ?? []).flatMap((s) =>
     s.api ? [{ position: s.position, api: s.api }] : [],
   );
@@ -117,7 +125,70 @@ export default function Page() {
         )}
         {isFinishedRun(d.status) && <ReportLinks kind="runs" id={d.id} />}
       </header>
-      {d.error && <ErrorNote>{d.error}</ErrorNote>}
+      {failed && (
+        <section
+          aria-label={t('fail.title', { n: String(failed.step.position + 1) })}
+          className="space-y-2 rounded-card border border-bad bg-bad-soft p-4"
+        >
+          <h3 className="font-semibold text-bad">
+            {t('fail.title', { n: String(failed.step.position + 1) })}
+          </h3>
+          <p className="text-sm font-medium">{failed.step.description}</p>
+          {failed.step.error && (
+            <pre className="whitespace-pre-wrap break-words font-mono text-xs">
+              {failed.step.error}
+            </pre>
+          )}
+          <dl className="space-y-1 text-sm">
+            {failed.step.locator && (
+              <div>
+                <dt className="inline text-muted">{t('fail.looked')}: </dt>
+                <dd className="inline break-all font-mono text-xs">{failed.step.locator}</dd>
+              </div>
+            )}
+            {failed.step.heals.map((h, n) => (
+              <div key={n}>
+                <dt className="inline text-muted">{t('fail.tried')}: </dt>
+                <dd className="inline break-all font-mono text-xs">
+                  {describeLocator(h.from)} → {describeLocator(h.to)}
+                </dd>
+              </div>
+            ))}
+            {failed.step.pageUrl && (
+              <div>
+                <dt className="inline text-muted">{t('fail.page')}: </dt>
+                <dd className="inline break-all text-xs">{failed.step.pageUrl}</dd>
+              </div>
+            )}
+          </dl>
+          {failed.step.screenshotId && (
+            <img
+              src={`/api/v1/artifacts/${failed.step.screenshotId}/content`}
+              alt={t('runs.screenshot')}
+              className="max-h-64 rounded border border-border"
+            />
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <RunNowButton testId={d.testId} projectId={projectId} label={t('fail.rerun')} />
+            <Link
+              href={`/projects/${projectId}/tests/${d.testId}`}
+              className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
+            >
+              {t('fail.edit')}
+            </Link>
+            {failed.traceId && (
+              <a
+                href={`/api/v1/artifacts/${failed.traceId}/content`}
+                download
+                className="text-sm underline"
+              >
+                {t('fail.trace')}
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+      {d.error && !failed && <ErrorNote>{d.error}</ErrorNote>}
       {!isFinishedRun(d.status) && (
         <p role="status" className="text-sm text-muted">
           {t('reports.notFinished')}

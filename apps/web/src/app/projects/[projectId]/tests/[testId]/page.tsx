@@ -9,6 +9,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   canonicalJson,
   diffDefinitions,
+  hasNoChecks,
   variablesUsed,
   type DiffLine,
   type Step,
@@ -364,6 +365,14 @@ export default function Page() {
                   {t('test.dataTableHint')}
                 </span>
               </label>
+              {hasNoChecks(steps) && (
+                <p
+                  role="status"
+                  className="rounded-md border border-warn bg-warn-soft px-3 py-2 text-sm"
+                >
+                  <strong>{t('checks.title')}</strong> {t('checks.none')}
+                </p>
+              )}
               <StepEditor
                 data={{
                   hasTable: !!dataTableId,

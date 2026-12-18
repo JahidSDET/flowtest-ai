@@ -1371,6 +1371,23 @@ export interface paths {
         patch: operations["updateTest"];
         trace?: never;
     };
+    "/api/v1/projects/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the demo project: a practice site, a sign-in step group and two small tests */
+        post: operations["createSampleProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tests/{testId}/review": {
         parameters: {
             query?: never;
@@ -4369,6 +4386,9 @@ export interface operations {
                             testCount: number;
                             environmentCount: number;
                             /** @enum {string} */
+                            health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                            passRate: number | null;
+                            /** @enum {string} */
                             defaultBrowser: "chromium" | "firefox" | "webkit";
                             /** @enum {string} */
                             defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
@@ -4511,6 +4531,9 @@ export interface operations {
                         testCount: number;
                         environmentCount: number;
                         /** @enum {string} */
+                        health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                        passRate: number | null;
+                        /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
@@ -4641,6 +4664,9 @@ export interface operations {
                         archived: boolean;
                         testCount: number;
                         environmentCount: number;
+                        /** @enum {string} */
+                        health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                        passRate: number | null;
                         /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
@@ -4898,6 +4924,9 @@ export interface operations {
                         testCount: number;
                         environmentCount: number;
                         /** @enum {string} */
+                        health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                        passRate: number | null;
+                        /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
@@ -5029,6 +5058,9 @@ export interface operations {
                         testCount: number;
                         environmentCount: number;
                         /** @enum {string} */
+                        health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                        passRate: number | null;
+                        /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
@@ -5159,6 +5191,9 @@ export interface operations {
                         archived: boolean;
                         testCount: number;
                         environmentCount: number;
+                        /** @enum {string} */
+                        health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                        passRate: number | null;
                         /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit";
                         /** @enum {string} */
@@ -16676,6 +16711,138 @@ export interface operations {
             };
         };
     };
+    createSampleProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
+                        description: string | null;
+                        archived: boolean;
+                        testCount: number;
+                        environmentCount: number;
+                        /** @enum {string} */
+                        health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                        passRate: number | null;
+                        /** @enum {string} */
+                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        /** @enum {string} */
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        captureScreenshots: boolean;
+                        /** @enum {string} */
+                        selfHealing: "off" | "suggest" | "heal";
+                        testIdAttribute: string;
+                        createdAt: string;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     approveTest: {
         parameters: {
             query?: never;
@@ -24364,7 +24531,20 @@ export interface operations {
                             suiteCount: number;
                             /** @enum {string|null} */
                             lastRunStatus: "QUEUED" | "RUNNING" | "PASSED" | "FAILED" | "ERROR" | "CANCELLED" | "TIMED_OUT" | null;
+                            /** @enum {string} */
+                            health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                            passRate: number | null;
                             lastActivityAt: string;
+                        }[];
+                        needsAttention: {
+                            testId: string;
+                            testName: string;
+                            projectId: string;
+                            projectName: string;
+                            runId: string;
+                            finishedAt: string;
+                            failedStep: string | null;
+                            error: string | null;
                         }[];
                         recentChanges: {
                             testId: string;
