@@ -14,8 +14,17 @@ export async function seedProjectDefaults(
   tx: Prisma.TransactionClient,
   project: { id: string; name: string },
 ) {
+  // A tag exists once per project whatever its capitalization, so "smoke" already there means no "Smoke".
+  const have = new Set(
+    (await tx.tag.findMany({ where: { projectId: project.id }, select: { name: true } })).map((t) =>
+      t.name.toLowerCase(),
+    ),
+  );
   await tx.tag.createMany({
-    data: DEFAULT_TAGS.map((tag) => ({ projectId: project.id, ...tag })),
+    data: DEFAULT_TAGS.filter((tag) => !have.has(tag.name.toLowerCase())).map((tag) => ({
+      projectId: project.id,
+      ...tag,
+    })),
     skipDuplicates: true,
   });
   await tx.dataTable.createMany({

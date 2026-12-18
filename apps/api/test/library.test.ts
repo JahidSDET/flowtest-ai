@@ -427,8 +427,10 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
     it('creates tests as version 1, searches, filters, tags and paginates', async () => {
       const { qa, viewer, projectId } = await world();
       const tag = (
-        await qa.post(`/api/v1/projects/${projectId}/tags`).send({ name: 'smoke' }).expect(201)
+        await qa.post(`/api/v1/projects/${projectId}/tags`).send({ name: 'checkout' }).expect(201)
       ).body;
+      await qa.post(`/api/v1/projects/${projectId}/tags`).send({ name: 'Checkout' }).expect(409);
+      // The ready-made Smoke tag counts too, whatever the capitalization.
       await qa.post(`/api/v1/projects/${projectId}/tags`).send({ name: 'smoke' }).expect(409);
       const t1 = await makeTest(qa, projectId, 'Login works', {
         tagIds: [tag.id],
@@ -539,7 +541,7 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
         await qa.post(`/api/v1/projects/${projectId}/suites`).send({ name: 'S' }).expect(201)
       ).body;
       const tag = (
-        await qa.post(`/api/v1/projects/${projectId}/tags`).send({ name: 'regression' }).expect(201)
+        await qa.post(`/api/v1/projects/${projectId}/tags`).send({ name: 'nightly' }).expect(201)
       ).body;
       const a = await makeTest(qa, projectId, 'A');
       const b = await makeTest(qa, projectId, 'B');
