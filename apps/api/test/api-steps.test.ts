@@ -142,7 +142,7 @@ describe.skipIf(!hasDb)('API steps (needs DATABASE_URL)', () => {
     ).body;
     expect(
       (await owner.get(`/api/v1/tests/${old.id}`).expect(200)).body.definition.schemaVersion,
-    ).toBe(3);
+    ).toBe(4);
   });
 
   it('rejects an API step with a body that is not a step', async () => {
