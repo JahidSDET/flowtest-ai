@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { Command } from '@/components/connect-claude';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
@@ -65,9 +66,10 @@ export function ApiTokens({ orgId }: { orgId: string }) {
       <p className="mb-3 text-sm text-muted">{t('tok.intro')}</p>
       <ErrorNote>{error}</ErrorNote>
       {fresh && (
-        <p role="status" className="mb-3 rounded border border-border p-2 text-sm">
-          {t('tok.shownOnce')} <code className="break-all font-mono">{fresh}</code>
-        </p>
+        <div role="status" className="mb-3 space-y-1.5 rounded border border-border p-2 text-sm">
+          <p>{t('tok.shownOnce')}</p>
+          <Command text={fresh} label={t('tok.copy')} />
+        </div>
       )}
       <label className="mb-2 flex min-h-8 items-center gap-2 text-sm">
         <input
@@ -146,7 +148,15 @@ export function ApiTokens({ orgId }: { orgId: string }) {
         {(projects.data?.length ?? 0) > 1 && (
           <fieldset className="basis-full text-sm">
             <legend className="mb-1 font-medium">{t('tok.projects')}</legend>
-            <p className="mb-1 text-xs text-muted">{t('tok.allProjects')}</p>
+            <label className="flex min-h-8 items-center gap-2 font-medium">
+              <input
+                className="h-6 w-6"
+                type="checkbox"
+                checked={projectIds.length === 0}
+                onChange={() => setProjectIds([])}
+              />
+              {t('tok.allProjects')}
+            </label>
             {projects.data!.map((p) => (
               <label key={p.id} className="flex min-h-8 items-center gap-2">
                 <input

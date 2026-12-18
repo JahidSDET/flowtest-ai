@@ -63,7 +63,7 @@ Commit it to your own Git repository; it runs in any CI without FlowTest.
 
 ## Working with Claude
 
-To write, change and run tests by talking to Claude, ask your admin for the connector (Settings, then Connect to Claude). Claude saves tests as drafts: read every step and run the test once before you rely on it.
+To write, change and run tests by talking to Claude, ask your admin for the connector (Settings, then Connect an AI assistant). Claude saves tests as drafts: read every step and run the test once before you rely on it.
 
 ## API tests
 

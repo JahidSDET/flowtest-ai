@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
 import { ConnectedApps } from '@/components/connected-apps';
 
-export function Command({ text }: { text: string }) {
+export function Command({ text, label }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="space-y-1.5">
@@ -25,7 +25,7 @@ export function Command({ text }: { text: string }) {
             setTimeout(() => setCopied(false), 1500);
           }}
         >
-          {copied ? t('claude.copied') : t('claude.copy')}
+          {copied ? t('claude.copied') : (label ?? t('claude.copy'))}
         </Button>
       </div>
     </div>
@@ -38,6 +38,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
   const [address, setAddress] = useState(() =>
     typeof window === 'undefined' ? '' : window.location.origin,
   );
+  const [assistant, setAssistant] = useState<'claude' | 'codex'>('claude');
   const [token, setToken] = useState<string>();
   const [error, setError] = useState<string>();
   const [test, setTest] = useState<{ ok: boolean; text: string }>();
@@ -135,25 +136,59 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
         <Button onClick={create}>{t('claude.create')}</Button>
         {token && (
           <>
-            <p>{t('claude.step3')}</p>
-            <p>{t('claude.remote')}</p>
-            <Command text={remote} />
-            <p>{t('claude.local')}</p>
-            <Command text={claudeCode} />
-            <p>{t('claude.desktop')}</p>
-            <Command text={desktop} />
-            <p>{t('claude.try')}</p>
-            <p className="pt-2 font-medium">{t('codex.title')}</p>
-            <p>{t('codex.remote')}</p>
-            <Command text={codexRemote} />
-            <p>{t('codex.local')}</p>
-            <Command text={codexLocal} />
+            <p>{t('claude.tokenOnly')}</p>
+            <Command text={token} label={t('tok.copy')} />
           </>
         )}
-        <p>{t('codex.signIn')}</p>
-        <Command text={codexSignIn} />
-        <p>{t('claude.step4')}</p>
-        <Command text="claude mcp add playwright -- npx @playwright/mcp@latest" />
+        <div role="tablist" className="flex gap-1 border-b border-border">
+          {(['claude', 'codex'] as const).map((id) => (
+            <button
+              key={id}
+              role="tab"
+              type="button"
+              aria-selected={assistant === id}
+              onClick={() => setAssistant(id)}
+              className={`-mb-px border-b-2 px-3 py-1.5 ${assistant === id ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
+            >
+              {t(`claude.tab.${id}`)}
+            </button>
+          ))}
+        </div>
+        {assistant === 'claude' ? (
+          <div role="tabpanel" className="space-y-3">
+            {token ? (
+              <>
+                <p>{t('claude.step3')}</p>
+                <p>{t('claude.remote')}</p>
+                <Command text={remote} />
+                <p>{t('claude.local')}</p>
+                <Command text={claudeCode} />
+                <p>{t('claude.desktop')}</p>
+                <Command text={desktop} />
+                <p>{t('claude.try')}</p>
+              </>
+            ) : (
+              <p className="text-muted">{t('claude.createFirst')}</p>
+            )}
+            <p>{t('claude.step4')}</p>
+            <Command text="claude mcp add playwright -- npx @playwright/mcp@latest" />
+          </div>
+        ) : (
+          <div role="tabpanel" className="space-y-3">
+            {token ? (
+              <>
+                <p>{t('codex.remote')}</p>
+                <Command text={codexRemote} />
+                <p>{t('codex.local')}</p>
+                <Command text={codexLocal} />
+              </>
+            ) : (
+              <p className="text-muted">{t('claude.createFirst')}</p>
+            )}
+            <p>{t('codex.signIn')}</p>
+            <Command text={codexSignIn} />
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="plain" onClick={runTest} disabled={testing}>
             {testing ? t('claude.testing') : t('claude.test')}
