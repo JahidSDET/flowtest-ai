@@ -7,7 +7,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
-import { t, type MessageKey } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
 import { timeAgo } from '@/lib/time';
 
@@ -82,16 +82,6 @@ export function ConnectedApps({ canManageOthers }: { canManageOthers: boolean })
             header: t('oauth.person'),
             hideBelow: 'md',
             cell: (a) => a.personName ?? '',
-          },
-          {
-            key: 'access',
-            header: t('oauth.access'),
-            cell: (a) =>
-              `${a.scopes.map((s) => t(`oauth.scope.${s}` as MessageKey)).join('; ')} (${
-                a.projectIds.length
-                  ? t('oauth.nProjects', { n: String(a.projectIds.length) })
-                  : t('oauth.allProjectsShort')
-              })`,
           },
           {
             key: 'used',

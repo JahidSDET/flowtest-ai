@@ -1096,7 +1096,6 @@ const en = {
     'Connector address for Claude (Settings, Connectors, Add custom connector):',
   'oauth.app': 'App',
   'oauth.person': 'Person',
-  'oauth.access': 'May',
   'oauth.lastUsed': 'Last used',
   'oauth.never': 'Not yet',
   'oauth.until': 'Until',
@@ -1105,8 +1104,6 @@ const en = {
   'oauth.disconnectBody':
     'Its tokens stop working at once. To use it again, connect it from the app and allow it here.',
   'oauth.disconnected': '{app} is disconnected.',
-  'oauth.allProjectsShort': 'all projects',
-  'oauth.nProjects': '{n} projects',
   'tok.title': 'API tokens',
   'tok.intro':
     'A token lets a CI job or Claude act for you, only with the access you choose below. It can never change members or settings, and it cannot delete anything.',
