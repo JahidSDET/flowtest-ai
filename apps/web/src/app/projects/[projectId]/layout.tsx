@@ -43,7 +43,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
     ? [
         tab('suites', 'tab.suites', '#288a7a'),
         ...(isApiProject
-          ? []
+          ? [tab('api', 'tab.apiTests', '#7c5cd6')]
           : [
               {
                 href: base,

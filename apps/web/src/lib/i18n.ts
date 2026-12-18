@@ -91,6 +91,7 @@ const en = {
   'tab.tests': 'Tests',
   'tab.git': 'Git',
   'tab.suites': 'Suites',
+  'tab.apiTests': 'API tests',
   'tab.groups': 'Test groups',
   'tab.pages': 'Pages',
   'tab.dataTables': 'Data tables',
