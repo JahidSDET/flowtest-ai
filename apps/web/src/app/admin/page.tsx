@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Card, ErrorNote } from '@/components/form';
+import { AuditCard } from '@/components/audit-card';
 import { MembersCard } from '@/components/members-card';
 import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
@@ -53,6 +54,7 @@ const gb = (n: number) => `${(n / 1024 ** 3).toFixed(1)} GB`;
 export default function Page() {
   const me = useMe().data;
   const allowed = useCan('org.settings');
+  const canAudit = useCan('audit.view');
   const q = useQuery({
     queryKey: ['system-health'],
     enabled: allowed,
@@ -66,7 +68,7 @@ export default function Page() {
       <h1 className="text-2xl font-semibold">{t('health.title')}</h1>
       {me && !allowed && <ErrorNote>{t('admin.denied')}</ErrorNote>}
       <nav aria-label={t('nav.admin')} className="flex gap-4 text-sm">
-        <Link href="/settings#audit" className="underline">
+        <Link href="#audit" className="underline">
           {t('nav.audit')}
         </Link>
         <Link href="/admin/transfer" className="underline">
@@ -117,6 +119,11 @@ export default function Page() {
       {me?.organization && allowed && (
         <div id="members" className="scroll-mt-16">
           <MembersCard />
+        </div>
+      )}
+      {me?.organization && canAudit && (
+        <div id="audit" className="scroll-mt-16">
+          <AuditCard />
         </div>
       )}
     </div>
