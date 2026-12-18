@@ -10,7 +10,6 @@ import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
-import { API_TESTING_ENABLED } from '@/lib/features';
 import { errorMessage, useCan } from '@/lib/session';
 
 export default function Page() {
@@ -39,7 +38,7 @@ export default function Page() {
     e.preventDefault();
     setError(undefined);
     const res = await api.POST('/api/v1/projects', {
-      body: { name, description: description || null, kind: API_TESTING_ENABLED ? kind : 'UI' },
+      body: { name, description: description || null, kind },
     });
     if (res.error) return setError(errorMessage(res.error));
     setName('');
@@ -76,22 +75,21 @@ export default function Page() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
-              {API_TESTING_ENABLED && (
-                <label className="block space-y-1 text-sm">
-                  <span className="font-medium">{t('projects.kind')}</span>
-                  <select
-                    className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value === 'API' ? 'API' : 'UI')}
-                  >
-                    <option value="UI">{t('projects.kind.ui')}</option>
-                    <option value="API">{t('projects.kind.api')}</option>
-                  </select>
-                  <span className="block text-xs text-muted">
-                    {t(kind === 'UI' ? 'projects.kind.uiHint' : 'projects.kind.apiHint')}
-                  </span>
-                </label>
-              )}
+              <label className="block space-y-1 text-sm">
+                <span className="font-medium">{t('projects.kind')}</span>
+                <select
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                  value={kind}
+                  onChange={(e) => setKind(e.target.value === 'API' ? 'API' : 'UI')}
+                >
+                  <option value="UI">{t('projects.kind.ui')}</option>
+                  <option value="API">{t('projects.kind.api')}</option>
+                </select>
+                <span className="block text-xs text-muted">
+                  {t(kind === 'UI' ? 'projects.kind.uiHint' : 'projects.kind.apiHint')}
+                </span>
+              </label>
+
               <Button type="submit">{t('projects.create')}</Button>
             </form>
           </Card>
@@ -107,12 +105,11 @@ export default function Page() {
             {t('projects.showArchived')}
           </label>
 
-          {projects.data &&
-            projects.data.filter((p) => API_TESTING_ENABLED || p.kind !== 'API').length === 0 && (
-              <p className="text-muted">
-                {canWrite ? t('projects.empty') : t('projects.emptyViewer')}
-              </p>
-            )}
+          {projects.data && projects.data.length === 0 && (
+            <p className="text-muted">
+              {canWrite ? t('projects.empty') : t('projects.emptyViewer')}
+            </p>
+          )}
           <ConfirmationDialog
             open={!!doomed}
             danger
@@ -135,48 +132,46 @@ export default function Page() {
             {t('projects.deleteWarning')}
           </ConfirmationDialog>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
-            {projects.data
-              ?.filter((p) => API_TESTING_ENABLED || p.kind !== 'API')
-              .map((p) => (
-                <li key={p.id}>
-                  <Link
-                    href={`/projects/${p.id}`}
-                    className={`block rounded-lg border p-4 hover:border-primary ${p.kind === 'API' ? 'border-violet-300 bg-violet-50 dark:border-violet-800 dark:bg-violet-950/40' : 'border-border bg-surface'}`}
-                  >
-                    <span className="flex flex-wrap items-center gap-2 font-medium">
-                      <span className="min-w-0 break-words">{p.name}</span>
+            {projects.data?.map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={`/projects/${p.id}`}
+                  className={`block rounded-lg border p-4 hover:border-primary ${p.kind === 'API' ? 'border-violet-300 bg-violet-50 dark:border-violet-800 dark:bg-violet-950/40' : 'border-border bg-surface'}`}
+                >
+                  <span className="flex flex-wrap items-center gap-2 font-medium">
+                    <span className="min-w-0 break-words">{p.name}</span>
+                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
+                      {p.kind === 'API' ? t('projects.badge.api') : t('projects.badge.ui')}
+                    </span>
+                    <ProjectHealthBadge health={p.health} passRate={p.passRate} />
+                    {p.archived && (
                       <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
-                        {p.kind === 'API' ? t('projects.badge.api') : t('projects.badge.ui')}
+                        {t('projects.archivedBadge')}
                       </span>
-                      <ProjectHealthBadge health={p.health} passRate={p.passRate} />
-                      {p.archived && (
-                        <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
-                          {t('projects.archivedBadge')}
-                        </span>
-                      )}
-                    </span>
-                    {p.description && (
-                      <span className="mt-1 block text-sm text-muted">{p.description}</span>
                     )}
-                    <span className="mt-2 block text-xs text-muted">
-                      {t('projects.counts', {
-                        tests: String(p.testCount),
-                        envs: String(p.environmentCount),
-                      })}
-                    </span>
-                  </Link>
-                  {canDelete && (
-                    <div className="mt-1 text-right">
-                      <Button
-                        variant="ghostDanger"
-                        onClick={() => setDoomed({ id: p.id, name: p.name })}
-                      >
-                        {t('projects.delete')}
-                      </Button>
-                    </div>
+                  </span>
+                  {p.description && (
+                    <span className="mt-1 block text-sm text-muted">{p.description}</span>
                   )}
-                </li>
-              ))}
+                  <span className="mt-2 block text-xs text-muted">
+                    {t('projects.counts', {
+                      tests: String(p.testCount),
+                      envs: String(p.environmentCount),
+                    })}
+                  </span>
+                </Link>
+                {canDelete && (
+                  <div className="mt-1 text-right">
+                    <Button
+                      variant="ghostDanger"
+                      onClick={() => setDoomed({ id: p.id, name: p.name })}
+                    >
+                      {t('projects.delete')}
+                    </Button>
+                  </div>
+                )}
+              </li>
+            ))}
           </ul>
         </div>
       </div>

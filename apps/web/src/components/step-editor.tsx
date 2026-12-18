@@ -20,7 +20,6 @@ import { Button, Field } from '@/components/form';
 import { PagePicker, type Picked } from '@/components/page-picker';
 import { IconButton } from '@/components/ui/icon-button';
 import { t, type MessageKey } from '@/lib/i18n';
-import { API_TESTING_ENABLED } from '@/lib/features';
 import { useElements } from '@/lib/library';
 
 /** The data table chosen for the test, so values can be swapped for its columns. */
@@ -32,12 +31,9 @@ type DataColumns = {
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 const isCheck = (s: string) => s.startsWith('assert') || s === 'apiAssert';
-const API_ONLY_TYPES: string[] = ['apiRequest', 'apiAssert', 'callApiTest'];
-// While API testing is switched off, the editor offers browser steps only.
-const hideApi = (s: string) => API_TESTING_ENABLED || !API_ONLY_TYPES.includes(s);
-const CHECKS = STEP_TYPES.filter((s) => isCheck(s) && hideApi(s));
+const CHECKS = STEP_TYPES.filter(isCheck);
 const API_ACTIONS: StepType[] = ['apiRequest', 'setVariable', 'callApiTest'];
-const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup' && hideApi(s));
+const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup');
 
 const BLOCK_TYPES = new Set<string>(['if', 'else', 'repeat', 'end']);
 const newId = () => `s_${Math.random().toString(36).slice(2, 10)}`;

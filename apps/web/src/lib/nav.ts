@@ -24,8 +24,6 @@ type NavItem = {
   uiOnly?: boolean;
   /** Shown only while an API project is open. */
   apiOnly?: boolean;
-  /** Part of API testing: hidden while that feature is switched off. */
-  api?: boolean;
 };
 
 const inProject = (path: string, sub: string) =>

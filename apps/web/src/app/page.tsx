@@ -8,7 +8,6 @@ import { ProjectHealthBadge } from '@/components/project-health';
 import { CreateWithClaude } from '@/components/create-with-claude';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
 import { Button, Card, ErrorNote } from '@/components/form';
-import { API_TESTING_ENABLED } from '@/lib/features';
 import { useKnownProjectId } from '@/lib/current-project';
 import { RunKindBadge } from '@/components/run-status';
 import { StackedBars } from '@/components/ui/bar-chart';
@@ -137,7 +136,7 @@ export default function DashboardPage() {
   const d = q.data;
   const projectId = useKnownProjectId();
   // API projects stay hidden while API testing is switched off, so they must not be counted either.
-  const shown = (d?.projects ?? []).filter((p) => API_TESTING_ENABLED || p.kind !== 'API');
+  const shown = d?.projects ?? [];
   const testsTotal = shown.reduce((n, p) => n + p.testCount, 0);
   const readyTotal = shown.reduce((n, p) => n + p.readyCount, 0);
   const testsHref = projectId ? `/projects/${projectId}` : '/p/cases';

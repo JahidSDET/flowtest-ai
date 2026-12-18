@@ -4,7 +4,7 @@ import { Limiter } from './oauth-core.js';
 import { OAuthError, OAuthService } from './oauth.service.js';
 
 /** Calls a minute per client address on each public OAuth endpoint. */
-export const OAUTH_LIMITS = { register: 10, authorize: 30, token: 60, revoke: 30 } as const;
+const OAUTH_LIMITS = { register: 10, authorize: 30, token: 60, revoke: 30 } as const;
 const limiters = Object.fromEntries(
   Object.entries(OAUTH_LIMITS).map(([k, v]) => [k, new Limiter(v)]),
 ) as Record<keyof typeof OAUTH_LIMITS, Limiter>;
