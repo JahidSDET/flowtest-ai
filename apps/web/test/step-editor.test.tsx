@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Step } from '@flowtest/test-format';
@@ -27,6 +28,23 @@ describe('StepEditor', () => {
     expect(screen.getByText('Go to {{baseUrl}}/')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(screen.getByTestId('count').textContent).toBe('0');
+  });
+
+  it('adds a check with its own button, and indents the steps of a block', () => {
+    const steps: Step[] = [
+      { id: 'a', type: 'if', condition: { kind: 'variableEquals', name: 'n', text: '1' } },
+      { id: 'b', type: 'navigate', url: '/one' },
+      { id: 'c', type: 'end' },
+    ];
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Harness initial={steps} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getAllByRole('listitem')[1]!.style.marginLeft).toBe('20px');
+    fireEvent.click(screen.getByRole('button', { name: 'Add a check' }));
+    expect(screen.getByTestId('count').textContent).toBe('4');
+    expect(screen.getAllByText(/Check that .* is visible/).length).toBeGreaterThan(0);
   });
 
   it('reorders steps with the arrow buttons', () => {

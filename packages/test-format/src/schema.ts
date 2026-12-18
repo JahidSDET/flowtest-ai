@@ -67,6 +67,9 @@ export const STEP_TYPES = [
   'assertText',
   'assertUrl',
   'assertValue',
+  'assertHidden',
+  'assertCount',
+  'assertDisabled',
   'useStepGroup',
   'setVariable',
   'apiRequest',
@@ -177,6 +180,21 @@ export const StepSchema = z.discriminatedUnion('type', [
     match: z.enum(['contains', 'equals']).default('contains'),
   }),
   z.object({ ...base, type: z.literal('assertValue'), target: TargetSchema, value: text }),
+  z.object({ ...base, type: z.literal('assertHidden'), target: TargetSchema }),
+  z.object({
+    ...base,
+    type: z.literal('assertCount'),
+    /** How many elements match the target. */
+    target: TargetSchema,
+    compare: z.enum(['equals', 'atLeast', 'atMost']).default('equals'),
+    count: z.number().int().min(0).max(100_000),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('assertDisabled'),
+    target: TargetSchema,
+    state: z.enum(['disabled', 'enabled']).default('disabled'),
+  }),
   z.object({ ...base, type: z.literal('useStepGroup'), stepGroupId: z.string().min(1) }),
   z.object({
     ...base,

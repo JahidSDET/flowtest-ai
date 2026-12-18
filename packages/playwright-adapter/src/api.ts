@@ -426,7 +426,7 @@ export function assertApi(
 }
 
 /** Plain-language problems found when checking a value against a JSON Schema. Empty means it fits. */
-export function validateJsonSchema(schemaText: string, value: unknown): string[] {
+function validateJsonSchema(schemaText: string, value: unknown): string[] {
   let schema: object;
   try {
     schema = JSON.parse(schemaText) as object;

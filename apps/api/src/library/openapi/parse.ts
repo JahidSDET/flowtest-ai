@@ -137,7 +137,7 @@ const DROP = new Set([
 ]);
 
 /** A standalone JSON Schema: every local $ref filled in, nullable turned into a type list. Cycles become {}. */
-export function inlineSchema(root: Obj, node: unknown, depth = 0, seen: string[] = []): unknown {
+function inlineSchema(root: Obj, node: unknown, depth = 0, seen: string[] = []): unknown {
   if (Array.isArray(node)) return node.map((n) => inlineSchema(root, n, depth, seen));
   if (!isObj(node)) return node;
   if (typeof node.$ref === 'string') {

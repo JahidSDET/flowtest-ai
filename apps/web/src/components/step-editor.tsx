@@ -17,9 +17,9 @@ import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields'
 import { ApiTestPicker } from '@/components/api-test-picker';
 import { DataValuePicker } from '@/components/data-value-picker';
 import { Button, Field } from '@/components/form';
+import { PagePicker, type Picked } from '@/components/page-picker';
 import { IconButton } from '@/components/ui/icon-button';
 import { t, type MessageKey } from '@/lib/i18n';
-import { API_TESTING_ENABLED } from '@/lib/features';
 import { useElements } from '@/lib/library';
 
 /** The data table chosen for the test, so values can be swapped for its columns. */
@@ -31,12 +31,9 @@ type DataColumns = {
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 const isCheck = (s: string) => s.startsWith('assert') || s === 'apiAssert';
-const API_ONLY_TYPES: string[] = ['apiRequest', 'apiAssert', 'callApiTest'];
-// While API testing is switched off, the editor offers browser steps only.
-const hideApi = (s: string) => API_TESTING_ENABLED || !API_ONLY_TYPES.includes(s);
-const CHECKS = STEP_TYPES.filter((s) => isCheck(s) && hideApi(s));
+const CHECKS = STEP_TYPES.filter(isCheck);
 const API_ACTIONS: StepType[] = ['apiRequest', 'setVariable', 'callApiTest'];
-const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup' && hideApi(s));
+const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup');
 
 const BLOCK_TYPES = new Set<string>(['if', 'else', 'repeat', 'end']);
 const newId = () => `s_${Math.random().toString(36).slice(2, 10)}`;
@@ -50,7 +47,10 @@ function newStep(type: StepType): Step {
     case 'click':
     case 'hover':
     case 'assertVisible':
+    case 'assertHidden':
       return { id, type, target: blankTarget() };
+    case 'assertDisabled':
+      return { id, type, target: blankTarget(), state: 'disabled' };
     case 'fill':
     case 'assertValue':
       return { id, type, target: { locators: [{ kind: 'label', value: '' }] }, value: '' };
@@ -66,6 +66,8 @@ function newStep(type: StepType): Step {
       return { id, type, target: blankTarget(), text: '', match: 'contains' };
     case 'assertUrl':
       return { id, type, url: '', match: 'contains' };
+    case 'assertCount':
+      return { id, type, target: blankTarget(), compare: 'equals', count: 1 };
     case 'useStepGroup':
       return { id, type, stepGroupId: '' };
     case 'setVariable':
@@ -89,13 +91,18 @@ function newStep(type: StepType): Step {
 function TargetFields({
   target,
   onChange,
+  onPicked,
   disabled,
   projectId,
+  pageUrl = '',
 }: {
   target: Target;
   onChange: (t: Target) => void;
+  /** Also told the picked element's text, so a check can fill in its expected text. */
+  onPicked?: (p: Picked) => void;
   disabled?: boolean;
   projectId?: string | undefined;
+  pageUrl?: string;
 }) {
   const elements = useElements(projectId).data ?? [];
   const linked = target.elementId ? elements.find((e) => e.id === target.elementId) : undefined;
@@ -105,6 +112,13 @@ function TargetFields({
   return (
     <fieldset className="space-y-2 rounded-md border border-border p-3" disabled={disabled}>
       <legend className="px-1 text-sm font-medium">{t('step.element')}</legend>
+      {projectId && !disabled && (
+        <PagePicker
+          projectId={projectId}
+          startUrl={pageUrl}
+          onPick={(p) => (onPicked ? onPicked(p) : onChange(p.target))}
+        />
+      )}
       {projectId && (elements.length > 0 || target.elementId) && (
         <label className="block text-sm font-medium">
           {t('step.savedElement')}
@@ -266,8 +280,10 @@ function StepFields({
   projectId,
   data,
   api,
+  pageUrl,
 }: {
   step: Step;
+  pageUrl?: string;
   onChange: (s: Step) => void;
   data?: DataColumns;
   disabled?: boolean;
@@ -375,9 +391,56 @@ function StepFields({
         <TargetFields
           target={target}
           onChange={(tg) => set({ target: tg })}
+          onPicked={(p) =>
+            set({
+              target: p.target,
+              // A text check starts with the text the element showed.
+              ...(step.type === 'assertText' && !step.text ? { text: p.text } : {}),
+            })
+          }
           disabled={disabled}
           projectId={projectId}
+          pageUrl={pageUrl ?? ''}
         />
+      )}
+      {step.type === 'assertCount' && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="block text-sm font-medium">
+            {t('step.countCompare')}
+            <select
+              className={selectClass}
+              value={step.compare}
+              disabled={disabled}
+              onChange={(e) => set({ compare: e.target.value })}
+            >
+              <option value="equals">{t('step.count.equals')}</option>
+              <option value="atLeast">{t('step.count.atLeast')}</option>
+              <option value="atMost">{t('step.count.atMost')}</option>
+            </select>
+          </label>
+          <Field
+            label={t('step.countValue')}
+            type="number"
+            min={0}
+            value={String(step.count)}
+            onChange={(e) => set({ count: Math.max(0, Math.round(Number(e.target.value)) || 0) })}
+            disabled={disabled}
+          />
+        </div>
+      )}
+      {step.type === 'assertDisabled' && (
+        <label className="block text-sm font-medium">
+          {t('step.disabledState')}
+          <select
+            className={selectClass}
+            value={step.state}
+            disabled={disabled}
+            onChange={(e) => set({ state: e.target.value })}
+          >
+            <option value="disabled">{t('step.state.disabled')}</option>
+            <option value="enabled">{t('step.state.enabled')}</option>
+          </select>
+        </label>
       )}
       {step.type === 'pressKey' && (
         <Field
@@ -541,6 +604,9 @@ export function StepEditor({
   const [groupName, setGroupName] = useState('');
   const [groupBusy, setGroupBusy] = useState(false);
   const [adding, setAdding] = useState<StepType>('click');
+  const [addingCheck, setAddingCheck] = useState<StepType>(
+    projectKind === 'API' ? 'apiAssert' : 'assertVisible',
+  );
   const [dragging, setDragging] = useState<number>();
   const [over, setOver] = useState<number>();
   // Blocks (If, Repeat) are indented; a list whose blocks do not match is shown without indents.
@@ -561,6 +627,17 @@ export function StepEditor({
     next.splice(index, 0, step);
     onChange(next);
     setOpen(step.id);
+  };
+  /** The address a step works on: the closest "Go to" step above it, as a path when it starts from the base address. */
+  const pageUrlFor = (index: number) => {
+    for (let k = index; k >= 0; k--) {
+      const st = steps[k];
+      if (st?.type === 'navigate') {
+        const u = st.url.replace(/^\{\{\s*baseUrl\s*\}\}/, '');
+        return /\{\{/.test(u) ? '' : u || '/';
+      }
+    }
+    return '';
   };
   const duplicate = (i: number) => {
     const copy = { ...steps[i]!, id: newId() } as Step;
@@ -752,6 +829,7 @@ export function StepEditor({
                   groups={stepGroups}
                   groupHref={groupHref}
                   projectId={projectId}
+                  pageUrl={pageUrlFor(i)}
                   data={data}
                   api={api}
                   onChange={(next) => onChange(steps.map((x) => (x.id === s.id ? next : x)))}
@@ -789,6 +867,23 @@ export function StepEditor({
           </label>
           <Button onClick={() => insertAt(steps.length, newStep(adding))}>
             {t('test.addStepButton')}
+          </Button>
+          <label className="block text-sm font-medium">
+            {t('check.kind')}
+            <select
+              className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
+              value={addingCheck}
+              onChange={(e) => setAddingCheck(e.target.value as StepType)}
+            >
+              {checkChoices.map((type) => (
+                <option key={type} value={type}>
+                  {t(`step.type.${type}` as MessageKey)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button onClick={() => insertAt(steps.length, newStep(addingCheck))}>
+            {t('check.add')}
           </Button>
         </div>
       )}

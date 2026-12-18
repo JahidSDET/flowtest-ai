@@ -1,7 +1,6 @@
 import { Layers, Monitor, Network } from 'lucide-react';
 import type { RunKind, RunStatus } from '@flowtest/contracts';
 import { StatusBadge, type Tone } from '@/components/ui/status-badge';
-import { API_TESTING_ENABLED } from '@/lib/features';
 import { t, type MessageKey } from '@/lib/i18n';
 
 const runTone: Record<RunStatus, Tone> = {
@@ -54,7 +53,6 @@ export function KindFilterChips({
   value: KindFilter;
   onChange: (f: KindFilter) => void;
 }) {
-  if (!API_TESTING_ENABLED) return null;
   return (
     <div role="group" aria-label={t('runs.filterKind')} className="flex flex-wrap gap-2">
       {(['ALL', 'UI', 'API'] as const).map((f) => (

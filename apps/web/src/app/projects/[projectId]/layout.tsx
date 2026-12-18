@@ -8,7 +8,6 @@ import { FolderTabs } from '@/components/ui/folder-tabs';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ErrorNote } from '@/components/form';
-import { API_TESTING_ENABLED } from '@/lib/features';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
 
@@ -71,7 +70,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
           ]
         : [];
   // An API project has no list of browser tests to start from: its home is the API workspace.
-  const toApi = API_TESTING_ENABLED && project.data?.kind === 'API' && path === base;
+  const toApi = project.data?.kind === 'API' && path === base;
   useEffect(() => {
     if (toApi) router.replace(`${base}/api`);
   }, [toApi, router, base]);
@@ -90,7 +89,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
         ]}
         actions={
           <>
-            {API_TESTING_ENABLED && project.data.kind === 'API' && (
+            {project.data.kind === 'API' && (
               <StatusBadge tone="info">{t('projects.badge.api')}</StatusBadge>
             )}
             {project.data.archived && (
