@@ -1304,6 +1304,8 @@ const en = {
   'test.byClaude': 'Made by Claude',
   'test.reviewNeeded': 'Review needed',
   'cwc.title': 'Create tests with Claude or Codex',
+  'cwc.show': 'Show details',
+  'cwc.hide': 'Hide details',
   'cwc.intro':
     'Connect Claude or Codex once, then describe a test in plain words. It opens your page, reads the real buttons and fields, and saves the steps here for you to review.',
   'cwc.step1':
