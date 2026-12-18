@@ -38,8 +38,12 @@ export const DashboardSchema = z.object({
     z.object({
       id: z.string(),
       name: z.string(),
+      /** UI or API project. The web app hides API projects while API testing is switched off. */
+      kind: z.enum(['UI', 'API']),
       description: z.string().nullable(),
       testCount: z.number(),
+      /** Tests whose status is Ready. */
+      readyCount: z.number(),
       suiteCount: z.number(),
       lastRunStatus: RunStatusSchema.nullable(),
       health: z.enum(PROJECT_HEALTH),

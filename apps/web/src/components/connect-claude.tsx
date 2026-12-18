@@ -10,24 +10,24 @@ import { ConnectedApps } from '@/components/connected-apps';
 export function Command({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="relative">
+    <div className="space-y-1.5">
       <pre
         tabIndex={0}
-        className="overflow-x-auto rounded border border-border bg-soft p-2 pr-16 text-xs"
+        className="whitespace-pre-wrap break-all rounded border border-border bg-soft p-2 text-xs"
       >
         <code>{text}</code>
       </pre>
-      <Button
-        variant="plain"
-        className="absolute right-1 top-1 !px-2 !py-0.5 text-xs"
-        onClick={async () => {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
-        }}
-      >
-        {copied ? t('claude.copied') : t('claude.copy')}
-      </Button>
+      <div className="flex justify-end">
+        <Button
+          onClick={async () => {
+            await navigator.clipboard.writeText(text);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+        >
+          {copied ? t('claude.copied') : t('claude.copy')}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -8,6 +8,9 @@ import { TestResultRow } from '../src/components/ui/test-result-row';
 import { TestTimeline } from '../src/components/ui/test-timeline';
 import { ToastProvider, useToast } from '../src/components/ui/toast';
 import { StackedBars } from '../src/components/ui/bar-chart';
+import { FolderTabs } from '../src/components/ui/folder-tabs';
+import { MetricCard } from '../src/components/ui/metric-card';
+import { RunKindBadge } from '../src/components/run-status';
 import { NAV_GROUPS, navHref } from '../src/lib/nav';
 import { safeUrl } from '../src/lib/safe-url';
 import { timeAgo } from '../src/lib/time';
@@ -187,7 +190,7 @@ describe('navigation', () => {
   it('lights up exactly one item for a page', () => {
     for (const [path, label] of [
       ['/', 'nav.dashboard'],
-      ['/projects', 'nav.dashboard'],
+      ['/projects', 'nav.projects'],
       ['/projects/abc', 'nav.tests'],
       ['/projects/abc/tests/t1', 'nav.tests'],
       ['/projects/abc/suites', 'nav.tests'],
@@ -214,5 +217,42 @@ describe('timeAgo', () => {
     const now = Date.parse('2026-01-01T12:00:00Z');
     expect(timeAgo('2026-01-01T11:55:00Z', now)).toMatch(/5 minutes ago/);
     expect(timeAgo('2025-12-30T12:00:00Z', now)).toMatch(/2 days ago/);
+  });
+});
+
+describe('folder tabs, linked cards and run labels', () => {
+  it('marks the open tab and keeps jump links as plain anchors', () => {
+    render(
+      <FolderTabs
+        label="Project"
+        tabs={[
+          { href: '/p/1/suites', label: 'Suites', color: '#288a7a', active: true },
+          { href: '#sec-profile', label: 'Profile', color: '#c2548f' },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Suites' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('#sec-profile');
+    expect(screen.getByRole('navigation', { name: 'Project' })).toBeTruthy();
+  });
+  it('makes a metric card a link only when given an address', () => {
+    render(
+      <>
+        <MetricCard label="Projects" value={2} icon={null} href="/projects" />
+        <MetricCard label="Tests" value={5} icon={null} />
+      </>,
+    );
+    expect(screen.getByRole('link', { name: /Projects/ }).getAttribute('href')).toBe('/projects');
+    expect(screen.queryByRole('link', { name: /Tests/ })).toBeNull();
+  });
+  it('always labels a run as UI, API or both', () => {
+    render(
+      <>
+        <RunKindBadge kind="UI" />
+        <RunKindBadge kind="API" />
+        <RunKindBadge kind="UI_API" />
+      </>,
+    );
+    expect(screen.getAllByText(/UI|API/).length).toBeGreaterThanOrEqual(3);
   });
 });

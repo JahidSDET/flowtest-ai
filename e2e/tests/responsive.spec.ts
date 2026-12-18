@@ -107,7 +107,7 @@ test('a forged cross-site change is refused by the server even with a valid sess
   expect(forged.status()).toBe(403);
 });
 
-test('the menu has four items; suites, groups, data tables and reports are tabs', async ({
+test('the menu has five items; suites, groups, data tables and reports are tabs', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -118,14 +118,14 @@ test('the menu has four items; suites, groups, data tables and reports are tabs'
     .click();
   await expect(page).toHaveURL(/\/projects\/[^/]+$/);
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const label of ['Dashboard', 'Tests', 'Runs', 'Settings']) {
+  for (const label of ['Dashboard', 'Projects', 'Tests', 'Runs', 'Settings']) {
     await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
   }
   await expect(nav.getByRole('link', { name: 'Reports', exact: true })).toHaveCount(0);
   const tabs = page.getByRole('navigation', { name: 'Project' });
   for (const [label, url] of [
     ['Suites', /\/suites$/],
-    ['Step groups', /\/step-groups$/],
+    ['Test groups', /\/step-groups$/],
     ['Data tables', /\/data-tables$/],
     ['Tests', /\/projects\/[^/]+$/],
   ] as const) {
@@ -160,7 +160,7 @@ test('the menu has four items; suites, groups, data tables and reports are tabs'
     'page',
   );
   await expect(page.getByRole('heading', { name: 'Run a suite' })).toBeVisible();
-  await expect(tabs.getByRole('link', { name: 'Step groups' })).toHaveCount(0);
+  await expect(tabs.getByRole('link', { name: 'Test groups' })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: 'Suites' })).toHaveCount(0);
   await expect(tabs.getByRole('link', { name: 'Schedules' })).toBeVisible();
   await expect(tabs.getByRole('link', { name: 'Reports' })).toBeVisible();

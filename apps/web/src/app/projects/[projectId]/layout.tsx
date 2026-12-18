@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { FolderTabs } from '@/components/ui/folder-tabs';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ErrorNote } from '@/components/form';
@@ -18,9 +19,10 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const base = `/projects/${projectId}`;
   const is = (sub: string) => path.startsWith(`${base}/${sub}`);
-  const tab = (sub: string, label: Parameters<typeof t>[0], active = is(sub)) => ({
+  const tab = (sub: string, label: Parameters<typeof t>[0], color: string, active = is(sub)) => ({
     href: `${base}/${sub}`,
     label: t(label),
+    color,
     active,
   });
   // Each section shows only its own tabs, never the other sections'.
@@ -39,24 +41,33 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const isApiProject = project.data?.kind === 'API';
   const tabs = library
     ? [
+        tab('suites', 'tab.suites', '#288a7a'),
         ...(isApiProject
           ? []
-          : [{ href: base, label: t('tab.tests'), active: path === base || is('tests') }]),
-        tab('suites', 'tab.suites'),
-        ...(isApiProject ? [] : [tab('step-groups', 'tab.groups'), tab('pages', 'tab.pages')]),
-        tab('data-tables', 'tab.dataTables'),
+          : [
+              {
+                href: base,
+                label: t('tab.tests'),
+                color: '#b66435',
+                active: path === base || is('tests'),
+              },
+            ]),
+        ...(isApiProject
+          ? []
+          : [tab('step-groups', 'tab.groups', '#945fdd'), tab('pages', 'tab.pages', '#c2548f')]),
+        tab('data-tables', 'tab.dataTables', '#16869c'),
       ]
     : execution
       ? [
-          tab('runs', 'exec.tab', is('runs') || is('suite-runs')),
-          tab('schedules', 'sched.tab'),
-          tab('reports', 'tab.reports'),
+          tab('runs', 'exec.tab', '#288a49', is('runs') || is('suite-runs')),
+          tab('schedules', 'sched.tab', '#3f76e4'),
+          tab('reports', 'tab.reports', '#6c6cea'),
         ]
       : config
         ? [
-            tab('environments', 'tab.environments'),
-            tab('git', 'tab.git'),
-            tab('settings', 'tab.settings'),
+            tab('environments', 'tab.environments', '#288a7a'),
+            tab('git', 'tab.git', '#b66435'),
+            tab('settings', 'tab.settings', '#3580b6'),
           ]
         : [];
   // An API project has no list of browser tests to start from: its home is the API workspace.
@@ -97,23 +108,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
         }
       />
       {project.data.archived && <p className="text-sm text-muted">{t('projects.archivedNote')}</p>}
-      {tabs.length > 0 && (
-        <nav
-          aria-label="Project"
-          className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0"
-        >
-          {tabs.map((x) => (
-            <Link
-              key={x.href}
-              href={x.href}
-              aria-current={x.active ? 'page' : undefined}
-              className={`-mb-px flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-sm ${x.active ? 'border-primary font-medium' : 'border-transparent text-muted hover:text-text'}`}
-            >
-              {x.label}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {tabs.length > 0 && <FolderTabs tabs={tabs} label="Project" />}
       {children}
     </div>
   );

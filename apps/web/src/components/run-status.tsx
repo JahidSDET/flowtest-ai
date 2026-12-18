@@ -23,14 +23,18 @@ export function RunStatusBadge({ status }: { status: RunStatus }) {
 
 const kindIcon = { UI: Monitor, API: Network, UI_API: Layers } as const;
 
-/** Says what a run exercised: UI (browser), API (HTTP requests) or both. Words and an icon, never colour alone. */
+/** What a run exercised, in its own colour: UI blue, API green, both purple. Words and an icon, never colour alone. */
+const kindStyle = {
+  UI: 'bg-info-soft text-info',
+  API: 'bg-ok-soft text-ok',
+  UI_API: 'bg-[#ece6fb] text-[#5b3aa8] dark:bg-[#2a2145] dark:text-[#c3b1f2]',
+} as const;
 export function RunKindBadge({ kind }: { kind: RunKind }) {
-  if (!API_TESTING_ENABLED) return null;
   const Icon = kindIcon[kind];
   return (
     <span
       title={t(`runs.kindHelp.${kind}` as MessageKey)}
-      className="inline-flex items-center gap-1 rounded-full border border-border bg-soft px-2 py-0.5 text-xs font-medium"
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${kindStyle[kind]}`}
     >
       <Icon aria-hidden className="size-3" />
       {t(`runs.kind.${kind}` as MessageKey)}

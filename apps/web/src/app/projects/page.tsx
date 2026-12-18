@@ -1,4 +1,5 @@
 'use client';
+import { useSearchParams } from 'next/navigation';
 import { ProjectHealthBadge } from '@/components/project-health';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
@@ -19,6 +20,7 @@ export default function Page() {
   const toast = useToast();
   const [doomed, setDoomed] = useState<{ id: string; name: string }>();
   const [showArchived, setShowArchived] = useState(false);
+  const newProject = useSearchParams().get('new') === '1';
   const [kind, setKind] = useState<'UI' | 'API'>('UI');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -64,6 +66,8 @@ export default function Page() {
                 label={t('projects.name')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                // "New project" on the dashboard lands here ready to type.
+                autoFocus={newProject}
                 required
                 maxLength={120}
               />
@@ -150,8 +154,8 @@ export default function Page() {
                     href={`/projects/${p.id}`}
                     className="block rounded-lg border border-border bg-surface p-4 hover:border-primary"
                   >
-                    <span className="flex items-center gap-2 font-medium">
-                      {p.name}
+                    <span className="flex flex-wrap items-center gap-2 font-medium">
+                      <span className="min-w-0 break-words">{p.name}</span>
                       <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
                         {p.kind === 'API' ? t('projects.badge.api') : t('projects.badge.ui')}
                       </span>

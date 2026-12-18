@@ -1,6 +1,7 @@
 import {
   BarChart3,
   FileText,
+  FolderKanban,
   LayoutDashboard,
   Settings,
   ShieldCheck,
@@ -39,14 +40,20 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         color: '#3f76e4',
         icon: LayoutDashboard,
         href: '/',
-        // The list of projects is part of the home area, so it lights Dashboard too.
-        match: (p) => p === '/' || p === '/projects',
+        match: (p) => p === '/',
+      },
+      {
+        label: 'nav.projects',
+        color: '#945fdd',
+        icon: FolderKanban,
+        href: '/projects',
+        match: (p) => p === '/projects',
       },
       {
         label: 'nav.tests',
         color: '#b66435',
         icon: FileText,
-        project: { path: '', section: 'cases' },
+        project: { path: '/suites', section: 'suites' },
         // Suites, step groups, pages and data tables are tabs inside Tests, so the menu stays short.
         match: (p) =>
           /^\/projects\/[^/]+$/.test(p) ||

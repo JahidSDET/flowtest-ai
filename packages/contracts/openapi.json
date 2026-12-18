@@ -57556,6 +57556,13 @@
                           "name": {
                             "type": "string"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "UI",
+                              "API"
+                            ]
+                          },
                           "description": {
                             "type": [
                               "string",
@@ -57563,6 +57570,9 @@
                             ]
                           },
                           "testCount": {
+                            "type": "number"
+                          },
+                          "readyCount": {
                             "type": "number"
                           },
                           "suiteCount": {
@@ -57606,8 +57616,10 @@
                         "required": [
                           "id",
                           "name",
+                          "kind",
                           "description",
                           "testCount",
+                          "readyCount",
                           "suiteCount",
                           "lastRunStatus",
                           "health",

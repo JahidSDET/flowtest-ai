@@ -1,4 +1,5 @@
 'use client';
+import { FolderTabs } from '@/components/ui/folder-tabs';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -16,6 +17,17 @@ import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
 import { t } from '@/lib/i18n';
 import { useKnownProjectId } from '@/lib/current-project';
 import { errorMessage, useMe } from '@/lib/session';
+
+const TAB_COLORS = [
+  '#288a49',
+  '#945fdd',
+  '#b66435',
+  '#16869c',
+  '#c2548f',
+  '#3f76e4',
+  '#6c6cea',
+  '#a17317',
+];
 
 export default function Page() {
   const me = useMe().data;
@@ -99,20 +111,16 @@ export default function Page() {
           {note}
         </p>
       )}
-      <nav
-        aria-label={t('settings.jumpTo')}
-        className="sticky top-0 z-10 -mx-1 flex flex-wrap gap-1 rounded-card border border-border bg-surface/95 p-1.5 backdrop-blur"
-      >
-        {sections.map((s) => (
-          <a
-            key={s.id}
-            href={`#${s.id}`}
-            className="rounded-control px-3 py-1.5 text-sm font-medium text-muted hover:bg-soft hover:text-text focus-visible:bg-soft"
-          >
-            {s.label}
-          </a>
-        ))}
-      </nav>
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur">
+        <FolderTabs
+          label={t('settings.jumpTo')}
+          tabs={sections.map((s, n) => ({
+            href: `#${s.id}`,
+            label: s.label,
+            color: TAB_COLORS[n % TAB_COLORS.length]!,
+          }))}
+        />
+      </div>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           {me.organization && me.role !== null && can(me.role, 'audit.view') && (
