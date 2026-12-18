@@ -409,11 +409,11 @@ export default function Page() {
                     </th>
                   )}
                   <th className="px-2 py-2">{t('common.name')}</th>
-                  <th>{t('cases.id')}</th>
-                  <th>{t('cases.suite')}</th>
-                  <th>{t('lib.tags')}</th>
-                  <th>{t('lib.updated')}</th>
-                  <th className="w-56 pr-2 text-right">{t('cases.actions')}</th>
+                  <th className="px-4">{t('cases.id')}</th>
+                  <th className="px-4">{t('cases.suite')}</th>
+                  <th className="px-4">{t('lib.tags')}</th>
+                  <th className="px-4">{t('lib.updated')}</th>
+                  <th className="w-32 pr-2 text-right">{t('cases.actions')}</th>
                   {canReorder && <th className="w-24" />}
                 </tr>
               </thead>
@@ -466,10 +466,10 @@ export default function Page() {
                         </span>
                       )}
                     </td>
-                    <td className="font-mono text-xs text-muted" title={i.id}>
+                    <td className="px-4 font-mono text-xs text-muted" title={i.id}>
                       {i.id.slice(0, 8)}
                     </td>
-                    <td>
+                    <td className="px-4">
                       {i.suiteId && suiteNames.get(i.suiteId) ? (
                         <Link
                           href={`/projects/${projectId}/suites/${i.suiteId}`}
@@ -481,7 +481,7 @@ export default function Page() {
                         <span className="text-muted">{t('lib.noSuite')}</span>
                       )}
                     </td>
-                    <td>
+                    <td className="px-4">
                       <span className="flex flex-wrap gap-1">
                         {i.tags.map((tag) => (
                           <span
@@ -493,7 +493,9 @@ export default function Page() {
                         ))}
                       </span>
                     </td>
-                    <td className="text-muted">{new Date(i.updatedAt).toLocaleDateString()}</td>
+                    <td className="whitespace-nowrap px-4 text-muted">
+                      {new Date(i.updatedAt).toLocaleDateString()}
+                    </td>
                     <td className="whitespace-nowrap pr-2 text-right">
                       <span className="inline-flex items-center gap-0.5">
                         {!i.archived && (
