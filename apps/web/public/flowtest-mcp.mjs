@@ -61747,6 +61747,47 @@ function findBlockError(steps) {
   return r.ok ? void 0 : { index: r.index, message: r.message };
 }
 
+// ../test-format/dist/extract.js
+var EXTRACT_MODES = [
+  "number",
+  "after",
+  "before",
+  "between",
+  "characters",
+  "last",
+  "pattern"
+];
+var ExtractSchema = external_exports.object({
+  mode: external_exports.enum(EXTRACT_MODES),
+  /** The phrase for after and before, the first phrase for between, the regular expression for pattern. */
+  text: external_exports.string().max(300).default(""),
+  /** The second phrase for between. */
+  endText: external_exports.string().max(300).default(""),
+  /** For characters: the first and last character to keep, counting from 1. */
+  from: external_exports.number().int().min(1).max(1e5).optional(),
+  to: external_exports.number().int().min(1).max(1e5).optional(),
+  /** For last: how many characters to keep from the end. */
+  count: external_exports.number().int().min(1).max(1e5).optional()
+});
+function describeExtract(e) {
+  switch (e.mode) {
+    case "number":
+      return "the first number";
+    case "after":
+      return `the text after "${e.text}"`;
+    case "before":
+      return `the text before "${e.text}"`;
+    case "between":
+      return `the text between "${e.text}" and "${e.endText}"`;
+    case "characters":
+      return `characters ${String(e.from ?? 1)} to ${String(e.to ?? e.from ?? 1)}`;
+    case "last":
+      return `the last ${String(e.count ?? 1)} characters`;
+    case "pattern":
+      return `what the pattern ${e.text} matches`;
+  }
+}
+
 // ../test-format/dist/schema.js
 var CURRENT_SCHEMA_VERSION = 4;
 var TEST_ID_ATTRIBUTE_PATTERN = /^data-[a-z][a-z0-9-]*$/;
@@ -61806,6 +61847,9 @@ var STEP_TYPES = [
   "assertDisabled",
   "useStepGroup",
   "setVariable",
+  "saveValue",
+  "extractText",
+  "addNote",
   "apiRequest",
   "apiAssert",
   "callApiTest",
@@ -61925,6 +61969,41 @@ var StepSchema = external_exports.discriminatedUnion("type", [
     type: external_exports.literal("setVariable"),
     name: external_exports.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "Use letters, numbers and underscores; start with a letter."),
     value: text
+  }),
+  external_exports.object({
+    ...base,
+    type: external_exports.literal("addNote"),
+    /** Shown in the run report at this step. May hold saved values, for example "Order created: {{orderNumber}}". */
+    text: external_exports.string().min(1, "Write the note.").max(1e3)
+  }),
+  external_exports.object({
+    ...base,
+    type: external_exports.literal("extractText"),
+    /** The long text to cut a part from. Usually a saved value such as {{message}}, or typed text. */
+    source: external_exports.string().min(1, "Choose or type the text to take a part from.").max(5e3),
+    keep: ExtractSchema,
+    /** The name of the new value; later steps use it as {{name}}. A new run replaces the old value. */
+    name: varName,
+    /** What to do when nothing matches: stop with a clear message, or save an empty value. */
+    whenMissing: external_exports.enum(["fail", "empty"]).default("fail"),
+    saveGlobal: external_exports.boolean().default(false),
+    secret: external_exports.boolean().default(false)
+  }),
+  external_exports.object({
+    ...base,
+    type: external_exports.literal("saveValue"),
+    /** The element whose text is read. */
+    target: TargetSchema,
+    /** Later steps use it as {{name}}. A new run replaces the old value. */
+    name: varName,
+    /** Read what the element shows, or what is typed in a field. */
+    source: external_exports.enum(["text", "value"]).default("text"),
+    /** Keep only a part of what was read, for example the number in "Order number 555". */
+    keep: ExtractSchema.optional(),
+    /** Also keep it as a project value so other tests can use it. Each run replaces it. */
+    saveGlobal: external_exports.boolean().default(false),
+    /** Hide the value in results and logs (for tokens and the like). */
+    secret: external_exports.boolean().default(false)
   }),
   external_exports.object({
     ...base,
@@ -62078,6 +62157,12 @@ function describeStep(s, names) {
     }
     case "setVariable":
       return `Set {{${s.name}}} to "${s.value}"`;
+    case "addNote":
+      return `Note for the report: ${s.text}`;
+    case "extractText":
+      return `Take ${describeExtract(s.keep)} from ${s.source} and save it as {{${s.name}}}${s.saveGlobal ? " for every test" : ""}`;
+    case "saveValue":
+      return `Save ${s.keep ? `${describeExtract(s.keep)} of the ${s.source === "value" ? "value" : "text"} of` : `the ${s.source === "value" ? "value" : "text"} of`} ${describeTarget(s.target)} as {{${s.name}}}${s.saveGlobal ? " for every test" : ""}`;
     case "apiRequest":
       return `Send ${s.method} ${s.url}`;
     case "apiAssert":
@@ -63515,11 +63600,15 @@ Examples:
 { "id": "s6", "type": "apiRequest", "method": "GET", "url": "/api/health", "save": [ { "variable": "status", "from": "status" } ] }
 { "id": "s7", "type": "apiAssert", "check": "status", "compare": "equals", "expected": "200" }
 { "id": "s8", "type": "apiAssert", "check": "jsonPath", "path": "$.items[*].id", "compare": "greaterThan", "expected": "0" }
+{ "id": "s8b", "type": "saveValue", "target": <target>, "name": "orderNumber", "source": "text", "keep": { "mode": "pattern", "text": "Order #(\\d+)" }, "saveGlobal": false, "secret": false }
+{ "id": "s8d", "type": "extractText", "source": "{{message}}", "keep": { "mode": "after", "text": "order number" }, "name": "orderNo", "whenMissing": "fail", "saveGlobal": false, "secret": false }
+{ "id": "s8c", "type": "addNote", "text": "Order created: {{orderNumber}}" }
 { "id": "s9", "type": "callApiTest", "testId": "<id of a test in an API project>" }
 API checks (apiAssert): check is status, header, jsonPath or responseTime; compare is equals, notEquals, contains, exists, notExists, lessThan, greaterThan, matches (regular expression), lengthEquals (items in a list), oneOf (comma-separated values) or jsonSchema (expected holds the schema; use path "" for the whole body). A path with * (for example $.items[*].id) checks every match. API projects hold only apiRequest, apiAssert, setVariable and callApiTest steps; browser steps are refused there.
 
 Blocks: the list of steps stays flat. An "if" step (with "condition": { "kind": "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals", "target", "name", "text" }) runs the steps after it until the matching "end" only when the condition holds; one "else" step may split the block. A "repeat" step ("times" up to 50, optional "until": <target>, stops early once that element is visible) repeats the steps up to its "end". Blocks can nest 3 deep and every if/repeat needs its own "end". Example: if, click, else, click, end. Use them sparingly: most tests need none.
 
+Saving values: a saveValue step reads the text of an element (source "text") or a field's typed value (source "value"), optionally keeps only a part ("keep"), and stores it as {{name}} for the later steps of that run; each run replaces the earlier value. Set saveGlobal true to also keep it as a project variable so other tests can read {{name}}, and secret true to hide it in results. An extractText step cuts a part out of a longer text (usually a saved value such as {{message}}) with keep.mode number (first number), after or before a phrase (text), between two phrases (text, endText), characters (from, to, counting from 1), last (count) or pattern (a regular expression; its first group is kept); whenMissing is fail (stop with a message) or empty. An addNote step writes text (it may use {{name}}) into the run report and into the JUnit report output.
 Variables: write {{name}} in any text field. {{baseUrl}} is the environment's address; {{username}} and {{password}} are the environment's saved login (use them in sign-in steps, never type real credentials into a step). Other variables come from the project's variables and data tables (secret values are never shown to you).
 A test with no check (assertUrl, assertText, assertVisible, assertHidden, assertCount, assertDisabled, assertValue or apiAssert) passes even when the app is broken: validate_test warns about it, so always end with at least one check.
 Rules: navigate to {{baseUrl}}/path rather than a hard-coded host; add an assertion after the important actions; keep one idea per test; use plain names such as "Customer can sign in".

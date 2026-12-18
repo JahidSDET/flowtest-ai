@@ -102,8 +102,8 @@ test('the dashboard shows the sample project; Ctrl+K finds things and runs actio
 });
 
 test('the Admin invites a QA Engineer by link and a Viewer by link', async ({ browser }) => {
-  const page = await open(admin, '/settings');
-  // Members live in a card on the Settings page, next to the profile card that also has an Email field.
+  const page = await open(admin, '/admin');
+  // Members live in a card on the Admin page.
   const members = page.getByRole('region', { name: 'Members' });
   await members.getByLabel('Email').fill(QA.email);
   await members.getByLabel('Role', { exact: true }).selectOption('QA_ENGINEER');

@@ -25036,6 +25036,282 @@
                                     "type": {
                                       "type": "string",
                                       "enum": [
+                                        "addNote"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1000
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "text"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "extractText"
+                                      ]
+                                    },
+                                    "source": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 5000
+                                    },
+                                    "keep": {
+                                      "type": "object",
+                                      "properties": {
+                                        "mode": {
+                                          "type": "string",
+                                          "enum": [
+                                            "number",
+                                            "after",
+                                            "before",
+                                            "between",
+                                            "characters",
+                                            "last",
+                                            "pattern"
+                                          ]
+                                        },
+                                        "text": {
+                                          "type": "string",
+                                          "maxLength": 300,
+                                          "default": ""
+                                        },
+                                        "endText": {
+                                          "type": "string",
+                                          "maxLength": 300,
+                                          "default": ""
+                                        },
+                                        "from": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100000
+                                        },
+                                        "to": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100000
+                                        },
+                                        "count": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100000
+                                        }
+                                      },
+                                      "required": [
+                                        "mode"
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                    },
+                                    "whenMissing": {
+                                      "type": "string",
+                                      "enum": [
+                                        "fail",
+                                        "empty"
+                                      ],
+                                      "default": "fail"
+                                    },
+                                    "saveGlobal": {
+                                      "type": "boolean",
+                                      "default": false
+                                    },
+                                    "secret": {
+                                      "type": "boolean",
+                                      "default": false
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "source",
+                                    "keep",
+                                    "name"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "saveValue"
+                                      ]
+                                    },
+                                    "target": {
+                                      "type": "object",
+                                      "properties": {
+                                        "description": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "elementId": {
+                                          "type": "string",
+                                          "maxLength": 64
+                                        },
+                                        "locators": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "testId",
+                                                  "role",
+                                                  "label",
+                                                  "placeholder",
+                                                  "altText",
+                                                  "title",
+                                                  "text",
+                                                  "css"
+                                                ]
+                                              },
+                                              "value": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 500
+                                              },
+                                              "name": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                              },
+                                              "exact": {
+                                                "type": "boolean"
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
+                                              }
+                                            },
+                                            "required": [
+                                              "kind",
+                                              "value"
+                                            ]
+                                          },
+                                          "minItems": 1,
+                                          "maxItems": 10
+                                        }
+                                      },
+                                      "required": [
+                                        "locators"
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                    },
+                                    "source": {
+                                      "type": "string",
+                                      "enum": [
+                                        "text",
+                                        "value"
+                                      ],
+                                      "default": "text"
+                                    },
+                                    "keep": {
+                                      "type": "object",
+                                      "properties": {
+                                        "mode": {
+                                          "type": "string",
+                                          "enum": [
+                                            "number",
+                                            "after",
+                                            "before",
+                                            "between",
+                                            "characters",
+                                            "last",
+                                            "pattern"
+                                          ]
+                                        },
+                                        "text": {
+                                          "type": "string",
+                                          "maxLength": 300,
+                                          "default": ""
+                                        },
+                                        "endText": {
+                                          "type": "string",
+                                          "maxLength": 300,
+                                          "default": ""
+                                        },
+                                        "from": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100000
+                                        },
+                                        "to": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100000
+                                        },
+                                        "count": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100000
+                                        }
+                                      },
+                                      "required": [
+                                        "mode"
+                                      ]
+                                    },
+                                    "saveGlobal": {
+                                      "type": "boolean",
+                                      "default": false
+                                    },
+                                    "secret": {
+                                      "type": "boolean",
+                                      "default": false
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "target",
+                                    "name"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
                                         "apiRequest"
                                       ]
                                     },
@@ -27657,6 +27933,282 @@
                               "type",
                               "name",
                               "value"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "addNote"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1000
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "text"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "extractText"
+                                ]
+                              },
+                              "source": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              "keep": {
+                                "type": "object",
+                                "properties": {
+                                  "mode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "after",
+                                      "before",
+                                      "between",
+                                      "characters",
+                                      "last",
+                                      "pattern"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 300,
+                                    "default": ""
+                                  },
+                                  "endText": {
+                                    "type": "string",
+                                    "maxLength": 300,
+                                    "default": ""
+                                  },
+                                  "from": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000
+                                  },
+                                  "to": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000
+                                  },
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000
+                                  }
+                                },
+                                "required": [
+                                  "mode"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                              },
+                              "whenMissing": {
+                                "type": "string",
+                                "enum": [
+                                  "fail",
+                                  "empty"
+                                ],
+                                "default": "fail"
+                              },
+                              "saveGlobal": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "secret": {
+                                "type": "boolean",
+                                "default": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "source",
+                              "keep",
+                              "name"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "saveValue"
+                                ]
+                              },
+                              "target": {
+                                "type": "object",
+                                "properties": {
+                                  "description": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "elementId": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "locators": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "enum": [
+                                            "testId",
+                                            "role",
+                                            "label",
+                                            "placeholder",
+                                            "altText",
+                                            "title",
+                                            "text",
+                                            "css"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 500
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "exact": {
+                                          "type": "boolean"
+                                        },
+                                        "pinned": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "value"
+                                      ]
+                                    },
+                                    "minItems": 1,
+                                    "maxItems": 10
+                                  }
+                                },
+                                "required": [
+                                  "locators"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": [
+                                  "text",
+                                  "value"
+                                ],
+                                "default": "text"
+                              },
+                              "keep": {
+                                "type": "object",
+                                "properties": {
+                                  "mode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "after",
+                                      "before",
+                                      "between",
+                                      "characters",
+                                      "last",
+                                      "pattern"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 300,
+                                    "default": ""
+                                  },
+                                  "endText": {
+                                    "type": "string",
+                                    "maxLength": 300,
+                                    "default": ""
+                                  },
+                                  "from": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000
+                                  },
+                                  "to": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000
+                                  },
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100000
+                                  }
+                                },
+                                "required": [
+                                  "mode"
+                                ]
+                              },
+                              "saveGlobal": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "secret": {
+                                "type": "boolean",
+                                "default": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "target",
+                              "name"
                             ]
                           },
                           {
@@ -32146,6 +32698,282 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "addNote"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "extractText"
+                                  ]
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 5000
+                                },
+                                "keep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "number",
+                                        "after",
+                                        "before",
+                                        "between",
+                                        "characters",
+                                        "last",
+                                        "pattern"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "endText": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "to": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "whenMissing": {
+                                  "type": "string",
+                                  "enum": [
+                                    "fail",
+                                    "empty"
+                                  ],
+                                  "default": "fail"
+                                },
+                                "saveGlobal": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "secret": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "source",
+                                "keep",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "saveValue"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "enum": [
+                                    "text",
+                                    "value"
+                                  ],
+                                  "default": "text"
+                                },
+                                "keep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "number",
+                                        "after",
+                                        "before",
+                                        "between",
+                                        "characters",
+                                        "last",
+                                        "pattern"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "endText": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "to": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode"
+                                  ]
+                                },
+                                "saveGlobal": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "secret": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "apiRequest"
                                   ]
                                 },
@@ -34080,6 +34908,282 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "addNote"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "extractText"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 5000
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "whenMissing": {
+                                    "type": "string",
+                                    "enum": [
+                                      "fail",
+                                      "empty"
+                                    ],
+                                    "default": "fail"
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "source",
+                                  "keep",
+                                  "name"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "saveValue"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text",
+                                      "value"
+                                    ],
+                                    "default": "text"
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "name"
                                 ]
                               },
                               {
@@ -36745,6 +37849,282 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "addNote"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "extractText"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 5000
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "whenMissing": {
+                                    "type": "string",
+                                    "enum": [
+                                      "fail",
+                                      "empty"
+                                    ],
+                                    "default": "fail"
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "source",
+                                  "keep",
+                                  "name"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "saveValue"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text",
+                                      "value"
+                                    ],
+                                    "default": "text"
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "name"
                                 ]
                               },
                               {
@@ -40845,6 +42225,282 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "addNote"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "extractText"
+                                  ]
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 5000
+                                },
+                                "keep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "number",
+                                        "after",
+                                        "before",
+                                        "between",
+                                        "characters",
+                                        "last",
+                                        "pattern"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "endText": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "to": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "whenMissing": {
+                                  "type": "string",
+                                  "enum": [
+                                    "fail",
+                                    "empty"
+                                  ],
+                                  "default": "fail"
+                                },
+                                "saveGlobal": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "secret": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "source",
+                                "keep",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "saveValue"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "enum": [
+                                    "text",
+                                    "value"
+                                  ],
+                                  "default": "text"
+                                },
+                                "keep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "number",
+                                        "after",
+                                        "before",
+                                        "between",
+                                        "characters",
+                                        "last",
+                                        "pattern"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "endText": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "to": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode"
+                                  ]
+                                },
+                                "saveGlobal": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "secret": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "apiRequest"
                                   ]
                                 },
@@ -43009,6 +44665,282 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "addNote"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "extractText"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 5000
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "whenMissing": {
+                                    "type": "string",
+                                    "enum": [
+                                      "fail",
+                                      "empty"
+                                    ],
+                                    "default": "fail"
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "source",
+                                  "keep",
+                                  "name"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "saveValue"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text",
+                                      "value"
+                                    ],
+                                    "default": "text"
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "name"
                                 ]
                               },
                               {
@@ -50789,6 +52721,282 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "addNote"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "extractText"
+                                  ]
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 5000
+                                },
+                                "keep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "number",
+                                        "after",
+                                        "before",
+                                        "between",
+                                        "characters",
+                                        "last",
+                                        "pattern"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "endText": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "to": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "whenMissing": {
+                                  "type": "string",
+                                  "enum": [
+                                    "fail",
+                                    "empty"
+                                  ],
+                                  "default": "fail"
+                                },
+                                "saveGlobal": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "secret": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "source",
+                                "keep",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "saveValue"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "enum": [
+                                    "text",
+                                    "value"
+                                  ],
+                                  "default": "text"
+                                },
+                                "keep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "number",
+                                        "after",
+                                        "before",
+                                        "between",
+                                        "characters",
+                                        "last",
+                                        "pattern"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "endText": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "to": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode"
+                                  ]
+                                },
+                                "saveGlobal": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "secret": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "apiRequest"
                                   ]
                                 },
@@ -52672,6 +54880,282 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "addNote"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "extractText"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 5000
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "whenMissing": {
+                                    "type": "string",
+                                    "enum": [
+                                      "fail",
+                                      "empty"
+                                    ],
+                                    "default": "fail"
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "source",
+                                  "keep",
+                                  "name"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "saveValue"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text",
+                                      "value"
+                                    ],
+                                    "default": "text"
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "name"
                                 ]
                               },
                               {
@@ -54780,6 +57264,282 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "addNote"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "extractText"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 5000
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "whenMissing": {
+                                    "type": "string",
+                                    "enum": [
+                                      "fail",
+                                      "empty"
+                                    ],
+                                    "default": "fail"
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "source",
+                                  "keep",
+                                  "name"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "saveValue"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text",
+                                      "value"
+                                    ],
+                                    "default": "text"
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "name"
                                 ]
                               },
                               {
@@ -58108,6 +60868,282 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "addNote"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "extractText"
+                                  ]
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 5000
+                                },
+                                "keep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "number",
+                                        "after",
+                                        "before",
+                                        "between",
+                                        "characters",
+                                        "last",
+                                        "pattern"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "endText": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "to": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "whenMissing": {
+                                  "type": "string",
+                                  "enum": [
+                                    "fail",
+                                    "empty"
+                                  ],
+                                  "default": "fail"
+                                },
+                                "saveGlobal": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "secret": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "source",
+                                "keep",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "saveValue"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "enum": [
+                                    "text",
+                                    "value"
+                                  ],
+                                  "default": "text"
+                                },
+                                "keep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "number",
+                                        "after",
+                                        "before",
+                                        "between",
+                                        "characters",
+                                        "last",
+                                        "pattern"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "endText": {
+                                      "type": "string",
+                                      "maxLength": 300,
+                                      "default": ""
+                                    },
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "to": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100000
+                                    }
+                                  },
+                                  "required": [
+                                    "mode"
+                                  ]
+                                },
+                                "saveGlobal": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "secret": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "apiRequest"
                                   ]
                                 },
@@ -60267,6 +63303,282 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "addNote"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "extractText"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 5000
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "whenMissing": {
+                                    "type": "string",
+                                    "enum": [
+                                      "fail",
+                                      "empty"
+                                    ],
+                                    "default": "fail"
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "source",
+                                  "keep",
+                                  "name"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "saveValue"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text",
+                                      "value"
+                                    ],
+                                    "default": "text"
+                                  },
+                                  "keep": {
+                                    "type": "object",
+                                    "properties": {
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "number",
+                                          "after",
+                                          "before",
+                                          "between",
+                                          "characters",
+                                          "last",
+                                          "pattern"
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "endText": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "default": ""
+                                      },
+                                      "from": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100000
+                                      }
+                                    },
+                                    "required": [
+                                      "mode"
+                                    ]
+                                  },
+                                  "saveGlobal": {
+                                    "type": "boolean",
+                                    "default": false
+                                  },
+                                  "secret": {
+                                    "type": "boolean",
+                                    "default": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "name"
                                 ]
                               },
                               {
@@ -67604,6 +70916,282 @@
                           "type",
                           "name",
                           "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "addNote"
+                            ]
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "text"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "extractText"
+                            ]
+                          },
+                          "source": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 5000
+                          },
+                          "keep": {
+                            "type": "object",
+                            "properties": {
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "number",
+                                  "after",
+                                  "before",
+                                  "between",
+                                  "characters",
+                                  "last",
+                                  "pattern"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "default": ""
+                              },
+                              "endText": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "default": ""
+                              },
+                              "from": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000
+                              },
+                              "to": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000
+                              }
+                            },
+                            "required": [
+                              "mode"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                          },
+                          "whenMissing": {
+                            "type": "string",
+                            "enum": [
+                              "fail",
+                              "empty"
+                            ],
+                            "default": "fail"
+                          },
+                          "saveGlobal": {
+                            "type": "boolean",
+                            "default": false
+                          },
+                          "secret": {
+                            "type": "boolean",
+                            "default": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "source",
+                          "keep",
+                          "name"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "saveValue"
+                            ]
+                          },
+                          "target": {
+                            "type": "object",
+                            "properties": {
+                              "description": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "elementId": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "locators": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "testId",
+                                        "role",
+                                        "label",
+                                        "placeholder",
+                                        "altText",
+                                        "title",
+                                        "text",
+                                        "css"
+                                      ]
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "exact": {
+                                      "type": "boolean"
+                                    },
+                                    "pinned": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "value"
+                                  ]
+                                },
+                                "minItems": 1,
+                                "maxItems": 10
+                              }
+                            },
+                            "required": [
+                              "locators"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "value"
+                            ],
+                            "default": "text"
+                          },
+                          "keep": {
+                            "type": "object",
+                            "properties": {
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "number",
+                                  "after",
+                                  "before",
+                                  "between",
+                                  "characters",
+                                  "last",
+                                  "pattern"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "default": ""
+                              },
+                              "endText": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "default": ""
+                              },
+                              "from": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000
+                              },
+                              "to": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000
+                              }
+                            },
+                            "required": [
+                              "mode"
+                            ]
+                          },
+                          "saveGlobal": {
+                            "type": "boolean",
+                            "default": false
+                          },
+                          "secret": {
+                            "type": "boolean",
+                            "default": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "target",
+                          "name"
                         ]
                       },
                       {

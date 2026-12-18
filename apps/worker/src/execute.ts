@@ -237,6 +237,20 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
         cancelled = r?.cancelRequested ?? false;
         return cancelled;
       },
+      async saveGlobalValue({ name, value, secret }) {
+        // A value kept for other tests lives in the project's variables; the new value replaces the old one
+        // (everywhere the name exists, so an environment copy cannot hide it).
+        const stored = secret && value !== '' ? deps.secrets.encrypt(value) : value;
+        const where = { projectId: p.run.projectId, key: name };
+        const changed = await prisma.variable.updateMany({
+          where,
+          data: { value: stored, isSecret: secret },
+        });
+        if (changed.count === 0)
+          await prisma.variable.create({
+            data: { ...where, environmentId: null, value: stored, isSecret: secret },
+          });
+      },
       async stepFinished(e) {
         let screenshotId: string | null = null;
         if (e.screenshot) {

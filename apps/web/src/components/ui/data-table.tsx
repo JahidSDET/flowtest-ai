@@ -35,7 +35,7 @@ export function DataTable<T>({
         : '';
   return (
     <>
-      <div className="hidden overflow-hidden rounded-card border border-border bg-surface shadow-card md:block">
+      <div className="hidden overflow-x-auto rounded-card border border-border bg-surface shadow-card md:block">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-soft text-xs uppercase tracking-wide text-muted">

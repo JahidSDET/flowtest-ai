@@ -162,6 +162,129 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
       expect(bad.out.status).toBe('FAILED');
     });
 
+    it('saves a value from the page, keeps it for other tests on request and notes it in the report', async () => {
+      const saved: { name: string; value: string; secret: boolean }[] = [];
+      const r = recorder();
+      r.hooks.saveGlobalValue = async (e) => void saved.push(e);
+      const test = {
+        name: 'save',
+        definition: {
+          schemaVersion: 4,
+          steps: [
+            step('n', 'navigate', { url: '{{baseUrl}}/login' }),
+            step('f', 'fill', { target: target('Email'), value: 'order-42-x' }),
+            step('s', 'saveValue', {
+              target: target('Email'),
+              name: 'orderNumber',
+              source: 'value',
+              keep: { mode: 'pattern', text: 'order-(\\d+)', endText: '' },
+              saveGlobal: true,
+              secret: false,
+            }),
+            step('t', 'saveValue', {
+              target: target('Email'),
+              name: 'hidden',
+              source: 'value',
+              saveGlobal: false,
+              secret: true,
+            }),
+            step('m', 'addNote', { text: 'Order created: {{orderNumber}} / {{hidden}}' }),
+            step('c', 'assertValue', { target: target('Email'), value: 'order-42-x' }),
+          ] as never,
+        },
+        dataTable: null,
+      };
+      const out = await runTest({ ...input('x'), test: test as never }, r.hooks);
+      expect(out.status).toBe('PASSED');
+      expect(saved).toEqual([{ name: 'orderNumber', value: '42', secret: false }]);
+      const text = Object.fromEntries(r.steps.map((x) => [x.step.id, x.description]));
+      expect(text.s).toBe('Saved "42" as {{orderNumber}} (also for other tests)');
+      expect(text.t).toBe('Saved "***" as {{hidden}}');
+      expect(text.m).toBe('Note: Order created: 42 / ***');
+    });
+
+    it('takes a part from a longer text with Extract part of text', async () => {
+      const saved: { name: string; value: string; secret: boolean }[] = [];
+      const r = recorder();
+      r.hooks.saveGlobalValue = async (e) => void saved.push(e);
+      const test = {
+        name: 'extract',
+        definition: {
+          schemaVersion: 4,
+          steps: [
+            step('a', 'setVariable', {
+              name: 'message',
+              value: 'Here is the order number 555 for you',
+            }),
+            step('b', 'extractText', {
+              source: '{{message}}',
+              name: 'orderNo',
+              keep: { mode: 'after', text: 'order number', endText: '' },
+              whenMissing: 'fail',
+              saveGlobal: true,
+              secret: false,
+            }),
+            step('c', 'extractText', {
+              source: '{{message}}',
+              name: 'num',
+              keep: { mode: 'number', text: '', endText: '' },
+              whenMissing: 'fail',
+              saveGlobal: false,
+              secret: false,
+            }),
+            step('d', 'extractText', {
+              source: '{{message}}',
+              name: 'nothing',
+              keep: { mode: 'between', text: 'zzz', endText: 'qqq' },
+              whenMissing: 'empty',
+              saveGlobal: false,
+              secret: false,
+            }),
+            step('e', 'addNote', { text: '[{{orderNo}}] [{{num}}] [{{nothing}}]' }),
+          ] as never,
+        },
+        dataTable: null,
+      };
+      const out = await runTest({ ...input('x'), test: test as never }, r.hooks);
+      expect(out.status).toBe('PASSED');
+      expect(saved).toEqual([{ name: 'orderNo', value: '555 for you', secret: false }]);
+      const text = Object.fromEntries(r.steps.map((x) => [x.step.id, x.description]));
+      expect(text.c).toBe('Saved "555" as {{num}}');
+      expect(text.e).toBe('Note: [555 for you] [555] []');
+    });
+
+    it('stops with a clear message when nothing matches', async () => {
+      const { out, r } = await run([
+        step('a', 'setVariable', { name: 'message', value: 'no digits here' }),
+        step('b', 'extractText', {
+          source: '{{message}}',
+          name: 'num',
+          keep: { mode: 'number', text: '', endText: '' },
+          whenMissing: 'fail',
+          saveGlobal: false,
+          secret: false,
+        }),
+      ]);
+      expect(out.status).toBe('FAILED');
+      expect(r.rows[0]!.error).toContain('Could not find the first number');
+    });
+
+    it('explains a pattern that does not match', async () => {
+      const { out, r } = await run([
+        step('n', 'navigate', { url: '{{baseUrl}}/login' }),
+        step('s', 'saveValue', {
+          target: target('Email'),
+          name: 'x',
+          source: 'value',
+          keep: { mode: 'pattern', text: 'zzz(\\d+)', endText: '' },
+          saveGlobal: false,
+          secret: false,
+        }),
+      ]);
+      expect(out.status).toBe('FAILED');
+      expect(r.rows[0]!.error).toContain('Could not find');
+    });
+
     it('looks at the page: visible and not visible', async () => {
       const { out, r } = await run([
         step('n', 'navigate', { url: '{{baseUrl}}/login' }),

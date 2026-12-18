@@ -104,7 +104,11 @@ export function ConnectedApps({ canManageOthers }: { canManageOthers: boolean })
             align: 'right',
             cell: (a) =>
               a.mine || canManageOthers ? (
-                <Button variant="plain" onClick={() => setTarget(a)}>
+                <Button
+                  variant="danger"
+                  className="whitespace-nowrap !border-bad font-medium"
+                  onClick={() => setTarget(a)}
+                >
                   {t('oauth.disconnect')}
                 </Button>
               ) : null,

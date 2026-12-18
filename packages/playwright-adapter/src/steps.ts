@@ -1,6 +1,9 @@
 import {
+  describeExtract,
   describeStep,
+  extractRegex,
   type Condition,
+  type ExtractChoice,
   type Locator,
   type Step,
   type Target,
@@ -67,6 +70,31 @@ export interface StepContext {
 }
 
 /** Playwright code for one step, preceded by its plain-language sentence. */
+const globalNote = (name: string) =>
+  `// "${name}" is also saved for other tests when run in FlowTest; an exported project keeps it in vars only.`;
+
+/** Cuts the chosen part out of a variable, the way FlowTest does: one regular expression and the group that holds the answer. */
+function keepCode(
+  variable: string,
+  keep: ExtractChoice,
+  name: string,
+  allowEmpty = false,
+): string[] {
+  const { source, group } = extractRegex(keep);
+  const m = `m_${name}`;
+  return [
+    '{',
+    `const ${m} = new RegExp(${lit(source)}).exec(${variable});`,
+    ...(allowEmpty
+      ? []
+      : [
+          `if (!${m}) throw new Error(${lit(`Could not find ${describeExtract(keep)} in the text.`)});`,
+        ]),
+    `${variable} = ((${m}?.[${String(group)}] ?? ${m}?.[0]) ?? '').trim();`,
+    '}',
+  ];
+}
+
 export function stepCode(step: Step, ctx: StepContext): string[] {
   const sentence = comment(describeStep(step, { stepGroup: ctx.groupName }));
   return [`// ${sentence}`, ...body(step, ctx)];
@@ -134,6 +162,20 @@ function body(s: Step, ctx: StepContext): string[] {
     }
     case 'setVariable':
       return [`vars.${s.name} = ${expr(s.value)};`];
+    case 'addNote':
+      return [`test.info().annotations.push({ type: 'note', description: ${expr(s.text)} });`];
+    case 'saveValue':
+      return [
+        `vars.${s.name} = (await ${loc(s.target, ctx)}.${s.source === 'value' ? 'inputValue' : 'innerText'}()).trim();`,
+        ...(s.keep ? keepCode(`vars.${s.name}`, s.keep, s.name) : []),
+        ...(s.saveGlobal ? [globalNote(s.name)] : []),
+      ];
+    case 'extractText':
+      return [
+        `vars.${s.name} = ${expr(s.source)};`,
+        ...keepCode(`vars.${s.name}`, s.keep, s.name, s.whenMissing === 'empty'),
+        ...(s.saveGlobal ? [globalNote(s.name)] : []),
+      ];
     case 'apiRequest':
       return apiRequestCode(s);
     case 'callApiTest':

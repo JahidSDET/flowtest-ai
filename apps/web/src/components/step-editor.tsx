@@ -15,6 +15,7 @@ import {
 } from '@flowtest/test-format';
 import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields';
 import { ApiTestPicker } from '@/components/api-test-picker';
+import { ExtractFields, blankExtract } from '@/components/extract-fields';
 import { DataValuePicker } from '@/components/data-value-picker';
 import { Button, Field } from '@/components/form';
 import { PagePicker, type Picked } from '@/components/page-picker';
@@ -26,6 +27,8 @@ import { useElements } from '@/lib/library';
 type DataColumns = {
   hasTable: boolean;
   columns: string[];
+  /** Names of saved values (project values and values saved by steps) a step can use as {{name}}. */
+  savedNames?: string[];
   onCreateColumn?: (name: string, sample: string) => Promise<string | undefined>;
 };
 
@@ -72,6 +75,29 @@ function newStep(type: StepType): Step {
       return { id, type, stepGroupId: '' };
     case 'setVariable':
       return { id, type, name: '', value: '' };
+    case 'saveValue':
+      return {
+        id,
+        type,
+        target: blankTarget(),
+        name: '',
+        source: 'text',
+        saveGlobal: false,
+        secret: false,
+      };
+    case 'extractText':
+      return {
+        id,
+        type,
+        source: '',
+        keep: blankExtract(),
+        name: '',
+        whenMissing: 'fail',
+        saveGlobal: false,
+        secret: false,
+      };
+    case 'addNote':
+      return { id, type, text: '' };
     case 'apiRequest':
       return { id, type, method: 'GET', url: '{{baseUrl}}/', headers: [], query: [], save: [] };
     case 'apiAssert':
@@ -477,6 +503,144 @@ function StepFields({
           onChange={(e) => set({ name: e.target.value })}
           disabled={disabled}
         />
+      )}
+      {step.type === 'addNote' && (
+        <Field
+          label={t('step.noteText')}
+          hint={t('step.noteTextHint')}
+          value={step.text}
+          onChange={(e) => set({ text: e.target.value })}
+          disabled={disabled}
+        />
+      )}
+      {step.type === 'extractText' && (
+        <div className="space-y-2">
+          <Field
+            label={t('step.extractSource')}
+            hint={t('step.extractSourceHint')}
+            value={step.source}
+            onChange={(e) => set({ source: e.target.value })}
+            disabled={disabled}
+          />
+          {!disabled && (data?.savedNames?.length ?? 0) > 0 && (
+            <label className="block text-sm font-medium">
+              {t('step.useSaved')}
+              <select
+                className={selectClass}
+                value=""
+                onChange={(e) =>
+                  e.target.value && set({ source: `${step.source}{{${e.target.value}}}` })
+                }
+              >
+                <option value="">{t('step.useSavedPick')}</option>
+                {data!.savedNames!.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <ExtractFields value={step.keep} onChange={(keep) => set({ keep })} disabled={disabled} />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Field
+              label={t('step.saveName')}
+              hint={t('step.saveNameHint')}
+              value={step.name}
+              onChange={(e) => set({ name: e.target.value })}
+              disabled={disabled}
+            />
+            <label className="block text-sm font-medium">
+              {t('step.whenMissing')}
+              <select
+                className={selectClass}
+                value={step.whenMissing}
+                disabled={disabled}
+                onChange={(e) => set({ whenMissing: e.target.value })}
+              >
+                <option value="fail">{t('step.whenMissing.fail')}</option>
+                <option value="empty">{t('step.whenMissing.empty')}</option>
+              </select>
+            </label>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={step.saveGlobal}
+              disabled={disabled}
+              onChange={(e) => set({ saveGlobal: e.target.checked })}
+            />
+            {t('step.saveGlobal')}
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={step.secret}
+              disabled={disabled}
+              onChange={(e) => set({ secret: e.target.checked })}
+            />
+            {t('step.saveSecret')}
+          </label>
+        </div>
+      )}
+      {step.type === 'saveValue' && (
+        <div className="space-y-2">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Field
+              label={t('step.saveName')}
+              hint={t('step.saveNameHint')}
+              value={step.name}
+              onChange={(e) => set({ name: e.target.value })}
+              disabled={disabled}
+            />
+            <label className="block text-sm font-medium">
+              {t('step.saveSource')}
+              <select
+                className={selectClass}
+                value={step.source}
+                disabled={disabled}
+                onChange={(e) => set({ source: e.target.value })}
+              >
+                <option value="text">{t('step.saveSource.text')}</option>
+                <option value="value">{t('step.saveSource.value')}</option>
+              </select>
+            </label>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={!!step.keep}
+              disabled={disabled}
+              onChange={(e) => set({ keep: e.target.checked ? blankExtract() : undefined })}
+            />
+            {t('step.keepPart')}
+          </label>
+          {step.keep && (
+            <ExtractFields
+              value={step.keep}
+              onChange={(keep) => set({ keep })}
+              disabled={disabled}
+            />
+          )}
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={step.saveGlobal}
+              disabled={disabled}
+              onChange={(e) => set({ saveGlobal: e.target.checked })}
+            />
+            {t('step.saveGlobal')}
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={step.secret}
+              disabled={disabled}
+              onChange={(e) => set({ secret: e.target.checked })}
+            />
+            {t('step.saveSecret')}
+          </label>
+        </div>
       )}
       {step.type === 'select' && (
         <Field

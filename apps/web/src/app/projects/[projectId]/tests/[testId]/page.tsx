@@ -124,7 +124,7 @@ export default function Page() {
   const undefinedVars = useMemo(() => {
     const columns = tables.find((x) => x.id === dataTableId)?.columns ?? [];
     const set = steps.flatMap((s) =>
-      s.type === 'setVariable'
+      s.type === 'setVariable' || s.type === 'saveValue' || s.type === 'extractText'
         ? [s.name]
         : s.type === 'apiRequest'
           ? s.save.map((v) => v.variable)
@@ -377,6 +377,21 @@ export default function Page() {
                 data={{
                   hasTable: !!dataTableId,
                   columns: tables.find((x) => x.id === dataTableId)?.columns ?? [],
+                  savedNames: [
+                    ...new Set([
+                      ...variableKeys,
+                      ...(tables.find((x) => x.id === dataTableId)?.columns ?? []),
+                      ...steps.flatMap((s) =>
+                        s.type === 'setVariable' ||
+                        s.type === 'saveValue' ||
+                        s.type === 'extractText'
+                          ? [s.name]
+                          : s.type === 'apiRequest'
+                            ? s.save.map((x) => x.variable)
+                            : [],
+                      ),
+                    ]),
+                  ].filter(Boolean),
                   onCreateColumn: editable ? createColumn : undefined,
                 }}
                 projectKind={project?.kind ?? 'UI'}

@@ -9,8 +9,6 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ApiTokens } from '@/components/api-tokens';
 import { ConnectToClaude } from '@/components/connect-claude';
 import { ConnectedApps } from '@/components/connected-apps';
-import { AuditCard } from '@/components/audit-card';
-import { MembersCard } from '@/components/members-card';
 import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
 import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
@@ -96,8 +94,6 @@ export default function Page() {
       ? [{ id: 'sec-branding', label: t('settings.sec.branding') }]
       : []),
     ...(me.organization ? [{ id: 'sec-org', label: t('settings.sec.org') }] : []),
-    { id: 'sec-members', label: t('settings.sec.members') },
-    { id: 'sec-audit', label: t('settings.sec.audit') },
   ];
   return (
     <div className="max-w-6xl space-y-4">
@@ -231,14 +227,6 @@ export default function Page() {
               </form>
             </Card>
           )}
-        </div>
-        <div className="min-w-0 space-y-4">
-          <div id="sec-members" className="scroll-mt-16">
-            <MembersCard />
-          </div>
-          <div id="sec-audit" className="scroll-mt-16">
-            <AuditCard />
-          </div>
         </div>
       </div>
     </div>

@@ -7,3 +7,4 @@ export * from './elements.js';
 export * from './organize.js';
 export * from './checks.js';
 export * from './blocks.js';
+export * from './extract.js';
