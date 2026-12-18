@@ -30,6 +30,13 @@ describe('API token scopes', () => {
     expect(targetOf('/pages/pg1')).toEqual({ kind: 'page', id: 'pg1' });
   });
 
+  it('looking at a page needs the run scope; approving a Claude test needs a signed-in person', () => {
+    expect(allows(['run'], 'POST', '/projects/p1/page-looks')).toBe(true);
+    expect(allows(['read'], 'POST', '/projects/p1/page-looks')).toBe(false);
+    for (const scopes of [['read'], ['write'], ['run']] as const)
+      expect(allows(scopes, 'POST', '/tests/t1/review')).toBe(false);
+  });
+
   it('run scope keeps the CI behaviour and nothing more', () => {
     for (const [m, p] of [
       ['POST', '/tests/t1/runs'],

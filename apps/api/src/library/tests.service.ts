@@ -34,6 +34,8 @@ type TestRow = {
   position: number;
   currentVersion: number;
   updatedAt: Date;
+  createdVia: string | null;
+  reviewedAt: Date | null;
   tags: { tag: { id: string; name: string; color: string } }[];
 };
 type VersionRow = {
@@ -70,6 +72,8 @@ export class TestsService {
       position: t.position,
       currentVersion: t.currentVersion,
       tags: t.tags.map((x) => ({ id: x.tag.id, name: x.tag.name, color: x.tag.color })),
+      createdByClaude: t.createdVia === 'CLAUDE',
+      reviewNeeded: t.createdVia === 'CLAUDE' && t.reviewedAt === null,
       updatedAt: t.updatedAt.toISOString(),
     };
   }
@@ -232,7 +236,12 @@ export class TestsService {
     );
   }
 
-  async create(userId: string, projectId: string, input: z.output<typeof C.CreateTestSchema>) {
+  async create(
+    userId: string,
+    projectId: string,
+    input: z.output<typeof C.CreateTestSchema>,
+    viaClaude = false,
+  ) {
     const { project } = await this.lib.project(userId, projectId, 'tests.write', true);
     await this.assertNameFree(projectId, input.name);
     await this.assertSuite(projectId, input.suiteId);
@@ -253,6 +262,7 @@ export class TestsService {
           position,
           currentVersion: 1,
           createdById: userId,
+          ...(viaClaude ? { createdVia: 'CLAUDE' } : {}),
           tags: { create: tagIds.map((tagId) => ({ tagId })) },
         },
       });
@@ -316,6 +326,25 @@ export class TestsService {
       resourceId: id,
       metadata: { fields: Object.keys(input).join(',') },
     });
+    const { definition: _definition, ...summary } = await this.detail(id);
+    void _definition;
+    return summary;
+  }
+
+  /** A person looked at a test Claude made and is happy with it. */
+  async markReviewed(userId: string, id: string) {
+    const { test, project } = await this.lib.test(userId, id, 'tests.write', true);
+    if (test.createdVia === 'CLAUDE' && !test.reviewedAt) {
+      await this.prisma.testCase.update({ where: { id }, data: { reviewedAt: new Date() } });
+      await this.audit.record({
+        action: 'test.reviewed',
+        organizationId: project.organizationId,
+        actorUserId: userId,
+        resourceType: 'test',
+        resourceId: id,
+        metadata: { name: test.name },
+      });
+    }
     const { definition: _definition, ...summary } = await this.detail(id);
     void _definition;
     return summary;

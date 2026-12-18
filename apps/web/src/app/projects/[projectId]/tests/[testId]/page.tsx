@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CLAUDE_DRAFT_NOTE } from '@flowtest/contracts';
 import {
   CURRENT_SCHEMA_VERSION,
   canonicalJson,
@@ -70,14 +69,14 @@ export default function Page() {
     retry: false,
   });
   const data = test.data;
-  const firstVersion = useQuery({
-    queryKey: ['version-note', testId, data?.currentVersion],
-    enabled: data?.currentVersion === 1,
-    queryFn: async () =>
-      (await api.GET('/api/v1/tests/{testId}/versions', { params: { path: { testId } } })).data
-        ?.items[0]?.note ?? null,
-  });
-  const claudeDraft = data?.currentVersion === 1 && firstVersion.data === CLAUDE_DRAFT_NOTE;
+  const claudeDraft = data?.reviewNeeded === true;
+  async function approve() {
+    const res = await api.POST('/api/v1/tests/{testId}/review', { params: { path: { testId } } });
+    if (res.error) return setError(errorMessage(res.error));
+    toast.success(t('test.reviewed'));
+    await qc.invalidateQueries({ queryKey: ['test', testId] });
+    await qc.invalidateQueries({ queryKey: ['tests', projectId] });
+  }
   // Screenshots saved when the test was recorded, by step.
   const shots = useQuery({
     queryKey: ['test-screenshots', testId],
@@ -275,9 +274,13 @@ export default function Page() {
         </p>
       )}
       {claudeDraft && (
-        <p role="status" className="rounded-md border border-border bg-surface px-3 py-2 text-sm">
-          {t('test.claudeDraft')}
-        </p>
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm"
+        >
+          <span>{t('test.claudeDraft')}</span>
+          {canWrite && <Button onClick={approve}>{t('test.approve')}</Button>}
+        </div>
       )}
       {!canWrite && <p className="text-sm text-muted">{t('test.readOnly')}</p>}
       {data.archived && <p className="text-sm text-muted">{t('test.archivedNote')}</p>}

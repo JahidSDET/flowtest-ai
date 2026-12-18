@@ -857,6 +857,14 @@ export function buildRegistry(): OpenAPIRegistry {
       status: 201,
     },
   );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/page-looks',
+    'lookAtPage',
+    'Open one page in a private browser and read what is on it (elements, text, picture). Look only: nothing is clicked or typed.',
+    'recordings',
+    { params: 'projectId', body: R.LookAtPageSchema, ok: R.LookAtPageResultSchema },
+  );
   registry.registerPath({
     method: 'get',
     path: '/api/v1/live-recordings/{recordingId}/stream',
@@ -960,6 +968,14 @@ export function buildRegistry(): OpenAPIRegistry {
     'Delete a test with its versions and run history',
     'tests',
     { params: 'testId', status: 204 },
+  );
+  route(
+    'post',
+    '/api/v1/tests/{testId}/review',
+    'approveTest',
+    'Mark a test made by Claude as reviewed by a person',
+    'tests',
+    { params: 'testId', ok: L.TestSummarySchema },
   );
   route('post', '/api/v1/tests/{testId}/archive', 'archiveTest', 'Archive a test', 'tests', {
     params: 'testId',

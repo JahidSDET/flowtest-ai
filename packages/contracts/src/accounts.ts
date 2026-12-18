@@ -139,6 +139,7 @@ export const AUDIT_ACTIONS = [
   'test.created',
   'test.updated',
   'test.archived',
+  'test.reviewed',
   'test.deleted',
   'test.unarchived',
   'test.version_saved',

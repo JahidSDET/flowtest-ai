@@ -1223,6 +1223,22 @@ const en = {
   'heal.mode.off': 'Off',
   'test.claudeDraft':
     'This test was written by Claude. Read every step and run it once before you rely on it.',
+  'test.approve': 'Looks good',
+  'test.reviewed': 'Marked as reviewed.',
+  'test.byClaude': 'Made by Claude',
+  'test.reviewNeeded': 'Review needed',
+  'cwc.title': 'Create tests with Claude',
+  'cwc.intro':
+    'Connect Claude once, then describe a test in plain words. Claude opens your page, reads the real buttons and fields, and saves the steps here for you to review.',
+  'cwc.step1':
+    'In Claude, open Settings, then Connectors, then add a custom connector and paste this address.',
+  'cwc.step2': 'Sign in when Claude asks, and choose Allow.',
+  'cwc.step3': 'Start a chat and paste this message. Change the part in brackets.',
+  'cwc.prompt':
+    'Use FlowTest to create a test in my project [project name]. Look at [page address] first, then write a test that [what a user does and what they should see]. Run it and tell me if it passes.',
+  'cwc.address': 'Connector address',
+  'cwc.prompt.label': 'Starter message',
+  'cwc.more': 'Other ways to connect (Claude Code, Claude Desktop)',
   'nav.group.work': 'Testing',
   'nav.group.workspace': 'Workspace',
   'nav.runs': 'Test Execution',

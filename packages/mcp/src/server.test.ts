@@ -43,7 +43,9 @@ describe('FlowTest MCP tools', () => {
     expect(tools.map((t) => t.name).sort()).toEqual(TOOLS.map((t) => t.name).sort());
     for (const t of tools) {
       expect(t.annotations?.destructiveHint, t.name).toBe(false);
-      const readOnly = ['get_', 'list_', 'validate_', 'wait_'].some((p) => t.name.startsWith(p));
+      const readOnly = ['get_', 'list_', 'look_', 'validate_', 'wait_'].some((p) =>
+        t.name.startsWith(p),
+      );
       expect(t.annotations?.readOnlyHint, t.name).toBe(readOnly);
     }
     // nothing can delete
@@ -149,5 +151,20 @@ describe('FlowTest MCP tools', () => {
     const r = await text('list_projects');
     expect(r.text.length).toBeLessThan(61_000);
     expect(r.text).toContain('[Cut:');
+  });
+
+  it('returns a page look as text plus a picture, and posts to the project', async () => {
+    const { client, calls } = await connect(() => ({
+      json: { url: 'https://x.test/', title: 'Hi', elements: [], screenshot: 'UE5H' },
+    }));
+    const r = await client.callTool({
+      name: 'look_at_page',
+      arguments: { projectId: 'p1', url: '/login' },
+    });
+    const parts = r.content as { type: string; text?: string; data?: string }[];
+    expect(parts[0]!.text).toContain('"title": "Hi"');
+    expect(parts[0]!.text).not.toContain('UE5H');
+    expect(parts[1]).toMatchObject({ type: 'image', data: 'UE5H', mimeType: 'image/png' });
+    expect(calls[0]!.path).toContain('/projects/p1/page-looks');
   });
 });

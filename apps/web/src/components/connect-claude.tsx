@@ -7,11 +7,14 @@ import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
 import { ConnectedApps } from '@/components/connected-apps';
 
-function Command({ text }: { text: string }) {
+export function Command({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="relative">
-      <pre className="overflow-x-auto rounded border border-border bg-soft p-2 pr-16 text-xs">
+      <pre
+        tabIndex={0}
+        className="overflow-x-auto rounded border border-border bg-soft p-2 pr-16 text-xs"
+      >
         <code>{text}</code>
       </pre>
       <Button

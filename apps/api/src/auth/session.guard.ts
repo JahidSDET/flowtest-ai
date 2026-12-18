@@ -25,6 +25,8 @@ export type AuthUser = {
   name: string;
   email: string;
   token?: { id: string; organizationId: string; projectIds: string[] };
+  /** The call came from the Claude connector (it names itself in X-FlowTest-Client). */
+  viaClaude?: boolean;
 };
 type AuthedRequest = Request & { authUser?: AuthUser };
 
@@ -102,6 +104,7 @@ export class SessionGuard implements CanActivate {
       name: user.name,
       email: user.email,
       token: { id: row.id, organizationId: row.organizationId, projectIds: row.projectIds },
+      viaClaude,
     };
     return true;
   }
