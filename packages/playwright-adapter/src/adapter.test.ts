@@ -194,3 +194,24 @@ describe('problems the user can fix', () => {
     expect(new Set(paths).size).toBe(2);
   });
 });
+
+describe('If and Repeat blocks in the export', () => {
+  it('turns blocks into if / else / for code', async () => {
+    const { stepCode } = await import('./steps.js');
+    const ctx = { groupFn: () => undefined, groupName: () => undefined };
+    const target = { locators: [{ kind: 'label' as const, value: 'Email' }] };
+    const code = [
+      { id: 'a', type: 'if' as const, condition: { kind: 'visible' as const, target, text: '' } },
+      { id: 'b', type: 'else' as const },
+      { id: 'c', type: 'repeat' as const, times: 4, until: target },
+      { id: 'd', type: 'end' as const },
+      { id: 'e', type: 'end' as const },
+    ]
+      .flatMap((s) => stepCode(s, ctx))
+      .filter((l) => !l.startsWith('//'));
+    expect(code.join('\n')).toContain("if (await page.getByLabel('Email').first().waitFor");
+    expect(code).toContain('} else {');
+    expect(code).toContain('for (let round = 0; round < 4; round++) {');
+    expect(code.filter((l) => l === '}')).toHaveLength(2);
+  });
+});

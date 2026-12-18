@@ -1,4 +1,10 @@
-import { describeStep, type Locator, type Step, type Target } from '@flowtest/test-format';
+import {
+  describeStep,
+  type Condition,
+  type Locator,
+  type Step,
+  type Target,
+} from '@flowtest/test-format';
 import { comment, expr, lit } from './text.js';
 
 /** The exporter picks the most stable locator; the recorder already ranks them, this keeps hand-edited tests in order too. */
@@ -122,10 +128,37 @@ function body(s: Step, ctx: StepContext): string[] {
       return [
         `// The API test "${(s.testName ?? s.testId).replace(/[\r\n]/g, ' ')}" runs inside FlowTest only: add its requests here, or export that API project and run it first.`,
       ];
+    case 'if':
+      return [`if (${conditionCode(s.condition, ctx)}) {`];
+    case 'else':
+      return ['} else {'];
+    case 'repeat':
+      return [
+        `for (let round = 0; round < ${String(s.times)}; round++) {`,
+        ...(s.until ? [`if (await ${loc(s.until, ctx)}.first().isVisible()) break;`] : []),
+      ];
+    case 'end':
+      return ['}'];
     case 'apiAssert':
       return [
         `await checkApi(page, { check: ${lit(s.check)}, path: ${expr(s.path)}, compare: ${lit(s.compare)}, expected: ${expr(s.expected)} });`,
       ];
+  }
+}
+
+function conditionCode(c: Condition, ctx: StepContext): string {
+  const at = (t: Target | undefined) => (t ? `${loc(t, ctx)}.first()` : 'page');
+  switch (c.kind) {
+    case 'visible':
+      return `await ${at(c.target)}.waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false)`;
+    case 'notVisible':
+      return `!(await ${at(c.target)}.isVisible())`;
+    case 'textContains':
+      return `((await ${at(c.target)}.textContent().catch(() => null)) ?? '').includes(${expr(c.text)})`;
+    case 'urlContains':
+      return `page.url().includes(${expr(c.text)})`;
+    case 'variableEquals':
+      return `(vars[${lit(c.name ?? '')}] ?? '') === ${expr(c.text)}`;
   }
 }
 

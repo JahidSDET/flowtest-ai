@@ -100,6 +100,68 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
     expect(r.rows.map((x) => x.label)).toEqual(['Row 1', 'Row 2']);
   });
 
+  describe('If and Repeat blocks', () => {
+    const step = (id: string, type: string, rest: object = {}) => ({ id, type, ...rest });
+    const run = async (steps: object[]) => {
+      const r = recorder();
+      const test = {
+        name: 'blocks',
+        definition: { schemaVersion: 4, steps: steps as never },
+        dataTable: null,
+      };
+      const out = await runTest({ ...input('x'), test: test as never }, r.hooks);
+      return { out, r };
+    };
+    const target = (name: string) => ({ locators: [{ kind: 'label', value: name }] });
+
+    it('runs the matching branch and skips the other', async () => {
+      const { out, r } = await run([
+        step('a', 'setVariable', { name: 'n', value: '1' }),
+        step('b', 'if', { condition: { kind: 'variableEquals', name: 'n', text: '1' } }),
+        step('c', 'setVariable', { name: 'hit', value: 'then' }),
+        step('d', 'else'),
+        step('e', 'setVariable', { name: 'hit', value: 'else' }),
+        step('f', 'end'),
+      ]);
+      expect(out.status).toBe('PASSED');
+      const status = Object.fromEntries(r.steps.map((s) => [s.step.id, s.status]));
+      expect(status).toMatchObject({ c: 'PASSED', e: 'SKIPPED' });
+    });
+
+    it('repeats a block the given number of times', async () => {
+      const { out, r } = await run([
+        step('a', 'repeat', { times: 3 }),
+        step('b', 'setVariable', { name: 'x', value: 'y' }),
+        step('c', 'end'),
+      ]);
+      expect(out.status).toBe('PASSED');
+      expect(r.steps.filter((s) => s.step.id === 'b')).toHaveLength(3);
+    });
+
+    it('rejects blocks that do not match', async () => {
+      const { out, r } = await run([
+        step('a', 'if', { condition: { kind: 'variableEquals', name: 'n', text: '' } }),
+      ]);
+      expect(out.status).toBe('FAILED');
+      expect(r.rows[0]!.error).toContain('never closed');
+    });
+
+    it('looks at the page: visible and not visible', async () => {
+      const { out, r } = await run([
+        step('n', 'navigate', { url: '{{baseUrl}}/login' }),
+        step('a', 'if', { condition: { kind: 'visible', target: target('Email') } }),
+        step('b', 'setVariable', { name: 'seen', value: 'yes' }),
+        step('c', 'end'),
+        step('d', 'if', { condition: { kind: 'notVisible', target: target('Email') } }),
+        step('e', 'setVariable', { name: 'seen', value: 'no' }),
+        step('f', 'end'),
+      ]);
+      expect(out.status).toBe('PASSED');
+      const status = Object.fromEntries(r.steps.map((s) => [s.step.id, s.status]));
+      expect(status).toMatchObject({ b: 'PASSED', e: 'SKIPPED' });
+    });
+  });
+
   describe('self-healing', () => {
     const broken = (id: string) => ({
       locators: [

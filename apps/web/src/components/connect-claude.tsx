@@ -94,6 +94,10 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
   const url = address.replace(/\/+$/, '');
   const claudeCode = `claude mcp add flowtest -e FLOWTEST_URL=${url} -e FLOWTEST_TOKEN=${token ?? ''} -- node flowtest-mcp.mjs`;
   const remote = `claude mcp add --transport http flowtest ${url}/api/v1/mcp --header "Authorization: Bearer ${token ?? ''}"`;
+  // OpenAI Codex reads the same connector: a token in an environment variable, or a sign-in with no token.
+  const codexRemote = `export FLOWTEST_TOKEN=${token ?? ''}\ncodex mcp add flowtest --url ${url}/api/v1/mcp --bearer-token-env-var FLOWTEST_TOKEN`;
+  const codexLocal = `codex mcp add flowtest --env FLOWTEST_URL=${url} --env FLOWTEST_TOKEN=${token ?? ''} -- node flowtest-mcp.mjs`;
+  const codexSignIn = `codex mcp add flowtest --url ${url}/api/v1/mcp\ncodex mcp login flowtest`;
   const desktop = JSON.stringify(
     {
       mcpServers: {
@@ -139,8 +143,15 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
             <p>{t('claude.desktop')}</p>
             <Command text={desktop} />
             <p>{t('claude.try')}</p>
+            <p className="pt-2 font-medium">{t('codex.title')}</p>
+            <p>{t('codex.remote')}</p>
+            <Command text={codexRemote} />
+            <p>{t('codex.local')}</p>
+            <Command text={codexLocal} />
           </>
         )}
+        <p>{t('codex.signIn')}</p>
+        <Command text={codexSignIn} />
         <p>{t('claude.step4')}</p>
         <Command text="claude mcp add playwright -- npx @playwright/mcp@latest" />
         <div className="flex flex-wrap items-center gap-3">

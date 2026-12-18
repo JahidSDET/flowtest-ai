@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { findBlockError } from './blocks.js';
 
 /** Bump when the stored shape changes, and add a migration in migrate.ts. */
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 /** The attribute Playwright's getByTestId reads unless a project sets another one. */
 export const DEFAULT_TEST_ID_ATTRIBUTE = 'data-testid';
@@ -71,6 +72,10 @@ export const STEP_TYPES = [
   'apiRequest',
   'apiAssert',
   'callApiTest',
+  'if',
+  'else',
+  'repeat',
+  'end',
 ] as const;
 export type StepType = (typeof STEP_TYPES)[number];
 
@@ -116,6 +121,26 @@ export const API_COMPARES = [
   'oneOf',
   'jsonSchema',
 ] as const;
+
+/** What an "If" step looks at. `text` is the text, address part or value to compare with. */
+export const CONDITION_KINDS = [
+  'visible',
+  'notVisible',
+  'textContains',
+  'urlContains',
+  'variableEquals',
+] as const;
+export const ConditionSchema = z.object({
+  kind: z.enum(CONDITION_KINDS),
+  /** The element, for visible, notVisible and textContains. */
+  target: TargetSchema.optional(),
+  /** The variable name, for variableEquals. */
+  name: z.string().max(100).optional(),
+  text: text.default(''),
+});
+export type Condition = z.output<typeof ConditionSchema>;
+/** The most rounds a Repeat step may run, so a loop can never run forever. */
+export const MAX_REPEAT = 50;
 
 export const StepSchema = z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('navigate'), url: text.min(1, 'Enter a web address.') }),
@@ -197,6 +222,17 @@ export const StepSchema = z.discriminatedUnion('type', [
     /** Shown in the editor when the test is not readable any more. */
     testName: z.string().max(200).optional(),
   }),
+  /** Starts a block that runs only when the condition holds. Closed by `end`; may have one `else`. */
+  z.object({ ...base, type: z.literal('if'), condition: ConditionSchema }),
+  z.object({ ...base, type: z.literal('else') }),
+  /** Starts a block that runs up to `times` rounds, or until `until` is visible. Closed by `end`. */
+  z.object({
+    ...base,
+    type: z.literal('repeat'),
+    times: z.number().int().min(1).max(MAX_REPEAT).default(3),
+    until: TargetSchema.optional(),
+  }),
+  z.object({ ...base, type: z.literal('end') }),
 ]);
 export type Step = z.output<typeof StepSchema>;
 export type StepInput = z.input<typeof StepSchema>;
@@ -206,6 +242,10 @@ export type Locator = z.output<typeof LocatorSchema>;
 const StepList = z
   .array(StepSchema)
   .max(1000)
+  .superRefine((steps, ctx) => {
+    const bad = findBlockError(steps);
+    if (bad) ctx.addIssue({ code: 'custom', message: bad.message, path: [bad.index] });
+  })
   .refine((steps) => new Set(steps.map((x) => x.id)).size === steps.length, {
     message: 'Every step needs its own id.',
   });

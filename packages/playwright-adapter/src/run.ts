@@ -22,14 +22,25 @@ import {
 import {
   DEFAULT_TEST_ID_ATTRIBUTE,
   describeStep,
+  type Condition,
   type Locator as FlowLocator,
   type Step,
   type Target,
 } from '@flowtest/test-format';
+import { walkSteps } from './flow.js';
 import { bestLocator, rankLocators } from './steps.js';
 import type { ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
 
-const API_ONLY: string[] = ['apiRequest', 'apiAssert', 'setVariable', 'callApiTest'];
+const API_ONLY: string[] = [
+  'apiRequest',
+  'apiAssert',
+  'setVariable',
+  'callApiTest',
+  'if',
+  'else',
+  'end',
+  'repeat',
+];
 
 export const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
 export type BrowserName = (typeof BROWSERS)[number];
@@ -397,6 +408,37 @@ function mask(text: string, secrets: string[]): string {
   return out;
 }
 
+const NEEDS_BROWSER =
+  'This step needs a browser, but the test only has API steps before it. Add a "Go to" step first, or move browser steps into a test of their own.';
+
+const isVisibleNow = (loc: Locator) =>
+  loc
+    .first()
+    .isVisible()
+    .catch(() => false);
+
+/** Decides an If step. "Visible" waits a moment for the page to settle; the other checks look once. */
+async function evalCondition(
+  page: Page | undefined,
+  c: Condition,
+  vars: Record<string, string>,
+  ctx: Ctx,
+): Promise<boolean> {
+  const v = (x: string) => interpolate(x, vars);
+  if (c.kind === 'variableEquals') return (vars[c.name ?? ''] ?? '') === v(c.text);
+  if (!page) throw new Error(NEEDS_BROWSER);
+  if (c.kind === 'urlContains') return page.url().includes(v(c.text));
+  if (!c.target) throw new Error('This If step has no element to look at. Pick one in the editor.');
+  const loc = toLocator(page, bestLocator(c.target), vars, ctx.testIdAttribute).first();
+  if (c.kind === 'visible')
+    return loc.waitFor({ state: 'visible', timeout: 2000 }).then(
+      () => true,
+      () => false,
+    );
+  if (c.kind === 'notVisible') return !(await isVisibleNow(loc));
+  return ((await loc.textContent({ timeout: 2000 }).catch(() => null)) ?? '').includes(v(c.text));
+}
+
 async function perform(
   maybePage: Page | undefined,
   step: Step,
@@ -405,8 +447,19 @@ async function perform(
   timeout: number,
   depth: number,
   groupId?: string,
-): Promise<void> {
+  round = 0,
+): Promise<boolean | undefined> {
   const v = (s: string) => interpolate(s, vars);
+  if (step.type === 'else' || step.type === 'end') return undefined;
+  if (step.type === 'if') return evalCondition(maybePage, step.condition, vars, ctx);
+  if (step.type === 'repeat') {
+    if (round >= step.times) return false;
+    if (!step.until) return true;
+    if (!maybePage) throw new Error(NEEDS_BROWSER);
+    return !(await isVisibleNow(
+      toLocator(maybePage, bestLocator(step.until), vars, ctx.testIdAttribute),
+    ));
+  }
   if (step.type === 'apiRequest') {
     ctx.lastApi = undefined;
     ctx.apiRecord = undefined;
@@ -439,9 +492,7 @@ async function perform(
     step.type !== 'useStepGroup' &&
     step.type !== 'callApiTest'
   )
-    throw new Error(
-      'This step needs a browser, but the test only has API steps before it. Add a "Go to" step first, or move browser steps into a test of their own.',
-    );
+    throw new Error(NEEDS_BROWSER);
   // A page exists for every browser step: the guard above throws otherwise.
   const page = maybePage as Page;
   const loc = (t: Target) => resolve(page, step, t, vars, ctx, timeout, groupId);
@@ -505,17 +556,29 @@ async function perform(
         );
       if (depth > 10)
         throw new Error(`The test group "${group.name}" runs itself. Remove that step.`);
-      for (const inner of group.steps) {
-        await ctx.checkStop();
-        try {
-          await perform(maybePage, inner, vars, ctx, ctx.remaining(timeout), depth + 1, refId);
-        } catch (e) {
-          if (e instanceof Stop) throw e;
-          throw new Error(`In test group "${group.name}": ${explainError(e, inner, timeout)}`, {
-            cause: e,
-          });
-        }
-      }
+      await walkSteps(group.steps, {
+        async run(i, r) {
+          const inner = group.steps[i]!;
+          await ctx.checkStop();
+          try {
+            return await perform(
+              maybePage,
+              inner,
+              vars,
+              ctx,
+              ctx.remaining(timeout),
+              depth + 1,
+              refId,
+              r,
+            );
+          } catch (e) {
+            if (e instanceof Stop) throw e;
+            throw new Error(`In test group "${group.name}": ${explainError(e, inner, timeout)}`, {
+              cause: e,
+            });
+          }
+        },
+      });
       return;
     }
   }
@@ -650,81 +713,108 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         ...row.vars,
       };
       const steps = input.test.definition.steps;
-      let rowStatus: RunStatus = 'PASSED';
+      // Set from inside the step walker, which TypeScript cannot follow, hence the explicit type.
+      let rowStatus = 'PASSED' as RunStatus;
       let rowError: string | undefined;
       let trace: Buffer | undefined;
       try {
+        const reported = new Set<number>();
+        const report = (e: Parameters<RunHooks['stepFinished']>[0]) => {
+          reported.add(e.position);
+          return hooks.stepFinished(e);
+        };
+        try {
+          await walkSteps(steps, {
+            async run(position, round) {
+              const step = steps[position]!;
+              const description = describeStep(step, { stepGroup: stepGroupName });
+              const t0 = Date.now();
+              ctx.heals.length = 0;
+              ctx.apiRecord = undefined;
+              try {
+                await ctx.checkStop();
+                const answer = await perform(
+                  page,
+                  step,
+                  vars,
+                  ctx,
+                  ctx.remaining(stepTimeout),
+                  0,
+                  undefined,
+                  round,
+                );
+                await report({
+                  rowIndex,
+                  position,
+                  step,
+                  description,
+                  status: 'PASSED',
+                  durationMs: Date.now() - t0,
+                  atMs: Date.now() - started,
+                  ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
+                  ...(ctx.apiRecord ? { api: ctx.apiRecord } : {}),
+                });
+                return answer;
+              } catch (e) {
+                if (e instanceof Stop) {
+                  rowStatus = e.reason;
+                  rowError =
+                    e.reason === 'CANCELLED'
+                      ? 'The run was cancelled.'
+                      : 'The run took longer than its time limit and was stopped. Raise the limit or split the test.';
+                  await report({
+                    rowIndex,
+                    position,
+                    step,
+                    description,
+                    status: 'SKIPPED',
+                    durationMs: 0,
+                  });
+                  return 'stop';
+                }
+                rowStatus = 'FAILED';
+                rowError = mask(
+                  e instanceof Error && e.message.startsWith('In test group')
+                    ? e.message
+                    : explainError(e, step, stepTimeout),
+                  input.secretValues,
+                );
+                const screenshot = await page?.screenshot().catch(() => undefined);
+                await report({
+                  rowIndex,
+                  position,
+                  step,
+                  description,
+                  status: 'FAILED',
+                  durationMs: Date.now() - t0,
+                  atMs: Date.now() - started,
+                  ...(page ? { pageUrl: page.url() } : {}),
+                  ...(describeLocatorUsed(step) ? { locator: describeLocatorUsed(step)! } : {}),
+                  error: rowError,
+                  ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
+                  ...(ctx.apiRecord ? { api: ctx.apiRecord } : {}),
+                  ...(screenshot ? { screenshot } : {}),
+                });
+                return 'stop';
+              }
+            },
+          });
+        } catch (e) {
+          // Not a step failing: the blocks do not match, or the test ran too many steps.
+          rowStatus = 'FAILED';
+          rowError = e instanceof Error ? e.message : String(e);
+        }
+        // Steps that never ran (after a failure, or in a branch that was not taken) are listed as skipped.
         for (const [position, step] of steps.entries()) {
-          const description = describeStep(step, { stepGroup: stepGroupName });
-          if (rowStatus !== 'PASSED') {
-            await hooks.stepFinished({
-              rowIndex,
-              position,
-              step,
-              description,
-              status: 'SKIPPED',
-              durationMs: 0,
-            });
-            continue;
-          }
-          const t0 = Date.now();
-          ctx.heals.length = 0;
-          ctx.apiRecord = undefined;
-          try {
-            await ctx.checkStop();
-            await perform(page, step, vars, ctx, ctx.remaining(stepTimeout), 0);
-            await hooks.stepFinished({
-              rowIndex,
-              position,
-              step,
-              description,
-              status: 'PASSED',
-              durationMs: Date.now() - t0,
-              atMs: Date.now() - started,
-              ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
-              ...(ctx.apiRecord ? { api: ctx.apiRecord } : {}),
-            });
-          } catch (e) {
-            if (e instanceof Stop) {
-              rowStatus = e.reason;
-              rowError =
-                e.reason === 'CANCELLED'
-                  ? 'The run was cancelled.'
-                  : 'The run took longer than its time limit and was stopped. Raise the limit or split the test.';
-              await hooks.stepFinished({
-                rowIndex,
-                position,
-                step,
-                description,
-                status: 'SKIPPED',
-                durationMs: 0,
-              });
-              continue;
-            }
-            rowStatus = 'FAILED';
-            rowError = mask(
-              e instanceof Error && e.message.startsWith('In test group')
-                ? e.message
-                : explainError(e, step, stepTimeout),
-              input.secretValues,
-            );
-            const screenshot = await page?.screenshot().catch(() => undefined);
-            await hooks.stepFinished({
-              rowIndex,
-              position,
-              step,
-              description,
-              status: 'FAILED',
-              durationMs: Date.now() - t0,
-              atMs: Date.now() - started,
-              ...(page ? { pageUrl: page.url() } : {}),
-              ...(describeLocatorUsed(step) ? { locator: describeLocatorUsed(step)! } : {}),
-              error: rowError,
-              ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
-              ...(ctx.apiRecord ? { api: ctx.apiRecord } : {}),
-              ...(screenshot ? { screenshot } : {}),
-            });
-          }
+          if (reported.has(position)) continue;
+          await hooks.stepFinished({
+            rowIndex,
+            position,
+            step,
+            description: describeStep(step, { stepGroup: stepGroupName }),
+            status: 'SKIPPED',
+            durationMs: 0,
+          });
         }
       } finally {
         if (context && traceMode !== 'off') {

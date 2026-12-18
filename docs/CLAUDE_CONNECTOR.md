@@ -42,6 +42,8 @@ Needs: FlowTest reachable from the internet over https at `APP_URL` (Claude's se
 
 There is no tool to delete anything, reveal secrets, or change members and settings. Claude acts with the role of the person who made the token, so a Viewer's token cannot write.
 
+Using OpenAI Codex? See `docs/CODEX_CONNECTOR.md`: the same connector works there.
+
 ## Limits and safety
 
 - A token can be limited to some projects (Settings, API tokens).

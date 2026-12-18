@@ -13243,6 +13243,59 @@ export interface operations {
                             type: "callApiTest";
                             testId: string;
                             testName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "if";
+                            condition: {
+                                /** @enum {string} */
+                                kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name?: string;
+                                /** @default  */
+                                text?: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "else";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "repeat";
+                            /** @default 3 */
+                            times?: number;
+                            until?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "end";
                         };
                     } | {
                         seq: number;
@@ -13915,6 +13968,59 @@ export interface operations {
                             type: "callApiTest";
                             testId: string;
                             testName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "if";
+                            condition: {
+                                /** @enum {string} */
+                                kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name?: string;
+                                /** @default  */
+                                text: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "else";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "repeat";
+                            /** @default 3 */
+                            times: number;
+                            until?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "end";
                         })[];
                         missingVariables: string[];
                     };
@@ -15369,6 +15475,59 @@ export interface operations {
                             type: "callApiTest";
                             testId: string;
                             testName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "if";
+                            condition: {
+                                /** @enum {string} */
+                                kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name?: string;
+                                /** @default  */
+                                text?: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "else";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "repeat";
+                            /** @default 3 */
+                            times?: number;
+                            until?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "end";
                         })[];
                         dataTableId?: string;
                     };
@@ -15693,6 +15852,59 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "if";
+                                condition: {
+                                    /** @enum {string} */
+                                    kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                    target?: {
+                                        description?: string;
+                                        elementId?: string;
+                                        locators: {
+                                            /** @enum {string} */
+                                            kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                            value: string;
+                                            name?: string;
+                                            exact?: boolean;
+                                            pinned?: boolean;
+                                        }[];
+                                    };
+                                    name?: string;
+                                    /** @default  */
+                                    text: string;
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "else";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "repeat";
+                                /** @default 3 */
+                                times: number;
+                                until?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "end";
                             })[];
                             dataTableId?: string;
                         };
@@ -16361,6 +16573,59 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "if";
+                                condition: {
+                                    /** @enum {string} */
+                                    kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                    target?: {
+                                        description?: string;
+                                        elementId?: string;
+                                        locators: {
+                                            /** @enum {string} */
+                                            kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                            value: string;
+                                            name?: string;
+                                            exact?: boolean;
+                                            pinned?: boolean;
+                                        }[];
+                                    };
+                                    name?: string;
+                                    /** @default  */
+                                    text: string;
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "else";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "repeat";
+                                /** @default 3 */
+                                times: number;
+                                until?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "end";
                             })[];
                             dataTableId?: string;
                         };
@@ -17660,6 +17925,59 @@ export interface operations {
                             type: "callApiTest";
                             testId: string;
                             testName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "if";
+                            condition: {
+                                /** @enum {string} */
+                                kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name?: string;
+                                /** @default  */
+                                text?: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "else";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "repeat";
+                            /** @default 3 */
+                            times?: number;
+                            until?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "end";
                         })[];
                         dataTableId?: string;
                     };
@@ -18096,6 +18414,59 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "if";
+                                condition: {
+                                    /** @enum {string} */
+                                    kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                    target?: {
+                                        description?: string;
+                                        elementId?: string;
+                                        locators: {
+                                            /** @enum {string} */
+                                            kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                            value: string;
+                                            name?: string;
+                                            exact?: boolean;
+                                            pinned?: boolean;
+                                        }[];
+                                    };
+                                    name?: string;
+                                    /** @default  */
+                                    text: string;
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "else";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "repeat";
+                                /** @default 3 */
+                                times: number;
+                                until?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "end";
                             })[];
                             dataTableId?: string;
                         };
@@ -20982,6 +21353,59 @@ export interface operations {
                             type: "callApiTest";
                             testId: string;
                             testName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "if";
+                            condition: {
+                                /** @enum {string} */
+                                kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name?: string;
+                                /** @default  */
+                                text?: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "else";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "repeat";
+                            /** @default 3 */
+                            times?: number;
+                            until?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "end";
                         })[];
                     };
                 };
@@ -21294,6 +21718,59 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "if";
+                                condition: {
+                                    /** @enum {string} */
+                                    kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                    target?: {
+                                        description?: string;
+                                        elementId?: string;
+                                        locators: {
+                                            /** @enum {string} */
+                                            kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                            value: string;
+                                            name?: string;
+                                            exact?: boolean;
+                                            pinned?: boolean;
+                                        }[];
+                                    };
+                                    name?: string;
+                                    /** @default  */
+                                    text: string;
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "else";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "repeat";
+                                /** @default 3 */
+                                times: number;
+                                until?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "end";
                             })[];
                         };
                     };
@@ -21708,6 +22185,59 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "if";
+                                condition: {
+                                    /** @enum {string} */
+                                    kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                    target?: {
+                                        description?: string;
+                                        elementId?: string;
+                                        locators: {
+                                            /** @enum {string} */
+                                            kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                            value: string;
+                                            name?: string;
+                                            exact?: boolean;
+                                            pinned?: boolean;
+                                        }[];
+                                    };
+                                    name?: string;
+                                    /** @default  */
+                                    text: string;
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "else";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "repeat";
+                                /** @default 3 */
+                                times: number;
+                                until?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "end";
                             })[];
                         };
                     };
@@ -22709,6 +23239,59 @@ export interface operations {
                             type: "callApiTest";
                             testId: string;
                             testName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "if";
+                            condition: {
+                                /** @enum {string} */
+                                kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                name?: string;
+                                /** @default  */
+                                text?: string;
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "else";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "repeat";
+                            /** @default 3 */
+                            times?: number;
+                            until?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "end";
                         })[];
                     };
                     note?: string;
@@ -23144,6 +23727,59 @@ export interface operations {
                                 type: "callApiTest";
                                 testId: string;
                                 testName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "if";
+                                condition: {
+                                    /** @enum {string} */
+                                    kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                                    target?: {
+                                        description?: string;
+                                        elementId?: string;
+                                        locators: {
+                                            /** @enum {string} */
+                                            kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                            value: string;
+                                            name?: string;
+                                            exact?: boolean;
+                                            pinned?: boolean;
+                                        }[];
+                                    };
+                                    name?: string;
+                                    /** @default  */
+                                    text: string;
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "else";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "repeat";
+                                /** @default 3 */
+                                times: number;
+                                until?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "end";
                             })[];
                         };
                     };
@@ -25827,6 +26463,59 @@ export interface operations {
                         type: "callApiTest";
                         testId: string;
                         testName?: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "if";
+                        condition: {
+                            /** @enum {string} */
+                            kind: "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals";
+                            target?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            name?: string;
+                            /** @default  */
+                            text?: string;
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "else";
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "repeat";
+                        /** @default 3 */
+                        times?: number;
+                        until?: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "end";
                     };
                     environmentId?: string;
                     variables?: {
