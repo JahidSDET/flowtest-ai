@@ -40,12 +40,15 @@ export class SchedulesService {
   }
 
   private async view(r: Row) {
-    const [test, suite] = await Promise.all([
+    const [test, suite, tag] = await Promise.all([
       r.testCaseId
         ? this.prisma.testCase.findUnique({ where: { id: r.testCaseId }, select: { name: true } })
         : null,
       r.suiteId
         ? this.prisma.testSuite.findUnique({ where: { id: r.suiteId }, select: { name: true } })
+        : null,
+      r.tagId
+        ? this.prisma.tag.findUnique({ where: { id: r.tagId }, select: { name: true } })
         : null,
     ]);
     return {
@@ -54,7 +57,8 @@ export class SchedulesService {
       name: r.name,
       testId: r.testCaseId,
       suiteId: r.suiteId,
-      targetName: test?.name ?? suite?.name ?? '',
+      tagId: r.tagId,
+      targetName: test?.name ?? suite?.name ?? (tag ? `Tag: ${tag.name}` : ''),
       environmentId: r.environmentId,
       browser: r.browser,
       viewport: r.viewport,
@@ -95,6 +99,10 @@ export class SchedulesService {
       const s = await this.prisma.testSuite.findFirst({ where: { id: input.suiteId, projectId } });
       if (!s) throw new UnprocessableEntityException('That suite was not found in this project.');
     }
+    if (input.tagId) {
+      const g = await this.prisma.tag.findFirst({ where: { id: input.tagId, projectId } });
+      if (!g) throw new UnprocessableEntityException('That tag was not found in this project.');
+    }
     if (input.environmentId) {
       const e = await this.prisma.environment.findFirst({
         where: { id: input.environmentId, projectId },
@@ -109,6 +117,7 @@ export class SchedulesService {
         name: input.name,
         testCaseId: input.testId ?? null,
         suiteId: input.suiteId ?? null,
+        tagId: input.tagId ?? null,
         environmentId: input.environmentId ?? null,
         browser: input.browser ?? project.defaultBrowser,
         viewport: input.viewport ?? project.defaultViewport,

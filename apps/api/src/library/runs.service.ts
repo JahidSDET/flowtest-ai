@@ -279,6 +279,52 @@ export class RunsService {
       where: { projectId: project.id, suiteId: { in: [...ids] }, archivedAt: null },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
     });
+    return this.startGroup(
+      userId,
+      project,
+      tests,
+      { suiteId: suite.id, name: suite.name },
+      input,
+      'This suite has no tests with steps to run. Add or record a test, then run again.',
+    );
+  }
+
+  /** Every runnable test that carries at least one of the tags, shown as one suite run. */
+  async startByTags(userId: string, projectId: string, input: StartInput & { tagIds: string[] }) {
+    const { project } = await this.lib.project(userId, projectId, 'runs.start', true);
+    const tags = await this.prisma.tag.findMany({
+      where: { projectId, id: { in: input.tagIds } },
+      orderBy: { name: 'asc' },
+    });
+    if (tags.length !== new Set(input.tagIds).size)
+      throw new UnprocessableEntityException('One of those tags was not found in this project.');
+    const tests = await this.prisma.testCase.findMany({
+      where: {
+        projectId,
+        archivedAt: null,
+        tags: { some: { tagId: { in: tags.map((t) => t.id) } } },
+      },
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+    });
+    return this.startGroup(
+      userId,
+      project,
+      tests,
+      { suiteId: null, name: `Tag: ${tags.map((t) => t.name).join(', ')}` },
+      input,
+      `No tests with steps carry ${tags.length === 1 ? 'that tag' : 'those tags'} yet. Tag a test, then run again.`,
+    );
+  }
+
+  /** Queue one run per test that can run and group them as one suite run. */
+  private async startGroup(
+    userId: string,
+    project: Awaited<ReturnType<LibraryAccess['project']>>['project'],
+    tests: Awaited<ReturnType<PrismaClient['testCase']['findMany']>>,
+    group: { suiteId: string | null; name: string },
+    input: StartInput,
+    emptyMessage: string,
+  ) {
     const environment = await this.environmentFor(project, input);
     const prepared: { testId: string; versionId: string; kind: C.RunKind }[] = [];
     for (const t of tests) {
@@ -293,15 +339,12 @@ export class RunsService {
         /* empty tests are left out of the suite run */
       }
     }
-    if (prepared.length === 0)
-      throw new UnprocessableEntityException(
-        'This suite has no tests with steps to run. Add or record a test, then run again.',
-      );
+    if (prepared.length === 0) throw new UnprocessableEntityException(emptyMessage);
     const suiteRun = await this.prisma.suiteRun.create({
       data: {
         projectId: project.id,
-        suiteId: suite.id,
-        name: suite.name,
+        suiteId: group.suiteId,
+        name: group.name,
         environmentId: environment?.id ?? null,
         browser: input.browser ?? project.defaultBrowser,
         viewport: input.viewport ?? project.defaultViewport,
@@ -329,7 +372,7 @@ export class RunsService {
       actorUserId: userId,
       resourceType: 'suite_run',
       resourceId: suiteRun.id,
-      metadata: { suiteId, tests: prepared.length },
+      metadata: { suiteId: group.suiteId, name: group.name, tests: prepared.length },
     });
     return this.suiteRunView(suiteRun.id);
   }

@@ -62791,6 +62791,9 @@ var RunHistorySchema = external_exports.object({
   items: external_exports.array(RunSchema),
   nextCursor: external_exports.string().nullable()
 });
+var StartTagRunSchema = StartRunSchema.extend({
+  tagIds: external_exports.array(external_exports.string()).min(1, "Choose at least one tag to run.").max(20)
+});
 var SuiteRunSchema = external_exports.object({
   id: external_exports.string(),
   projectId: external_exports.string(),
@@ -62828,7 +62831,8 @@ var ScheduleSchema = external_exports.object({
   name: external_exports.string(),
   testId: external_exports.string().nullable(),
   suiteId: external_exports.string().nullable(),
-  /** Name of the test or suite, for display. */
+  tagId: external_exports.string().nullable(),
+  /** Name of the test, suite or tag, for display. */
   targetName: external_exports.string(),
   environmentId: external_exports.string().nullable(),
   browser: external_exports.string(),
@@ -62846,14 +62850,16 @@ var CreateScheduleSchema = external_exports.object({
   name: external_exports.string().trim().min(1, "Enter a name for this schedule.").max(120),
   testId: external_exports.string().optional(),
   suiteId: external_exports.string().optional(),
+  /** Run every test that has this tag. */
+  tagId: external_exports.string().optional(),
   environmentId: external_exports.string().nullable().optional(),
   browser: external_exports.enum(BROWSER_NAMES).optional(),
   viewport: external_exports.enum(VIEWPORTS).optional(),
   cron: CronField,
   timezone: external_exports.string().trim().min(1).max(60).default("UTC"),
   enabled: external_exports.boolean().default(true)
-}).refine((v) => Boolean(v.testId) !== Boolean(v.suiteId), {
-  message: "Choose either one test or one suite to run."
+}).refine((v) => [v.testId, v.suiteId, v.tagId].filter(Boolean).length === 1, {
+  message: "Choose one test, one suite or one tag to run."
 });
 var UpdateScheduleSchema = external_exports.object({
   name: external_exports.string().trim().min(1).max(120).optional(),
@@ -63720,6 +63726,15 @@ var TOOLS = [
     run: async (c, a) => c.get(`/projects/${a.projectId}/suites`, void 0, "list_suites")
   }),
   def({
+    name: "list_tags",
+    title: "List tags",
+    description: "The tags of a project (for example Smoke and Regression) with their ids. Use an id with run_by_tag, create_test or update_test_details.",
+    needs: "read",
+    hints: READ,
+    input: { projectId: id("the project") },
+    run: async (c, a) => c.get(`/projects/${a.projectId}/tags`, void 0, "list_tags")
+  }),
+  def({
     name: "list_page_elements",
     title: "List page elements",
     description: 'Every page element of a project (a named, reusable way to find something on a page, such as "Login page > Sign in button"), with its page, locators and how many tests use it. Before writing a step, reuse an element by putting its id in the step target as "elementId" next to a copy of its locators.',
@@ -63989,6 +64004,7 @@ var TOOLS = [
       name: external_exports.string().min(1).max(120).describe('Plain name, for example "Customer can sign in".'),
       description: external_exports.string().max(1e3).optional(),
       suiteId: external_exports.string().nullable().optional(),
+      tagIds: external_exports.array(external_exports.string()).max(50).optional().describe("Tag ids from list_tags. For update_test_details this replaces the test's tags."),
       definition: external_exports.unknown().optional().describe("{ schemaVersion, steps: [...] }"),
       note: external_exports.string().max(300).optional().describe(
         "Shown in the history for version 1. Leave out to mark the test as needing review."
@@ -64006,7 +64022,7 @@ var TOOLS = [
   def({
     name: "update_test_details",
     title: "Rename or move a test",
-    description: "Changes name, description, suite or status (DRAFT, READY, DEPRECATED). Steps are changed with save_test_steps.",
+    description: "Changes name, description, suite, tags or status (DRAFT, READY, DEPRECATED). Steps are changed with save_test_steps.",
     needs: "write",
     hints: { ...WRITE, idempotentHint: true },
     input: {
@@ -64014,7 +64030,8 @@ var TOOLS = [
       name: external_exports.string().min(1).max(120).optional(),
       description: external_exports.string().max(1e3).optional(),
       suiteId: external_exports.string().nullable().optional(),
-      status: external_exports.enum(["DRAFT", "READY", "DEPRECATED"]).optional()
+      status: external_exports.enum(["DRAFT", "READY", "DEPRECATED"]).optional(),
+      tagIds: external_exports.array(external_exports.string()).max(50).optional().describe("Tag ids from list_tags. For update_test_details this replaces the test's tags.")
     },
     run: async (c, a) => {
       const { testId, ...body } = a;
@@ -64060,6 +64077,22 @@ var TOOLS = [
     run: async (c, a) => {
       const { suiteId, ...body } = a;
       return c.post(`/suites/${suiteId}/runs`, body, "run_suite");
+    }
+  }),
+  def({
+    name: "run_by_tag",
+    title: "Run tests by tag",
+    description: "Starts a run of every test that has at least one of the tags (for example only the Smoke tests). Find tag ids with list_tags. Returns the suite run; read each test run with list_runs.",
+    needs: "run",
+    hints: RUN,
+    input: {
+      projectId: id("the project"),
+      tagIds: external_exports.array(external_exports.string()).min(1).max(20).describe("One or more tag ids from list_tags."),
+      ...runOptions
+    },
+    run: async (c, a) => {
+      const { projectId, ...body } = a;
+      return c.post(`/projects/${projectId}/tag-runs`, body, "run_by_tag");
     }
   }),
   def({

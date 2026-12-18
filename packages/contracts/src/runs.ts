@@ -181,6 +181,11 @@ export const RunHistorySchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+/** Run every test that carries at least one of the chosen tags. */
+export const StartTagRunSchema = StartRunSchema.extend({
+  tagIds: z.array(z.string()).min(1, 'Choose at least one tag to run.').max(20),
+});
+
 export const SuiteRunSchema = z.object({
   id: z.string(),
   projectId: z.string(),
@@ -236,7 +241,8 @@ export const ScheduleSchema = z.object({
   name: z.string(),
   testId: z.string().nullable(),
   suiteId: z.string().nullable(),
-  /** Name of the test or suite, for display. */
+  tagId: z.string().nullable(),
+  /** Name of the test, suite or tag, for display. */
   targetName: z.string(),
   environmentId: z.string().nullable(),
   browser: z.string(),
@@ -259,6 +265,8 @@ export const CreateScheduleSchema = z
     name: z.string().trim().min(1, 'Enter a name for this schedule.').max(120),
     testId: z.string().optional(),
     suiteId: z.string().optional(),
+    /** Run every test that has this tag. */
+    tagId: z.string().optional(),
     environmentId: z.string().nullable().optional(),
     browser: z.enum(BROWSER_NAMES).optional(),
     viewport: z.enum(VIEWPORTS).optional(),
@@ -266,8 +274,8 @@ export const CreateScheduleSchema = z
     timezone: z.string().trim().min(1).max(60).default('UTC'),
     enabled: z.boolean().default(true),
   })
-  .refine((v) => Boolean(v.testId) !== Boolean(v.suiteId), {
-    message: 'Choose either one test or one suite to run.',
+  .refine((v) => [v.testId, v.suiteId, v.tagId].filter(Boolean).length === 1, {
+    message: 'Choose one test, one suite or one tag to run.',
   });
 export const UpdateScheduleSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),

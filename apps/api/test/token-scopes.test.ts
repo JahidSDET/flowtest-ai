@@ -57,6 +57,7 @@ describe('API token scopes', () => {
     for (const [m, p] of [
       ['POST', '/tests/t1/runs'],
       ['POST', '/suites/s1/runs'],
+      ['POST', '/projects/p1/tag-runs'],
       ['GET', '/runs/r1'],
       ['GET', '/runs/r1/events'],
       ['POST', '/runs/r1/cancel'],
