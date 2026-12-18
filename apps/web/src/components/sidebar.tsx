@@ -9,6 +9,7 @@ import { useProject } from '@/lib/library';
 import { t } from '@/lib/i18n';
 import { safeUrl } from '@/lib/safe-url';
 import { NAV_GROUPS, navHref } from '@/lib/nav';
+import { API_TESTING_ENABLED } from '@/lib/features';
 import { useCan, useMe } from '@/lib/session';
 
 const KEY = 'ft-sidebar';
@@ -58,6 +59,7 @@ export function SidebarContent({
           const items = g.items.filter(
             (i) =>
               (!i.adminOnly || isAdmin) &&
+              (!i.api || API_TESTING_ENABLED) &&
               !(i.uiOnly && kind === 'API') &&
               !(i.apiOnly && kind !== 'API'),
           );

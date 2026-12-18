@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
+import { API_TESTING_ENABLED } from '@/lib/features';
 import { errorMessage, useCan } from '@/lib/session';
 
 export default function Page() {
@@ -35,7 +36,7 @@ export default function Page() {
     e.preventDefault();
     setError(undefined);
     const res = await api.POST('/api/v1/projects', {
-      body: { name, description: description || null, kind },
+      body: { name, description: description || null, kind: API_TESTING_ENABLED ? kind : 'UI' },
     });
     if (res.error) return setError(errorMessage(res.error));
     setName('');
@@ -70,31 +71,33 @@ export default function Page() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">{t('projects.kind')}</legend>
-                {(['UI', 'API'] as const).map((k) => (
-                  <label
-                    key={k}
-                    className={`flex cursor-pointer items-start gap-2 rounded-control border p-2 text-sm ${kind === k ? 'border-primary bg-soft' : 'border-border'}`}
-                  >
-                    <input
-                      type="radio"
-                      name="project-kind"
-                      className="mt-1"
-                      checked={kind === k}
-                      onChange={() => setKind(k)}
-                    />
-                    <span>
-                      <span className="block font-medium">
-                        {t(k === 'UI' ? 'projects.kind.ui' : 'projects.kind.api')}
+              {API_TESTING_ENABLED && (
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium">{t('projects.kind')}</legend>
+                  {(['UI', 'API'] as const).map((k) => (
+                    <label
+                      key={k}
+                      className={`flex cursor-pointer items-start gap-2 rounded-control border p-2 text-sm ${kind === k ? 'border-primary bg-soft' : 'border-border'}`}
+                    >
+                      <input
+                        type="radio"
+                        name="project-kind"
+                        className="mt-1"
+                        checked={kind === k}
+                        onChange={() => setKind(k)}
+                      />
+                      <span>
+                        <span className="block font-medium">
+                          {t(k === 'UI' ? 'projects.kind.ui' : 'projects.kind.api')}
+                        </span>
+                        <span className="block text-xs text-muted">
+                          {t(k === 'UI' ? 'projects.kind.uiHint' : 'projects.kind.apiHint')}
+                        </span>
                       </span>
-                      <span className="block text-xs text-muted">
-                        {t(k === 'UI' ? 'projects.kind.uiHint' : 'projects.kind.apiHint')}
-                      </span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <Button type="submit">{t('projects.create')}</Button>
             </form>
           </Card>
@@ -110,11 +113,12 @@ export default function Page() {
             {t('projects.showArchived')}
           </label>
 
-          {projects.data && projects.data.length === 0 && (
-            <p className="text-muted">
-              {canWrite ? t('projects.empty') : t('projects.emptyViewer')}
-            </p>
-          )}
+          {projects.data &&
+            projects.data.filter((p) => API_TESTING_ENABLED || p.kind !== 'API').length === 0 && (
+              <p className="text-muted">
+                {canWrite ? t('projects.empty') : t('projects.emptyViewer')}
+              </p>
+            )}
           <ConfirmationDialog
             open={!!doomed}
             danger
@@ -137,45 +141,47 @@ export default function Page() {
             {t('projects.deleteWarning')}
           </ConfirmationDialog>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
-            {projects.data?.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`/projects/${p.id}`}
-                  className="block rounded-lg border border-border bg-surface p-4 hover:border-primary"
-                >
-                  <span className="flex items-center gap-2 font-medium">
-                    {p.name}
-                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
-                      {p.kind === 'API' ? t('projects.badge.api') : t('projects.badge.ui')}
-                    </span>
-                    {p.archived && (
+            {projects.data
+              ?.filter((p) => API_TESTING_ENABLED || p.kind !== 'API')
+              .map((p) => (
+                <li key={p.id}>
+                  <Link
+                    href={`/projects/${p.id}`}
+                    className="block rounded-lg border border-border bg-surface p-4 hover:border-primary"
+                  >
+                    <span className="flex items-center gap-2 font-medium">
+                      {p.name}
                       <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
-                        {t('projects.archivedBadge')}
+                        {p.kind === 'API' ? t('projects.badge.api') : t('projects.badge.ui')}
                       </span>
+                      {p.archived && (
+                        <span className="rounded-full border border-border px-2 py-0.5 text-xs font-normal">
+                          {t('projects.archivedBadge')}
+                        </span>
+                      )}
+                    </span>
+                    {p.description && (
+                      <span className="mt-1 block text-sm text-muted">{p.description}</span>
                     )}
-                  </span>
-                  {p.description && (
-                    <span className="mt-1 block text-sm text-muted">{p.description}</span>
+                    <span className="mt-2 block text-xs text-muted">
+                      {t('projects.counts', {
+                        tests: String(p.testCount),
+                        envs: String(p.environmentCount),
+                      })}
+                    </span>
+                  </Link>
+                  {canDelete && (
+                    <div className="mt-1 text-right">
+                      <Button
+                        variant="ghostDanger"
+                        onClick={() => setDoomed({ id: p.id, name: p.name })}
+                      >
+                        {t('projects.delete')}
+                      </Button>
+                    </div>
                   )}
-                  <span className="mt-2 block text-xs text-muted">
-                    {t('projects.counts', {
-                      tests: String(p.testCount),
-                      envs: String(p.environmentCount),
-                    })}
-                  </span>
-                </Link>
-                {canDelete && (
-                  <div className="mt-1 text-right">
-                    <Button
-                      variant="ghostDanger"
-                      onClick={() => setDoomed({ id: p.id, name: p.name })}
-                    >
-                      {t('projects.delete')}
-                    </Button>
-                  </div>
-                )}
-              </li>
-            ))}
+                </li>
+              ))}
           </ul>
         </div>
       </div>
