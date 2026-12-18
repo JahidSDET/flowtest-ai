@@ -143,6 +143,16 @@ export const TOOLS: ToolDef[] = [
     run: async (c, a) => c.get(`/projects/${a.projectId}/suites`, undefined, 'list_suites'),
   }),
   def({
+    name: 'list_tags',
+    title: 'List tags',
+    description:
+      'The tags of a project (for example Smoke and Regression) with their ids. Use an id with run_by_tag, create_test or update_test_details.',
+    needs: 'read',
+    hints: READ,
+    input: { projectId: id('the project') },
+    run: async (c, a) => c.get(`/projects/${a.projectId}/tags`, undefined, 'list_tags'),
+  }),
+  def({
     name: 'list_page_elements',
     title: 'List page elements',
     description:
@@ -438,6 +448,11 @@ export const TOOLS: ToolDef[] = [
       name: z.string().min(1).max(120).describe('Plain name, for example "Customer can sign in".'),
       description: z.string().max(1000).optional(),
       suiteId: z.string().nullable().optional(),
+      tagIds: z
+        .array(z.string())
+        .max(50)
+        .optional()
+        .describe("Tag ids from list_tags. For update_test_details this replaces the test's tags."),
       definition: z.unknown().optional().describe('{ schemaVersion, steps: [...] }'),
       note: z
         .string()
@@ -461,7 +476,7 @@ export const TOOLS: ToolDef[] = [
     name: 'update_test_details',
     title: 'Rename or move a test',
     description:
-      'Changes name, description, suite or status (DRAFT, READY, DEPRECATED). Steps are changed with save_test_steps.',
+      'Changes name, description, suite, tags or status (DRAFT, READY, DEPRECATED). Steps are changed with save_test_steps.',
     needs: 'write',
     hints: { ...WRITE, idempotentHint: true },
     input: {
@@ -470,6 +485,11 @@ export const TOOLS: ToolDef[] = [
       description: z.string().max(1000).optional(),
       suiteId: z.string().nullable().optional(),
       status: z.enum(['DRAFT', 'READY', 'DEPRECATED']).optional(),
+      tagIds: z
+        .array(z.string())
+        .max(50)
+        .optional()
+        .describe("Tag ids from list_tags. For update_test_details this replaces the test's tags."),
     },
     run: async (c, a) => {
       const { testId, ...body } = a;
@@ -518,6 +538,23 @@ export const TOOLS: ToolDef[] = [
     run: async (c, a) => {
       const { suiteId, ...body } = a;
       return c.post(`/suites/${suiteId}/runs`, body, 'run_suite');
+    },
+  }),
+  def({
+    name: 'run_by_tag',
+    title: 'Run tests by tag',
+    description:
+      'Starts a run of every test that has at least one of the tags (for example only the Smoke tests). Find tag ids with list_tags. Returns the suite run; read each test run with list_runs.',
+    needs: 'run',
+    hints: RUN,
+    input: {
+      projectId: id('the project'),
+      tagIds: z.array(z.string()).min(1).max(20).describe('One or more tag ids from list_tags.'),
+      ...runOptions,
+    },
+    run: async (c, a) => {
+      const { projectId, ...body } = a;
+      return c.post(`/projects/${projectId}/tag-runs`, body, 'run_by_tag');
     },
   }),
   def({

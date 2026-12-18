@@ -745,6 +745,14 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'suiteId', body: U.StartRunSchema, ok: U.SuiteRunSchema, status: 201 },
   );
   route(
+    'post',
+    '/api/v1/projects/{projectId}/tag-runs',
+    'startTagRun',
+    'Run every test that has one of the chosen tags',
+    'runs',
+    { params: 'projectId', body: U.StartTagRunSchema, ok: U.SuiteRunSchema, status: 201 },
+  );
+  route(
     'get',
     '/api/v1/suite-runs/{suiteRunId}',
     'getSuiteRun',

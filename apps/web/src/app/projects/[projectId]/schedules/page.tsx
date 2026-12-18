@@ -5,7 +5,14 @@ import { BROWSER_NAMES, VIEWPORTS } from '@flowtest/contracts';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
-import { suiteOptions, useEnvironments, useProject, useProjectId, useSuites } from '@/lib/library';
+import {
+  suiteOptions,
+  useEnvironments,
+  useProject,
+  useProjectId,
+  useSuites,
+  useTags,
+} from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
@@ -22,6 +29,7 @@ export default function Page() {
   const project = useProject(projectId).data;
   const canRun = useCan('runs.start') && !project?.archived;
   const suites = useSuites(projectId).data ?? [];
+  const tags = useTags(projectId).data ?? [];
   const environments = useEnvironments(projectId).data ?? [];
   const tests = useQuery({
     queryKey: ['schedule-tests', projectId],
@@ -39,7 +47,7 @@ export default function Page() {
         .data?.items ?? [],
   });
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<'test' | 'suite'>('test');
+  const [kind, setKind] = useState<'test' | 'suite' | 'tag'>('test');
   const [targetId, setTargetId] = useState('');
   const [preset, setPreset] = useState<keyof typeof PRESETS | 'custom'>('weekdays');
   const [cron, setCron] = useState('0 7 * * 1-5');
@@ -57,7 +65,11 @@ export default function Page() {
       params: { path: { projectId } },
       body: {
         name,
-        ...(kind === 'test' ? { testId: targetId } : { suiteId: targetId }),
+        ...(kind === 'test'
+          ? { testId: targetId }
+          : kind === 'suite'
+            ? { suiteId: targetId }
+            : { tagId: targetId }),
         cron: preset === 'custom' ? cron : PRESETS[preset],
         timezone,
         ...(environmentId && { environmentId }),
@@ -145,12 +157,13 @@ export default function Page() {
                   className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
                   value={kind}
                   onChange={(e) => {
-                    setKind(e.target.value as 'test' | 'suite');
+                    setKind(e.target.value as 'test' | 'suite' | 'tag');
                     setTargetId('');
                   }}
                 >
                   <option value="test">{t('sched.targetTest')}</option>
                   <option value="suite">{t('sched.targetSuite')}</option>
+                  <option value="tag">{t('sched.targetTag')}</option>
                 </select>
                 <select
                   className={selectClass}
@@ -165,11 +178,17 @@ export default function Page() {
                           {x.name}
                         </option>
                       ))
-                    : suiteOptions(suites).map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.label}
-                        </option>
-                      ))}
+                    : kind === 'tag'
+                      ? tags.map((x) => (
+                          <option key={x.id} value={x.id}>
+                            {x.name}
+                          </option>
+                        ))
+                      : suiteOptions(suites).map((x) => (
+                          <option key={x.id} value={x.id}>
+                            {x.label}
+                          </option>
+                        ))}
                 </select>
               </div>
             </label>

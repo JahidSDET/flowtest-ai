@@ -92,6 +92,15 @@ export class RunsController {
   ) {
     return this.runs.startSuite(u.id, suiteId, b);
   }
+  @Post('projects/:projectId/tag-runs')
+  @RateLimit(30)
+  startTagRun(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.StartTagRunSchema)) b: ReturnType<typeof C.StartTagRunSchema.parse>,
+  ) {
+    return this.runs.startByTags(u.id, projectId, b);
+  }
   @Get('suite-runs/:id')
   suiteRun(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     return this.runs.getSuiteRun(u.id, id);

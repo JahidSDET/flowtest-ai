@@ -405,6 +405,51 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect(first).toMatchObject({ id: single.id, status: 'CANCELLED', results: [] });
   });
 
+  it('runs every test that carries a chosen tag', async () => {
+    const { owner, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test' })
+      .expect(201);
+    // New projects start with Smoke and Regression tags.
+    const smoke = (
+      await owner.get(`/api/v1/projects/${projectId}/tags`).expect(200)
+    ).body.items.find((g: { name: string }) => g.name === 'Smoke');
+    const slow = (
+      await owner.post(`/api/v1/projects/${projectId}/tags`).send({ name: 'Slow' }).expect(201)
+    ).body;
+    for (const [name, tagIds] of [
+      ['A', [smoke.id]],
+      ['B', [smoke.id, slow.id]],
+      ['C', [slow.id]],
+      ['D', []],
+    ] as const)
+      await owner
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name, tagIds, definition: def([goto]) })
+        .expect(201);
+    const sr = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/tag-runs`)
+        .send({ tagIds: [smoke.id] })
+        .expect(201)
+    ).body;
+    expect(sr).toMatchObject({ name: 'Tag: Smoke', suiteId: null });
+    expect(sr.counts.total).toBe(2);
+    const both = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/tag-runs`)
+        .send({ tagIds: [smoke.id, slow.id] })
+        .expect(201)
+    ).body;
+    expect(both.counts.total).toBe(3);
+    await owner
+      .post(`/api/v1/projects/${projectId}/tag-runs`)
+      .send({ tagIds: ['no-such-tag'] })
+      .expect(422);
+    await owner.post(`/api/v1/projects/${projectId}/tag-runs`).send({ tagIds: [] }).expect(422);
+  });
+
   it('honours run options, repeats of an idempotency key, and reports queue health to admins only', async () => {
     const { owner, viewer, projectId, orgId } = await world();
     await owner

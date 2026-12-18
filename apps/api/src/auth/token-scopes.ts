@@ -20,6 +20,7 @@ export function scopesFor(method: string, path: string): TokenScope[] {
   if (/^\/(tests|suites)\/[^/]+\/runs$/.test(path)) return get ? ['run', 'read'] : ['run'];
   if (RUN_ID.test(path)) return get ? ['run', 'read'] : path.endsWith('/cancel') ? ['run'] : [];
   if (/^\/projects\/[^/]+\/runs$/.test(path)) return get ? ['run', 'read'] : [];
+  if (m === 'POST' && /^\/projects\/[^/]+\/tag-runs$/.test(path)) return ['run'];
   // Looking at a live page opens a real browser on the worker, so it needs the run scope.
   if (m === 'POST' && /^\/projects\/[^/]+\/page-looks$/.test(path)) return ['run'];
   if (get) {

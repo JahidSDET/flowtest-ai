@@ -18,7 +18,7 @@ import {
 } from '@/components/run-status';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
-import { useProject, useProjectId, useSuites } from '@/lib/library';
+import { useProject, useProjectId, useSuites, useTags } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
 const selectClass = 'rounded-md border border-border bg-surface px-3 py-2 text-sm';
@@ -29,6 +29,8 @@ function StartRun({ projectId }: { projectId: string }) {
   const project = useProject(projectId).data;
   const canRun = useCan('runs.start') && !project?.archived;
   const suites = (useSuites(projectId).data ?? []).filter((s) => s.testCount > 0);
+  const tags = useTags(projectId).data ?? [];
+  const [tagIds, setTagIds] = useState<string[]>([]);
   const [testId, setTestId] = useState('');
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
@@ -48,6 +50,17 @@ function StartRun({ projectId }: { projectId: string }) {
     const res = await api.POST('/api/v1/suites/{suiteId}/runs', {
       params: { path: { suiteId: id } },
       body: {},
+    });
+    setBusy(undefined);
+    if (!res.data) return setError(errorMessage(res.error));
+    router.push(`/projects/${projectId}/suite-runs/${res.data.id}`);
+  }
+  async function runTags() {
+    setError(undefined);
+    setBusy('tags');
+    const res = await api.POST('/api/v1/projects/{projectId}/tag-runs', {
+      params: { path: { projectId } },
+      body: { tagIds },
     });
     setBusy(undefined);
     if (!res.data) return setError(errorMessage(res.error));
@@ -82,6 +95,41 @@ function StartRun({ projectId }: { projectId: string }) {
               </li>
             ))}
           </ul>
+        )}
+      </Card>
+      <Card className="space-y-3">
+        <h2 className="font-medium">{t('exec.tagTitle')}</h2>
+        {tags.length === 0 ? (
+          <p className="text-sm text-muted">{t('exec.noTags')}</p>
+        ) : (
+          <>
+            <p className="text-sm text-muted">{t('exec.tagHelp')}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {tags.map((g) => {
+                const on = tagIds.includes(g.id);
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() =>
+                      setTagIds(on ? tagIds.filter((x) => x !== g.id) : [...tagIds, g.id])
+                    }
+                    className={`rounded-full border px-3 py-1 text-sm ${
+                      on ? 'border-primary bg-primary/10 font-medium' : 'border-border'
+                    }`}
+                  >
+                    {g.name}
+                  </button>
+                );
+              })}
+              <Button onClick={runTags} disabled={tagIds.length === 0 || busy === 'tags'}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Play aria-hidden className="size-4" /> {t('exec.runTag')}
+                </span>
+              </Button>
+            </div>
+          </>
         )}
       </Card>
       <Card className="space-y-3">

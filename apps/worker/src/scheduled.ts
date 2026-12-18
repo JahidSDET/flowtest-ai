@@ -42,6 +42,15 @@ export async function runSchedule(deps: Deps, boss: PgBoss, scheduleId: string):
     testIds = tests.map((t) => t.id);
   }
 
+  if (sch.tagId) {
+    const tests = await prisma.testCase.findMany({
+      where: { projectId: sch.projectId, archivedAt: null, tags: { some: { tagId: sch.tagId } } },
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+      select: { id: true },
+    });
+    testIds = tests.map((t) => t.id);
+  }
+
   const runnable: { testId: string; versionId: string }[] = [];
   for (const id of testIds) {
     const t = await prisma.testCase.findUnique({ where: { id } });
@@ -69,18 +78,19 @@ export async function runSchedule(deps: Deps, boss: PgBoss, scheduleId: string):
     retries: Number(process.env.DEFAULT_RETRIES ?? 0),
     scheduleId: sch.id,
   };
-  const suiteRun = sch.suiteId
-    ? await prisma.suiteRun.create({
-        data: {
-          projectId: sch.projectId,
-          suiteId: sch.suiteId,
-          name: sch.name,
-          environmentId: env?.id ?? null,
-          browser: sch.browser,
-          viewport: sch.viewport,
-        },
-      })
-    : null;
+  const suiteRun =
+    sch.suiteId || sch.tagId
+      ? await prisma.suiteRun.create({
+          data: {
+            projectId: sch.projectId,
+            suiteId: sch.suiteId,
+            name: sch.name,
+            environmentId: env?.id ?? null,
+            browser: sch.browser,
+            viewport: sch.viewport,
+          },
+        })
+      : null;
   for (const r of runnable) {
     const run = await prisma.run.create({
       data: {
