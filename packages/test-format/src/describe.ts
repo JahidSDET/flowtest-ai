@@ -1,4 +1,4 @@
-import type { Step, Target } from './schema.js';
+import type { Condition, Step, Target } from './schema.js';
 
 /** The plain-language name of an element, for sentences like "Click the Sign in button". */
 export function describeTarget(t: Target | undefined): string {
@@ -105,6 +105,31 @@ export function describeStep(
       return describeApiCheck(s);
     case 'callApiTest':
       return s.testName ? `Run the API test "${s.testName}" first` : 'Run an API test first';
+    case 'if':
+      return `If ${describeCondition(s.condition)}`;
+    case 'else':
+      return 'Otherwise';
+    case 'repeat':
+      return s.until
+        ? `Repeat until ${describeTarget(s.until)} is visible (at most ${String(s.times)} times)`
+        : `Repeat ${String(s.times)} times`;
+    case 'end':
+      return 'End of block';
+  }
+}
+
+export function describeCondition(c: Condition): string {
+  switch (c.kind) {
+    case 'visible':
+      return `${describeTarget(c.target)} is visible`;
+    case 'notVisible':
+      return `${describeTarget(c.target)} is not visible`;
+    case 'textContains':
+      return `${describeTarget(c.target)} contains "${c.text}"`;
+    case 'urlContains':
+      return `the address contains ${c.text}`;
+    case 'variableEquals':
+      return `{{${c.name ?? ''}}} is "${c.text}"`;
   }
 }
 
@@ -138,6 +163,9 @@ export type TestKind = (typeof TEST_KINDS)[number];
  * groups count too. Steps that only set a variable belong to neither kind. A test with no
  * browser or API step at all counts as UI.
  */
+/** Steps that are neither browser nor API work. */
+const NEUTRAL = new Set(['setVariable', 'if', 'else', 'end', 'repeat']);
+
 export function testKind(
   steps: Step[],
   groupSteps: (id: string) => Step[] | undefined = () => undefined,
@@ -154,7 +182,7 @@ export function testKind(
       if (inner === 'UI_API') ui = api = true;
       else if (inner === 'API') api = true;
       else ui = true;
-    } else if (s.type !== 'setVariable') ui = true;
+    } else if (!NEUTRAL.has(s.type)) ui = true;
   }
   return ui && api ? 'UI_API' : api ? 'API' : 'UI';
 }

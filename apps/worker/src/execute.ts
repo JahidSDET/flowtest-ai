@@ -255,24 +255,29 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           });
           screenshotId = a.id;
         }
-        await prisma.stepResult.create({
-          data: {
-            runResultId: await resultId(e.rowIndex),
-            position: e.position,
-            stepId: e.step.id,
-            description: e.description,
-            status: e.status,
-            durationMs: e.durationMs,
-            error: e.error ?? null,
-            screenshotId,
-            atMs: e.atMs ?? null,
-            pageUrl: e.pageUrl ?? null,
-            locator: e.locator ?? null,
-            healed: (e.heals?.length ?? 0) > 0,
-            heals: (e.heals ?? []) as unknown as object, // plain JSON objects
-            ...(e.api ? { api: e.api as unknown as object } : {}),
-            ...elementOf(e.step),
-          },
+        // A step inside a Repeat block runs more than once; the row keeps the latest round.
+        const runResultId = await resultId(e.rowIndex);
+        const data = {
+          runResultId,
+          position: e.position,
+          stepId: e.step.id,
+          description: e.description,
+          status: e.status,
+          durationMs: e.durationMs,
+          error: e.error ?? null,
+          screenshotId,
+          atMs: e.atMs ?? null,
+          pageUrl: e.pageUrl ?? null,
+          locator: e.locator ?? null,
+          healed: (e.heals?.length ?? 0) > 0,
+          heals: (e.heals ?? []) as unknown as object, // plain JSON objects
+          ...(e.api ? { api: e.api as unknown as object } : {}),
+          ...elementOf(e.step),
+        };
+        await prisma.stepResult.upsert({
+          where: { runResultId_position: { runResultId, position: e.position } },
+          create: data,
+          update: data,
         });
       },
       async rowFinished(e) {

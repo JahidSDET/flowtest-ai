@@ -1,8 +1,12 @@
 'use client';
 import { useState, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, Copy, ListPlus, Pencil, PencilOff, Trash2 } from 'lucide-react';
 import {
+  CONDITION_KINDS,
   LOCATOR_KINDS,
+  MAX_REPEAT,
   STEP_TYPES,
+  matchBlocks,
   describeStep,
   type LocatorKind,
   type Step,
@@ -13,6 +17,7 @@ import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields'
 import { ApiTestPicker } from '@/components/api-test-picker';
 import { DataValuePicker } from '@/components/data-value-picker';
 import { Button, Field } from '@/components/form';
+import { IconButton } from '@/components/ui/icon-button';
 import { t, type MessageKey } from '@/lib/i18n';
 import { API_TESTING_ENABLED } from '@/lib/features';
 import { useElements } from '@/lib/library';
@@ -33,6 +38,7 @@ const CHECKS = STEP_TYPES.filter((s) => isCheck(s) && hideApi(s));
 const API_ACTIONS: StepType[] = ['apiRequest', 'setVariable', 'callApiTest'];
 const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup' && hideApi(s));
 
+const BLOCK_TYPES = new Set<string>(['if', 'else', 'repeat', 'end']);
 const newId = () => `s_${Math.random().toString(36).slice(2, 10)}`;
 const blankTarget = (): Target => ({ locators: [{ kind: 'role', value: 'button' }] });
 
@@ -70,6 +76,13 @@ function newStep(type: StepType): Step {
       return { id, type, check: 'status', path: '', compare: 'equals', expected: '200' };
     case 'callApiTest':
       return { id, type, testId: '' };
+    case 'if':
+      return { id, type, condition: { kind: 'visible', target: blankTarget(), text: '' } };
+    case 'repeat':
+      return { id, type, times: 3 };
+    case 'else':
+    case 'end':
+      return { id, type };
   }
 }
 
@@ -177,6 +190,73 @@ export type ApiHooks = {
 
 type GroupChoice = { id: string; name: string; archived?: boolean };
 
+function ConditionFields({
+  step,
+  set,
+  disabled,
+  projectId,
+}: {
+  step: Extract<Step, { type: 'if' }>;
+  set: (patch: object) => void;
+  disabled?: boolean | undefined;
+  projectId?: string | undefined;
+}) {
+  const c = step.condition;
+  const setC = (patch: object) => set({ condition: { ...c, ...patch } });
+  const needsElement = c.kind === 'visible' || c.kind === 'notVisible' || c.kind === 'textContains';
+  return (
+    <div className="space-y-3">
+      <label className="block text-sm font-medium">
+        {t('step.condition')}
+        <select
+          className={selectClass}
+          value={c.kind}
+          disabled={disabled}
+          onChange={(e) => {
+            const kind = e.target.value as (typeof CONDITION_KINDS)[number];
+            const wantsElement =
+              kind === 'visible' || kind === 'notVisible' || kind === 'textContains';
+            setC({
+              kind,
+              target: wantsElement ? (c.target ?? blankTarget()) : undefined,
+            });
+          }}
+        >
+          {CONDITION_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {t(`step.cond.${k}` as MessageKey)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {c.kind === 'variableEquals' && (
+        <Field
+          label={t('step.varName')}
+          value={c.name ?? ''}
+          onChange={(e) => setC({ name: e.target.value })}
+          disabled={disabled}
+        />
+      )}
+      {(c.kind === 'textContains' || c.kind === 'urlContains' || c.kind === 'variableEquals') && (
+        <Field
+          label={t('step.condValue')}
+          value={c.text}
+          onChange={(e) => setC({ text: e.target.value })}
+          disabled={disabled}
+        />
+      )}
+      {needsElement && c.target && (
+        <TargetFields
+          target={c.target}
+          onChange={(tg) => setC({ target: tg })}
+          disabled={disabled}
+          projectId={projectId}
+        />
+      )}
+    </div>
+  );
+}
+
 function StepFields({
   step,
   onChange,
@@ -213,6 +293,43 @@ function StepFields({
       )}
       {step.type === 'apiAssert' && (
         <ApiAssertFields step={step} set={set} disabled={disabled} lastBody={api?.lastBody} />
+      )}
+      {step.type === 'if' && (
+        <ConditionFields step={step} set={set} disabled={disabled} projectId={projectId} />
+      )}
+      {step.type === 'repeat' && (
+        <div className="space-y-3">
+          <Field
+            label={t('step.repeatTimes')}
+            type="number"
+            min={1}
+            max={MAX_REPEAT}
+            value={String(step.times)}
+            onChange={(e) =>
+              set({
+                times: Math.min(MAX_REPEAT, Math.max(1, Math.round(Number(e.target.value)) || 1)),
+              })
+            }
+            disabled={disabled}
+          />
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={!!step.until}
+              disabled={disabled}
+              onChange={(e) => set({ until: e.target.checked ? blankTarget() : undefined })}
+            />
+            {t('step.repeatUntil')}
+          </label>
+          {step.until && (
+            <TargetFields
+              target={step.until}
+              onChange={(tg) => set({ until: tg })}
+              disabled={disabled}
+              projectId={projectId}
+            />
+          )}
+        </div>
       )}
       {step.type === 'callApiTest' && <ApiTestPicker step={step} set={set} disabled={disabled} />}
       {(step.type === 'navigate' || step.type === 'assertUrl') && (
@@ -426,6 +543,9 @@ export function StepEditor({
   const [adding, setAdding] = useState<StepType>('click');
   const [dragging, setDragging] = useState<number>();
   const [over, setOver] = useState<number>();
+  // Blocks (If, Repeat) are indented; a list whose blocks do not match is shown without indents.
+  const blocks = matchBlocks(steps);
+  const depths = blocks.ok ? blocks.info.depth : [];
   const groupNames = new Map(stepGroups.map((g) => [g.id, g.name]));
   const describe = (s: Step) => describeStep(s, { stepGroup: (id) => groupNames.get(id) });
 
@@ -495,7 +615,7 @@ export function StepEditor({
           </Button>
         </div>
       )}
-      <ol className="space-y-2">
+      <ol className="space-y-1">
         {steps.map((s, i) => (
           <li
             key={s.id}
@@ -519,101 +639,113 @@ export function StepEditor({
               setDragging(undefined);
               setOver(undefined);
             }}
-            className={`rounded-md border bg-background p-3 ${over === i && dragging !== i ? 'border-primary' : 'border-border'} ${dragging === i ? 'opacity-50' : ''}`}
+            style={{ marginLeft: `${String((depths[i] ?? 0) * 20)}px` }}
+            className={`rounded-md border bg-background px-2 py-1 ${BLOCK_TYPES.has(s.type) ? 'border-l-4 border-l-primary' : ''} ${over === i && dragging !== i ? 'border-primary' : 'border-border'} ${dragging === i ? 'opacity-50' : ''}`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-3 text-sm">
-                {!readOnly && (
-                  <span
-                    aria-hidden="true"
-                    title={t('test.dragHandle')}
-                    className="cursor-grab select-none text-muted"
-                  >
-                    ⠿
-                  </span>
-                )}
-                {canPick && (
-                  <input
-                    type="checkbox"
-                    aria-label={t('step.pickForGroup', { n: String(i + 1) })}
-                    checked={picked.includes(s.id)}
-                    onChange={(e) =>
-                      setPicked(
-                        e.target.checked ? [...picked, s.id] : picked.filter((x) => x !== s.id),
-                      )
-                    }
+            <div className="flex items-center gap-2">
+              {!readOnly && (
+                <span
+                  aria-hidden="true"
+                  title={t('test.dragHandle')}
+                  className="cursor-grab select-none text-muted"
+                >
+                  ⠿
+                </span>
+              )}
+              {canPick && (
+                <input
+                  type="checkbox"
+                  aria-label={t('step.pickForGroup', { n: String(i + 1) })}
+                  checked={picked.includes(s.id)}
+                  onChange={(e) =>
+                    setPicked(
+                      e.target.checked ? [...picked, s.id] : picked.filter((x) => x !== s.id),
+                    )
+                  }
+                />
+              )}
+              <span className="w-6 shrink-0 text-right text-xs text-muted">{i + 1}.</span>
+              {screenshots?.[s.id] && (
+                <a
+                  href={`/api/v1/artifacts/${screenshots[s.id]}/content`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={t('test.openScreenshot')}
+                >
+                  <img
+                    src={`/api/v1/artifacts/${screenshots[s.id]}/content`}
+                    alt={t('test.screenshotAlt', { n: String(i + 1) })}
+                    loading="lazy"
+                    className="h-6 w-10 rounded border border-border object-cover object-top"
                   />
-                )}
-                <span className="text-muted">{i + 1}.</span>
-                {screenshots?.[s.id] && (
-                  <a
-                    href={`/api/v1/artifacts/${screenshots[s.id]}/content`}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={t('test.openScreenshot')}
-                  >
-                    <img
-                      src={`/api/v1/artifacts/${screenshots[s.id]}/content`}
-                      alt={t('test.screenshotAlt', { n: String(i + 1) })}
-                      loading="lazy"
-                      className="h-10 w-16 rounded border border-border object-cover object-top"
-                    />
-                  </a>
-                )}
-                <span>{describe(s)}</span>
+                </a>
+              )}
+              <span
+                className={`min-w-0 flex-1 truncate text-sm ${BLOCK_TYPES.has(s.type) ? 'font-medium' : ''}`}
+                title={describe(s)}
+              >
+                {describe(s)}
               </span>
-              <span className="space-x-1">
+              <span className="flex shrink-0 items-center">
                 {!readOnly && (
                   <>
-                    <Button
-                      variant="plain"
-                      aria-label={t('test.moveStepUp')}
+                    <IconButton
+                      label={t('test.moveStepUp')}
                       disabled={i === 0}
                       onClick={() => reorder(i, i - 1)}
                     >
-                      ↑
-                    </Button>
-                    <Button
-                      variant="plain"
-                      aria-label={t('test.moveStepDown')}
+                      <ArrowUp size={15} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton
+                      label={t('test.moveStepDown')}
                       disabled={i === steps.length - 1}
                       onClick={() => reorder(i, i + 1)}
                     >
-                      ↓
-                    </Button>
+                      <ArrowDown size={15} aria-hidden="true" />
+                    </IconButton>
                   </>
                 )}
-                <Button
-                  variant="plain"
+                <IconButton
+                  label={
+                    open === s.id
+                      ? t('test.doneEditing')
+                      : readOnly
+                        ? t('test.view')
+                        : t('test.editStep')
+                  }
                   aria-expanded={open === s.id}
                   onClick={() => setOpen(open === s.id ? undefined : s.id)}
                 >
-                  {open === s.id
-                    ? t('test.doneEditing')
-                    : readOnly
-                      ? t('test.view')
-                      : t('test.editStep')}
-                </Button>
+                  {open === s.id ? (
+                    <PencilOff size={15} aria-hidden="true" />
+                  ) : (
+                    <Pencil size={15} aria-hidden="true" />
+                  )}
+                </IconButton>
                 {!readOnly && (
                   <>
-                    <Button variant="plain" onClick={() => insertAt(i + 1, newStep(adding))}>
-                      {t('test.insertBelow')}
-                    </Button>
-                    <Button variant="plain" onClick={() => duplicate(i)}>
-                      {t('test.duplicate')}
-                    </Button>
-                    <Button
-                      variant="danger"
+                    <IconButton
+                      label={t('test.insertBelow')}
+                      onClick={() => insertAt(i + 1, newStep(adding))}
+                    >
+                      <ListPlus size={15} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton label={t('test.duplicate')} onClick={() => duplicate(i)}>
+                      <Copy size={15} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton
+                      label={t('test.removeStep')}
+                      tone="danger"
                       onClick={() => onChange(steps.filter((x) => x.id !== s.id))}
                     >
-                      {t('test.removeStep')}
-                    </Button>
+                      <Trash2 size={15} aria-hidden="true" />
+                    </IconButton>
                   </>
                 )}
               </span>
             </div>
             {open === s.id && (
-              <div className="mt-3 border-t border-border pt-3">
+              <div className="mt-2 border-t border-border pt-2">
                 <StepFields
                   step={s}
                   disabled={readOnly}
