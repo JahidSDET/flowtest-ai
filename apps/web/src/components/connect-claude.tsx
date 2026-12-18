@@ -38,6 +38,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
   const [address, setAddress] = useState(() =>
     typeof window === 'undefined' ? '' : window.location.origin,
   );
+  const [assistant, setAssistant] = useState<'claude' | 'codex'>('claude');
   const [token, setToken] = useState<string>();
   const [error, setError] = useState<string>();
   const [test, setTest] = useState<{ ok: boolean; text: string }>();
@@ -137,25 +138,57 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
           <>
             <p>{t('claude.tokenOnly')}</p>
             <Command text={token} label={t('tok.copy')} />
-            <p>{t('claude.step3')}</p>
-            <p>{t('claude.remote')}</p>
-            <Command text={remote} />
-            <p>{t('claude.local')}</p>
-            <Command text={claudeCode} />
-            <p>{t('claude.desktop')}</p>
-            <Command text={desktop} />
-            <p>{t('claude.try')}</p>
-            <p className="pt-2 font-medium">{t('codex.title')}</p>
-            <p>{t('codex.remote')}</p>
-            <Command text={codexRemote} />
-            <p>{t('codex.local')}</p>
-            <Command text={codexLocal} />
           </>
         )}
-        <p>{t('codex.signIn')}</p>
-        <Command text={codexSignIn} />
-        <p>{t('claude.step4')}</p>
-        <Command text="claude mcp add playwright -- npx @playwright/mcp@latest" />
+        <div role="tablist" className="flex gap-1 border-b border-border">
+          {(['claude', 'codex'] as const).map((id) => (
+            <button
+              key={id}
+              role="tab"
+              type="button"
+              aria-selected={assistant === id}
+              onClick={() => setAssistant(id)}
+              className={`-mb-px border-b-2 px-3 py-1.5 ${assistant === id ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
+            >
+              {t(`claude.tab.${id}`)}
+            </button>
+          ))}
+        </div>
+        {assistant === 'claude' ? (
+          <div role="tabpanel" className="space-y-3">
+            {token ? (
+              <>
+                <p>{t('claude.step3')}</p>
+                <p>{t('claude.remote')}</p>
+                <Command text={remote} />
+                <p>{t('claude.local')}</p>
+                <Command text={claudeCode} />
+                <p>{t('claude.desktop')}</p>
+                <Command text={desktop} />
+                <p>{t('claude.try')}</p>
+              </>
+            ) : (
+              <p className="text-muted">{t('claude.createFirst')}</p>
+            )}
+            <p>{t('claude.step4')}</p>
+            <Command text="claude mcp add playwright -- npx @playwright/mcp@latest" />
+          </div>
+        ) : (
+          <div role="tabpanel" className="space-y-3">
+            {token ? (
+              <>
+                <p>{t('codex.remote')}</p>
+                <Command text={codexRemote} />
+                <p>{t('codex.local')}</p>
+                <Command text={codexLocal} />
+              </>
+            ) : (
+              <p className="text-muted">{t('claude.createFirst')}</p>
+            )}
+            <p>{t('codex.signIn')}</p>
+            <Command text={codexSignIn} />
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="plain" onClick={runTest} disabled={testing}>
             {testing ? t('claude.testing') : t('claude.test')}
