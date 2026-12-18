@@ -3,7 +3,11 @@ import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState } from '@/components/ui/empty-state';
 import { OrganizeWizard } from '@/components/organize-wizard';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { IconButton } from '@/components/ui/icon-button';
+import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useElements, useProject, useProjectId } from '@/lib/library';
@@ -28,6 +32,12 @@ export default function Page() {
   const [kind, setKind] = useState<Kind>('role');
   const [value, setValue] = useState('');
   const [accName, setAccName] = useState('');
+  const toast = useToast();
+  const [editing, setEditing] = useState<string>();
+  const [editKind, setEditKind] = useState<Kind>('role');
+  const [editValue, setEditValue] = useState('');
+  const [editAcc, setEditAcc] = useState('');
+  const [deleting, setDeleting] = useState<{ id: string; name: string }>();
 
   const pages = useQuery({
     queryKey: ['pages', projectId],
@@ -101,6 +111,59 @@ export default function Page() {
     await refresh();
   }
 
+  function startEdit(el: {
+    id: string;
+    target: { locators: { kind: string; value: string; name?: string }[] };
+  }) {
+    const first = el.target.locators[0]!;
+    setEditing(el.id);
+    setEditKind(first.kind as Kind);
+    setEditValue(first.value);
+    setEditAcc(first.name ?? '');
+  }
+
+  async function saveEdit(el: {
+    id: string;
+    name: string;
+    currentVersion: number;
+    target: { locators: { kind: string; value: string; name?: string }[] };
+  }) {
+    setError(undefined);
+    const rest = el.target.locators.slice(1);
+    const res = await api.POST('/api/v1/elements/{elementId}/versions', {
+      params: { path: { elementId: el.id } },
+      body: {
+        baseVersion: el.currentVersion,
+        target: {
+          ...el.target,
+          locators: [
+            {
+              kind: editKind,
+              value: editValue.trim(),
+              ...(editKind === 'role' && editAcc.trim() ? { name: editAcc.trim() } : {}),
+            },
+            ...rest,
+          ],
+        } as never, // the loose shape above is the validated Target the server re-checks
+      },
+    });
+    if (!res.data) return setError(errorMessage(res.error));
+    setEditing(undefined);
+    toast.success(t('pages.locatorSaved'));
+    await refresh();
+  }
+
+  async function removeElement() {
+    if (!deleting) return;
+    const res = await api.DELETE('/api/v1/elements/{elementId}', {
+      params: { path: { elementId: deleting.id } },
+    });
+    setDeleting(undefined);
+    if (res.error) return setError(errorMessage(res.error));
+    toast.success(t('pages.locatorDeleted'));
+    await refresh();
+  }
+
   async function toggle(path: 'pages' | 'elements', id: string, archived: boolean) {
     setError(undefined);
     const res =
@@ -124,6 +187,18 @@ export default function Page() {
       <h2 className="text-xl font-semibold">{t('pages.title')}</h2>
       <p className="max-w-3xl text-sm text-muted">{t('pages.intro')}</p>
       {canWrite && <OrganizeWizard projectId={projectId} />}
+      <ConfirmationDialog
+        open={!!deleting}
+        danger
+        title={t('pages.deleteTitle', { name: deleting?.name ?? '' })}
+        confirmLabel={t('pages.deleteLocator')}
+        onCancel={() => setDeleting(undefined)}
+        onConfirm={removeElement}
+      >
+        {deleting && used.get(deleting.id)
+          ? t('pages.deleteUsedWarning', { name: deleting.name, n: String(used.get(deleting.id)) })
+          : t('pages.deleteWarning')}
+      </ConfirmationDialog>
       <ErrorNote>{error}</ErrorNote>
       <div className="grid gap-4 lg:grid-cols-[16rem_1fr_20rem]">
         <Card>
@@ -219,14 +294,56 @@ export default function Page() {
                             )}
                           </span>
                         )}
+                        {editing === el.id && (
+                          <span className="mt-2 block space-y-2 rounded-control border border-border p-3">
+                            <select
+                              aria-label={t('pages.findBy')}
+                              className={selectClass}
+                              value={editKind}
+                              onChange={(e) => setEditKind(e.target.value as Kind)}
+                            >
+                              {KINDS.map((k) => (
+                                <option key={k} value={k}>
+                                  {t(`step.kind.${k}` as Parameters<typeof t>[0], {})}
+                                </option>
+                              ))}
+                            </select>
+                            <Field
+                              label={t('pages.value')}
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                            />
+                            {editKind === 'role' && (
+                              <Field
+                                label={t('pages.accessibleName')}
+                                value={editAcc}
+                                onChange={(e) => setEditAcc(e.target.value)}
+                              />
+                            )}
+                            <span className="flex gap-2">
+                              <Button onClick={() => saveEdit(el)} disabled={!editValue.trim()}>
+                                {t('pages.saveLocator')}
+                              </Button>
+                              <Button variant="plain" onClick={() => setEditing(undefined)}>
+                                {t('pages.cancel')}
+                              </Button>
+                            </span>
+                          </span>
+                        )}
                       </span>
                       {canWrite && (
-                        <Button
-                          variant="plain"
-                          onClick={() => toggle('elements', el.id, el.archived)}
-                        >
-                          {el.archived ? t('pages.restore') : t('pages.archive')}
-                        </Button>
+                        <span className="flex shrink-0 items-center gap-0.5">
+                          <IconButton label={t('pages.editLocator')} onClick={() => startEdit(el)}>
+                            <Pencil aria-hidden className="size-4" />
+                          </IconButton>
+                          <IconButton
+                            tone="danger"
+                            label={t('pages.deleteLocator')}
+                            onClick={() => setDeleting({ id: el.id, name: el.name })}
+                          >
+                            <Trash2 aria-hidden className="size-4" />
+                          </IconButton>
+                        </span>
                       )}
                     </li>
                   );

@@ -124,6 +124,8 @@ export const StepResultSchema = z.object({
   /** Milliseconds from the start of the pass; lines up with the browser log. */
   atMs: z.number().int().nullable(),
   pageUrl: z.string().nullable(),
+  /** The step as written, with {{names}}, when `description` shows their real values; otherwise null. */
+  rawDescription: z.string().nullable().optional(),
   locator: z.string().nullable(),
   /** Locators that did not match, and the ones used or suggested instead (self-healing). */
   heals: z.array(HealSchema),

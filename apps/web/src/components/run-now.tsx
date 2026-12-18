@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage, useCan } from '@/lib/session';
 import { useToast } from '@/components/ui/toast';
+import { IconButton } from '@/components/ui/icon-button';
 
 /**
  * Starts one run of a test with the project's defaults and opens it. Used for the big Run button on a
@@ -24,7 +25,7 @@ export function RunNowButton({
   label?: string;
   /** The test's name, so a screen reader hears which test the button runs. */
   name?: string;
-  variant?: 'primary' | 'plain';
+  variant?: 'primary' | 'plain' | 'icon';
 }) {
   const canRun = useCan('runs.start');
   const router = useRouter();
@@ -43,6 +44,14 @@ export function RunNowButton({
     await qc.invalidateQueries({ queryKey: ['runs', testId] });
     await qc.invalidateQueries({ queryKey: ['dashboard'] });
     router.push(`/projects/${projectId}/runs/${res.data.id}`);
+  }
+  if (variant === 'icon') {
+    const text = name ? `${label ?? t('run.now')}: ${name}` : (label ?? t('run.now'));
+    return (
+      <IconButton label={text} onClick={start} disabled={busy}>
+        <Play aria-hidden className="size-4" />
+      </IconButton>
+    );
   }
   return (
     <button

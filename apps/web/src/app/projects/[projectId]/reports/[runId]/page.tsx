@@ -230,7 +230,9 @@ export default function Page() {
                       <StepIcon status={s.status} />
                       <span className="min-w-0 flex-1 break-words">
                         <span className="text-muted">{s.position + 1}. </span>
-                        <span className="font-medium">{s.description}</span>
+                        <span className="font-medium" title={s.rawDescription ?? undefined}>
+                          {s.description}
+                        </span>
                         <span className="sr-only"> {t(`runs.step.${s.status}` as MessageKey)}</span>
                       </span>
                       {s.status !== 'SKIPPED' && (

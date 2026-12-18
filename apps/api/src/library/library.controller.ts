@@ -467,6 +467,11 @@ export class LibraryController {
   unarchiveElement(@CurrentUser() u: AuthUser, @Param('elementId') id: string) {
     return this.pages.setElementArchived(u.id, id, false);
   }
+  @Delete('elements/:elementId')
+  @HttpCode(204)
+  async deleteElement(@CurrentUser() u: AuthUser, @Param('elementId') id: string) {
+    await this.pages.deleteElement(u.id, id);
+  }
   @Get('elements/:elementId/versions')
   listElementVersions(@CurrentUser() u: AuthUser, @Param('elementId') id: string) {
     return this.pages.listVersions(u.id, id);

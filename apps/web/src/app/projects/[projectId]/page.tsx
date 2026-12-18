@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Sparkles } from 'lucide-react';
+import { Check, Pencil, Sparkles, Trash2 } from 'lucide-react';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
+import { IconButton, IconLink } from '@/components/ui/icon-button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
@@ -447,9 +448,15 @@ export default function Page() {
                         <span className="ml-2 align-middle">
                           <StatusBadge
                             tone={i.reviewNeeded ? 'warn' : 'neutral'}
-                            icon={<Sparkles aria-hidden className="size-3.5" />}
+                            icon={
+                              i.reviewNeeded ? (
+                                <Sparkles aria-hidden className="size-3.5" />
+                              ) : (
+                                <Check aria-hidden className="size-3.5" />
+                              )
+                            }
                           >
-                            {i.reviewNeeded ? t('test.reviewNeeded') : t('test.byClaude')}
+                            {i.reviewNeeded ? t('test.reviewNeeded') : t('test.reviewedBadge')}
                           </StatusBadge>
                         </span>
                       )}
@@ -487,26 +494,32 @@ export default function Page() {
                       </span>
                     </td>
                     <td className="text-muted">{new Date(i.updatedAt).toLocaleDateString()}</td>
-                    <td className="space-x-1 whitespace-nowrap pr-2 text-right">
-                      {!i.archived && (
-                        <RunNowButton testId={i.id} projectId={projectId} name={i.name} />
-                      )}
-                      <Link
-                        href={`/projects/${projectId}/tests/${i.id}`}
-                        className="inline-flex min-h-9 items-center rounded-control px-2 text-sm font-medium underline"
-                        aria-label={`${t('common.edit')}: ${i.name}`}
-                      >
-                        {t('common.edit')}
-                      </Link>
-                      {canWrite && (
-                        <Button
-                          variant="danger"
-                          aria-label={`${t('common.delete')}: ${i.name}`}
-                          onClick={() => setDeleteTarget({ id: i.id, name: i.name })}
+                    <td className="whitespace-nowrap pr-2 text-right">
+                      <span className="inline-flex items-center gap-0.5">
+                        {!i.archived && (
+                          <RunNowButton
+                            testId={i.id}
+                            projectId={projectId}
+                            name={i.name}
+                            variant="icon"
+                          />
+                        )}
+                        <IconLink
+                          href={`/projects/${projectId}/tests/${i.id}`}
+                          label={`${t('common.edit')}: ${i.name}`}
                         >
-                          {t('common.delete')}
-                        </Button>
-                      )}
+                          <Pencil aria-hidden className="size-4" />
+                        </IconLink>
+                        {canWrite && (
+                          <IconButton
+                            tone="danger"
+                            label={`${t('common.delete')}: ${i.name}`}
+                            onClick={() => setDeleteTarget({ id: i.id, name: i.name })}
+                          >
+                            <Trash2 aria-hidden className="size-4" />
+                          </IconButton>
+                        )}
+                      </span>
                     </td>
                     {canReorder && (
                       <td className="space-x-1 pr-2">

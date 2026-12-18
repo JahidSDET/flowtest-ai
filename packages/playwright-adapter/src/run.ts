@@ -92,6 +92,8 @@ export interface StepEvent {
   position: number;
   step: Step;
   description: string;
+  /** The sentence as written, with {{names}}, when the values were filled in (and so `description` differs). */
+  rawDescription?: string;
   status: 'PASSED' | 'FAILED' | 'SKIPPED';
   durationMs: number;
   /** Plain-language explanation with how to fix it. */
@@ -809,9 +811,18 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       let trace: Buffer | undefined;
       try {
         const reported = new Set<number>();
+        // The report shows the real values (a full address, not {{baseUrl}}); secrets show as ••••.
+        const withValues = (e: Parameters<RunHooks['stepFinished']>[0]) => {
+          let text = interpolate(e.description, vars);
+          for (const sv of input.secretValues)
+            if (sv.length >= 3) text = text.split(sv).join('••••');
+          return text === e.description
+            ? e
+            : { ...e, description: text, rawDescription: e.description };
+        };
         const report = (e: Parameters<RunHooks['stepFinished']>[0]) => {
           reported.add(e.position);
-          return hooks.stepFinished(e);
+          return hooks.stepFinished(withValues(e));
         };
         try {
           await walkSteps(steps, {
@@ -898,7 +909,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         // Steps that never ran (after a failure, or in a branch that was not taken) are listed as skipped.
         for (const [position, step] of steps.entries()) {
           if (reported.has(position)) continue;
-          await hooks.stepFinished({
+          await report({
             rowIndex,
             position,
             step,
