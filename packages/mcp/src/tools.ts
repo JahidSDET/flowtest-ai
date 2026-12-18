@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CLAUDE_DRAFT_NOTE } from '@flowtest/contracts';
-import { TestDefinitionSchema, describeStep, type Step } from '@flowtest/test-format';
+import { TestDefinitionSchema, describeStep, hasNoChecks, type Step } from '@flowtest/test-format';
 import type { FlowTestClient } from './client.js';
 import { formatGuide } from './guide.js';
 
@@ -75,6 +75,14 @@ export const TOOLS: ToolDef[] = [
       return {
         valid: true,
         steps: parsed.data.steps.map((s, i) => `${i + 1}. ${describeStep(s as Step)}`),
+        // A test with no check passes even when the app is broken, so Claude should add one before saving.
+        ...(hasNoChecks(parsed.data.steps)
+          ? {
+              warnings: [
+                'No checks: this test clicks and types but never verifies anything. Add an assertUrl, assertText, assertVisible or assertValue step after the important actions.',
+              ],
+            }
+          : {}),
       };
     },
   }),

@@ -5,3 +5,4 @@ export * from './diff.js';
 export * from './draft.js';
 export * from './elements.js';
 export * from './organize.js';
+export * from './checks.js';

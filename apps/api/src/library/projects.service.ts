@@ -1,13 +1,15 @@
+import { healthOf, projectHealth } from './project-health.js';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
-import type { StorageDriver } from '@flowtest/server-kit';
+import type { SecretBox, StorageDriver } from '@flowtest/server-kit';
+import { createSampleProject } from '../accounts/sample-project.js';
 import { AccessService } from '../accounts/access.service.js';
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
 import { assertNameFree } from '../common/unique-name.js';
-import { PRISMA, STORAGE } from '../common/tokens.js';
+import { PRISMA, SECRET_BOX, STORAGE } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
 
 type ProjectRow = {
@@ -35,6 +37,7 @@ export class ProjectsService {
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(STORAGE) private readonly storage: StorageDriver,
+    @Inject(SECRET_BOX) private readonly box: SecretBox,
   ) {}
 
   private async counts(projectIds: string[]) {
@@ -53,12 +56,17 @@ export class ProjectsService {
     return {
       tests: new Map(tests.map((r) => [r.projectId, r._count])),
       envs: new Map(envs.map((r) => [r.projectId, r._count])),
+      health: await projectHealth(this.prisma, projectIds),
     };
   }
 
   private shape(
     p: ProjectRow,
-    c: { tests: Map<string, number>; envs: Map<string, number> },
+    c: {
+      tests: Map<string, number>;
+      envs: Map<string, number>;
+      health: Map<string, ReturnType<typeof healthOf>>;
+    },
   ): z.output<typeof C.ProjectSchema> {
     return {
       id: p.id,
@@ -68,6 +76,8 @@ export class ProjectsService {
       archived: p.archivedAt !== null,
       testCount: c.tests.get(p.id) ?? 0,
       environmentCount: c.envs.get(p.id) ?? 0,
+      health: c.health.get(p.id)?.health ?? 'NO_RUNS',
+      passRate: c.health.get(p.id)?.passRate ?? null,
       defaultBrowser: p.defaultBrowser as 'chromium' | 'firefox' | 'webkit',
       defaultViewport: p.defaultViewport as 'desktop' | 'laptop' | 'tablet' | 'mobile',
       captureScreenshots: p.captureScreenshots,
@@ -150,6 +160,25 @@ export class ProjectsService {
       if (isUniqueViolation(e)) throw new ConflictException(NAME_TAKEN);
       throw e;
     }
+  }
+
+  /** "Try the demo": the same practice project the setup wizard offers, made any time. */
+  async createSample(userId: string) {
+    const m = await this.access.organizationOf(userId);
+    this.access.assertCan(m.role, 'projects.write');
+    await this.assertNameFree(m.organizationId, 'Sample project');
+    const project = await this.prisma.$transaction((tx) =>
+      createSampleProject(tx, this.box, m.organizationId, userId),
+    );
+    await this.audit.record({
+      action: 'project.created',
+      organizationId: m.organizationId,
+      actorUserId: userId,
+      resourceType: 'project',
+      resourceId: project.id,
+      metadata: { name: project.name, kind: project.kind, sample: true },
+    });
+    return this.one(project);
   }
 
   async update(userId: string, projectId: string, input: z.output<typeof C.UpdateProjectSchema>) {

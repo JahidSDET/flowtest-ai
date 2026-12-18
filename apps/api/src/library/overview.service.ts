@@ -1,3 +1,4 @@
+import { projectHealth } from './project-health.js';
 import { statfs, access, mkdir, constants, writeFile, rm } from 'node:fs/promises';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -79,6 +80,8 @@ export class OverviewService {
           select: { projectId: true, status: true },
         })
       : [];
+    const health = await projectHealth(this.prisma, ids);
+    const attention = await this.needsAttention(org.organizationId);
     const [recent, window, ready] = await Promise.all([
       this.prisma.run.findMany({
         where: { project: { ...org, archivedAt: null } },
@@ -146,6 +149,8 @@ export class OverviewService {
         testCount: testBy.get(p.id)?._count ?? 0,
         suiteCount: suiteBy.get(p.id)?._count ?? 0,
         lastRunStatus: runBy.get(p.id)?.status ?? null,
+        health: health.get(p.id)?.health ?? ('NO_RUNS' as const),
+        passRate: health.get(p.id)?.passRate ?? null,
         lastActivityAt: (touched && touched > p.updatedAt ? touched : p.updatedAt).toISOString(),
       };
     });
@@ -183,6 +188,7 @@ export class OverviewService {
           r.startedAt && r.finishedAt ? r.finishedAt.getTime() - r.startedAt.getTime() : null,
       })),
       projects: items.sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt)),
+      needsAttention: attention,
       recentChanges: versions.map((v) => ({
         testId: v.testCase.id,
         testName: v.testCase.name,
@@ -193,6 +199,62 @@ export class OverviewService {
         at: v.createdAt.toISOString(),
       })),
     };
+  }
+
+  /** Tests whose newest finished run failed: what to look at first, with the step and the error. */
+  private async needsAttention(organizationId: string) {
+    const runs = await this.prisma.run.findMany({
+      where: {
+        project: { organizationId, archivedAt: null },
+        testCase: { archivedAt: null },
+        status: { in: ['PASSED', 'FAILED', 'ERROR', 'TIMED_OUT'] },
+        createdAt: { gte: new Date(Date.now() - 30 * DAY) },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 3000,
+      select: {
+        id: true,
+        status: true,
+        error: true,
+        createdAt: true,
+        finishedAt: true,
+        testCase: { select: { id: true, name: true } },
+        project: { select: { id: true, name: true } },
+        results: {
+          orderBy: { attempt: 'desc' },
+          take: 1,
+          select: {
+            error: true,
+            steps: {
+              where: { status: 'FAILED' },
+              orderBy: { position: 'asc' },
+              take: 1,
+              select: { position: true, description: true, error: true },
+            },
+          },
+        },
+      },
+    });
+    const seen = new Set<string>();
+    const out: z.output<typeof C.DashboardSchema>['needsAttention'] = [];
+    for (const r of runs) {
+      if (seen.has(r.testCase.id)) continue;
+      seen.add(r.testCase.id);
+      if (r.status === 'PASSED') continue;
+      const step = r.results[0]?.steps[0];
+      out.push({
+        testId: r.testCase.id,
+        testName: r.testCase.name,
+        projectId: r.project.id,
+        projectName: r.project.name,
+        runId: r.id,
+        finishedAt: (r.finishedAt ?? r.createdAt).toISOString(),
+        failedStep: step ? `Step ${step.position + 1}: ${step.description}` : null,
+        error: (step?.error ?? r.results[0]?.error ?? r.error ?? null)?.slice(0, 300) ?? null,
+      });
+      if (out.length >= 8) break;
+    }
+    return out;
   }
 
   // ---- search ----

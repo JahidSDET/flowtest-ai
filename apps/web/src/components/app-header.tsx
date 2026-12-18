@@ -13,6 +13,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Logo } from '@/components/logo';
 import { Popover } from '@/components/ui/popover';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
@@ -105,6 +106,9 @@ export function AppHeader({ onMenu }: { onMenu: () => void }) {
       >
         <Menu aria-hidden className="size-5" />
       </button>
+      <Link href="/" aria-label={t('app.name')} className="shrink-0 lg:hidden">
+        <Logo className="size-8" />
+      </Link>
       <button
         type="button"
         onClick={() => press({ key: 'k', ctrlKey: true })}

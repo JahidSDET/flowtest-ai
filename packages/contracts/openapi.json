@@ -4518,6 +4518,21 @@
                           "environmentCount": {
                             "type": "integer"
                           },
+                          "health": {
+                            "type": "string",
+                            "enum": [
+                              "PASSING",
+                              "FLAKY",
+                              "FAILING",
+                              "NO_RUNS"
+                            ]
+                          },
+                          "passRate": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
                           "defaultBrowser": {
                             "type": "string",
                             "enum": [
@@ -4566,6 +4581,8 @@
                           "archived",
                           "testCount",
                           "environmentCount",
+                          "health",
+                          "passRate",
                           "defaultBrowser",
                           "defaultViewport",
                           "captureScreenshots",
@@ -4843,6 +4860,21 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "PASSING",
+                        "FLAKY",
+                        "FAILING",
+                        "NO_RUNS"
+                      ]
+                    },
+                    "passRate": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "defaultBrowser": {
                       "type": "string",
                       "enum": [
@@ -4891,6 +4923,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "health",
+                    "passRate",
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
@@ -5139,6 +5173,21 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "PASSING",
+                        "FLAKY",
+                        "FAILING",
+                        "NO_RUNS"
+                      ]
+                    },
+                    "passRate": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "defaultBrowser": {
                       "type": "string",
                       "enum": [
@@ -5187,6 +5236,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "health",
+                    "passRate",
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
@@ -5490,6 +5541,21 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "PASSING",
+                        "FLAKY",
+                        "FAILING",
+                        "NO_RUNS"
+                      ]
+                    },
+                    "passRate": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "defaultBrowser": {
                       "type": "string",
                       "enum": [
@@ -5538,6 +5604,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "health",
+                    "passRate",
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
@@ -5988,6 +6056,21 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "PASSING",
+                        "FLAKY",
+                        "FAILING",
+                        "NO_RUNS"
+                      ]
+                    },
+                    "passRate": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "defaultBrowser": {
                       "type": "string",
                       "enum": [
@@ -6036,6 +6119,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "health",
+                    "passRate",
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
@@ -6284,6 +6369,21 @@
                     "environmentCount": {
                       "type": "integer"
                     },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "PASSING",
+                        "FLAKY",
+                        "FAILING",
+                        "NO_RUNS"
+                      ]
+                    },
+                    "passRate": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "defaultBrowser": {
                       "type": "string",
                       "enum": [
@@ -6332,6 +6432,8 @@
                     "archived",
                     "testCount",
                     "environmentCount",
+                    "health",
+                    "passRate",
                     "defaultBrowser",
                     "defaultViewport",
                     "captureScreenshots",
@@ -35377,6 +35479,309 @@
         }
       }
     },
+    "/api/v1/projects/sample": {
+      "post": {
+        "operationId": "createSampleProject",
+        "summary": "Add the demo project: a practice site, a sign-in step group and two small tests",
+        "tags": [
+          "projects"
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "testCount": {
+                      "type": "integer"
+                    },
+                    "environmentCount": {
+                      "type": "integer"
+                    },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "PASSING",
+                        "FLAKY",
+                        "FAILING",
+                        "NO_RUNS"
+                      ]
+                    },
+                    "passRate": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "defaultBrowser": {
+                      "type": "string",
+                      "enum": [
+                        "chromium",
+                        "firefox",
+                        "webkit"
+                      ]
+                    },
+                    "defaultViewport": {
+                      "type": "string",
+                      "enum": [
+                        "desktop",
+                        "laptop",
+                        "tablet",
+                        "mobile"
+                      ]
+                    },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
+                    "selfHealing": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "suggest",
+                        "heal"
+                      ]
+                    },
+                    "testIdAttribute": {
+                      "type": "string",
+                      "maxLength": 60,
+                      "pattern": "^data-[a-z][a-z0-9-]*$"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "description",
+                    "archived",
+                    "testCount",
+                    "environmentCount",
+                    "health",
+                    "passRate",
+                    "defaultBrowser",
+                    "defaultViewport",
+                    "captureScreenshots",
+                    "selfHealing",
+                    "testIdAttribute",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tests/{testId}/review": {
       "post": {
         "operationId": "approveTest",
@@ -57179,6 +57584,21 @@
                               null
                             ]
                           },
+                          "health": {
+                            "type": "string",
+                            "enum": [
+                              "PASSING",
+                              "FLAKY",
+                              "FAILING",
+                              "NO_RUNS"
+                            ]
+                          },
+                          "passRate": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
                           "lastActivityAt": {
                             "type": "string"
                           }
@@ -57190,7 +57610,57 @@
                           "testCount",
                           "suiteCount",
                           "lastRunStatus",
+                          "health",
+                          "passRate",
                           "lastActivityAt"
+                        ]
+                      }
+                    },
+                    "needsAttention": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "testId": {
+                            "type": "string"
+                          },
+                          "testName": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "type": "string"
+                          },
+                          "runId": {
+                            "type": "string"
+                          },
+                          "finishedAt": {
+                            "type": "string"
+                          },
+                          "failedStep": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "error": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "testId",
+                          "testName",
+                          "projectId",
+                          "projectName",
+                          "runId",
+                          "finishedAt",
+                          "failedStep",
+                          "error"
                         ]
                       }
                     },
@@ -57242,6 +57712,7 @@
                     "byKind",
                     "recentRuns",
                     "projects",
+                    "needsAttention",
                     "recentChanges"
                   ]
                 }

@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { RunNowButton } from '@/components/run-now';
 import { CreateWithClaude } from '@/components/create-with-claude';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
@@ -415,7 +416,7 @@ export default function Page() {
                   <th>{t('cases.suite')}</th>
                   <th>{t('lib.tags')}</th>
                   <th>{t('lib.updated')}</th>
-                  <th className="w-40 pr-2 text-right">{t('cases.actions')}</th>
+                  <th className="w-56 pr-2 text-right">{t('cases.actions')}</th>
                   {canReorder && <th className="w-24" />}
                 </tr>
               </thead>
@@ -491,6 +492,9 @@ export default function Page() {
                     </td>
                     <td className="text-muted">{new Date(i.updatedAt).toLocaleDateString()}</td>
                     <td className="space-x-1 whitespace-nowrap pr-2 text-right">
+                      {!i.archived && (
+                        <RunNowButton testId={i.id} projectId={projectId} name={i.name} />
+                      )}
                       <Link
                         href={`/projects/${projectId}/tests/${i.id}`}
                         className="inline-flex min-h-9 items-center rounded-control px-2 text-sm font-medium underline"
