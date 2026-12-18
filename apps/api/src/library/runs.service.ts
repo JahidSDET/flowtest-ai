@@ -517,6 +517,7 @@ export class RunsService {
           screenshotId: s.screenshotId,
           atMs: s.atMs,
           pageUrl: s.pageUrl,
+          rawDescription: s.rawDescription,
           locator: s.locator,
           heals: s.heals as C.Heal[],
           api: (s.api as C.ApiRecord | null) ?? null,

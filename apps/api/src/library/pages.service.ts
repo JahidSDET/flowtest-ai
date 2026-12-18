@@ -467,6 +467,20 @@ export class PagesService {
     return summary;
   }
 
+  /** Deletes an element for good. Tests that still use it fail with a clear message until they point at another element. */
+  async deleteElement(userId: string, id: string) {
+    const { element, project } = await this.lib.element(userId, id, 'tests.write', true);
+    await this.prisma.pageElement.delete({ where: { id } });
+    await this.audit.record({
+      action: 'element.deleted',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'element',
+      resourceId: id,
+      metadata: { name: element.name },
+    });
+  }
+
   // ---- element versions ----
   async listVersions(userId: string, id: string) {
     await this.lib.element(userId, id, 'content.read');

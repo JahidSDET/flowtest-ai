@@ -159,6 +159,7 @@ export const AUDIT_ACTIONS = [
   'page.archived',
   'page.unarchived',
   'element.created',
+  'element.deleted',
   'element.updated',
   'element.archived',
   'element.unarchived',

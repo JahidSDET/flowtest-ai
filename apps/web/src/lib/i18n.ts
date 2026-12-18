@@ -736,6 +736,18 @@ const en = {
   'pages.version': 'version {n}',
   'pages.archive': 'Archive',
   'pages.restore': 'Restore',
+  'pages.editLocator': 'Edit locator',
+  'pages.deleteLocator': 'Delete locator',
+  'pages.saveLocator': 'Save locator',
+  'pages.cancel': 'Cancel',
+  'pages.locatorSaved':
+    'Locator saved. Tests that use it pick up the new version on their next run.',
+  'pages.locatorDeleted': 'Locator deleted.',
+  'pages.deleteTitle': 'Delete locator "{name}"?',
+  'pages.deleteWarning':
+    'This cannot be undone. Tests and step groups that use it will fail until you point them at another locator.',
+  'pages.deleteUsedWarning':
+    '"{name}" is used by {n} test(s) or step group(s). They will fail until you point them at another locator. This cannot be undone.',
   'pages.newPage': 'New page',
   'pages.name': 'Page name',
   'pages.url': 'Web address',
@@ -1359,6 +1371,7 @@ const en = {
   'test.approve': 'Looks good',
   'test.reviewed': 'Marked as reviewed.',
   'test.byClaude': 'Made by Claude',
+  'test.reviewedBadge': 'Reviewed',
   'test.reviewNeeded': 'Review needed',
   'cwc.title': 'Create tests with Claude or Codex',
   'cwc.show': 'Show details',
@@ -1447,7 +1460,8 @@ const en = {
   'exec.suitesTitle': 'Run a suite',
   'exec.testTitle': 'Run one test case',
   'exec.tagTitle': 'Run by tag',
-  'exec.tagHelp': 'Pick one or more tags to run every test case that has any of them, for example only the Smoke tests.',
+  'exec.tagHelp':
+    'Pick one or more tags to run every test case that has any of them, for example only the Smoke tests.',
   'exec.noTags': 'No tags yet. Add a tag to a test case, then run all tests with that tag here.',
   'exec.runTag': 'Run tagged tests',
   'exec.pickTest': 'Choose a test case',

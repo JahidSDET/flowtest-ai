@@ -283,6 +283,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           atMs: e.atMs ?? null,
           pageUrl: e.pageUrl ?? null,
           locator: e.locator ?? null,
+          rawDescription: e.rawDescription ?? null,
           healed: (e.heals?.length ?? 0) > 0,
           heals: (e.heals ?? []) as unknown as object, // plain JSON objects
           ...(e.api ? { api: e.api as unknown as object } : {}),

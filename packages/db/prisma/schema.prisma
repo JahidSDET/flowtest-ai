@@ -48,13 +48,13 @@ enum InvitationStatus {
 // ---- Better Auth tables (names and fields follow its Prisma adapter) ----
 
 model User {
-  id            String    @id
+  id            String       @id
   name          String
-  email         String    @unique /// stored lowercased
-  emailVerified Boolean   @default(false)
+  email         String       @unique /// stored lowercased
+  emailVerified Boolean      @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
   sessions      Session[]
   accounts      Account[]
   memberships   Member[]
@@ -217,11 +217,11 @@ model Project {
   runs                 Run[]
   suiteRuns            SuiteRun[]
   aiCalls              AiCall[]
+  gitConnection        GitConnection?
+  gitPushes            GitPushRecord[]
 
   @@unique([organizationId, name])
   @@index([organizationId, archivedAt])
-  gitConnection GitConnection?
-  gitPushes     GitPushRecord[]
 }
 
 model Environment {
@@ -548,31 +548,33 @@ model RunResult {
 }
 
 model StepResult {
-  id           String     @id @default(uuid())
-  runResultId  String
-  runResult    RunResult  @relation(fields: [runResultId], references: [id], onDelete: Cascade)
-  position     Int
+  id             String     @id @default(uuid())
+  runResultId    String
+  runResult      RunResult  @relation(fields: [runResultId], references: [id], onDelete: Cascade)
+  position       Int
   /// The step id from the test definition.
-  stepId       String?
+  stepId         String?
   /// Plain-language sentence, for example: Click "Sign in".
-  description  String
-  status       StepStatus
-  durationMs   Int        @default(0)
-  error        String?
+  description    String
+  /// The sentence with its {{names}} when `description` shows their values; null when they are the same.
+  rawDescription String?
+  status         StepStatus
+  durationMs     Int        @default(0)
+  error          String?
   /// Artifact id of the failure screenshot.
-  screenshotId String?
+  screenshotId   String?
   /// Milliseconds from the start of the pass to the end of this step (lines up with the browser log).
-  atMs         Int?
+  atMs           Int?
   /// Page address when the step failed.
-  pageUrl      String?
+  pageUrl        String?
   /// The locator FlowTest used, in plain words.
-  locator      String?
+  locator        String?
   /// True when a different locator than the best one was used or found (self-healing).
-  healed       Boolean    @default(false)
+  healed         Boolean    @default(false)
   /// [{ stepId, stepGroupId?, from, to, applied }] for each locator that was replaced.
-  heals        Json       @default("[]")
+  heals          Json       @default("[]")
   /// The request and response of an API step with secrets masked, kept to a size limit.
-  api          Json?
+  api            Json?
   /// The page element the step used and which version of its locators (Phase 4), for "what changed" questions.
   elementId      String?
   elementVersion Int?
@@ -708,27 +710,27 @@ model OAuthClient {
 /// for tokens. Lives 10 minutes; its code lives 5 minutes and works once.
 model OAuthRequest {
   /// Random, unguessable id used in the consent screen address.
-  id            String      @id
-  clientId      String
-  client        OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  redirectUri   String
-  state         String?
+  id             String      @id
+  clientId       String
+  client         OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  redirectUri    String
+  state          String?
   /// PKCE S256 challenge.
-  codeChallenge String
-  scopes        String[]
-  resource      String?
-  createdAt     DateTime    @default(now())
-  expiresAt     DateTime
-  decidedAt     DateTime?
-  decidedById   String?
+  codeChallenge  String
+  scopes         String[]
+  resource       String?
+  createdAt      DateTime    @default(now())
+  expiresAt      DateTime
+  decidedAt      DateTime?
+  decidedById    String?
   /// What the person allowed, filled in when they approve. `scopes` then holds the allowed scopes.
   organizationId String?
-  projectIds    String[]    @default([])
+  projectIds     String[]    @default([])
   /// SHA-256 of the authorization code, set when approved.
-  codeHash      String?     @unique
-  codeExpiresAt DateTime?
-  codeUsedAt    DateTime?
-  grantId       String?
+  codeHash       String?     @unique
+  codeExpiresAt  DateTime?
+  codeUsedAt     DateTime?
+  grantId        String?
 
   @@index([expiresAt])
 }
@@ -815,36 +817,36 @@ model DashboardLayout {
 
 /// Where a project's Playwright script is pushed. One-way: FlowTest never reads from the repository.
 model GitConnection {
-  id             String   @id @default(uuid())
-  projectId      String   @unique
-  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id               String   @id @default(uuid())
+  projectId        String   @unique
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
   /// "github" adds pull request and branch helpers; "generic" is any Git server.
-  provider       String
-  url            String
+  provider         String
+  url              String
   /// The branch pushes go to, or the base of the pull request.
-  branch         String   @default("main")
+  branch           String   @default("main")
   /// Folder inside the repository that FlowTest owns and replaces on every push.
-  folder         String   @default("playwright")
+  folder           String   @default("playwright")
   /// "direct" or "pullRequest": what the push form starts with.
-  defaultMode    String   @default("direct")
+  defaultMode      String   @default("direct")
   /// CI file pushed to the repository root next to the framework folder: "none", "github" or "gitlab".
-  ciTarget       String   @default("none")
+  ciTarget         String   @default("none")
   /// "flat" or "pageObjects": how the pushed Playwright tests are laid out.
-  exportStyle    String   @default("flat")
+  exportStyle      String   @default("flat")
   /// "token" (HTTPS) or "deployKey" (SSH).
-  authKind       String
-  username       String?
+  authKind         String
+  username         String?
   /// Encrypted with SecretBox: the access token, or the private key of a deploy key.
-  secret         String?
+  secret           String?
   /// OpenSSH public key to add to the repository as a deploy key with write access.
-  publicKey      String?
+  publicKey        String?
   /// sha256 of every file written by the last push (path to hash): detects files edited by hand in Git.
-  lastFileHashes Json     @default("{}")
+  lastFileHashes   Json     @default("{}")
   /// What FlowTest generated per file at the last push (path to text): the base of a three-way merge with hand edits.
-  lastFileContents Json   @default("{}")
-  createdById    String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  lastFileContents Json     @default("{}")
+  createdById      String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 /// One row per push attempt.

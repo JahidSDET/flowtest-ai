@@ -1118,6 +1118,14 @@ export function buildRegistry(): OpenAPIRegistry {
     ok: L.ElementSummarySchema,
   });
   route(
+    'delete',
+    '/api/v1/elements/{elementId}',
+    'deleteElement',
+    'Delete an element for good (tests that still use it fail until they point at another)',
+    'pages',
+    { params: 'elementId', status: 204 },
+  );
+  route(
     'post',
     '/api/v1/elements/{elementId}/archive',
     'archiveElement',
