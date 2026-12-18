@@ -1,3 +1,5 @@
+import { Ajv2020 } from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
 import type { Step } from '@flowtest/test-format';
 
 type ApiRequestStep = Extract<Step, { type: 'apiRequest' }>;
@@ -193,40 +195,86 @@ export class ApiSendError extends Error {
   }
 }
 
-/** Reads a value from parsed JSON with paths like $.data.items[0].id or $['a b']. */
+type Token = string | number | typeof WILDCARD;
+const WILDCARD = Symbol('wildcard');
+
+function tokenize(path: string): Token[] {
+  const p = path.trim();
+  const tokens: Token[] = [];
+  const re = /\.(\*|[A-Za-z_$][\w$-]*)|\[(\*)\]|\[(\d+)\]|\[(?:'([^']*)'|"([^"]*)")\]/y;
+  let i = p.startsWith('$') ? 1 : 0;
+  if (i === 0 && !p.startsWith('.')) {
+    for (const part of p.split('.')) tokens.push(part === '*' ? WILDCARD : part);
+    return tokens;
+  }
+  while (i < p.length) {
+    re.lastIndex = i;
+    const m = re.exec(p);
+    if (!m)
+      throw new Error(
+        `"${path}" is not a valid path. Use something like $.data.items[0].id, or $.items[*].id for every item.`,
+      );
+    if (m[1] !== undefined) tokens.push(m[1] === '*' ? WILDCARD : m[1]);
+    else if (m[2] !== undefined) tokens.push(WILDCARD);
+    else if (m[3] !== undefined) tokens.push(Number(m[3]));
+    else tokens.push(m[4] ?? m[5] ?? '');
+    i = re.lastIndex;
+  }
+  return tokens;
+}
+
+/** True when a path has a * in it, so it can match more than one value. */
+export const hasWildcard = (path: string): boolean => {
+  try {
+    return tokenize(path).includes(WILDCARD);
+  } catch {
+    return false;
+  }
+};
+
+function step(cur: unknown, t: string | number): { found: boolean; value?: unknown } {
+  if (cur === null || typeof cur !== 'object') return { found: false };
+  if (typeof t === 'number') {
+    if (!Array.isArray(cur) || t >= cur.length) return { found: false };
+    return { found: true, value: cur[t] };
+  }
+  const key = Array.isArray(cur) && /^\d+$/.test(t) ? Number(t) : t;
+  if (!Object.prototype.hasOwnProperty.call(cur, key)) return { found: false };
+  return { found: true, value: (cur as Record<string | number, unknown>)[key] };
+}
+
+/**
+ * Reads a value from parsed JSON with paths like $.data.items[0].id or $['a b'].
+ * A * matches every item or key ($.items[*].id): the value is then the list of everything found.
+ */
 export function readJsonPath(data: unknown, path: string): { found: boolean; value?: unknown } {
   const p = path.trim();
   if (p === '' || p === '$') return { found: true, value: data };
-  const tokens: (string | number)[] = [];
-  const re = /\.([A-Za-z_$][\w$-]*)|\[(\d+)\]|\[(?:'([^']*)'|"([^"]*)")\]/y;
-  let i = p.startsWith('$') ? 1 : 0;
-  if (i === 0 && !p.startsWith('.')) tokens.push(...p.split('.'));
-  else {
-    re.lastIndex = i;
-    while (i < p.length) {
-      re.lastIndex = i;
-      const m = re.exec(p);
-      if (!m)
-        throw new Error(`"${path}" is not a valid path. Use something like $.data.items[0].id.`);
-      if (m[1] !== undefined) tokens.push(m[1]);
-      else if (m[2] !== undefined) tokens.push(Number(m[2]));
-      else tokens.push(m[3] ?? m[4] ?? '');
-      i = re.lastIndex;
+  const tokens = tokenize(p);
+  if (!tokens.includes(WILDCARD)) {
+    let cur: unknown = data;
+    for (const t of tokens as (string | number)[]) {
+      const r = step(cur, t);
+      if (!r.found) return { found: false };
+      cur = r.value;
     }
+    return { found: true, value: cur };
   }
-  let cur: unknown = data;
+  let level: unknown[] = [data];
   for (const t of tokens) {
-    if (cur === null || typeof cur !== 'object') return { found: false };
-    if (typeof t === 'number') {
-      if (!Array.isArray(cur) || t >= cur.length) return { found: false };
-      cur = cur[t];
-    } else {
-      const key = Array.isArray(cur) && /^\d+$/.test(t) ? Number(t) : t;
-      if (!Object.prototype.hasOwnProperty.call(cur, key)) return { found: false };
-      cur = (cur as Record<string | number, unknown>)[key];
+    const next: unknown[] = [];
+    for (const cur of level) {
+      if (t === WILDCARD) {
+        if (Array.isArray(cur)) next.push(...cur);
+        else if (cur !== null && typeof cur === 'object') next.push(...Object.values(cur));
+      } else {
+        const r = step(cur, t);
+        if (r.found) next.push(r.value);
+      }
     }
+    level = next;
   }
-  return { found: true, value: cur };
+  return { found: level.length > 0, value: level };
 }
 
 const asText = (x: unknown) => (typeof x === 'string' ? x : JSON.stringify(x));
@@ -305,23 +353,101 @@ export function assertApi(
     }
   }
   const shown = found ? asText(value) : 'missing';
+  const many = step.check === 'jsonPath' && hasWildcard(fill(step.path, vars));
+  // A path with * is checked against every value it finds, except for the checks about the list itself.
+  const values = many && Array.isArray(value) ? value : [value];
+  const forEach = (ok: (x: unknown) => boolean) => found && values.every(ok);
+  const scalar = (x: unknown) => asText(x);
+  const num = (x: unknown) => (typeof x === 'number' ? x : Number(x));
   switch (step.compare) {
     case 'exists':
       if (!found) throw new Error(`${label} is missing. Check the request, or the path.`);
       return;
+    case 'notExists':
+      if (found) throw new Error(`${label} is there (${shown}), but it should not be.`);
+      return;
     case 'equals':
-      if (!found || asText(value) !== expected)
+      if (!forEach((x) => scalar(x) === expected))
         throw new Error(`${label} is ${shown}, but it should be ${expected}.`);
       return;
+    case 'notEquals':
+      if (found && values.some((x) => scalar(x) === expected))
+        throw new Error(`${label} is ${shown}, but it should not be ${expected}.`);
+      return;
     case 'contains':
-      if (!found || !asText(value).includes(expected))
+      if (!forEach((x) => scalar(x).includes(expected)))
         throw new Error(`${label} is ${shown}, which does not contain ${expected}.`);
       return;
     case 'lessThan':
-      if (!found || !(Number(value) < Number(expected)))
+      if (!forEach((x) => num(x) < Number(expected)))
         throw new Error(`${label} is ${shown}, but it should be less than ${expected}.`);
       return;
+    case 'greaterThan':
+      if (!forEach((x) => num(x) > Number(expected)))
+        throw new Error(`${label} is ${shown}, but it should be greater than ${expected}.`);
+      return;
+    case 'matches': {
+      let re: RegExp;
+      try {
+        re = new RegExp(expected);
+      } catch {
+        throw new Error(`"${expected}" is not a valid pattern. Check the brackets and slashes.`);
+      }
+      if (!forEach((x) => re.test(scalar(x))))
+        throw new Error(`${label} is ${shown}, which does not match the pattern ${expected}.`);
+      return;
+    }
+    case 'lengthEquals': {
+      const n = found && Array.isArray(value) ? value.length : undefined;
+      const len =
+        n ?? (found && typeof value === 'string' ? value.length : undefined);
+      if (len === undefined)
+        throw new Error(`${label} is ${shown}, which is not a list, so it has no length to check.`);
+      if (len !== Number(expected))
+        throw new Error(`${label} has ${len} items, but it should have ${expected}.`);
+      return;
+    }
+    case 'oneOf': {
+      const options = expected.split(',').map((o) => o.trim());
+      if (!forEach((x) => options.includes(scalar(x))))
+        throw new Error(`${label} is ${shown}, but it should be one of ${options.join(', ')}.`);
+      return;
+    }
+    case 'jsonSchema': {
+      if (!found) throw new Error(`${label} is missing, so it cannot be checked against the schema.`);
+      const errors = validateJsonSchema(expected, value);
+      if (errors.length > 0)
+        throw new Error(
+          `${label} does not fit the JSON Schema: ${errors.slice(0, 3).join('; ')}${errors.length > 3 ? ` (and ${errors.length - 3} more)` : ''}.`,
+        );
+      return;
+    }
   }
+}
+
+/** Plain-language problems found when checking a value against a JSON Schema. Empty means it fits. */
+export function validateJsonSchema(schemaText: string, value: unknown): string[] {
+  let schema: object;
+  try {
+    schema = JSON.parse(schemaText) as object;
+  } catch {
+    throw new Error('The JSON Schema is not valid JSON. Check the commas and quotes.');
+  }
+  // Ajv is built once per call: schemas differ per step and calls are rare.
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  addFormats.default(ajv);
+  let validate;
+  try {
+    validate = ajv.compile(schema);
+  } catch (e) {
+    throw new Error(
+      `The JSON Schema could not be used: ${e instanceof Error ? e.message : String(e)}`,
+    );
+  }
+  if (validate(value)) return [];
+  return (validate.errors ?? []).map(
+    (e) => `${e.instancePath ? `at ${e.instancePath} ` : ''}${e.message ?? 'is not valid'}`,
+  );
 }
 
 function reason(e: unknown): string {
