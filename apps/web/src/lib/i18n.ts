@@ -125,6 +125,8 @@ const en = {
   'custom.inputsHint':
     'Values a test gives this step. In your code they are available as inputs.name.',
   'custom.inputName': 'Name (letters and numbers)',
+  'custom.inputDefault':
+    'Default value (used when a test leaves it empty and when you test the step)',
   'custom.addInput': 'Add an input',
   'custom.removeInput': 'Remove this input',
   'custom.codeTitle': 'Code',
