@@ -35,6 +35,16 @@ export function stepsFor(op: Operation, ids: () => string): Step[] {
     request(op, ids),
     check(ids, { check: 'status', path: '', compare: 'equals', expected: String(op.status) }),
   ];
+  // The description documents a JSON answer, so the content type should say so too.
+  if (op.responseSchema || op.answerFields.length > 0)
+    steps.push(
+      check(ids, {
+        check: 'header',
+        path: 'content-type',
+        compare: 'contains',
+        expected: 'json',
+      }),
+    );
   for (const field of op.answerFields)
     steps.push(
       check(ids, {

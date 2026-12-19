@@ -128,6 +128,11 @@ export const API_COMPARES = [
   'lengthEquals',
   'oneOf',
   'jsonSchema',
+  'inRange',
+  'isType',
+  'lengthAtLeast',
+  'lengthAtMost',
+  'everyHas',
 ] as const;
 
 /** What an "If" step looks at. `text` is the text, address part or value to compare with. */
