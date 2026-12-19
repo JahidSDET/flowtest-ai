@@ -123,7 +123,7 @@ const en = {
   'custom.description': 'What it does (optional)',
   'custom.inputsTitle': 'Inputs',
   'custom.inputsHint':
-    'Values a test gives this step. In your code they are available as inputs.name.',
+    "Values a test gives this step. In your code they are available as inputs.name. If your code needs a value to pass the test run, give it a fallback, for example inputs.selector || 'p'.",
   'custom.inputName': 'Name (letters and numbers)',
   'custom.addInput': 'Add an input',
   'custom.removeInput': 'Remove this input',
@@ -135,9 +135,6 @@ const en = {
   'custom.problemsTitle': 'Fix these first',
   'custom.problemLine': 'Line {line}: {message}',
   'custom.lastError': 'Last problem: {message}',
-  'custom.tryTitle': 'Test it on a sample page',
-  'custom.tryHint':
-    'The code runs once in the sandbox on your project\'s home page. It has to pass before you can add it. Values you leave empty use their default.',
   'custom.tryOtherPage': 'Test on a different page (optional)',
   'custom.tryUrl': 'Page address',
   'custom.tryUrlHint':

@@ -121,10 +121,7 @@ export default function Page() {
           projectId={projectId}
           canManage={canManage}
           onClose={() => setCreating(undefined)}
-          onCreated={(id) => {
-            setCreating(undefined);
-            setSelected(id);
-          }}
+          onCreated={() => setCreating(undefined)}
         />
       )}
       {selected && !creating && (
