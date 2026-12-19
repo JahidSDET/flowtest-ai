@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
@@ -126,7 +127,10 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
   return (
     <Card>
       <h2 className="mb-1 font-medium">{t('claude.title')}</h2>
-      <p className="mb-3 text-sm text-muted">{t('claude.intro')}</p>
+      <p className="mb-2 text-sm text-muted">{t('claude.intro')}</p>
+      <Link href="/get-started" className="mb-3 inline-block text-sm underline">
+        {t('gs.settingsLink')}
+      </Link>
       <ErrorNote>{error}</ErrorNote>
       <div className="space-y-3 text-sm">
         <p>{t('claude.step1')}</p>

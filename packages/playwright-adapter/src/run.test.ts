@@ -220,8 +220,8 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
       expect(out.status).toBe('PASSED');
       expect(saved).toEqual([{ name: 'orderNumber', value: '42', secret: false }]);
       const text = Object.fromEntries(r.steps.map((x) => [x.step.id, x.description]));
-      expect(text.s).toBe('Saved "42" as {{orderNumber}} (also for other tests)');
-      expect(text.t).toBe('Saved "***" as {{hidden}}');
+      expect(text.s).toBe('Saved "42" as 42 (also for other tests)');
+      expect(text.t).toBe('Saved "***" as ••••');
       expect(text.m).toBe('Note: Order created: 42 / ***');
     });
 
@@ -271,7 +271,7 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
       expect(out.status).toBe('PASSED');
       expect(saved).toEqual([{ name: 'orderNo', value: '555 for you', secret: false }]);
       const text = Object.fromEntries(r.steps.map((x) => [x.step.id, x.description]));
-      expect(text.c).toBe('Saved "555" as {{num}}');
+      expect(text.c).toBe('Saved "555" as 555');
       expect(text.e).toBe('Note: [555 for you] [555] []');
     });
 
