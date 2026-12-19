@@ -61591,6 +61591,7 @@ var MATRIX = {
   "members.manage": ["OWNER", "ADMIN"],
   "projects.write": ["OWNER", "ADMIN", "QA_ENGINEER"],
   "projects.archive": ["OWNER", "ADMIN"],
+  "projects.video": ["OWNER", "ADMIN"],
   "projects.delete": ["OWNER", "ADMIN"],
   "environments.manage": ["OWNER", "ADMIN", "QA_ENGINEER"],
   "secrets.view": ["OWNER", "ADMIN"],
@@ -61898,7 +61899,12 @@ var API_COMPARES = [
   "matches",
   "lengthEquals",
   "oneOf",
-  "jsonSchema"
+  "jsonSchema",
+  "inRange",
+  "isType",
+  "lengthAtLeast",
+  "lengthAtMost",
+  "everyHas"
 ];
 var CONDITION_KINDS = [
   "visible",
@@ -62132,6 +62138,16 @@ function describeApiCheck(s) {
       return `Check that ${what} is one of ${s.expected}`;
     case "jsonSchema":
       return `Check that ${what} fits the JSON Schema`;
+    case "inRange":
+      return `Check that ${what} is in the range ${s.expected}`;
+    case "isType":
+      return `Check that ${what} is a ${s.expected}`;
+    case "lengthAtLeast":
+      return `Check that ${what} has at least ${s.expected} items`;
+    case "lengthAtMost":
+      return `Check that ${what} has at most ${s.expected} items`;
+    case "everyHas":
+      return `Check that every item in ${what} has "${s.expected}"`;
     case "equals":
       return `Check that ${what} is "${s.expected}"`;
   }
@@ -62273,6 +62289,8 @@ var ProjectSchema = external_exports.object({
   defaultViewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]),
   /** False means recorders save the steps only, with no screenshot for each one. */
   captureScreenshots: external_exports.boolean(),
+  /** True keeps a video of passing tests too. Failed tests always keep one. */
+  recordPassedVideo: external_exports.boolean(),
   /** What runs do when a step's best locator finds nothing: off, suggest, or heal and carry on. */
   selfHealing: external_exports.enum(["off", "suggest", "heal"]),
   /** The attribute that holds test ids in this project's app, such as data-testid, data-cy or data-qa. */
@@ -62292,6 +62310,8 @@ var CreateProjectSchema = external_exports.object({
 });
 var UpdateProjectSchema = external_exports.object({
   captureScreenshots: external_exports.boolean().optional(),
+  /** Owners and Admins only. */
+  recordPassedVideo: external_exports.boolean().optional(),
   selfHealing: external_exports.enum(["off", "suggest", "heal"]).optional(),
   testIdAttribute: TestIdAttribute.optional(),
   defaultBrowser: external_exports.enum(["chromium", "firefox", "webkit"]).optional(),
@@ -62725,7 +62745,12 @@ var CreateCustomItemSchema = external_exports.object({
   description: Description.optional(),
   /** Left out, the starting template for the kind is used. */
   inputs: CustomInputsSchema.optional(),
-  code: CustomCode.optional()
+  code: CustomCode.optional(),
+  /**
+   * The proof returned by a good "Test this step" run on exactly this code and these inputs. With it the
+   * item is created already added (version 1); nothing is kept on the server before that.
+   */
+  testProof: external_exports.string().max(200).optional()
 });
 var UpdateCustomItemSchema = external_exports.object({
   name: Name2("custom step or check").optional(),
@@ -62752,6 +62777,23 @@ var TryCustomResultSchema = external_exports.object({
   durationMs: external_exports.number().int(),
   /** The version after this run: `tested` says whether it can be published now. */
   version: CustomVersionSchema
+});
+var TryNewCustomSchema = TryCustomSchema.extend({
+  kind: CustomItemKindSchema,
+  inputs: CustomInputsSchema,
+  /** Values for the inputs when running. */
+  sample: external_exports.record(external_exports.string().max(100), external_exports.string().max(2e3)).default({}),
+  code: CustomCode
+});
+var TryNewCustomResultSchema = external_exports.object({
+  ok: external_exports.boolean(),
+  error: external_exports.string().nullable(),
+  logs: external_exports.array(external_exports.string()),
+  vars: external_exports.record(external_exports.string(), external_exports.string()),
+  durationMs: external_exports.number().int(),
+  problems: external_exports.array(CodeProblemSchema),
+  /** Present only after a good run; send it with the new item to add it. */
+  testProof: external_exports.string().nullable()
 });
 var PublishCustomSchema = external_exports.object({ note: external_exports.string().trim().max(300).optional() });
 
@@ -62855,6 +62897,8 @@ var StepResultSchema = external_exports.object({
   /** Milliseconds from the start of the pass; lines up with the browser log. */
   atMs: external_exports.number().int().nullable(),
   pageUrl: external_exports.string().nullable(),
+  /** The step as written, with {{names}}, when `description` shows their real values; otherwise null. */
+  rawDescription: external_exports.string().nullable().optional(),
   locator: external_exports.string().nullable(),
   /** Locators that did not match, and the ones used or suggested instead (self-healing). */
   heals: external_exports.array(HealSchema),
@@ -62882,6 +62926,8 @@ var RunResultSchema = external_exports.object({
   logs: external_exports.array(RunLogEntrySchema),
   /** Download with GET /artifacts/{id}/content; open it at trace.playwright.dev. */
   traceId: external_exports.string().nullable(),
+  /** Play with GET /artifacts/{id}/content (video/webm, supports seeking). */
+  videoId: external_exports.string().nullable(),
   steps: external_exports.array(StepResultSchema)
 });
 var RunDetailSchema = RunSchema.extend({
@@ -62925,6 +62971,11 @@ var SuiteRunSchema = external_exports.object({
   }),
   runs: external_exports.array(RunSchema)
 });
+var SuiteRunSummarySchema = SuiteRunSchema.omit({ runs: true });
+var SuiteRunListQuerySchema = external_exports.object({
+  limit: external_exports.coerce.number().int().min(1).max(100).optional()
+});
+var SuiteRunListSchema = external_exports.object({ items: external_exports.array(SuiteRunSummarySchema) });
 var RunStatsSchema = external_exports.object({
   queued: external_exports.number().int(),
   running: external_exports.number().int(),
@@ -63304,6 +63355,14 @@ var ImportResultSchema = external_exports.object({
   renamed: external_exports.array(external_exports.string()),
   secretsToEnter: external_exports.number()
 });
+var RunSettingsSchema = external_exports.object({
+  parallelRuns: external_exports.number().int().min(1).max(16).nullable(),
+  /** The number used when parallelRuns is not set (WORKER_CONCURRENCY on the server). */
+  defaultParallelRuns: external_exports.number().int()
+});
+var UpdateRunSettingsSchema = external_exports.object({
+  parallelRuns: external_exports.number().int().min(1).max(16).nullable()
+});
 
 // ../contracts/dist/registry.js
 var import_zod_to_openapi2 = __toESM(require_dist2(), 1);
@@ -63523,8 +63582,12 @@ var TestNotificationResultSchema = external_exports.object({
   ok: external_exports.boolean(),
   message: external_exports.string()
 });
-var REPORT_FORMATS = ["csv", "xlsx", "pdf", "junit"];
-var ReportQuerySchema = external_exports.object({ format: external_exports.enum(REPORT_FORMATS).default("csv") });
+var REPORT_FORMATS = ["csv", "xlsx", "pdf", "junit", "html"];
+var ReportQuerySchema = external_exports.object({
+  format: external_exports.enum(REPORT_FORMATS).default("csv"),
+  /** 1 opens an HTML report in the browser instead of downloading it. */
+  view: external_exports.enum(["0", "1"]).optional()
+});
 var OAuthConsentSchema = external_exports.object({
   requestId: external_exports.string(),
   client: external_exports.object({
@@ -63725,7 +63788,7 @@ Examples:
 { "id": "s8c", "type": "addNote", "text": "Order created: {{orderNumber}}" }
 { "id": "s9", "type": "callApiTest", "testId": "<id of a test in an API project>" }
 { "id": "s9b", "type": "custom", "itemId": "<id from list_custom_items>", "version": 1, "name": "Apply coupon", "kind": "step", "inputs": { "code": "SAVE10" } }
-API checks (apiAssert): check is status, header, jsonPath or responseTime; compare is equals, notEquals, contains, exists, notExists, lessThan, greaterThan, matches (regular expression), lengthEquals (items in a list), oneOf (comma-separated values) or jsonSchema (expected holds the schema; use path "" for the whole body). A path with * (for example $.items[*].id) checks every match. API projects hold only apiRequest, apiAssert, setVariable and callApiTest steps; browser steps are refused there.
+API checks (apiAssert): check is status, header, jsonPath or responseTime; compare is equals, notEquals, contains, exists, notExists, lessThan, greaterThan, matches (regular expression), lengthEquals (items in a list), oneOf (comma-separated values), jsonSchema (expected holds the schema; use path "" for the whole body), inRange (expected "2xx" or "200-299", for status or response time), isType (expected string, number, integer, boolean, array, object or null), lengthAtLeast, lengthAtMost (list size) or everyHas (path is a list, expected is a field every item must have). A path with * (for example $.items[*].id) checks every match. API projects hold only apiRequest, apiAssert, setVariable and callApiTest steps; browser steps are refused there.
 
 Custom steps and checks: an Owner or Admin writes small pieces of code under Runs > Create steps and checks. Call list_custom_items to see the published ones (id, kind "step" or "check", currentVersion, and the inputs each one asks for). Use one with a "custom" step: itemId, version (use currentVersion), name and kind copied from the list, and "inputs" with a value (or {{variable}}) for each input name. A "custom" step with kind "check" counts as a check. You cannot write or change their code from here, and a test can only point at a published version; saving a test that points at anything else is refused.
 
