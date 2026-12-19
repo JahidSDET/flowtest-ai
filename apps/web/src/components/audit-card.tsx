@@ -10,11 +10,11 @@ import { t } from '@/lib/i18n';
 import { useMe } from '@/lib/session';
 
 /** Who did what in this workspace. Collapsed until you open it, so Settings stays tidy. */
-export function AuditCard() {
+export function AuditCard({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const me = useMe().data;
   const orgId = me?.organization?.id;
   const allowed = !!me?.role && can(me.role, 'audit.view');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [action, setAction] = useState('');
   const log = useInfiniteQuery({
     queryKey: ['audit', orgId, action],
