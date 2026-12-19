@@ -155,6 +155,7 @@ export const AUDIT_ACTIONS = [
   'custom_item.updated',
   'custom_item.archived',
   'custom_item.unarchived',
+  'custom_item.deleted',
   'custom_item.draft_saved',
   'custom_item.tried',
   'custom_item.published',

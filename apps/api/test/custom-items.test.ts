@@ -292,4 +292,73 @@ describe.skipIf(!hasDb)('custom steps and checks (needs DATABASE_URL)', () => {
       (await w.owner.get(`/api/v1/projects/${other.id}/custom-items`).expect(200)).body.items,
     ).toEqual([]);
   });
+
+  it('stores nothing until Add: a good test run gives a proof, and only that proof adds it', async () => {
+    const w = await world();
+    const body = { kind: 'step', name: 'Apply coupon', inputs: [], code: 'log(1)' };
+    // Without a proof (or with a made-up one) the item is refused and nothing exists.
+    await w.owner
+      .post(`/api/v1/projects/${w.projectId}/custom-items`)
+      .send({ ...body, testProof: 'nope' })
+      .expect(409);
+    const worker = fakeWorker({ ok: true });
+    const tried = (
+      await w.owner
+        .post(`/api/v1/projects/${w.projectId}/custom-items/try`)
+        .send({ ...body, url: 'https://example.test' })
+        .expect(200)
+    ).body;
+    worker.mockRestore();
+    expect(tried.ok).toBe(true);
+    expect(
+      (await w.owner.get(`/api/v1/projects/${w.projectId}/custom-items`).expect(200)).body.items,
+    ).toEqual([]);
+    // The proof only fits the exact code that was tested.
+    await w.owner
+      .post(`/api/v1/projects/${w.projectId}/custom-items`)
+      .send({ ...body, code: 'log(2)', testProof: tried.testProof })
+      .expect(409);
+    const added = (
+      await w.owner
+        .post(`/api/v1/projects/${w.projectId}/custom-items`)
+        .send({ ...body, testProof: tried.testProof })
+        .expect(201)
+    ).body;
+    expect(added.currentVersion).toBe(1);
+    expect(added.versions[0]).toMatchObject({ status: 'PUBLISHED', tested: true });
+  });
+
+  it('deletes drafts and unused items, but refuses while a test uses the item', async () => {
+    const w = await world();
+    const draft = (
+      await w.owner
+        .post(`/api/v1/projects/${w.projectId}/custom-items`)
+        .send({ kind: 'check', name: 'Half done' })
+        .expect(201)
+    ).body;
+    await w.qa.delete(`/api/v1/custom-items/${draft.id}`).expect(403);
+    await w.owner.delete(`/api/v1/custom-items/${draft.id}`).expect(204);
+    await w.owner.get(`/api/v1/custom-items/${draft.id}`).expect(404);
+
+    const item = (
+      await w.owner
+        .post(`/api/v1/projects/${w.projectId}/custom-items`)
+        .send({ kind: 'step', name: 'Apply coupon' })
+        .expect(201)
+    ).body;
+    const worker = fakeWorker({ ok: true });
+    await w.owner
+      .post(`/api/v1/custom-items/${item.id}/versions/1/try`)
+      .send({ url: 'https://example.test' })
+      .expect(200);
+    worker.mockRestore();
+    await w.owner.post(`/api/v1/custom-items/${item.id}/versions/1/publish`).send({}).expect(200);
+    await w.qa
+      .post(`/api/v1/projects/${w.projectId}/tests`)
+      .send({ name: 'Checkout', definition: { schemaVersion: 5, steps: [customStep(item.id, 1)] } })
+      .expect(201);
+    const refused = await w.owner.delete(`/api/v1/custom-items/${item.id}`).expect(409);
+    expect(refused.body.error.message).toContain('Checkout');
+    await w.owner.get(`/api/v1/custom-items/${item.id}`).expect(200);
+  });
 });

@@ -1222,20 +1222,20 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'itemId', body: L.UpdateCustomItemSchema, ok: L.CustomItemSummarySchema },
   );
   route(
-    'post',
-    '/api/v1/custom-items/{itemId}/archive',
-    'archiveCustomItem',
-    'Hide a custom step or check from the editor (tests that use it keep working)',
+    'delete',
+    '/api/v1/custom-items/{itemId}',
+    'deleteCustomItem',
+    'Delete a custom step or check for good (refused while a test or step group uses it)',
     'custom-items',
-    { params: 'itemId', ok: L.CustomItemSummarySchema },
+    { params: 'itemId', status: 204 },
   );
   route(
     'post',
-    '/api/v1/custom-items/{itemId}/unarchive',
-    'unarchiveCustomItem',
-    'Show an archived custom step or check again',
+    '/api/v1/projects/{projectId}/custom-items/try',
+    'tryNewCustomItem',
+    'Run code that is not saved yet on a page. A good run returns a proof so Add can create it.',
     'custom-items',
-    { params: 'itemId', ok: L.CustomItemSummarySchema },
+    { params: 'projectId', body: L.TryNewCustomSchema, ok: L.TryNewCustomResultSchema },
   );
   route(
     'post',

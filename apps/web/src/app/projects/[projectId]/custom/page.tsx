@@ -1,12 +1,10 @@
 'use client';
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { CustomEditor } from '@/components/custom-editor';
-import { Button, Card, ErrorNote } from '@/components/form';
-import { api } from '@/lib/api';
+import { Button, Card } from '@/components/form';
 import { t } from '@/lib/i18n';
 import { useCustomItems, useProject, useProjectId } from '@/lib/library';
-import { errorMessage, useCan } from '@/lib/session';
+import { useCan } from '@/lib/session';
 
 type Kind = 'step' | 'check';
 
@@ -16,31 +14,18 @@ function Section({
   canManage,
   selected,
   onSelect,
+  creating,
+  onNew,
 }: {
   kind: Kind;
   projectId: string;
   canManage: boolean;
   selected?: string | undefined;
   onSelect: (id: string | undefined) => void;
+  creating: Kind | undefined;
+  onNew: () => void;
 }) {
-  const qc = useQueryClient();
   const items = (useCustomItems(projectId, 'include').data ?? []).filter((i) => i.kind === kind);
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState('');
-  const [error, setError] = useState<string>();
-
-  async function create() {
-    setError(undefined);
-    const res = await api.POST('/api/v1/projects/{projectId}/custom-items', {
-      params: { path: { projectId } },
-      body: { kind, name },
-    });
-    if (!res.data) return setError(errorMessage(res.error));
-    await qc.invalidateQueries({ queryKey: ['custom-items', projectId] });
-    setName('');
-    setAdding(false);
-    onSelect(res.data.id);
-  }
 
   return (
     <Card className="space-y-3">
@@ -48,8 +33,8 @@ function Section({
         <h3 className="text-lg font-semibold">
           {kind === 'step' ? t('custom.stepsTitle') : t('custom.checksTitle')}
         </h3>
-        {canManage && !adding && (
-          <Button className="ml-auto" variant="plain" onClick={() => setAdding(true)}>
+        {canManage && creating !== kind && (
+          <Button className="ml-auto" variant="plain" onClick={onNew}>
             {kind === 'step' ? t('custom.newStep') : t('custom.newCheck')}
           </Button>
         )}
@@ -57,34 +42,9 @@ function Section({
       <p className="text-sm text-muted">
         {kind === 'step' ? t('custom.stepsHint') : t('custom.checksHint')}
       </p>
-      <ErrorNote>{error}</ErrorNote>
-      {adding && (
-        <form
-          className="flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void create();
-          }}
-        >
-          <label className="block flex-1 text-sm font-medium">
-            {t('custom.name')}
-            <input
-              className="mt-1 w-full rounded-control border border-border bg-surface px-3 py-2 text-sm"
-              value={name}
-              maxLength={120}
-              placeholder={t('custom.namePlaceholder')}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <Button disabled={!name.trim()} onClick={() => void create()}>
-            {t('custom.create')}
-          </Button>
-          <Button variant="plain" onClick={() => setAdding(false)}>
-            {t('common.cancel')}
-          </Button>
-        </form>
+      {items.length === 0 && creating !== kind && (
+        <p className="text-sm text-muted">{t('custom.none')}</p>
       )}
-      {items.length === 0 && !adding && <p className="text-sm text-muted">{t('custom.none')}</p>}
       <ul className="divide-y divide-border">
         {items.map((i) => (
           <li key={i.id}>
@@ -96,11 +56,10 @@ function Section({
             >
               <span className="min-w-0 flex-1 truncate font-medium">{i.name}</span>
               <span className="shrink-0 text-xs text-muted">
-                {i.archived
-                  ? t('custom.archivedBadge')
-                  : i.currentVersion > 0
-                    ? t('custom.published', { n: String(i.currentVersion) })
-                    : t('custom.draftOnly')}
+                {i.archived ? `${t('custom.archivedBadge')} · ` : ''}
+                {i.currentVersion > 0
+                  ? t('custom.published', { n: String(i.currentVersion) })
+                  : t('custom.draftOnly')}
                 {i.currentVersion > 0 && i.hasDraft ? ` · ${t('custom.draft')}` : ''}
               </span>
             </button>
@@ -117,6 +76,7 @@ export default function Page() {
   const project = useProject(projectId).data;
   const canManage = useCan('custom.manage') && !project?.archived;
   const [selected, setSelected] = useState<string>();
+  const [creating, setCreating] = useState<Kind>();
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">{t('custom.title')}</h2>
@@ -128,22 +88,52 @@ export default function Page() {
           projectId={projectId}
           canManage={canManage}
           selected={selected}
-          onSelect={setSelected}
+          onSelect={(id) => {
+            setCreating(undefined);
+            setSelected(id);
+          }}
+          creating={creating}
+          onNew={() => {
+            setSelected(undefined);
+            setCreating('step');
+          }}
         />
         <Section
           kind="check"
           projectId={projectId}
           canManage={canManage}
           selected={selected}
-          onSelect={setSelected}
+          onSelect={(id) => {
+            setCreating(undefined);
+            setSelected(id);
+          }}
+          creating={creating}
+          onNew={() => {
+            setSelected(undefined);
+            setCreating('check');
+          }}
         />
       </div>
-      {selected && (
+      {creating && (
+        <CustomEditor
+          key={`new-${creating}`}
+          newKind={creating}
+          projectId={projectId}
+          canManage={canManage}
+          onClose={() => setCreating(undefined)}
+          onCreated={(id) => {
+            setCreating(undefined);
+            setSelected(id);
+          }}
+        />
+      )}
+      {selected && !creating && (
         <CustomEditor
           key={selected}
           itemId={selected}
           projectId={projectId}
           canManage={canManage}
+          onClose={() => setSelected(undefined)}
         />
       )}
     </div>

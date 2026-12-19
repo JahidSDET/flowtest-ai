@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import {
   BadGatewayException,
   ConflictException,
@@ -19,7 +19,9 @@ import {
   CustomInputsSchema,
   DEFAULT_CHECK_INPUTS,
   DEFAULT_STEP_INPUTS,
+  customsUsed,
   type CustomInput,
+  type Step,
 } from '@flowtest/test-format';
 import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
@@ -190,6 +192,16 @@ export class CustomItemsService {
     const code =
       input.code ?? (input.kind === 'check' ? CUSTOM_CHECK_TEMPLATE : CUSTOM_STEP_TEMPLATE);
     const problems = checkCustomCode(code);
+    // With a proof from a good test run of exactly this code, the item is created already added.
+    const proven = input.testProof !== undefined;
+    if (proven) {
+      if (problems.length)
+        throw new UnprocessableEntityException(`Fix the code first. ${problemText(problems)}`);
+      if (!this.proofOk(input.testProof, projectId, input.kind, customHash(inputs, code)))
+        throw new ConflictException(
+          'Run "Test this step" on a sample page first. It must pass for exactly this code before it can be added.',
+        );
+    }
     try {
       const item = await this.prisma.$transaction(async (tx) => {
         const created = await tx.customItem.create({
@@ -199,16 +211,18 @@ export class CustomItemsService {
             name: input.name,
             description: input.description ?? null,
             createdById: userId,
+            ...(proven && { currentVersion: 1 }),
           },
         });
         await tx.customItemVersion.create({
           data: {
             itemId: created.id,
             version: 1,
-            status: 'DRAFT',
+            status: proven ? 'PUBLISHED' : 'DRAFT',
             inputs: inputs as unknown as Prisma.InputJsonValue,
             code,
             codeHash: customHash(inputs, code),
+            ...(proven && { testedHash: customHash(inputs, code), testedAt: new Date() }),
             error: problems.length ? problemText(problems) : null,
             createdById: userId,
           },
@@ -263,23 +277,139 @@ export class CustomItemsService {
     return summary;
   }
 
-  async setArchived(userId: string, id: string, archived: boolean) {
+  /** Tests and step groups (their current versions) that use this item, by name. */
+  private async usedBy(item: { id: string; projectId: string }) {
+    const uses = (steps: unknown) =>
+      Array.isArray(steps) && customsUsed(steps as Step[]).some((u) => u.itemId === item.id);
+    const [tests, groups] = await Promise.all([
+      this.prisma.testCase.findMany({
+        where: { projectId: item.projectId },
+        select: {
+          name: true,
+          currentVersion: true,
+          versions: { select: { version: true, definition: true } },
+        },
+      }),
+      this.prisma.stepGroup.findMany({
+        where: { projectId: item.projectId },
+        select: {
+          name: true,
+          currentVersion: true,
+          versions: { select: { version: true, definition: true } },
+        },
+      }),
+    ]);
+    const hit = (r: {
+      currentVersion: number;
+      versions: { version: number; definition: unknown }[];
+    }) => {
+      const v = r.versions.find((x) => x.version === r.currentVersion);
+      return !!v && uses((v.definition as { steps?: unknown } | null)?.steps);
+    };
+    return {
+      tests: tests.filter(hit).map((t) => t.name),
+      groups: groups.filter(hit).map((g) => g.name),
+    };
+  }
+
+  /** Deletes for good. Refused while a test or step group uses it, so no saved test breaks silently. */
+  async remove(userId: string, id: string) {
     const { project } = await this.access(userId, id, 'custom.manage');
-    await this.prisma.customItem.update({
-      where: { id },
-      data: { archivedAt: archived ? new Date() : null },
-    });
+    const item = await this.prisma.customItem.findUniqueOrThrow({ where: { id } });
+    const used = await this.usedBy(item);
+    if (used.tests.length || used.groups.length) {
+      const list = (label: string, names: string[]) =>
+        names.length
+          ? ` ${label}: ${names.slice(0, 10).join(', ')}${names.length > 10 ? ` and ${String(names.length - 10)} more` : ''}.`
+          : '';
+      throw new ConflictException(
+        `"${item.name}" is used, so it cannot be deleted yet.${list('Tests', used.tests)}${list('Step groups', used.groups)} Remove it from those first, then delete it.`,
+      );
+    }
+    await this.prisma.customItem.delete({ where: { id } });
     await this.audit.record({
-      action: archived ? 'custom_item.archived' : 'custom_item.unarchived',
+      action: 'custom_item.deleted',
       organizationId: project.organizationId,
       actorUserId: userId,
       resourceType: 'custom_item',
       resourceId: id,
-      metadata: {},
+      metadata: { name: item.name, kind: item.kind },
     });
-    const { versions: _v, ...summary } = await this.detail(id);
-    void _v;
-    return summary;
+  }
+
+  private proof(projectId: string, kind: string, hash: string) {
+    return createHmac('sha256', this.env.ENCRYPTION_KEY ?? 'development')
+      .update(`custom-proof:${projectId}:${kind}:${hash}`)
+      .digest('hex');
+  }
+  private proofOk(given: string | undefined, projectId: string, kind: string, hash: string) {
+    if (!given) return false;
+    const a = Buffer.from(given);
+    const b = Buffer.from(this.proof(projectId, kind, hash));
+    return a.length === b.length && timingSafeEqual(a, b);
+  }
+
+  /** Runs code in the worker sandbox. Throws a readable error when the worker cannot run it. */
+  private async runInWorker(payload: Record<string, unknown>) {
+    let res: globalThis.Response;
+    try {
+      res = await fetch(`${this.env.WORKER_URL.replace(/\/$/, '')}/try-custom`, {
+        method: 'POST',
+        headers: {
+          'x-flowtest-live': liveToken(this.env.ENCRYPTION_KEY),
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(70_000),
+      });
+    } catch {
+      throw new BadGatewayException(
+        'The FlowTest worker could not be reached, so the code was not run. Check the system health page.',
+      );
+    }
+    const body = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string | null;
+      logs?: string[];
+      vars?: Record<string, string>;
+    };
+    if (!res.ok) {
+      const message = body.error ?? 'The code could not be run.';
+      if ([400, 404, 409, 429].includes(res.status)) throw new HttpException(message, res.status);
+      throw new BadGatewayException(message);
+    }
+    return body;
+  }
+
+  /** Tests code that has not been saved. Nothing is stored; a good run returns a proof for Add. */
+  async tryNew(userId: string, projectId: string, input: z.output<typeof C.TryNewCustomSchema>) {
+    const { project } = await this.lib.project(userId, projectId, 'custom.manage', true);
+    const problems = checkCustomCode(input.code);
+    if (problems.length)
+      throw new UnprocessableEntityException(
+        `Fix the code first. ${problemText(problems)} Nothing was run.`,
+      );
+    const url = await this.resolveUrl(projectId, input.url, input.environmentId);
+    const started = Date.now();
+    const body = await this.runInWorker({
+      url,
+      code: input.code,
+      inputs: input.sample,
+      inputDefs: input.inputs,
+      testIdAttribute: project.testIdAttribute,
+    });
+    const ok = body.ok === true;
+    return {
+      ok,
+      error: ok ? null : (body.error ?? 'The test run failed.'),
+      logs: body.logs ?? [],
+      vars: body.vars ?? {},
+      durationMs: Date.now() - started,
+      problems: [],
+      testProof: ok
+        ? this.proof(projectId, input.kind, customHash(input.inputs, input.code))
+        : null,
+    };
   }
 
   /**
@@ -362,39 +492,13 @@ export class CustomItemsService {
       );
     const url = await this.resolveUrl(project.id, input.url, input.environmentId);
     const started = Date.now();
-    let res: globalThis.Response;
-    try {
-      res = await fetch(`${this.env.WORKER_URL.replace(/\/$/, '')}/try-custom`, {
-        method: 'POST',
-        headers: {
-          'x-flowtest-live': liveToken(this.env.ENCRYPTION_KEY),
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          url,
-          code: row.code,
-          inputs: input.inputs,
-          inputDefs: this.readInputs(row.inputs),
-          testIdAttribute: project.testIdAttribute,
-        }),
-        signal: AbortSignal.timeout(70_000),
-      });
-    } catch {
-      throw new BadGatewayException(
-        'The FlowTest worker could not be reached, so the code was not run. Check the system health page.',
-      );
-    }
-    const body = (await res.json().catch(() => ({}))) as {
-      ok?: boolean;
-      error?: string | null;
-      logs?: string[];
-      vars?: Record<string, string>;
-    };
-    if (!res.ok) {
-      const message = (body as { error?: string }).error ?? 'The code could not be run.';
-      if ([400, 404, 409, 429].includes(res.status)) throw new HttpException(message, res.status);
-      throw new BadGatewayException(message);
-    }
+    const body = await this.runInWorker({
+      url,
+      code: row.code,
+      inputs: input.inputs,
+      inputDefs: this.readInputs(row.inputs),
+      testIdAttribute: project.testIdAttribute,
+    });
     const ok = body.ok === true;
     const updated = await this.prisma.customItemVersion.update({
       where: { id: row.id },

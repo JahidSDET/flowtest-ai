@@ -562,6 +562,11 @@ export const CreateCustomItemSchema = z.object({
   /** Left out, the starting template for the kind is used. */
   inputs: CustomInputsSchema.optional(),
   code: CustomCode.optional(),
+  /**
+   * The proof returned by a good "Test this step" run on exactly this code and these inputs. With it the
+   * item is created already added (version 1); nothing is kept on the server before that.
+   */
+  testProof: z.string().max(200).optional(),
 });
 export const UpdateCustomItemSchema = z.object({
   name: Name('custom step or check').optional(),
@@ -592,5 +597,23 @@ export const TryCustomResultSchema = z.object({
   durationMs: z.number().int(),
   /** The version after this run: `tested` says whether it can be published now. */
   version: CustomVersionSchema,
+});
+/** Tests code that is not saved anywhere yet. A good run returns a proof that lets Add create the item. */
+export const TryNewCustomSchema = TryCustomSchema.extend({
+  kind: CustomItemKindSchema,
+  inputs: CustomInputsSchema,
+  /** Values for the inputs when running. */
+  sample: z.record(z.string().max(100), z.string().max(2000)).default({}),
+  code: CustomCode,
+});
+export const TryNewCustomResultSchema = z.object({
+  ok: z.boolean(),
+  error: z.string().nullable(),
+  logs: z.array(z.string()),
+  vars: z.record(z.string(), z.string()),
+  durationMs: z.number().int(),
+  problems: z.array(CodeProblemSchema),
+  /** Present only after a good run; send it with the new item to add it. */
+  testProof: z.string().nullable(),
 });
 export const PublishCustomSchema = z.object({ note: z.string().trim().max(300).optional() });
