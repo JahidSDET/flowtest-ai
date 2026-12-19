@@ -63,7 +63,18 @@ export default function Page() {
           other: String(d.counts.other),
         })}
       </p>
-      {d.counts.active === 0 && <ReportLinks kind="suite-runs" id={d.id} />}
+      {d.counts.active === 0 && (
+        <div className="space-y-2">
+          <a
+            href={`/api/v1/suite-runs/${d.id}/report?format=pdf`}
+            download
+            className="inline-block rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-primary-contrast shadow-sm hover:brightness-90"
+          >
+            {t('rep.downloadPdf')}
+          </a>
+          <ReportLinks kind="suite-runs" id={d.id} />
+        </div>
+      )}
       <Card>
         <ul className="divide-y divide-border">
           {d.runs.map((r) => (

@@ -219,14 +219,22 @@ export default function Page() {
       <StartRun projectId={projectId} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5">
         <h2 className="font-medium">{t('exec.pastTitle')}</h2>
-        {runs[0] && (
+        <div className="flex gap-4">
           <Link
-            href={`/projects/${projectId}/reports/${runs[0].id}`}
+            href={`/projects/${projectId}/suite-runs`}
             className="text-sm font-medium underline"
           >
-            {t('exec.latestReport')}
+            {t('runs.suiteRunsLink')}
           </Link>
-        )}
+          {runs[0] && (
+            <Link
+              href={`/projects/${projectId}/reports/${runs[0].id}`}
+              className="text-sm font-medium underline"
+            >
+              {t('exec.latestReport')}
+            </Link>
+          )}
+        </div>
       </div>
       <KindFilterChips value={kind} onChange={setKind} />
       <label className="block text-sm font-medium">

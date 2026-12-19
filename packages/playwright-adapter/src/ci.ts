@@ -69,13 +69,20 @@ jobs:
       - run: npx playwright test
         env:
 ${env}
+      # Download "playwright-report" from the run page, unzip it and open index.html (or run: npx playwright show-report).
       - uses: actions/upload-artifact@v4
         if: \${{ !cancelled() }}
         with:
           name: playwright-report
-          path: |
-            ${o.folder}/playwright-report/
-            ${o.folder}/test-results/
+          path: ${o.folder}/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: \${{ !cancelled() }}
+        with:
+          name: test-results
+          path: ${o.folder}/test-results/
+          if-no-files-found: ignore
           retention-days: 14
 `;
 }

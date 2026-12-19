@@ -1,9 +1,21 @@
 import { Inject, Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
+import type { PrismaClient } from '@flowtest/db';
+import type { StorageDriver } from '@flowtest/server-kit';
+import { PRISMA, STORAGE } from '../common/tokens.js';
 import { RunsService } from './runs.service.js';
+import { renderHtmlReport, type HtmlTest } from './report-html.js';
 
-type Format = 'csv' | 'xlsx' | 'pdf' | 'junit';
+type Format = 'csv' | 'xlsx' | 'pdf' | 'junit' | 'html';
+type RunDetail = Awaited<ReturnType<RunsService['get']>>;
+interface Shot {
+  bytes: Buffer;
+  type: string;
+}
+/** Pictures that fit in one HTML file before the rest are left out (the file stays easy to email). */
+const HTML_PICTURE_BUDGET = 18 * 1024 * 1024;
+const BAD = ['FAILED', 'ERROR', 'TIMED_OUT'];
 interface Table {
   title: string;
   /** Lines under the title. */
@@ -19,12 +31,112 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
 const when = (iso: string | null) =>
   iso ? new Date(iso).toISOString().replace('T', ' ').slice(0, 19) + ' UTC' : '';
 
+const HTML_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const KIND_LABEL = { UI: 'UI test', API: 'API test', UI_API: 'UI + API test' } as const;
 
 /** Turns runs into files people can attach to a ticket or send to a manager. */
 @Injectable()
 export class ReportsService {
-  constructor(@Inject(RunsService) private readonly runs: RunsService) {}
+  constructor(
+    @Inject(RunsService) private readonly runs: RunsService,
+    @Inject(PRISMA) private readonly prisma: PrismaClient,
+    @Inject(STORAGE) private readonly storage: StorageDriver,
+  ) {}
+
+  /** Reads screenshots in the order given until the budget is used up. Missing files are skipped. */
+  private async loadShots(ids: string[], budget: number, types: string[]) {
+    const out = new Map<string, Shot>();
+    if (ids.length === 0) return out;
+    const rows = await this.prisma.artifact.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, storageKey: true, contentType: true },
+    });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    let used = 0;
+    for (const id of ids) {
+      const a = byId.get(id);
+      if (!a || !types.includes(a.contentType)) continue;
+      const bytes = await this.storage.get(a.storageKey).catch(() => null);
+      if (!bytes) continue;
+      if (used + bytes.length > budget) continue;
+      used += bytes.length;
+      out.set(id, { bytes, type: a.contentType });
+    }
+    return out;
+  }
+
+  private shotIds(details: RunDetail[]) {
+    const bad: string[] = [];
+    const rest: string[] = [];
+    for (const d of details)
+      for (const res of d.results)
+        for (const st of res.steps)
+          if (st.screenshotId) (BAD.includes(st.status) ? bad : rest).push(st.screenshotId);
+    return [...bad, ...rest];
+  }
+
+  private htmlTest(d: RunDetail, shots: Map<string, Shot>): HtmlTest {
+    return {
+      name: d.testName,
+      status: d.status,
+      error: d.error,
+      facts: [
+        `Type: ${KIND_LABEL[d.kind]}`,
+        d.kind === 'API'
+          ? `Test version ${d.testVersion}, ${d.environmentName ?? 'no environment'}`
+          : `Test version ${d.testVersion}, ${d.browser}, ${d.viewport}, ${d.environmentName ?? 'no environment'}`,
+        `Started: ${when(d.startedAt ?? d.createdAt)}`,
+        `Finished: ${when(d.finishedAt)}`,
+      ],
+      attempts: d.results.map((res) => ({
+        label: `Attempt ${res.attempt}${res.rowLabel ? `, row ${res.rowLabel}` : ''}`,
+        status: res.status,
+        durationMs: res.durationMs,
+        error: res.error,
+        steps: res.steps.map((st) => {
+          const shot = st.screenshotId ? shots.get(st.screenshotId) : undefined;
+          return {
+            position: st.position,
+            description: st.description,
+            status: st.status,
+            durationMs: st.durationMs,
+            error: st.error,
+            pageUrl: st.pageUrl,
+            image: shot ? `data:${shot.type};base64,${shot.bytes.toString('base64')}` : null,
+          };
+        }),
+      })),
+    };
+  }
+
+  private async htmlReport(userId: string, runId: string) {
+    const d = await this.runs.get(userId, runId);
+    const shots = await this.loadShots(this.shotIds([d]), HTML_PICTURE_BUDGET, HTML_TYPES);
+    return renderHtmlReport({
+      title: `Run report: ${d.testName}`,
+      generated: when(new Date().toISOString()),
+      facts: [`Result: ${d.status}`],
+      tests: [this.htmlTest(d, shots)],
+    });
+  }
+
+  private async htmlSuiteReport(userId: string, id: string) {
+    const sr = await this.runs.getSuiteRun(userId, id);
+    const details = await Promise.all(sr.runs.map((r) => this.runs.get(userId, r.id)));
+    const shots = await this.loadShots(this.shotIds(details), HTML_PICTURE_BUDGET, HTML_TYPES);
+    return renderHtmlReport({
+      title: `Suite run report: ${sr.name}`,
+      generated: when(new Date().toISOString()),
+      facts: [`Result: ${sr.status}`, `Started: ${when(sr.createdAt)}`],
+      summary: {
+        total: sr.counts.total,
+        passed: sr.counts.passed,
+        failed: sr.counts.failed,
+        other: sr.counts.other,
+      },
+      tests: details.map((d) => this.htmlTest(d, shots)),
+    });
+  }
 
   private async runTable(userId: string, runId: string): Promise<Table> {
     const r = await this.runs.get(userId, runId);
@@ -82,7 +194,7 @@ export class ReportsService {
 
   private async render(
     t: Table,
-    format: Format,
+    format: Exclude<Format, 'html' | 'junit'>,
   ): Promise<{ bytes: Buffer; type: string; ext: string }> {
     if (format === 'csv') {
       const lines = [[t.title], ...t.facts.map((f) => [f]), [], t.head, ...t.rows].map((r) =>
@@ -151,6 +263,126 @@ export class ReportsService {
     return { bytes: await done, type: 'application/pdf', ext: 'pdf' };
   }
 
+  /** The suite PDF: totals first, the table of tests, then a short section for each failed test. */
+  private async suitePdf(userId: string, id: string): Promise<Buffer> {
+    const sr = await this.runs.getSuiteRun(userId, id);
+    const failedRuns = sr.runs.filter((r) => BAD.includes(r.status));
+    const details = await Promise.all(failedRuns.map((r) => this.runs.get(userId, r.id)));
+    // The picture of the failing step of each failed test.
+    const failing = details.map((d) => {
+      const last = Math.max(1, ...d.results.map((x) => x.attempt));
+      const res = [...d.results].reverse().find((x) => x.attempt === last);
+      const step = res?.steps.find((st) => BAD.includes(st.status)) ?? null;
+      return { d, step, error: step?.error ?? res?.error ?? d.error };
+    });
+    const shots = await this.loadShots(
+      failing.flatMap((f) => (f.step?.screenshotId ? [f.step.screenshotId] : [])),
+      30 * 1024 * 1024,
+      ['image/png', 'image/jpeg'],
+    );
+
+    const doc = new PDFDocument({ margin: 40, size: 'A4', layout: 'landscape' });
+    const chunks: Buffer[] = [];
+    doc.on('data', (c: Buffer) => chunks.push(c));
+    const done = new Promise<Buffer>((resolve) =>
+      doc.on('end', () => resolve(Buffer.concat(chunks))),
+    );
+    const bottom = () => doc.page.height - 50;
+    doc.font('Helvetica-Bold').fontSize(18).text(`Suite run report: ${sr.name}`);
+    doc.font('Helvetica').fontSize(10).fillColor('#444');
+    doc.text(`Result: ${sr.status}    Started: ${when(sr.createdAt)}`).moveDown(0.8);
+    // Totals first: the one thing a manager needs.
+    const c = sr.counts;
+    doc.fillColor('#000').font('Helvetica-Bold').fontSize(14);
+    doc.text(`${c.total} tests: `, { continued: true });
+    doc.fillColor('#1d7a3e').text(`${c.passed} passed`, { continued: true });
+    doc.fillColor('#000').text(', ', { continued: true });
+    doc
+      .fillColor(c.failed > 0 ? '#b3261e' : '#000')
+      .text(`${c.failed} failed`, { continued: true });
+    doc.fillColor('#000').text(`, ${c.other} cancelled`).moveDown(0.8);
+
+    const widths = [260, 60, 70, 100, 50, 130, 70];
+    const heads = ['Test', 'Type', 'Result', 'Browser', 'Tries', 'Started', ''];
+    const row = (cells: string[], bold = false, tint?: string) => {
+      doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(8);
+      let h = 12;
+      cells.forEach((cell, i) => {
+        h = Math.max(h, doc.heightOfString(cell, { width: (widths[i] ?? 80) - 4 }));
+      });
+      if (doc.y + h > bottom()) doc.addPage();
+      const top = doc.y;
+      if (tint)
+        doc
+          .save()
+          .rect(38, top - 1, 700, h + 2)
+          .fill(tint)
+          .restore();
+      let x = 40;
+      doc.fillColor('#000');
+      cells.forEach((cell, i) => {
+        doc.text(cell, x, top, { width: (widths[i] ?? 80) - 4 });
+        x += widths[i] ?? 80;
+      });
+      doc.y = top + h + 3;
+      doc.x = 40;
+    };
+    row(heads, true);
+    // Failed tests first in the table too.
+    const ordered = [...sr.runs].sort(
+      (a, b) => Number(BAD.includes(b.status)) - Number(BAD.includes(a.status)),
+    );
+    for (const r of ordered)
+      row(
+        [
+          r.testName,
+          KIND_LABEL[r.kind],
+          r.status,
+          r.kind === 'API' ? '' : r.browser,
+          String(r.attempts),
+          when(r.startedAt ?? r.createdAt),
+          '',
+        ],
+        false,
+        BAD.includes(r.status) ? '#fbe7e5' : undefined,
+      );
+
+    if (failing.length > 0) {
+      doc.addPage();
+      doc.fillColor('#000').font('Helvetica-Bold').fontSize(14).text('Failed tests').moveDown(0.5);
+      for (const f of failing) {
+        const shot = f.step?.screenshotId ? shots.get(f.step.screenshotId) : undefined;
+        const errorText = f.error ?? 'No error message was recorded.';
+        doc.font('Helvetica').fontSize(9);
+        const textHeight =
+          16 +
+          (f.step ? 14 : 0) +
+          doc.heightOfString(errorText.slice(0, 1200), { width: 700 }) +
+          (shot ? 190 : 0);
+        if (doc.y + Math.min(textHeight, 400) > bottom()) doc.addPage();
+        doc.font('Helvetica-Bold').fontSize(11).fillColor('#b3261e').text(f.d.testName);
+        doc.font('Helvetica').fontSize(9).fillColor('#000');
+        if (f.step) doc.text(`Failing step ${f.step.position + 1}: ${f.step.description}`);
+        doc.fillColor('#b3261e').text(errorText.slice(0, 1200), { width: 700 }).fillColor('#000');
+        if (shot) {
+          doc.moveDown(0.3);
+          try {
+            if (doc.y + 180 > bottom()) doc.addPage();
+            const y = doc.y;
+            doc.image(shot.bytes, 40, y, { fit: [320, 175] });
+            doc.y = y + 180;
+          } catch {
+            // A picture that cannot be read is skipped; the text above still says what failed.
+          }
+        }
+        doc.x = 40;
+        doc.moveDown(0.8);
+      }
+    }
+    doc.end();
+    return done;
+  }
+
   /** JUnit XML, the format CI tools such as Jenkins, GitLab and GitHub test reporters read. */
   private junit(
     suiteName: string,
@@ -201,6 +433,13 @@ export class ReportsService {
   }
 
   async runReport(userId: string, runId: string, format: Format) {
+    if (format === 'html') {
+      return {
+        bytes: Buffer.from(await this.htmlReport(userId, runId)),
+        type: 'text/html; charset=utf-8',
+        name: `flowtest-run-${runId.slice(0, 8)}.html`,
+      };
+    }
     if (format === 'junit') {
       const r = await this.runs.get(userId, runId);
       const finalAttempt = Math.max(1, ...r.results.map((x) => x.attempt));
@@ -241,6 +480,20 @@ export class ReportsService {
   }
 
   async suiteRunReport(userId: string, id: string, format: Format) {
+    if (format === 'html') {
+      return {
+        bytes: Buffer.from(await this.htmlSuiteReport(userId, id)),
+        type: 'text/html; charset=utf-8',
+        name: `flowtest-suite-run-${id.slice(0, 8)}.html`,
+      };
+    }
+    if (format === 'pdf') {
+      return {
+        bytes: await this.suitePdf(userId, id),
+        type: 'application/pdf',
+        name: `flowtest-suite-run-${id.slice(0, 8)}.pdf`,
+      };
+    }
     if (format === 'junit') {
       const sr = await this.runs.getSuiteRun(userId, id);
       const cases = sr.runs.map((r) => {

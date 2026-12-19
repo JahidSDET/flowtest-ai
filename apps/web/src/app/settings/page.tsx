@@ -10,6 +10,7 @@ import { ApiTokens } from '@/components/api-tokens';
 import { ConnectToClaude } from '@/components/connect-claude';
 import { ConnectedApps } from '@/components/connected-apps';
 import { RunHealth } from '@/components/run-health';
+import { ParallelRuns } from '@/components/parallel-runs';
 import { api } from '@/lib/api';
 import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
 import { t } from '@/lib/i18n';
@@ -124,6 +125,11 @@ export default function Page() {
             <div id="sec-runs" className="scroll-mt-16">
               <RunHealth orgId={me.organization.id} />
             </div>
+            {canEditOrg && (
+              <div id="sec-parallel" className="scroll-mt-16">
+                <ParallelRuns />
+              </div>
+            )}
             <div id="sec-claude" className="scroll-mt-16">
               <ConnectToClaude orgId={me.organization.id} />
             </div>

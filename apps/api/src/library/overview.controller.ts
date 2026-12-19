@@ -75,6 +75,19 @@ export class OverviewController {
     return this.overview.health(u.id);
   }
 
+  @Get('admin/run-settings')
+  runSettings(@CurrentUser() u: AuthUser) {
+    return this.overview.runSettings(u.id);
+  }
+
+  @Put('admin/run-settings')
+  updateRunSettings(
+    @CurrentUser() u: AuthUser,
+    @Body(new ZodPipe(C.UpdateRunSettingsSchema)) b: C.RunSettings,
+  ) {
+    return this.overview.updateRunSettings(u.id, b.parallelRuns);
+  }
+
   @Get('admin/bundle')
   @RateLimit(10)
   exportBundle(@CurrentUser() u: AuthUser) {

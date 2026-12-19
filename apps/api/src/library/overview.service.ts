@@ -343,6 +343,40 @@ export class OverviewService {
     };
   }
 
+  async runSettings(userId: string): Promise<z.output<typeof C.RunSettingsSchema>> {
+    const m = await this.access.organizationOf(userId);
+    this.access.assertCan(m.role, 'org.settings');
+    return this.readRunSettings();
+  }
+
+  async updateRunSettings(
+    userId: string,
+    parallelRuns: number | null,
+  ): Promise<z.output<typeof C.RunSettingsSchema>> {
+    const m = await this.access.organizationOf(userId);
+    this.access.assertCan(m.role, 'org.settings');
+    await this.prisma.installSettings.upsert({
+      where: { id: 'install' },
+      update: { parallelRuns },
+      create: { id: 'install', parallelRuns },
+    });
+    await this.audit.record({
+      action: 'settings.parallel_runs',
+      organizationId: m.organizationId,
+      actorUserId: userId,
+      metadata: { parallelRuns },
+    });
+    return this.readRunSettings();
+  }
+
+  private async readRunSettings() {
+    const install = await this.prisma.installSettings.findUnique({ where: { id: 'install' } });
+    return {
+      parallelRuns: install?.parallelRuns ?? null,
+      defaultParallelRuns: this.env.WORKER_CONCURRENCY,
+    };
+  }
+
   private async databaseStatus() {
     try {
       const rows = await this.prisma.$queryRaw<{ n: bigint }[]>`

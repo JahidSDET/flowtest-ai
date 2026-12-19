@@ -717,7 +717,7 @@ export function buildRegistry(): OpenAPIRegistry {
       method: 'get',
       path,
       operationId: id === 'runId' ? 'downloadRunReport' : 'downloadSuiteRunReport',
-      summary: `Download a report of ${what} as CSV, Excel, PDF or JUnit XML`,
+      summary: `Download a report of ${what} as CSV, Excel, PDF, HTML or JUnit XML`,
       tags: ['reports'],
       request: { params: idParam(id), query: I.ReportQuerySchema },
       responses: {
@@ -730,6 +730,7 @@ export function buildRegistry(): OpenAPIRegistry {
               schema: z.string().openapi({ format: 'binary' }),
             },
             'application/pdf': { schema: z.string().openapi({ format: 'binary' }) },
+            'text/html': { schema: z.string() },
           },
         },
         ...errors,
@@ -751,6 +752,14 @@ export function buildRegistry(): OpenAPIRegistry {
     'Run every test that has one of the chosen tags',
     'runs',
     { params: 'projectId', body: U.StartTagRunSchema, ok: U.SuiteRunSchema, status: 201 },
+  );
+  route(
+    'get',
+    '/api/v1/projects/{projectId}/suite-runs',
+    'listSuiteRuns',
+    'Recent suite runs of a project, newest first, with name, date and totals',
+    'runs',
+    { params: 'projectId', query: U.SuiteRunListQuerySchema, ok: U.SuiteRunListSchema },
   );
   route(
     'get',
@@ -1497,6 +1506,22 @@ export function buildRegistry(): OpenAPIRegistry {
     'System health (Admins and Owners)',
     'admin',
     { ok: O.SystemHealthSchema },
+  );
+  route(
+    'get',
+    '/api/v1/admin/run-settings',
+    'getRunSettings',
+    'How many tests run at the same time (Admins and Owners)',
+    'admin',
+    { ok: O.RunSettingsSchema },
+  );
+  route(
+    'put',
+    '/api/v1/admin/run-settings',
+    'updateRunSettings',
+    'Change how many tests run at the same time (Admins and Owners)',
+    'admin',
+    { body: O.UpdateRunSettingsSchema, ok: O.RunSettingsSchema },
   );
   route(
     'get',

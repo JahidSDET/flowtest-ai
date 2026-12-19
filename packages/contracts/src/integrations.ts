@@ -87,8 +87,12 @@ export const TestNotificationResultSchema = z.object({
   message: z.string(),
 });
 
-export const REPORT_FORMATS = ['csv', 'xlsx', 'pdf', 'junit'] as const;
-export const ReportQuerySchema = z.object({ format: z.enum(REPORT_FORMATS).default('csv') });
+export const REPORT_FORMATS = ['csv', 'xlsx', 'pdf', 'junit', 'html'] as const;
+export const ReportQuerySchema = z.object({
+  format: z.enum(REPORT_FORMATS).default('csv'),
+  /** 1 opens an HTML report in the browser instead of downloading it. */
+  view: z.enum(['0', '1']).optional(),
+});
 
 // ---- OAuth sign-in for apps such as Claude ("Connected apps") ----
 export const OAuthConsentSchema = z.object({
