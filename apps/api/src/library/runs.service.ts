@@ -143,10 +143,7 @@ export class RunsService {
   }
 
   /** Checks a test can run and works out its environment; throws a plain-language error if not. */
-  private async prepareRun(
-    projectId: string,
-    test: { id: string; currentVersion: number; archivedAt: Date | null },
-  ) {
+  private async prepareRun(test: { id: string; currentVersion: number; archivedAt: Date | null }) {
     if (test.archivedAt)
       throw new UnprocessableEntityException(
         'This test is archived. Restore it before running it.',
@@ -211,7 +208,7 @@ export class RunsService {
 
   async start(userId: string, testId: string, input: StartInput) {
     const { test, project } = await this.lib.test(userId, testId, 'runs.start', true);
-    const version = await this.prepareRun(project.id, test);
+    const version = await this.prepareRun(test);
     const environment = await this.environmentFor(project, input);
     if (input.idempotencyKey) {
       const existing = await this.prisma.run.findUnique({
@@ -329,7 +326,7 @@ export class RunsService {
     const prepared: { testId: string; versionId: string; kind: C.RunKind }[] = [];
     for (const t of tests) {
       try {
-        const version = await this.prepareRun(project.id, t);
+        const version = await this.prepareRun(t);
         prepared.push({
           testId: t.id,
           versionId: version.id,

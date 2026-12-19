@@ -540,10 +540,7 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       });
       // A double click sends two deletes at once: one wins, the other is "not found", never a 500.
       const codes = (
-        await Promise.all([
-          qa.delete(`/api/v1/tests/${t.id}`),
-          qa.delete(`/api/v1/tests/${t.id}`),
-        ])
+        await Promise.all([qa.delete(`/api/v1/tests/${t.id}`), qa.delete(`/api/v1/tests/${t.id}`)])
       )
         .map((r) => r.status)
         .sort();
