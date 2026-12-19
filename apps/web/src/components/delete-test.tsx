@@ -22,14 +22,17 @@ export function DeleteTestDialog({
   const toast = useToast();
   const [error, setError] = useState<string>();
   const busy = useRef(false);
+  const [sending, setSending] = useState(false);
   async function remove() {
     // A double click must not send the delete twice.
     if (!target || busy.current) return;
     busy.current = true;
+    setSending(true);
     try {
       await send(target);
     } finally {
       busy.current = false;
+      setSending(false);
     }
   }
   async function send(target: { id: string; name: string }) {
@@ -37,7 +40,8 @@ export function DeleteTestDialog({
     const res = await api.DELETE('/api/v1/tests/{testId}', {
       params: { path: { testId: target.id } },
     });
-    if (res.error) {
+    // 404 means it is already gone (for example a second click), which is what was asked for.
+    if (res.error && res.response.status !== 404) {
       setError(errorMessage(res.error));
       return onClose();
     }
@@ -56,6 +60,7 @@ export function DeleteTestDialog({
       <ConfirmationDialog
         open={!!target}
         danger
+        busy={sending}
         title={t('test.deleteTitle', { name: target?.name ?? '' })}
         confirmLabel={t('lib.deleteConfirm')}
         onCancel={onClose}
