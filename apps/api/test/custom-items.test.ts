@@ -358,7 +358,7 @@ describe.skipIf(!hasDb)('custom steps and checks (needs DATABASE_URL)', () => {
       .send({ name: 'Checkout', definition: { schemaVersion: 5, steps: [customStep(item.id, 1)] } })
       .expect(201);
     const refused = await w.owner.delete(`/api/v1/custom-items/${item.id}`).expect(409);
-    expect(refused.body.message).toContain('Checkout');
+    expect(refused.body.error.message).toContain('Checkout');
     await w.owner.get(`/api/v1/custom-items/${item.id}`).expect(200);
   });
 });
