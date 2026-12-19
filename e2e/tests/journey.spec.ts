@@ -332,7 +332,7 @@ test('Admin pages: cards, audit log, import and export, branding', async () => {
 
   await page.getByRole('link', { name: /Audit log/ }).click();
   await expect(page).toHaveURL(/\/admin\/audit$/);
-  await expect(page.getByRole('heading', { name: 'Audit log', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Audit log', level: 1 })).toBeVisible();
   await accessible(page, 'audit log');
 
   await page.goto('/admin/transfer');
