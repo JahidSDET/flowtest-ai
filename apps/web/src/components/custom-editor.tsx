@@ -133,12 +133,15 @@ export function CustomEditor({
     if (v) setMessage(t('custom.saved'));
   }
 
+  /** Rows the person added but left empty are ignored, so they never raise a name error. */
   const cleanInputs = () =>
-    inputs.map((i) => ({
-      name: i.name.trim(),
-      label: i.label.trim() || i.name.trim(),
-      ...(i.defaultValue ? { defaultValue: i.defaultValue } : {}),
-    }));
+    inputs
+      .filter((i) => i.name.trim() || i.label.trim() || i.defaultValue)
+      .map((i) => ({
+        name: i.name.trim(),
+        label: i.label.trim() || i.name.trim(),
+        ...(i.defaultValue ? { defaultValue: i.defaultValue } : {}),
+      }));
 
   /** New items: run the code without saving anything; a good run gives the proof Add needs. */
   async function onTryNew() {
