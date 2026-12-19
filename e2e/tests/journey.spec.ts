@@ -102,10 +102,13 @@ test('the dashboard shows the totals; Ctrl+K finds things and runs actions', asy
 
 test('the Admin invites a QA Engineer by link and a Viewer by link', async ({ browser }) => {
   const page = await open(admin, '/admin');
-  // Members live in a card on the Admin page.
+  // Members is a card on the Admin page that opens its own page.
+  await page.getByRole('link', { name: /Members/ }).click();
+  await expect(page).toHaveURL(/\/admin\/members$/);
   const members = page.getByRole('region', { name: 'Members' });
+  await page.getByRole('button', { name: 'Add member' }).click();
   await members.getByLabel('Email').fill(QA.email);
-  await members.getByLabel('Role', { exact: true }).selectOption('QA_ENGINEER');
+  await members.getByRole('radio', { name: /QA Engineer/ }).check();
   await page.getByRole('button', { name: 'Create invitation link' }).click();
   const qaLink = await page
     .getByRole('textbox', { name: /Invitation link for quinn@acme.test/ })
@@ -113,7 +116,7 @@ test('the Admin invites a QA Engineer by link and a Viewer by link', async ({ br
   expect(qaLink).toContain('/accept-invite');
 
   await members.getByLabel('Email').fill(VIEWER.email);
-  await members.getByLabel('Role', { exact: true }).selectOption('VIEWER');
+  await members.getByRole('radio', { name: /Viewer/ }).check();
   await page.getByRole('button', { name: 'Create invitation link' }).click();
   const viewerLink = await page
     .getByRole('textbox', { name: /Invitation link for vic@acme.test/ })
@@ -321,12 +324,16 @@ test('another organization cannot see any of it, even with the IDs', async ({ br
   void browser;
 });
 
-test('Admin pages: system health, import and export, branding', async () => {
+test('Admin pages: cards, audit log, import and export, branding', async () => {
   const page = await open(admin, '/admin');
-  await expect(page.getByRole('heading', { name: 'System health' })).toBeVisible();
-  await expect(page.getByText('Database')).toBeVisible();
-  await expect(page.getByText('Key version 1.')).toBeVisible();
-  await accessible(page, 'system health');
+  await expect(page.getByRole('heading', { name: 'Admin', exact: true })).toBeVisible();
+  await expect(page.getByText('Key version')).toHaveCount(0);
+  await accessible(page, 'admin');
+
+  await page.getByRole('link', { name: /Audit log/ }).click();
+  await expect(page).toHaveURL(/\/admin\/audit$/);
+  await expect(page.getByRole('heading', { name: 'Audit log', exact: true })).toBeVisible();
+  await accessible(page, 'audit log');
 
   await page.goto('/admin/transfer');
   const [download] = await Promise.all([

@@ -1,129 +1,125 @@
 'use client';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
+import { ClipboardList, ArrowLeftRight, Users, type LucideIcon } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { Card, ErrorNote } from '@/components/form';
-import { AuditCard } from '@/components/audit-card';
-import { MembersCard } from '@/components/members-card';
+import { ErrorNote } from '@/components/form';
 import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
-import { t, type MessageKey } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { useCan, useMe } from '@/lib/session';
 
-type Light = 'ok' | 'warning' | 'problem' | 'unknown';
-const TONE: Record<Light, string> = {
-  ok: 'bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200',
-  warning: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-  problem: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200',
-  unknown: 'bg-background text-muted',
-};
-
-/** Colour and a word, never colour alone. */
-function Status({ light }: { light: Light }) {
-  return (
-    <span
-      className={`rounded-full border border-border px-2 py-0.5 text-xs font-medium ${TONE[light]}`}
-    >
-      {t(`health.light.${light}` as MessageKey)}
-    </span>
-  );
-}
-
-function Row({
-  label,
-  light,
-  children,
+/** One folder-style card, the same look as the suite cards. */
+function AdminCard({
+  href,
+  icon: Icon,
+  title,
+  help,
+  meta,
 }: {
-  label: string;
-  light?: Light;
-  children?: React.ReactNode;
+  href: string;
+  icon: LucideIcon;
+  title: string;
+  help: string;
+  meta?: string;
 }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-2">
-      <div>
-        <div className="font-medium">{label}</div>
-        {children && <div className="text-sm text-muted">{children}</div>}
-      </div>
-      {light && <Status light={light} />}
+    <li className="flex min-w-0 flex-col rounded-card border border-border bg-surface shadow-card">
+      <Link
+        href={href}
+        className="flex min-w-0 flex-1 flex-col gap-2 rounded-card p-4 hover:bg-soft"
+      >
+        <span className="inline-flex items-center gap-2 break-words font-medium">
+          <Icon aria-hidden className="size-4 shrink-0 text-muted" />
+          {title}
+        </span>
+        <span className="text-sm text-muted">{help}</span>
+        {meta && <span className="text-sm text-muted">{meta}</span>}
+      </Link>
     </li>
   );
 }
-
-const gb = (n: number) => `${(n / 1024 ** 3).toFixed(1)} GB`;
 
 export default function Page() {
   const me = useMe().data;
   const allowed = useCan('org.settings');
   const canAudit = useCan('audit.view');
-  const q = useQuery({
+  const orgId = me?.organization?.id;
+  const members = useQuery({
+    queryKey: ['members', orgId],
+    enabled: !!orgId && allowed,
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/organizations/{orgId}/members', {
+          params: { path: { orgId: orgId! } },
+        })
+      ).data?.items ?? [],
+  });
+  const invites = useQuery({
+    queryKey: ['invitations', orgId],
+    enabled: !!orgId && allowed,
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/organizations/{orgId}/invitations', {
+          params: { path: { orgId: orgId! } },
+        })
+      ).data?.items ?? [],
+  });
+  const health = useQuery({
     queryKey: ['system-health'],
     enabled: allowed,
     refetchInterval: 30_000,
     queryFn: async () => (await api.GET('/api/v1/admin/health')).data,
   });
-  const h = q.data;
+  const pending = invites.data?.filter((i) => i.status === 'PENDING').length ?? 0;
+  const h = health.data;
+  const healthy = h && h.worker.status === 'ok' && h.database.status === 'ok';
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-5xl space-y-4">
       <Breadcrumbs items={[{ label: t('nav.dashboard'), href: '/' }, { label: t('nav.admin') }]} />
-      <h1 className="text-2xl font-semibold">{t('health.title')}</h1>
+      <h1 className="text-2xl font-semibold">{t('admin.title')}</h1>
       {me && !allowed && <ErrorNote>{t('admin.denied')}</ErrorNote>}
-      <nav aria-label={t('nav.admin')} className="flex gap-4 text-sm">
-        <Link href="#audit" className="underline">
-          {t('nav.audit')}
-        </Link>
-        <Link href="/admin/transfer" className="underline">
-          {t('transfer.title')}
-        </Link>
-        <Link href="#members" className="underline">
-          {t('members.title')}
-        </Link>
-      </nav>
-      {q.isError && <ErrorNote>{t('health.error')}</ErrorNote>}
-      {h && (
-        <Card>
-          <ul className="divide-y divide-border">
-            <Row label={t('health.version')}>
-              {t('health.versionText', { version: h.version, name: h.instanceName })}
-            </Row>
-            <Row label={t('health.database')} light={h.database.status}>
-              {t('health.migrations', { n: String(h.database.appliedMigrations) })}
-              {h.database.pendingMigrations
-                ? ` ${t('health.pending', { n: String(h.database.pendingMigrations) })}`
-                : ''}
-            </Row>
-            <Row label={t('health.storage')} light={h.storage.status}>
-              {h.storage.writable ? t('health.writable') : t('health.notWritable')}
-              {h.storage.diskFreeBytes !== null && h.storage.diskTotalBytes !== null
-                ? ` · ${t('health.disk', { free: gb(h.storage.diskFreeBytes), total: gb(h.storage.diskTotalBytes) })}`
-                : ''}
-            </Row>
-            <Row label={t('health.worker')} light={h.worker.status}>
-              {h.worker.status === 'ok' ? t('health.workerOk') : t('health.workerDown')}
-            </Row>
-            <Row label={t('health.encryption')} light={h.encryption.status}>
-              {t('health.keyVersion', { n: String(h.encryption.keyVersion) })}
-              {h.encryption.valuesOnOlderKey > 0
-                ? ` · ${t('health.olderKey', { n: String(h.encryption.valuesOnOlderKey) })}`
-                : ''}
-            </Row>
-            <Row label={t('health.email')}>
-              {h.email.configured ? t('health.emailOn') : t('health.emailOff')}
-            </Row>
-            <Row label={t('health.license')}>
-              {h.license.status === 'set' ? t('health.licenseSet') : t('health.licenseNone')}
-            </Row>
-          </ul>
-        </Card>
+      {allowed && (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <AdminCard
+            href="/admin/members"
+            icon={Users}
+            title={t('members.title')}
+            help={t('members.cardHelp')}
+            meta={[
+              members.data ? t('members.count', { n: String(members.data.length) }) : '',
+              pending ? t('members.pendingCount', { n: String(pending) }) : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          />
+          {canAudit && (
+            <AdminCard
+              href="/admin/audit"
+              icon={ClipboardList}
+              title={t('audit.title')}
+              help={t('audit.cardHelp')}
+            />
+          )}
+          <AdminCard
+            href="/admin/transfer"
+            icon={ArrowLeftRight}
+            title={t('transfer.title')}
+            help={t('transfer.cardHelp')}
+          />
+        </ul>
       )}
-      {me?.organization && allowed && <RunHealth orgId={me.organization.id} />}
       {me?.organization && allowed && (
-        <div id="members" className="scroll-mt-16">
-          <MembersCard />
-        </div>
-      )}
-      {me?.organization && canAudit && (
-        <div id="audit" className="scroll-mt-16">
-          <AuditCard />
+        <div className="space-y-2">
+          {h && (
+            <p
+              role="status"
+              className={`text-sm ${healthy ? 'text-muted' : 'text-amber-800 dark:text-amber-300'}`}
+            >
+              {healthy ? t('admin.statusOk') : t('admin.statusBad')}
+            </p>
+          )}
+          <RunHealth orgId={me.organization.id} />
         </div>
       )}
     </div>
