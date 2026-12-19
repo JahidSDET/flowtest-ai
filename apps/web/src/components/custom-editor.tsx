@@ -258,15 +258,6 @@ export function CustomEditor({
         <div className="space-y-3 rounded-md border border-border bg-soft p-3">
           <p className="text-sm font-medium">{t('custom.tryTitle')}</p>
           <p className="text-xs text-muted">{t('custom.tryHint')}</p>
-          <label className="block text-xs font-medium">
-            {t('custom.tryUrl')}
-            <input
-              className={`${input} mt-1`}
-              value={sampleUrl}
-              onChange={(e) => setSampleUrl(e.target.value)}
-            />
-            <span className="mt-1 block font-normal text-muted">{t('custom.tryUrlHint')}</span>
-          </label>
           {inputs
             .filter((i) => i.name)
             .map((i) => (
@@ -280,6 +271,18 @@ export function CustomEditor({
                 />
               </label>
             ))}
+          <details className="text-xs">
+            <summary className="cursor-pointer text-muted">{t('custom.tryOtherPage')}</summary>
+            <label className="mt-2 block font-medium">
+              {t('custom.tryUrl')}
+              <input
+                className={`${input} mt-1`}
+                value={sampleUrl}
+                onChange={(e) => setSampleUrl(e.target.value)}
+              />
+              <span className="mt-1 block font-normal text-muted">{t('custom.tryUrlHint')}</span>
+            </label>
+          </details>
           <div className="flex flex-wrap gap-2">
             <Button variant="plain" onClick={() => void onSave()} disabled={!!busy || !dirty}>
               {t('custom.save')}
