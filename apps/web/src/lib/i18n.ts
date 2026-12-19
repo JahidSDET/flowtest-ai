@@ -1314,6 +1314,7 @@ const en = {
   'about.version': 'Version',
   'about.stack': 'Built with',
   'about.developer': 'Developer',
+  'about.linkedin': 'LinkedIn',
   'settings.sec.claude': 'Connect an AI assistant',
   'settings.sec.parallel': 'Parallel runs',
   'settings.sec.apps': 'Connected apps',
