@@ -47,6 +47,29 @@ export type CustomChoice = {
   inputs: { name: string; label: string; defaultValue?: string | undefined }[];
   archived: boolean;
 };
+/** Ready-made API response checks, offered after an HTTP request step. */
+type ApiAssert = Extract<Step, { type: 'apiAssert' }>;
+const API_PRESETS: Record<string, Pick<ApiAssert, 'check' | 'path' | 'compare' | 'expected'>> = {
+  status2xx: { check: 'status', path: '', compare: 'inRange', expected: '2xx' },
+  statusOneOf: { check: 'status', path: '', compare: 'oneOf', expected: '200, 201' },
+  headerExists: { check: 'header', path: 'content-type', compare: 'exists', expected: '' },
+  headerEquals: { check: 'header', path: 'content-type', compare: 'equals', expected: '' },
+  contentType: {
+    check: 'header',
+    path: 'content-type',
+    compare: 'contains',
+    expected: 'application/json',
+  },
+  timeUnder: { check: 'responseTime', path: '', compare: 'lessThan', expected: '1000' },
+  fieldExists: { check: 'jsonPath', path: '$.id', compare: 'exists', expected: '' },
+  fieldType: { check: 'jsonPath', path: '$.id', compare: 'isType', expected: 'string' },
+  fieldPattern: { check: 'jsonPath', path: '$.email', compare: 'matches', expected: '^.+@.+$' },
+  fieldCompare: { check: 'jsonPath', path: '$.name', compare: 'equals', expected: '' },
+  listLength: { check: 'jsonPath', path: '$.items', compare: 'lengthAtLeast', expected: '1' },
+  everyItemHas: { check: 'jsonPath', path: '$.items', compare: 'everyHas', expected: 'id' },
+  schema: { check: 'jsonPath', path: '', compare: 'jsonSchema', expected: '{"type":"object"}' },
+};
+const API_PRESET_PREFIX = 'apipreset:';
 /** The value of a dropdown choice that adds a custom item. */
 const CUSTOM_PREFIX = 'custom:';
 
@@ -857,6 +880,10 @@ export function StepEditor({
       ? []
       : customChoices.filter((c) => c.kind === kind && c.currentVersion > 0 && !c.archived);
   const makeStep = (value: string): Step => {
+    if (value.startsWith(API_PRESET_PREFIX)) {
+      const preset = API_PRESETS[value.slice(API_PRESET_PREFIX.length)];
+      return { ...(newStep('apiAssert') as ApiAssert), ...preset };
+    }
     if (!value.startsWith(CUSTOM_PREFIX)) return newStep(value as StepType);
     const c = customChoices.find((x) => x.id === value.slice(CUSTOM_PREFIX.length));
     const base = newStep('custom') as Extract<Step, { type: 'custom' }>;
@@ -915,6 +942,8 @@ export function StepEditor({
       ? API_ACTIONS
       : [...(stepGroups.length ? (['useStepGroup'] as StepType[]) : []), ...ACTIONS];
   const checkChoices = projectKind === 'API' ? CHECKS.filter((c) => c === 'apiAssert') : CHECKS;
+  // The ready-made API checks show once the test sends a request (any kind of project).
+  const showApiChecks = projectKind !== 'API' && steps.some((x) => x.type === 'apiRequest');
   const canPick = !!onMakeGroup && !readOnly;
   async function makeGroup() {
     if (!onMakeGroup || !groupName.trim()) return;
@@ -1154,6 +1183,15 @@ export function StepEditor({
                     {t(`step.type.${type}` as MessageKey)}
                   </option>
                 ))}
+                {showApiChecks && (
+                  <optgroup label={t('check.apiGroup')}>
+                    {Object.keys(API_PRESETS).map((id) => (
+                      <option key={id} value={`${API_PRESET_PREFIX}${id}`}>
+                        {t(`check.api.${id}` as MessageKey)}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
                 {addable('check').length > 0 && (
                   <optgroup label={t('custom.pickMyChecks')}>
                     {addable('check').map((c) => (

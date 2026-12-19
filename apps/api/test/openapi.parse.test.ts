@@ -111,11 +111,13 @@ describe('describeApi', () => {
       'apiAssert',
       'apiAssert',
       'apiAssert',
+      'apiAssert',
     ]);
     // The last check is the contract: the whole answer against the described schema.
-    expect(steps[4]).toMatchObject({ check: 'jsonPath', path: '', compare: 'jsonSchema' });
+    expect(steps[2]).toMatchObject({ check: 'header', path: 'content-type', compare: 'contains' });
+    expect(steps[5]).toMatchObject({ check: 'jsonPath', path: '', compare: 'jsonSchema' });
     expect(steps[0]).toMatchObject({ url: '{{baseUrl}}/v1/pets/1', method: 'GET' });
-    expect(steps[2]).toMatchObject({ check: 'jsonPath', path: '$.id', compare: 'exists' });
+    expect(steps[3]).toMatchObject({ check: 'jsonPath', path: '$.id', compare: 'exists' });
   });
 
   it('fills in $refs for the schema and stops at cycles', () => {

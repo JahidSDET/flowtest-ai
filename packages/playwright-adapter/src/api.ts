@@ -277,6 +277,26 @@ export function readJsonPath(data: unknown, path: string): { found: boolean; val
   return { found: level.length > 0, value: level };
 }
 
+const TYPES = ['string', 'number', 'integer', 'boolean', 'array', 'object', 'null'];
+function isOfType(x: unknown, want: string): boolean {
+  if (want === 'null') return x === null;
+  if (want === 'array') return Array.isArray(x);
+  if (want === 'object') return x !== null && typeof x === 'object' && !Array.isArray(x);
+  if (want === 'integer') return Number.isInteger(x);
+  return typeof x === want;
+}
+/** "2xx" or "200-299" as a low and a high number, both included. */
+function parseRange(text: string): [number, number] | undefined {
+  const t = text.trim().toLowerCase();
+  const x = /^([1-9])xx$/.exec(t);
+  if (x) return [Number(x[1]) * 100, Number(x[1]) * 100 + 99];
+  const m = /^(-?\d+(?:\.\d+)?)\s*(?:-|\.\.|to)\s*(-?\d+(?:\.\d+)?)$/.exec(t);
+  if (!m) return undefined;
+  const lo = Number(m[1]);
+  const hi = Number(m[2]);
+  return lo <= hi ? [lo, hi] : undefined;
+}
+
 const asText = (x: unknown) => (typeof x === 'string' ? x : JSON.stringify(x));
 
 function parseBody(ex: ApiExchange): unknown {
@@ -397,13 +417,67 @@ export function assertApi(
         throw new Error(`${label} is ${shown}, which does not match the pattern ${expected}.`);
       return;
     }
-    case 'lengthEquals': {
-      const n = found && Array.isArray(value) ? value.length : undefined;
-      const len = n ?? (found && typeof value === 'string' ? value.length : undefined);
+    case 'lengthEquals':
+    case 'lengthAtLeast':
+    case 'lengthAtMost': {
+      const len = found
+        ? Array.isArray(value)
+          ? value.length
+          : typeof value === 'string'
+            ? value.length
+            : undefined
+        : undefined;
       if (len === undefined)
         throw new Error(`${label} is ${shown}, which is not a list, so it has no length to check.`);
-      if (len !== Number(expected))
+      const n = Number(expected);
+      if (step.compare === 'lengthEquals' && len !== n)
         throw new Error(`${label} has ${len} items, but it should have ${expected}.`);
+      if (step.compare === 'lengthAtLeast' && len < n)
+        throw new Error(`${label} has ${len} items, but it should have at least ${expected}.`);
+      if (step.compare === 'lengthAtMost' && len > n)
+        throw new Error(`${label} has ${len} items, but it should have at most ${expected}.`);
+      return;
+    }
+    case 'inRange': {
+      const range = parseRange(expected);
+      if (!range)
+        throw new Error(
+          `"${expected}" is not a range. Write it like 2xx, or 200-299 (low and high, both included).`,
+        );
+      if (!forEach((x) => num(x) >= range[0] && num(x) <= range[1]))
+        throw new Error(
+          `${label} is ${shown}, but it should be between ${range[0]} and ${range[1]}.`,
+        );
+      return;
+    }
+    case 'isType': {
+      const want = expected.trim().toLowerCase();
+      if (!TYPES.includes(want))
+        throw new Error(`"${expected}" is not a type. Use one of: ${TYPES.join(', ')}.`);
+      if (!found) throw new Error(`${label} is missing, so its type cannot be checked.`);
+      if (!values.every((x) => isOfType(x, want)))
+        throw new Error(
+          `${label} is ${shown}, which is not ${want === 'array' || want === 'object' ? 'an' : 'a'} ${want}.`,
+        );
+      return;
+    }
+    case 'everyHas': {
+      const field = expected.trim();
+      if (!field) throw new Error('Enter the field every item should have, for example id.');
+      if (!found || !Array.isArray(value))
+        throw new Error(
+          `${label} is ${shown}, which is not a list, so its items cannot be checked.`,
+        );
+      const bad = value.findIndex(
+        (item) =>
+          item === null ||
+          typeof item !== 'object' ||
+          !(field in (item as Record<string, unknown>)),
+      );
+      if (bad >= 0)
+        throw new Error(
+          `Item ${bad + 1} of ${label} has no "${field}" field, but every item should.`,
+        );
       return;
     }
     case 'oneOf': {
