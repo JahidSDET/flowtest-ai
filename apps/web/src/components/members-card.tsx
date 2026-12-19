@@ -52,6 +52,7 @@ export function MembersCard() {
   const [link, setLink] = useState<{ title: string; link: string }>();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('QA_ENGINEER');
+  const [adding, setAdding] = useState(false);
 
   const members = useQuery({
     queryKey: ['members', orgId],
@@ -110,9 +111,16 @@ export function MembersCard() {
   return (
     <Card>
       <div role="region" aria-label={t('members.title')} id="members" className="space-y-4">
-        <h2 id="members-title" className="font-medium">
-          {t('members.title')}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="members-title" className="font-medium">
+            {t('members.title')}
+          </h2>
+          {manage && (
+            <Button aria-expanded={adding} onClick={() => setAdding(!adding)}>
+              {t('members.add')}
+            </Button>
+          )}
+        </div>
         <ErrorNote>{error}</ErrorNote>
         {link && <CopyBox {...link} />}
         {!manage && <p className="text-sm text-muted">{t('members.viewOnly')}</p>}
@@ -194,41 +202,50 @@ export function MembersCard() {
 
         {manage && myRole && (
           <div className="space-y-4 border-t border-border pt-4">
-            <div>
-              <h3 className="mb-1 font-medium">{t('members.invite')}</h3>
-              <p className="mb-3 text-sm text-muted">{t('members.inviteIntro')}</p>
-              <form onSubmit={invite} className="flex flex-wrap items-end gap-3">
-                <div className="min-w-48 flex-1">
-                  <Field
-                    id="invite-email"
-                    label={t('common.email')}
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label htmlFor="invite-role" className="block text-sm font-medium">
-                    {t('common.role')}
-                  </label>
-                  <select
-                    id="invite-role"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value as Role)}
-                    className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
-                  >
-                    {ROLES.filter((r) => canInviteRole(myRole, r)).map((r) => (
-                      <option key={r} value={r}>
-                        {t(`role.${r}`)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <Button type="submit">{t('members.inviteSubmit')}</Button>
-              </form>
-              <p className="mt-2 text-xs text-muted">{t(`role.${role}.help`)}</p>
-            </div>
+            {adding && (
+              <div>
+                <h3 className="mb-1 font-medium">{t('members.invite')}</h3>
+                <p className="mb-3 text-sm text-muted">{t('members.inviteIntro')}</p>
+                <form onSubmit={invite} className="flex flex-wrap items-end gap-3">
+                  <div className="min-w-48 flex-1">
+                    <Field
+                      id="invite-email"
+                      label={t('common.email')}
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <fieldset className="w-full space-y-2">
+                    <legend className="mb-1 text-sm font-medium">{t('common.role')}</legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {ROLES.filter((r) => canInviteRole(myRole, r)).map((r) => (
+                        <label
+                          key={r}
+                          className={`flex cursor-pointer gap-2 rounded-card border p-3 text-sm ${role === r ? 'border-primary bg-soft' : 'border-border bg-surface'}`}
+                        >
+                          <input
+                            type="radio"
+                            name="invite-role"
+                            value={r}
+                            checked={role === r}
+                            onChange={() => setRole(r)}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <span className="block font-medium">{t(`role.${r}`)}</span>
+                            <span className="block text-muted">{t(`role.${r}.help`)}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <Button type="submit">{t('members.inviteSubmit')}</Button>
+                </form>
+                <p className="mt-2 text-xs text-muted">{t(`role.${role}.help`)}</p>
+              </div>
+            )}
 
             {!!invites.data?.length && (
               <div>

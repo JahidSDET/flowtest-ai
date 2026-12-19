@@ -65,6 +65,18 @@ const en = {
     'This reset link is not valid or has expired. Ask your administrator for a new one.',
   'reset.done': 'Your password was changed. You can sign in now.',
   'members.title': 'Members',
+  'members.add': 'Add member',
+  'members.count': '{n} people',
+  'members.pendingCount': '{n} waiting to join',
+  'members.cardHelp': 'Add people, choose what each can do, remove access.',
+  'audit.cardHelp': 'Who did what, newest first.',
+  'transfer.cardHelp': 'Move projects and tests between installs.',
+  'admin.title': 'Admin',
+  'admin.queueHelp': 'Waiting and running tests.',
+  'admin.statusOk': 'Test worker and database are running.',
+  'admin.statusBad':
+    'Test worker or database needs attention. Check that the worker service is running.',
+  'admin.roleTable': 'What each role can do',
   'members.invite': 'Invite someone',
   'members.inviteIntro':
     'No email is sent. Copy the link and share it yourself. It works once and expires in 7 days.',
