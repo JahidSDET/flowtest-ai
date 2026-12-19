@@ -34,7 +34,7 @@ function Section({
           {kind === 'step' ? t('custom.stepsTitle') : t('custom.checksTitle')}
         </h3>
         {canManage && creating !== kind && (
-          <Button className="ml-auto" variant="plain" onClick={onNew}>
+          <Button className="ml-auto" variant="primary" onClick={onNew}>
             {kind === 'step' ? t('custom.newStep') : t('custom.newCheck')}
           </Button>
         )}
