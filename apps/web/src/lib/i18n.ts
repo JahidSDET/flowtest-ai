@@ -1653,6 +1653,25 @@ const en = {
   'step.apiTestMissing': 'This API test is not available any more. Pick another one.',
   'step.noApiTests': 'There are no API tests yet. Create an API project first.',
   'rep.junit': 'JUnit XML',
+  'rep.html': 'HTML',
+  'rep.view': 'View in browser',
+  'rep.downloadPdf': 'Download PDF',
+  'runs.suiteRunsLink': 'Suite runs',
+  'runs.suiteRunsTitle': 'Suite runs',
+  'runs.suiteRunsIntro':
+    'Every time a whole suite or a set of tags ran, newest first. Open one for its report.',
+  'runs.suiteRunsEmpty':
+    'No suite has run yet. Run a suite from the Runs page and it will show up here.',
+  'runs.suiteRunTests': '{n} tests',
+  'runs.suiteRunCounts': '{passed} passed, {failed} failed',
+  'parallel.title': 'Parallel runs',
+  'parallel.help':
+    'How many tests run at the same time. A higher number finishes a suite sooner but uses more memory on the server: each running test opens its own browser, which needs about 500 MB. Try 4 on a small server and raise it only if the server stays healthy.',
+  'parallel.label': 'Tests at the same time (1 to 16)',
+  'parallel.hint':
+    'The server default is {n}. The new number applies within a minute, and tests already running finish first.',
+  'parallel.invalid': 'Enter a whole number from 1 to 16.',
+  'parallel.useDefault': 'Use the server default',
   'import.mode': 'What to make',
   'import.mode.contract': 'Contract tests',
   'import.mode.contractHint':

@@ -81,15 +81,21 @@ export class IntegrationsController {
     return this.svc.testChannel(u.id, id);
   }
 
-  private send(res: Response, f: { bytes: Buffer; type: string; name: string }) {
+  private send(res: Response, f: { bytes: Buffer; type: string; name: string }, view = false) {
+    const inline = view && f.type.startsWith('text/html');
     res
       .status(200)
       .set({
         'Content-Type': f.type,
         'Content-Length': String(f.bytes.length),
-        'Content-Disposition': `attachment; filename="${f.name}"`,
+        'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="${f.name}"`,
         'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
+        // The report is only text, styles and pictures, so nothing in it may run or load from elsewhere.
+        ...(f.type.startsWith('text/html') && {
+          'Content-Security-Policy':
+            "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'",
+        }),
       })
       .end(f.bytes);
   }
@@ -100,7 +106,7 @@ export class IntegrationsController {
     @Query(new ZodPipe(C.ReportQuerySchema)) q: ReturnType<typeof C.ReportQuerySchema.parse>,
     @Res() res: Response,
   ) {
-    this.send(res, await this.reports.runReport(u.id, id, q.format));
+    this.send(res, await this.reports.runReport(u.id, id, q.format), q.view === '1');
   }
   @Get('suite-runs/:id/report')
   async suiteReport(
@@ -109,6 +115,6 @@ export class IntegrationsController {
     @Query(new ZodPipe(C.ReportQuerySchema)) q: ReturnType<typeof C.ReportQuerySchema.parse>,
     @Res() res: Response,
   ) {
-    this.send(res, await this.reports.suiteRunReport(u.id, id, q.format));
+    this.send(res, await this.reports.suiteRunReport(u.id, id, q.format), q.view === '1');
   }
 }

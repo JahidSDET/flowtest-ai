@@ -16,7 +16,9 @@ function service(detail: unknown, suite?: unknown) {
     get: async () => detail,
     getSuiteRun: async () => suite,
   } as unknown as RunsService;
-  return new ReportsService(runs);
+  const prisma = { artifact: { findMany: async () => [] } } as never;
+  const storage = { get: async () => Buffer.alloc(0) } as never;
+  return new ReportsService(runs, prisma, storage);
 }
 
 describe('JUnit report', () => {

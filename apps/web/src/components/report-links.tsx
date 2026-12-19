@@ -5,7 +5,7 @@ export function ReportLinks({ kind, id }: { kind: 'runs' | 'suite-runs'; id: str
   return (
     <p className="text-sm">
       <span className="text-muted">{t('rep.title')}: </span>
-      {(['csv', 'xlsx', 'pdf', 'junit'] as const).map((f, i) => (
+      {(['html', 'pdf', 'xlsx', 'csv', 'junit'] as const).map((f, i) => (
         <span key={f}>
           {i > 0 && ' · '}
           <a className="underline" href={`/api/v1/${kind}/${id}/report?format=${f}`} download>
@@ -13,6 +13,15 @@ export function ReportLinks({ kind, id }: { kind: 'runs' | 'suite-runs'; id: str
           </a>
         </span>
       ))}
+      {' · '}
+      <a
+        className="underline"
+        href={`/api/v1/${kind}/${id}/report?format=html&view=1`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t('rep.view')}
+      </a>
     </p>
   );
 }

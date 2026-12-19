@@ -204,3 +204,14 @@ export const ImportResultSchema = z.object({
   renamed: z.array(z.string()),
   secretsToEnter: z.number(),
 });
+
+/** How many tests the worker runs at the same time. null means "use the server default". */
+export const RunSettingsSchema = z.object({
+  parallelRuns: z.number().int().min(1).max(16).nullable(),
+  /** The number used when parallelRuns is not set (WORKER_CONCURRENCY on the server). */
+  defaultParallelRuns: z.number().int(),
+});
+export const UpdateRunSettingsSchema = z.object({
+  parallelRuns: z.number().int().min(1).max(16).nullable(),
+});
+export type RunSettings = z.infer<typeof RunSettingsSchema>;

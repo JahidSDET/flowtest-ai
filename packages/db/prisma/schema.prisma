@@ -28,6 +28,8 @@ model InstallSettings {
   aiKeepHistory     Boolean   @default(false)
   /// When true, screenshots may be sent to the AI. Off by default.
   aiSendScreenshots Boolean   @default(false)
+  /// How many tests the worker runs at once. Null uses WORKER_CONCURRENCY from the server settings.
+  parallelRuns      Int?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 }

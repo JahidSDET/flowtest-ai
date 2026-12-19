@@ -205,5 +205,6 @@ export const AUDIT_ACTIONS = [
   'git.disconnected',
   'git.pushed',
   'git.push_failed',
+  'settings.parallel_runs',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

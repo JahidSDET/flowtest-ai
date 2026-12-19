@@ -36,9 +36,37 @@ async function main() {
   const boss = await startQueue(env.DATABASE_URL, (e) =>
     log.error({ err: e.message }, 'queue error'),
   );
-  await boss.work<RunJob>(RUN_QUEUE, { localConcurrency: env.WORKER_CONCURRENCY }, async (jobs) => {
-    for (const job of jobs) await executeRun(deps, job.data.runId);
-  });
+  // "Parallel runs" in Settings wins over WORKER_CONCURRENCY, so it changes without editing server files.
+  const readConcurrency = async () => {
+    const row = await deps.prisma.installSettings
+      .findUnique({ where: { id: 'install' }, select: { parallelRuns: true } })
+      .catch(() => null);
+    return row?.parallelRuns ?? env.WORKER_CONCURRENCY;
+  };
+  let concurrency = await readConcurrency();
+  const startRunWorker = () =>
+    boss.work<RunJob>(RUN_QUEUE, { localConcurrency: concurrency }, async (jobs) => {
+      for (const job of jobs) await executeRun(deps, job.data.runId);
+    });
+  await startRunWorker();
+  let switching = false;
+  const applyConcurrency = async () => {
+    if (switching) return;
+    const next = await readConcurrency();
+    if (next === concurrency) return;
+    switching = true;
+    try {
+      // offWork lets runs in progress finish before the new limit starts.
+      await boss.offWork(RUN_QUEUE);
+      concurrency = next;
+      await startRunWorker();
+      log.info({ concurrency }, 'parallel runs changed');
+    } catch (e) {
+      log.error({ err: (e as Error).message }, 'could not change parallel runs');
+    } finally {
+      switching = false;
+    }
+  };
   await boss.work<ScheduleJob>(SCHEDULE_QUEUE, async (jobs) => {
     for (const job of jobs) await runSchedule(deps, boss, job.data.scheduleId);
   });
@@ -62,6 +90,7 @@ async function main() {
   liveServer.listen(env.LIVE_PORT, () => log.info({ port: env.LIVE_PORT }, 'recorder ready'));
   const sweep = async () => {
     await live.sweep().catch(() => undefined);
+    await applyConcurrency();
     const n = await failStuckRuns(deps).catch(() => 0);
     if (n > 0) log.warn({ runs: n }, 'marked stuck runs as failed');
     const purged = await purgeOldArtifacts(deps, env.RETENTION_DAYS).catch(() => 0);
@@ -69,7 +98,7 @@ async function main() {
   };
   await sweep();
   const timer = setInterval(() => void sweep(), 60_000);
-  log.info({ concurrency: env.WORKER_CONCURRENCY }, 'worker ready');
+  log.info({ concurrency }, 'worker ready');
 
   const stop = async () => {
     clearInterval(timer);

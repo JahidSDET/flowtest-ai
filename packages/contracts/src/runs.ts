@@ -208,6 +208,13 @@ export const SuiteRunSchema = z.object({
   runs: z.array(RunSchema),
 });
 
+/** One line in the list of suite runs: no test runs, just the totals. */
+export const SuiteRunSummarySchema = SuiteRunSchema.omit({ runs: true });
+export const SuiteRunListQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+export const SuiteRunListSchema = z.object({ items: z.array(SuiteRunSummarySchema) });
+
 /** Worst status wins; anything still going keeps the whole suite run going. */
 export function suiteRunStatus(statuses: RunStatus[]): RunStatus {
   if (statuses.length === 0) return 'PASSED';

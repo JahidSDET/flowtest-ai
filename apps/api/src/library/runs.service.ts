@@ -404,6 +404,44 @@ export class RunsService {
     };
   }
 
+  async listSuiteRuns(userId: string, projectId: string, limit: number) {
+    await this.lib.project(userId, projectId, 'content.read');
+    const rows = await this.prisma.suiteRun.findMany({
+      where: { projectId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit,
+    });
+    const groups = await this.prisma.run.groupBy({
+      by: ['suiteRunId', 'status'],
+      where: { suiteRunId: { in: rows.map((r) => r.id) } },
+      _count: { _all: true },
+    });
+    return {
+      items: rows.map((sr) => {
+        const mine = groups.filter((g) => g.suiteRunId === sr.id);
+        const n = (f: (s: string) => boolean) =>
+          mine.filter((g) => f(g.status)).reduce((sum, g) => sum + g._count._all, 0);
+        return {
+          id: sr.id,
+          projectId: sr.projectId,
+          suiteId: sr.suiteId,
+          name: sr.name,
+          status: suiteRunStatus(
+            mine.flatMap((g) => Array<typeof g.status>(g._count._all).fill(g.status)),
+          ),
+          createdAt: sr.createdAt.toISOString(),
+          counts: {
+            total: n(() => true),
+            passed: n((s) => s === 'PASSED'),
+            failed: n((s) => s === 'FAILED' || s === 'ERROR' || s === 'TIMED_OUT'),
+            active: n((s) => s === 'QUEUED' || s === 'RUNNING'),
+            other: n((s) => s === 'CANCELLED'),
+          },
+        };
+      }),
+    };
+  }
+
   async getSuiteRun(userId: string, id: string) {
     const sr = await this.prisma.suiteRun.findUnique({ where: { id } });
     if (!sr) throw new NotFoundException('That suite run was not found.');

@@ -101,6 +101,15 @@ export class RunsController {
   ) {
     return this.runs.startByTags(u.id, projectId, b);
   }
+  @Get('projects/:projectId/suite-runs')
+  suiteRuns(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Query(new ZodPipe(C.SuiteRunListQuerySchema))
+    q: ReturnType<typeof C.SuiteRunListQuerySchema.parse>,
+  ) {
+    return this.runs.listSuiteRuns(u.id, projectId, q.limit ?? 20);
+  }
   @Get('suite-runs/:id')
   suiteRun(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     return this.runs.getSuiteRun(u.id, id);

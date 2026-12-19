@@ -72,9 +72,16 @@ export default function Page() {
     byTest.set(r.testId, row);
   }
   const rows = [...byTest.values()].sort((a, b) => b.runs - b.passed - (a.runs - a.passed));
-  const suiteRuns = [
-    ...new Set(runs.map((r) => r.suiteRunId).filter((x): x is string => !!x)),
-  ].slice(0, 5);
+  const suiteQ = useQuery({
+    queryKey: ['suite-runs', projectId, 5],
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/projects/{projectId}/suite-runs', {
+          params: { path: { projectId }, query: { limit: 5 } },
+        })
+      ).data,
+  });
+  const suiteRuns = suiteQ.data?.items ?? [];
 
   if (q.isPending) return <LoadingSkeleton label={t('common.loading')} />;
   if (all.length === 0)
@@ -228,18 +235,31 @@ export default function Page() {
             {t('reports.suiteRuns')}
           </h2>
           <ul className="space-y-2">
-            {suiteRuns.map((id) => (
-              <li key={id} className="rounded-card border border-border bg-surface p-3 shadow-card">
+            {suiteRuns.map((sr) => (
+              <li
+                key={sr.id}
+                className="space-y-1 rounded-card border border-border bg-surface p-3 shadow-card"
+              >
                 <Link
                   className="text-sm font-medium underline"
-                  href={`/projects/${projectId}/suite-runs/${id}`}
+                  href={`/projects/${projectId}/suite-runs/${sr.id}`}
                 >
-                  {t('reports.openSuiteRun')}
+                  {sr.name}
                 </Link>
-                <ReportLinks kind="suite-runs" id={id} />
+                <p className="text-xs text-muted">
+                  {new Date(sr.createdAt).toLocaleString()} ·{' '}
+                  {t('runs.suiteRunCounts', {
+                    passed: String(sr.counts.passed),
+                    failed: String(sr.counts.failed),
+                  })}
+                </p>
+                <ReportLinks kind="suite-runs" id={sr.id} />
               </li>
             ))}
           </ul>
+          <Link className="text-sm underline" href={`/projects/${projectId}/suite-runs`}>
+            {t('runs.suiteRunsLink')}
+          </Link>
         </section>
       )}
     </div>
