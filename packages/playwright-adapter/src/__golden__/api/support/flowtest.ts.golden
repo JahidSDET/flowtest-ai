@@ -134,7 +134,7 @@ export async function checkApi(
   c: {
     check: 'status' | 'header' | 'jsonPath' | 'responseTime';
     path: string;
-    compare: 'equals' | 'contains' | 'exists' | 'lessThan' | 'notEquals' | 'notExists' | 'greaterThan' | 'matches' | 'lengthEquals' | 'oneOf' | 'jsonSchema';
+    compare: 'equals' | 'contains' | 'exists' | 'lessThan' | 'notEquals' | 'notExists' | 'greaterThan' | 'matches' | 'lengthEquals' | 'oneOf' | 'jsonSchema' | 'inRange' | 'isType' | 'lengthAtLeast' | 'lengthAtMost' | 'everyHas';
     expected: string;
   },
 ): Promise<void> {
@@ -159,6 +159,21 @@ export async function checkApi(
   else if (c.compare === 'greaterThan') for (const x of values) expect(Number(x)).toBeGreaterThan(Number(c.expected));
   else if (c.compare === 'matches') for (const x of values) expect(asText(x)).toMatch(new RegExp(c.expected));
   else if (c.compare === 'lengthEquals') expect((value as { length: number }).length, `${where} length`).toBe(Number(c.expected));
+  else if (c.compare === 'lengthAtLeast') expect((value as { length: number }).length, `${where} length`).toBeGreaterThanOrEqual(Number(c.expected));
+  else if (c.compare === 'lengthAtMost') expect((value as { length: number }).length, `${where} length`).toBeLessThanOrEqual(Number(c.expected));
+  else if (c.compare === 'inRange') {
+    const x = /^([1-9])xx$/i.exec(c.expected.trim());
+    const m = /^(-?[0-9.]+)\s*(?:-|\.\.|to)\s*(-?[0-9.]+)$/.exec(c.expected.trim());
+    const lo = x ? Number(x[1]) * 100 : Number(m?.[1]);
+    const hi = x ? Number(x[1]) * 100 + 99 : Number(m?.[2]);
+    for (const v of values) { expect(Number(v), `${where} should be at least ${lo}`).toBeGreaterThanOrEqual(lo); expect(Number(v), `${where} should be at most ${hi}`).toBeLessThanOrEqual(hi); }
+  } else if (c.compare === 'isType') {
+    const want = c.expected.trim().toLowerCase();
+    const kind = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
+    for (const v of values) expect(want === 'number' ? typeof v : kind(v), `${where} type`).toBe(want === 'number' ? 'number' : want);
+  } else if (c.compare === 'everyHas') {
+    for (const item of value as Record<string, unknown>[]) expect(item, `${where} items should have ${c.expected}`).toHaveProperty(c.expected.trim());
+  }
   else if (c.compare === 'oneOf') for (const x of values) expect(c.expected.split(',').map((o) => o.trim())).toContain(asText(x));
   else if (c.compare === 'jsonSchema') {
     const validate = new Ajv2020({ allErrors: true, strict: false }).compile(JSON.parse(c.expected));

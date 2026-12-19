@@ -56,6 +56,16 @@ function describeApiCheck(s: Extract<Step, { type: 'apiAssert' }>): string {
       return `Check that ${what} is one of ${s.expected}`;
     case 'jsonSchema':
       return `Check that ${what} fits the JSON Schema`;
+    case 'inRange':
+      return `Check that ${what} is in the range ${s.expected}`;
+    case 'isType':
+      return `Check that ${what} is a ${s.expected}`;
+    case 'lengthAtLeast':
+      return `Check that ${what} has at least ${s.expected} items`;
+    case 'lengthAtMost':
+      return `Check that ${what} has at most ${s.expected} items`;
+    case 'everyHas':
+      return `Check that every item in ${what} has "${s.expected}"`;
     case 'equals':
       return `Check that ${what} is "${s.expected}"`;
   }

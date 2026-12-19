@@ -387,8 +387,19 @@ export function ApiAssertFields({
   const needsPath = step.check === 'header' || step.check === 'jsonPath';
   const noValue = step.compare === 'exists' || step.compare === 'notExists';
   // The checks that read one value or a list of values; the others make sense for any check.
+  const LIST_ONLY: string[] = [
+    'lengthEquals',
+    'lengthAtLeast',
+    'lengthAtMost',
+    'everyHas',
+    'jsonSchema',
+  ];
   const compares = API_COMPARES.filter(
-    (c) => step.check === 'jsonPath' || (c !== 'lengthEquals' && c !== 'jsonSchema'),
+    (c) =>
+      step.check === 'jsonPath' ||
+      (!LIST_ONLY.includes(c) &&
+        c !== 'isType' &&
+        (c !== 'inRange' || step.check === 'status' || step.check === 'responseTime')),
   );
   const [schemaNote, setSchemaNote] = useState<string>();
   function buildSchema() {
@@ -400,10 +411,18 @@ export function ApiAssertFields({
       setSchemaNote(t('api.schemaFromResponseNone'));
     }
   }
-  const hint =
-    step.compare === 'matches' || step.compare === 'oneOf' || step.compare === 'lengthEquals'
-      ? t(`api.hint.${step.compare}` as MessageKey)
-      : undefined;
+  const hint = [
+    'matches',
+    'oneOf',
+    'lengthEquals',
+    'lengthAtLeast',
+    'lengthAtMost',
+    'inRange',
+    'isType',
+    'everyHas',
+  ].includes(step.compare)
+    ? t(`api.hint.${step.compare}` as MessageKey)
+    : undefined;
   return (
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2">

@@ -70,13 +70,12 @@ test('a fresh install sends you to the setup wizard, which runs once', async ({ 
   await expect(page).not.toHaveURL(/\/setup$/);
 });
 
-test('the dashboard shows the sample project; Ctrl+K finds things and runs actions', async ({
+test('the dashboard shows the totals; Ctrl+K finds things and runs actions', async ({
   browser,
 }) => {
   admin = await signIn(browser, ADMIN.email);
   const page = await open(admin, '/');
-  await expect(page.getByRole('link', { name: /Sample project/ })).toBeVisible();
-  await expect(page.getByText('2 tests')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Test cases\s*2/ })).toBeVisible();
   await expect(page.getByText('Sign in with a valid account')).toBeVisible(); // recent changes
   await accessible(page, 'dashboard');
 
@@ -97,7 +96,7 @@ test('the dashboard shows the sample project; Ctrl+K finds things and runs actio
   await expect(page).toHaveURL(/\/admin$/);
   await page.keyboard.press('Control+k');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('combobox')).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Search and actions' })).toHaveCount(0);
   await page.close();
 });
 

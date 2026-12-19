@@ -13837,7 +13837,7 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                             /** @default  */
                             expected?: string;
                         } | {
@@ -14712,7 +14712,7 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                            compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                             /** @default  */
                             expected: string;
                         } | {
@@ -16369,7 +16369,7 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                             /** @default  */
                             expected?: string;
                         } | {
@@ -16896,7 +16896,7 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                                 /** @default  */
                                 expected: string;
                             } | {
@@ -17767,7 +17767,7 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                                 /** @default  */
                                 expected: string;
                             } | {
@@ -19270,7 +19270,7 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                             /** @default  */
                             expected?: string;
                         } | {
@@ -19909,7 +19909,7 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                                 /** @default  */
                                 expected: string;
                             } | {
@@ -24403,7 +24403,7 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                             /** @default  */
                             expected?: string;
                         } | {
@@ -24918,7 +24918,7 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                                 /** @default  */
                                 expected: string;
                             } | {
@@ -25535,7 +25535,7 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                                 /** @default  */
                                 expected: string;
                             } | {
@@ -26739,7 +26739,7 @@ export interface operations {
                              * @default equals
                              * @enum {string}
                              */
-                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                            compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                             /** @default  */
                             expected?: string;
                         } | {
@@ -27377,7 +27377,7 @@ export interface operations {
                                  * @default equals
                                  * @enum {string}
                                  */
-                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                                compare: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                                 /** @default  */
                                 expected: string;
                             } | {
@@ -30495,7 +30495,7 @@ export interface operations {
                          * @default equals
                          * @enum {string}
                          */
-                        compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema";
+                        compare?: "equals" | "contains" | "exists" | "lessThan" | "notEquals" | "notExists" | "greaterThan" | "matches" | "lengthEquals" | "oneOf" | "jsonSchema" | "inRange" | "isType" | "lengthAtLeast" | "lengthAtMost" | "everyHas";
                         /** @default  */
                         expected?: string;
                     } | {

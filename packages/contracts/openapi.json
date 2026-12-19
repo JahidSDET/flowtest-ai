@@ -26429,7 +26429,12 @@
                                         "matches",
                                         "lengthEquals",
                                         "oneOf",
-                                        "jsonSchema"
+                                        "jsonSchema",
+                                        "inRange",
+                                        "isType",
+                                        "lengthAtLeast",
+                                        "lengthAtMost",
+                                        "everyHas"
                                       ],
                                       "default": "equals"
                                     },
@@ -29399,7 +29404,12 @@
                                   "matches",
                                   "lengthEquals",
                                   "oneOf",
-                                  "jsonSchema"
+                                  "jsonSchema",
+                                  "inRange",
+                                  "isType",
+                                  "lengthAtLeast",
+                                  "lengthAtMost",
+                                  "everyHas"
                                 ],
                                 "default": "equals"
                               },
@@ -34203,7 +34213,12 @@
                                     "matches",
                                     "lengthEquals",
                                     "oneOf",
-                                    "jsonSchema"
+                                    "jsonSchema",
+                                    "inRange",
+                                    "isType",
+                                    "lengthAtLeast",
+                                    "lengthAtMost",
+                                    "everyHas"
                                   ],
                                   "default": "equals"
                                 },
@@ -36486,7 +36501,12 @@
                                       "matches",
                                       "lengthEquals",
                                       "oneOf",
-                                      "jsonSchema"
+                                      "jsonSchema",
+                                      "inRange",
+                                      "isType",
+                                      "lengthAtLeast",
+                                      "lengthAtMost",
+                                      "everyHas"
                                     ],
                                     "default": "equals"
                                   },
@@ -39483,7 +39503,12 @@
                                       "matches",
                                       "lengthEquals",
                                       "oneOf",
-                                      "jsonSchema"
+                                      "jsonSchema",
+                                      "inRange",
+                                      "isType",
+                                      "lengthAtLeast",
+                                      "lengthAtMost",
+                                      "everyHas"
                                     ],
                                     "default": "equals"
                                   },
@@ -43902,7 +43927,12 @@
                                     "matches",
                                     "lengthEquals",
                                     "oneOf",
-                                    "jsonSchema"
+                                    "jsonSchema",
+                                    "inRange",
+                                    "isType",
+                                    "lengthAtLeast",
+                                    "lengthAtMost",
+                                    "everyHas"
                                   ],
                                   "default": "equals"
                                 },
@@ -46415,7 +46445,12 @@
                                       "matches",
                                       "lengthEquals",
                                       "oneOf",
-                                      "jsonSchema"
+                                      "jsonSchema",
+                                      "inRange",
+                                      "isType",
+                                      "lengthAtLeast",
+                                      "lengthAtMost",
+                                      "everyHas"
                                     ],
                                     "default": "equals"
                                   },
@@ -57931,7 +57966,12 @@
                                     "matches",
                                     "lengthEquals",
                                     "oneOf",
-                                    "jsonSchema"
+                                    "jsonSchema",
+                                    "inRange",
+                                    "isType",
+                                    "lengthAtLeast",
+                                    "lengthAtMost",
+                                    "everyHas"
                                   ],
                                   "default": "equals"
                                 },
@@ -60163,7 +60203,12 @@
                                       "matches",
                                       "lengthEquals",
                                       "oneOf",
-                                      "jsonSchema"
+                                      "jsonSchema",
+                                      "inRange",
+                                      "isType",
+                                      "lengthAtLeast",
+                                      "lengthAtMost",
+                                      "everyHas"
                                     ],
                                     "default": "equals"
                                   },
@@ -62603,7 +62648,12 @@
                                       "matches",
                                       "lengthEquals",
                                       "oneOf",
-                                      "jsonSchema"
+                                      "jsonSchema",
+                                      "inRange",
+                                      "isType",
+                                      "lengthAtLeast",
+                                      "lengthAtMost",
+                                      "everyHas"
                                     ],
                                     "default": "equals"
                                   },
@@ -66246,7 +66296,12 @@
                                     "matches",
                                     "lengthEquals",
                                     "oneOf",
-                                    "jsonSchema"
+                                    "jsonSchema",
+                                    "inRange",
+                                    "isType",
+                                    "lengthAtLeast",
+                                    "lengthAtMost",
+                                    "everyHas"
                                   ],
                                   "default": "equals"
                                 },
@@ -68754,7 +68809,12 @@
                                       "matches",
                                       "lengthEquals",
                                       "oneOf",
-                                      "jsonSchema"
+                                      "jsonSchema",
+                                      "inRange",
+                                      "isType",
+                                      "lengthAtLeast",
+                                      "lengthAtMost",
+                                      "everyHas"
                                     ],
                                     "default": "equals"
                                   },
@@ -76880,7 +76940,12 @@
                               "matches",
                               "lengthEquals",
                               "oneOf",
-                              "jsonSchema"
+                              "jsonSchema",
+                              "inRange",
+                              "isType",
+                              "lengthAtLeast",
+                              "lengthAtMost",
+                              "everyHas"
                             ],
                             "default": "equals"
                           },
