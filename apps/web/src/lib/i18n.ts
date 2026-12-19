@@ -126,8 +126,6 @@ const en = {
   'custom.inputsHint':
     'Values a test gives this step. In your code they are available as inputs.name.',
   'custom.inputName': 'Name (letters and numbers)',
-  'custom.inputLabel': 'Label shown in the editor',
-  'custom.inputDefault': 'Default value (optional)',
   'custom.addInput': 'Add an input',
   'custom.removeInput': 'Remove this input',
   'custom.codeTitle': 'Code',
@@ -140,8 +138,9 @@ const en = {
   'custom.lastError': 'Last problem: {message}',
   'custom.tryTitle': 'Test it on a sample page',
   'custom.tryHint':
-    'The code runs once in the sandbox on this page. It has to pass before you can add it.',
-  'custom.tryUrl': 'Sample page address',
+    'The code runs once in the sandbox on your project\'s home page. It has to pass before you can add it. Values you leave empty use their default.',
+  'custom.tryOtherPage': 'Test on a different page (optional)',
+  'custom.tryUrl': 'Page address',
   'custom.tryUrlHint':
     'A full address, or a path like /login that starts from the default environment.',
   'custom.tryButton': 'Test this step',
