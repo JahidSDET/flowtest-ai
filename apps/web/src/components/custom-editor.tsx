@@ -211,9 +211,9 @@ export function CustomEditor({
     });
     setBusy(undefined);
     if (!res.data) return setError(errorMessage(res.error));
-    setMessage(t('custom.added', { n: String(res.data.currentVersion) }));
-    setLoaded(undefined);
-    await refresh();
+    qc.removeQueries({ queryKey: ['custom-item', itemId] });
+    await qc.invalidateQueries({ queryKey: ['custom-items', projectId] });
+    onClose?.();
   }
 
   async function onDelete() {
