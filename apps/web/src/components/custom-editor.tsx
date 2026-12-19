@@ -74,7 +74,7 @@ export function CustomEditor({
     setMessage(undefined);
     const clean = inputs.map((i) => ({
       name: i.name.trim(),
-      label: i.label.trim(),
+      label: i.label.trim() || i.name.trim(),
       ...(i.defaultValue ? { defaultValue: i.defaultValue } : {}),
     }));
     const res = await api.POST('/api/v1/custom-items/{itemId}/versions', {
@@ -168,7 +168,7 @@ export function CustomEditor({
         <legend className="text-sm font-medium">{t('custom.inputsTitle')}</legend>
         <p className="text-xs text-muted">{t('custom.inputsHint')}</p>
         {inputs.map((inp, i) => (
-          <div key={i} className="grid items-end gap-2 sm:grid-cols-[1fr_1.4fr_1fr_auto]">
+          <div key={i} className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
             <label className="block text-xs font-medium">
               {t('custom.inputName')}
               <input
@@ -176,24 +176,6 @@ export function CustomEditor({
                 value={inp.name}
                 maxLength={40}
                 onChange={(e) => setInput(i, { name: e.target.value })}
-              />
-            </label>
-            <label className="block text-xs font-medium">
-              {t('custom.inputLabel')}
-              <input
-                className={`${input} mt-1`}
-                value={inp.label}
-                maxLength={80}
-                onChange={(e) => setInput(i, { label: e.target.value })}
-              />
-            </label>
-            <label className="block text-xs font-medium">
-              {t('custom.inputDefault')}
-              <input
-                className={`${input} mt-1`}
-                value={inp.defaultValue ?? ''}
-                maxLength={500}
-                onChange={(e) => setInput(i, { defaultValue: e.target.value })}
               />
             </label>
             <IconButton
