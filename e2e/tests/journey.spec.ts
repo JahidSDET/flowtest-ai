@@ -338,7 +338,7 @@ test('Admin pages: system health, import and export, branding', async () => {
 
   await page.goto('/settings');
   await page.getByLabel('Accent color').fill('#0f766e');
-  await page.getByRole('button', { name: 'Save' }).nth(1).click();
+  await page.locator('#sec-branding').getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText(/Saved/).first()).toBeVisible();
   await page.reload();
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
