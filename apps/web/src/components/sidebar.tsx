@@ -44,16 +44,22 @@ export function SidebarContent({
         aria-label={collapsed ? t('app.name') : undefined}
       >
         {safeUrl(me?.organization?.logo) ? (
-          <img
-            src={safeUrl(me?.organization?.logo)}
-            alt=""
-            className="h-7 max-w-24 object-contain"
-          />
+          <>
+            <img
+              src={safeUrl(me?.organization?.logo)}
+              alt=""
+              className="h-7 max-w-24 object-contain"
+            />
+            {!collapsed && (
+              <span className="text-lg font-semibold tracking-tight">{t('app.name')}</span>
+            )}
+          </>
         ) : (
-          <Logo />
-        )}
-        {!collapsed && (
-          <span className="text-lg font-semibold tracking-tight">{t('app.name')}</span>
+          <Logo
+            variant={collapsed ? 'mark' : 'full'}
+            panel="always"
+            className={collapsed ? 'size-9' : 'w-40'}
+          />
         )}
       </Link>
       <WorkspaceSwitcher collapsed={collapsed} />

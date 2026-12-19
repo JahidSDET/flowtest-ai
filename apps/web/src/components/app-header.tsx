@@ -96,7 +96,7 @@ export function AppHeader({ onMenu }: { onMenu: () => void }) {
         <Menu aria-hidden className="size-5" />
       </button>
       <Link href="/" aria-label={t('app.name')} className="shrink-0 lg:hidden">
-        <Logo className="size-8" />
+        <Logo variant="mark" className="size-9" />
       </Link>
       <button
         type="button"
