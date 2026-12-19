@@ -102,10 +102,10 @@ test('the dashboard shows the totals; Ctrl+K finds things and runs actions', asy
 
 test('the Admin invites a QA Engineer by link and a Viewer by link', async ({ browser }) => {
   const page = await open(admin, '/admin');
-  // Members is a card on the Admin page that opens its own page.
-  await page.getByRole('link', { name: /Members/ }).click();
+  // Manage members is a card on the Admin page that opens its own page.
+  await page.getByRole('link', { name: /Manage members/ }).click();
   await expect(page).toHaveURL(/\/admin\/members$/);
-  const members = page.getByRole('region', { name: 'Members' });
+  const members = page.getByRole('region', { name: 'Manage members' });
   await page.getByRole('button', { name: 'Add member' }).click();
   await members.getByLabel('Email').fill(QA.email);
   await members.getByRole('radio', { name: /QA Engineer/ }).check();
