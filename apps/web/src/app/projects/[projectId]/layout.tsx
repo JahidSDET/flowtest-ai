@@ -35,11 +35,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
     is('step-groups') ||
     is('import');
   const execution =
-    is('runs') ||
-    is('suite-runs') ||
-    is('schedules') ||
-    is('reports') ||
-    is('metrics');
+    is('runs') || is('suite-runs') || is('schedules') || is('reports') || is('metrics');
   const config = is('environments') || is('settings') || is('git');
   // The menu has four items, so the parts of testing are tabs: Tests, Suites, Groups, Pages, Data tables.
   const isApiProject = project.data?.kind === 'API';

@@ -55,7 +55,7 @@ type VersionRow = {
 };
 
 /** Identifies one exact piece of code and its inputs, so a good test run cannot be reused for other code. */
-export const customHash = (inputs: CustomInput[], code: string) =>
+const customHash = (inputs: CustomInput[], code: string) =>
   createHash('sha256').update(JSON.stringify({ inputs, code })).digest('hex');
 
 const problemText = (list: { line?: number; message: string }[]) =>

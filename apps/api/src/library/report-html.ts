@@ -2,7 +2,7 @@
  * A report as one HTML file with no outside links: the styles and screenshots are inside it,
  * so it can be emailed, attached to a ticket or opened offline.
  */
-export interface HtmlStep {
+interface HtmlStep {
   position: number;
   description: string;
   status: string;
@@ -12,7 +12,7 @@ export interface HtmlStep {
   /** A data: address, or null when the step has no picture (or it was left out to keep the file small). */
   image: string | null;
 }
-export interface HtmlAttempt {
+interface HtmlAttempt {
   label: string;
   status: string;
   durationMs: number;
@@ -35,7 +35,7 @@ export interface HtmlReport {
   tests: HtmlTest[];
 }
 
-export const esc = (v: string) =>
+const esc = (v: string) =>
   v.replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,

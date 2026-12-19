@@ -241,7 +241,7 @@ function guess(content: string): 'json' | 'form' | 'text' {
 
 // ---- Postman ----
 
-export interface CollectionItem {
+interface CollectionItem {
   name: string;
   request: ParsedRequest;
 }

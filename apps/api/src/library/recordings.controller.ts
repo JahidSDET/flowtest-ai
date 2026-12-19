@@ -108,7 +108,10 @@ export class RecordingsController {
         'X-Content-Type-Options': 'nosniff',
       };
       if (start > end || start >= bytes.length) {
-        res.status(416).set({ ...base, 'Content-Range': `bytes */${bytes.length}` }).end();
+        res
+          .status(416)
+          .set({ ...base, 'Content-Range': `bytes */${bytes.length}` })
+          .end();
         return;
       }
       const part = bytes.subarray(start, end + 1);

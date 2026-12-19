@@ -1,7 +1,7 @@
 import type { Prisma } from '@flowtest/db';
 
 /** Ready-made tags every project starts with. People can add their own; nothing is tagged automatically. */
-export const DEFAULT_TAGS = [
+const DEFAULT_TAGS = [
   { name: 'Smoke', color: '#d97706' },
   { name: 'Regression', color: '#2563eb' },
 ] as const;

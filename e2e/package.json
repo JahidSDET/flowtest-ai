@@ -9,7 +9,6 @@
     "e2e": "playwright test --trace off"
   },
   "dependencies": {
-    "@flowtest/contracts": "workspace:*",
     "@flowtest/db": "workspace:*"
   },
   "devDependencies": {
