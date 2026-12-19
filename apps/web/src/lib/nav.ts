@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Compass,
   FileText,
   FolderKanban,
   LayoutDashboard,
@@ -40,6 +41,13 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         icon: LayoutDashboard,
         href: '/',
         match: (p) => p === '/',
+      },
+      {
+        label: 'nav.getStarted',
+        color: '#e0a526',
+        icon: Compass,
+        href: '/get-started',
+        match: (p) => p === '/get-started',
       },
       {
         label: 'nav.projects',

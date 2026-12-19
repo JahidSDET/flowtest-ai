@@ -1,12 +1,11 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { NeedsAttention } from '@/components/needs-attention';
 import { CreateWithClaude } from '@/components/create-with-claude';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
-import { Button, Card, ErrorNote } from '@/components/form';
+import { GetStartedChecklist } from '@/components/get-started-checklist';
+import { ErrorNote } from '@/components/form';
 import { useKnownProjectId } from '@/lib/current-project';
 import { RunKindBadge } from '@/components/run-status';
 import { StackedBars } from '@/components/ui/bar-chart';
@@ -31,98 +30,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
-import { errorMessage, useCan, useMe } from '@/lib/session';
-
-const TOUR_KEY = 'flowtest.tourDismissed';
-
-/** What a new person should do first, ticked off from what really exists. It goes away once a run has passed. */
-function GetStarted({
-  totals,
-}: {
-  totals: { projects: number; tests: number; passedLast7Days: number };
-}) {
-  const canWrite = useCan('projects.write');
-  const router = useRouter();
-  const qc = useQueryClient();
-  const [hidden, setHidden] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  useEffect(() => setHidden(localStorage.getItem(TOUR_KEY) === '1'), []);
-  const steps = [
-    { done: totals.projects > 0, text: t('dash.tour1') },
-    { done: totals.tests > 0, text: t('dash.tour2') },
-    { done: totals.passedLast7Days > 0, text: t('dash.tour3') },
-  ];
-  if (hidden || steps.every((s) => s.done)) return null;
-  async function addDemo() {
-    setBusy(true);
-    setError(undefined);
-    const res = await api.POST('/api/v1/projects/sample', {});
-    setBusy(false);
-    if (!res.data) return setError(errorMessage(res.error));
-    await qc.invalidateQueries({ queryKey: ['dashboard'] });
-    router.push(`/projects/${res.data.id}`);
-  }
-  return (
-    <Card className="border-primary/40 bg-soft">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="font-medium">{t('dash.tourTitle')}</h2>
-          <ol className="mt-2 space-y-1 text-sm">
-            {steps.map((s, n) => (
-              <li key={n} className={`flex items-start gap-2 ${s.done ? 'text-muted' : ''}`}>
-                {s.done ? (
-                  <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
-                ) : (
-                  <span
-                    aria-hidden
-                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border text-[10px]"
-                  >
-                    {n + 1}
-                  </span>
-                )}
-                <span className={s.done ? 'line-through' : ''}>{s.text}</span>
-                {s.done && <span className="sr-only"> {t('dash.tourDone')}</span>}
-              </li>
-            ))}
-          </ol>
-          <ErrorNote>{error}</ErrorNote>
-          {canWrite && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {totals.projects === 0 && (
-                <Button onClick={addDemo} disabled={busy}>
-                  {busy ? t('dash.tourAdding') : t('dash.tourDemo')}
-                </Button>
-              )}
-              <Link
-                href="/projects"
-                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
-              >
-                <FolderKanban aria-hidden className="size-4" /> {t('dash.tourNewProject')}
-              </Link>
-              <Link
-                href="/recorder"
-                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
-              >
-                <Radio aria-hidden className="size-4" /> {t('dash.tourRecord')}
-              </Link>
-            </div>
-          )}
-          <p className="mt-3 text-xs text-muted">{t('dash.tourKeys')}</p>
-        </div>
-        <Button
-          variant="plain"
-          onClick={() => {
-            localStorage.setItem(TOUR_KEY, '1');
-            setHidden(true);
-          }}
-        >
-          {t('dash.tourDismiss')}
-        </Button>
-      </div>
-    </Card>
-  );
-}
+import { useCan, useMe } from '@/lib/session';
 
 export default function DashboardPage() {
   const me = useMe().data;
@@ -183,7 +91,7 @@ export default function DashboardPage() {
       {d && (
         <div className="space-y-6">
           <CreateWithClaude />
-          <GetStarted
+          <GetStartedChecklist
             totals={{
               projects: shown.length,
               tests: testsTotal,
