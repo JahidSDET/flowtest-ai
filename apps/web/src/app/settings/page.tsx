@@ -85,9 +85,12 @@ export default function Page() {
     ...(isAdmin
       ? [
           { id: 'sec-claude', label: t('settings.sec.claude') },
+          ...(canEditOrg ? [{ id: 'sec-parallel', label: t('settings.sec.parallel') }] : []),
           { id: 'sec-tokens', label: t('settings.sec.tokens') },
         ]
-      : []),
+      : me.role !== null
+        ? [{ id: 'sec-apps', label: t('settings.sec.apps') }]
+        : []),
     { id: 'sec-integrations', label: t('settings.sec.integrations') },
     { id: 'sec-profile', label: t('settings.sec.profile') },
     ...(me.organization && canEditOrg
@@ -136,7 +139,7 @@ export default function Page() {
           </>
         )}
         {me.role !== null && !can(me.role, 'audit.view') && (
-          <Card>
+          <Card className="scroll-mt-16" id="sec-apps">
             <ConnectedApps canManageOthers={false} />
           </Card>
         )}

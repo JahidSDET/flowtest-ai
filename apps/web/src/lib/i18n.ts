@@ -1303,6 +1303,8 @@ const en = {
   'about.stack': 'Built with',
   'about.developer': 'Developer',
   'settings.sec.claude': 'Connect an AI assistant',
+  'settings.sec.parallel': 'Parallel runs',
+  'settings.sec.apps': 'Connected apps',
   'settings.sec.tokens': 'API tokens',
   'settings.sec.integrations': 'Integrations',
   'settings.sec.profile': 'Profile',
