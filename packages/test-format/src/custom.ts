@@ -22,7 +22,7 @@ const identifier = z
     'Use letters, numbers and underscores; start with a letter.',
   );
 
-/** One value a custom step asks for, for example "selector" or "amount". */
+/** One value a custom step asks for, for example "selector" or "expected". */
 export const CustomInputSchema = z.object({
   name: identifier,
   label: z.string().trim().min(1, 'Give the input a label.').max(80),
@@ -53,10 +53,10 @@ export const CUSTOM_GLOBALS = [
 export const CUSTOM_STEP_TEMPLATE = `// A custom step. Write only the part inside the function.
 // You can use: page, inputs, assert(), fail(), expect(), log(), sleep(), setVariable().
 // Throw an error (or call fail("what went wrong")) when the step should fail.
-const amount = inputs.amount;
-await page.locator('#amount').fill(amount);
+// Example: click a button on the page. Change it to what your step should do.
 await page.getByRole('button', { name: 'Apply' }).click();
-log('Applied ' + amount);
+log('Clicked Apply');
+// Need a value? Add an input below, then read it here with inputs.yourName.
 `;
 
 export const CUSTOM_CHECK_TEMPLATE = `// A custom check. Write only the part inside the function.
@@ -66,7 +66,7 @@ const text = await page.locator(inputs.selector).innerText();
 expect(text).toContain(inputs.expected);
 `;
 
-export const DEFAULT_STEP_INPUTS: CustomInput[] = [{ name: 'amount', label: 'Amount' }];
+export const DEFAULT_STEP_INPUTS: CustomInput[] = [];
 export const DEFAULT_CHECK_INPUTS: CustomInput[] = [
   { name: 'selector', label: 'CSS selector of the element' },
   { name: 'expected', label: 'Text it should contain' },
