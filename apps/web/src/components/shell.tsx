@@ -38,8 +38,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="grid min-h-dvh place-items-center bg-sidebar p-4">
         <div className="w-full max-w-md space-y-4 rounded-panel bg-background p-6 shadow-pop sm:p-8">
           <div className="flex items-center gap-2">
-            <Logo className="size-9" />
-            <span className="text-lg font-semibold tracking-tight">{t('app.name')}</span>
+            <Logo className="w-36" />
             <span className="ml-auto">
               <ThemeToggle />
             </span>
