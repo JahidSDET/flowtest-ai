@@ -135,9 +135,6 @@ const en = {
   'custom.problemsTitle': 'Fix these first',
   'custom.problemLine': 'Line {line}: {message}',
   'custom.lastError': 'Last problem: {message}',
-  'custom.tryTitle': 'Test it on a sample page',
-  'custom.tryHint':
-    'The code runs once in the sandbox on your project\'s home page. It has to pass before you can add it. Values you leave empty use their default.',
   'custom.tryOtherPage': 'Test on a different page (optional)',
   'custom.tryUrl': 'Page address',
   'custom.tryUrlHint':

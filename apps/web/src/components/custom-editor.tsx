@@ -63,7 +63,6 @@ export function CustomEditor({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loaded, setLoaded] = useState<string>();
   const [sampleUrl, setSampleUrl] = useState('/');
-  const [sample, setSample] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<'save' | 'try' | 'add' | undefined>();
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState<string>();
@@ -148,7 +147,7 @@ export function CustomEditor({
     setError(undefined);
     const res = await api.POST('/api/v1/projects/{projectId}/custom-items/try', {
       params: { path: { projectId } },
-      body: { kind: newKind!, inputs: cleanInputs(), code, url: sampleUrl, sample },
+      body: { kind: newKind!, inputs: cleanInputs(), code, url: sampleUrl, sample: {} },
     });
     setBusy(undefined);
     if (!res.data) return setError(errorMessage(res.error));
@@ -192,7 +191,7 @@ export function CustomEditor({
     if (!version) return setBusy(undefined);
     const res = await api.POST('/api/v1/custom-items/{itemId}/versions/{version}/try', {
       params: { path: { itemId, version: String(version) } },
-      body: { url: sampleUrl, inputs: sample },
+      body: { url: sampleUrl, inputs: {} },
     });
     setBusy(undefined);
     if (!res.data) return setError(errorMessage(res.error));
@@ -355,21 +354,6 @@ export function CustomEditor({
 
       {canManage && (
         <div className="space-y-3 rounded-md border border-border bg-soft p-3">
-          <p className="text-sm font-medium">{t('custom.tryTitle')}</p>
-          <p className="text-xs text-muted">{t('custom.tryHint')}</p>
-          {inputs
-            .filter((i) => i.name)
-            .map((i) => (
-              <label key={i.name} className="block text-xs font-medium">
-                {i.label || i.name}
-                <input
-                  className={`${input} mt-1`}
-                  value={sample[i.name] ?? ''}
-                  placeholder={i.defaultValue ?? ''}
-                  onChange={(e) => setSample({ ...sample, [i.name]: e.target.value })}
-                />
-              </label>
-            ))}
           <details className="text-xs">
             <summary className="cursor-pointer text-muted">{t('custom.tryOtherPage')}</summary>
             <label className="mt-2 block font-medium">
