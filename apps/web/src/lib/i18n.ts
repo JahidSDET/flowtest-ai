@@ -1333,6 +1333,7 @@ const en = {
   'health.light.warning': 'Needs attention',
   'health.light.problem': 'Problem',
   'health.light.unknown': 'Unknown',
+  'nav.version': 'FlowTest v{version}',
   'health.version': 'Version',
   'health.versionText': 'FlowTest {version} · {name}',
   'health.database': 'Database',

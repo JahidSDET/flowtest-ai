@@ -27,6 +27,14 @@ export function SidebarContent({
   const isAdmin = useCan('org.settings');
   const projectId = useKnownProjectId();
   const kind = useProject(projectId ?? '').data?.kind;
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    // The public health endpoint reports the running version; no sign-in needed.
+    fetch('/api/v1/health')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((h: { version?: string } | null) => setVersion(h?.version ?? null))
+      .catch(() => setVersion(null));
+  }, []);
   return (
     <div className="flex h-full flex-col gap-4 p-3 text-sidebar-text">
       <Link
@@ -115,6 +123,11 @@ export function SidebarContent({
             {me.role ? ` · ${t(`role.${me.role}`)}` : ''}
           </p>
         </div>
+      )}
+      {version && !collapsed && (
+        <p className="px-1 text-center text-xs text-sidebar-muted">
+          {t('nav.version', { version })}
+        </p>
       )}
     </div>
   );
