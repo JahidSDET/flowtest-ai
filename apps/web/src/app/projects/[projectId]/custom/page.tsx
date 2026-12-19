@@ -111,7 +111,7 @@ function Section({
   );
 }
 
-/** Runs > Create steps and checks: write your own steps and checks, test them, and add them for tests to use. */
+/** Steps and checks (main menu): write your own steps and checks, test them, and add them for tests to use. */
 export default function Page() {
   const projectId = useProjectId();
   const project = useProject(projectId).data;

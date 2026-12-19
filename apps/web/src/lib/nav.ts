@@ -3,6 +3,7 @@ import {
   FileText,
   FolderKanban,
   LayoutDashboard,
+  Puzzle,
   Settings,
   ShieldCheck,
   type LucideIcon,
@@ -65,7 +66,15 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         icon: BarChart3,
         project: { path: '/runs', section: 'runs' },
         // Reports and schedules are tabs inside Runs.
-        match: (p) => ['runs', 'suite-runs', 'schedules', 'reports'].some((x) => inProject(p, x)),
+        match: (p) =>
+          ['runs', 'suite-runs', 'schedules', 'reports', 'metrics'].some((x) => inProject(p, x)),
+      },
+      {
+        label: 'nav.custom',
+        color: '#c2548f',
+        icon: Puzzle,
+        project: { path: '/custom', section: 'custom' },
+        match: (p) => inProject(p, 'custom'),
       },
     ],
   },
@@ -105,6 +114,7 @@ export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }>
   groups: { path: '/step-groups', title: 'nav.testGroups' },
   pages: { path: '/pages', title: 'nav.pages' },
   runs: { path: '/runs', title: 'nav.runs' },
+  custom: { path: '/custom', title: 'nav.custom' },
   reports: { path: '/reports', title: 'nav.reports' },
   api: { path: '/import', title: 'nav.apiTesting' },
   apiw: { path: '/api', title: 'nav.apiWorkspace' },

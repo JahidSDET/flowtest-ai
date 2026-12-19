@@ -97,7 +97,6 @@ const en = {
   'tab.dataTables': 'Data tables',
   'tab.reports': 'Reports',
   'tab.metrics': 'Metrics',
-  'tab.custom': 'Create steps and checks',
   'step.type.custom': 'A custom step',
   'custom.title': 'Create steps and checks',
   'custom.intro':
@@ -1474,6 +1473,7 @@ const en = {
   'nav.group.work': 'Testing',
   'nav.group.workspace': 'Workspace',
   'nav.runs': 'Runs',
+  'nav.custom': 'Steps and checks',
   'exec.tab': 'Runs',
   'nav.apiTesting': 'API testing',
   'nav.integrations': 'Integrations',
