@@ -17,7 +17,7 @@ import {
   type TestDefinition,
 } from '@flowtest/test-format';
 import { AuditService } from '../common/audit.service.js';
-import { isUniqueViolation } from '../common/db-errors.js';
+import { isRecordNotFound, isUniqueViolation } from '../common/db-errors.js';
 import { PRISMA, STORAGE } from '../common/tokens.js';
 import { assertNameFree } from '../common/unique-name.js';
 import { LibraryAccess } from './library-access.service.js';
@@ -383,7 +383,13 @@ export class TestsService {
   async remove(userId: string, id: string) {
     const { test, project } = await this.lib.test(userId, id, 'tests.write', true);
     await this.removeFiles([id]);
-    await this.prisma.testCase.delete({ where: { id } });
+    try {
+      await this.prisma.testCase.delete({ where: { id } });
+    } catch (e) {
+      // A second request (a double click) deleted it first: answer "not found", not a server error.
+      if (isRecordNotFound(e)) throw new NotFoundException('That test was not found.');
+      throw e;
+    }
     await this.audit.record({
       action: 'test.deleted',
       organizationId: project.organizationId,

@@ -517,6 +517,41 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       await qa.get(`/api/v1/tests/${keep.id}`).expect(200);
     });
 
+    it('deletes a test that has runs, results, a video and a trace', async () => {
+      const { qa, projectId } = await world();
+      const t = await makeTest(qa, projectId, 'Has history');
+      const version = await prisma.testVersion.findFirstOrThrow({ where: { testCaseId: t.id } });
+      const run = await prisma.run.create({
+        data: { projectId, testCaseId: t.id, testVersionId: version.id, status: 'FAILED' },
+      });
+      const video = await prisma.artifact.create({
+        data: {
+          projectId,
+          kind: 'video',
+          runId: run.id,
+          testCaseId: t.id,
+          storageKey: `test/${run.id}/video.webm`,
+          contentType: 'video/webm',
+          bytes: 10,
+        },
+      });
+      await prisma.runResult.create({
+        data: { runId: run.id, status: 'FAILED', videoId: video.id },
+      });
+      // A double click sends two deletes at once: one wins, the other is "not found", never a 500.
+      const codes = (
+        await Promise.all([
+          qa.delete(`/api/v1/tests/${t.id}`),
+          qa.delete(`/api/v1/tests/${t.id}`),
+        ])
+      )
+        .map((r) => r.status)
+        .sort();
+      expect(codes).toEqual([204, 404]);
+      expect(await prisma.run.count({ where: { testCaseId: t.id } })).toBe(0);
+      expect(await prisma.artifact.count({ where: { id: video.id } })).toBe(0);
+    });
+
     it('deleting a suite keeps its tests; only Admins and Owners delete projects', async () => {
       const { qa, admin, owner, viewer, projectId } = await world();
       const suite = (
