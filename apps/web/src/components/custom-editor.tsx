@@ -254,7 +254,7 @@ export function CustomEditor({
         {item?.archived && <span className="text-xs text-muted">{t('custom.archivedBadge')}</span>}
         {canManage && (
           <Button
-            variant={isNew ? 'plain' : 'danger'}
+            variant={isNew ? 'secondary' : 'destructive'}
             className="ml-auto"
             onClick={() => (isNew ? onClose?.() : setConfirmDelete(true))}
           >
@@ -307,7 +307,10 @@ export function CustomEditor({
           </div>
         ))}
         {inputs.length < 10 && (
-          <Button variant="plain" onClick={() => setInputs([...inputs, { name: '', label: '' }])}>
+          <Button
+            variant="secondary"
+            onClick={() => setInputs([...inputs, { name: '', label: '' }])}
+          >
             <Plus size={14} aria-hidden="true" className="mr-1 inline" />
             {t('custom.addInput')}
           </Button>
@@ -371,7 +374,7 @@ export function CustomEditor({
           </details>
           <div className="flex flex-wrap gap-2">
             {!isNew && (
-              <Button variant="plain" onClick={() => void onSave()} disabled={!!busy || !dirty}>
+              <Button variant="secondary" onClick={() => void onSave()} disabled={!!busy || !dirty}>
                 {t('custom.save')}
               </Button>
             )}

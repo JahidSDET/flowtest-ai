@@ -5,7 +5,7 @@ import { NeedsAttention } from '@/components/needs-attention';
 import { CreateWithClaude } from '@/components/create-with-claude';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
 import { GetStartedChecklist } from '@/components/get-started-checklist';
-import { ErrorNote } from '@/components/form';
+import { ErrorNote, buttonClass } from '@/components/form';
 import { useKnownProjectId } from '@/lib/current-project';
 import { RunKindBadge } from '@/components/run-status';
 import { StackedBars } from '@/components/ui/bar-chart';
@@ -64,22 +64,13 @@ export default function DashboardPage() {
         actions={
           canWrite && (
             <>
-              <Link
-                href="/recorder"
-                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
-              >
+              <Link href="/recorder" className={buttonClass('secondary')}>
                 <Radio aria-hidden className="size-4" /> {t('dash2.record')}
               </Link>
-              <Link
-                href="/projects"
-                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
-              >
+              <Link href="/projects" className={buttonClass('secondary')}>
                 <List aria-hidden className="size-4" /> {t('dash2.allProjects')}
               </Link>
-              <Link
-                href="/projects?new=1"
-                className="inline-flex min-h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-medium text-primary-contrast hover:brightness-90"
-              >
+              <Link href="/projects?new=1" className={buttonClass('primary')}>
                 <FolderKanban aria-hidden className="size-4" /> {t('dash2.newProject')}
               </Link>
             </>

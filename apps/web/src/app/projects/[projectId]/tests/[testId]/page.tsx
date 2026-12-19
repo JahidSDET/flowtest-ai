@@ -331,7 +331,7 @@ export default function Page() {
                     setNote(t('test.recordMissing', { names: missing.join(', ') }));
                 }}
               />
-              <Button variant="plain" className="mt-3" onClick={() => setRecording(false)}>
+              <Button variant="secondary" className="mt-3" onClick={() => setRecording(false)}>
                 {t('test.recordBack')}
               </Button>
             </Card>
@@ -496,12 +496,12 @@ export default function Page() {
             <div>
               {data.archived && (
                 <>
-                  <Button variant="plain" onClick={unarchive}>
+                  <Button variant="secondary" onClick={unarchive}>
                     {t('test.unarchive')}
                   </Button>{' '}
                 </>
               )}
-              <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+              <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
                 {t('test.delete')}
               </Button>{' '}
               <ConfirmationDialog
@@ -694,11 +694,11 @@ function History({
             </span>
             {v.version !== currentVersion && (
               <span className="space-x-2">
-                <Button variant="plain" onClick={() => compare(v.version)}>
+                <Button variant="secondary" onClick={() => compare(v.version)}>
                   {t('test.compare')}
                 </Button>
                 {canRestore && (
-                  <Button variant="plain" onClick={() => restore(v.version)}>
+                  <Button variant="secondary" onClick={() => restore(v.version)}>
                     {t('test.restore')}
                   </Button>
                 )}

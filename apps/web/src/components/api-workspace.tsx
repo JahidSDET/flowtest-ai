@@ -184,7 +184,7 @@ export function ApiWorkspace({ projectId }: { projectId: string }) {
             {canWrite && (
               <>
                 <Button
-                  variant="plain"
+                  variant="secondary"
                   className="!min-h-8 !px-2 !py-1"
                   onClick={() => setAdding('request')}
                 >
@@ -192,7 +192,7 @@ export function ApiWorkspace({ projectId }: { projectId: string }) {
                   {t('apiw.newRequest')}
                 </Button>
                 <Button
-                  variant="plain"
+                  variant="secondary"
                   className="!min-h-8 !px-2 !py-1"
                   onClick={() => setAdding('folder')}
                   aria-label={t('apiw.newFolder')}
@@ -236,7 +236,7 @@ export function ApiWorkspace({ projectId }: { projectId: string }) {
                   {t('projects.create')}
                 </Button>
                 <Button
-                  variant="plain"
+                  variant="secondary"
                   className="!min-h-8 !px-3 !py-1"
                   onClick={() => setAdding(null)}
                 >
@@ -438,7 +438,7 @@ function Editor({
             </select>
           </label>
           {editable && (
-            <Button variant="plain" onClick={() => void save()} disabled={!dirty}>
+            <Button variant="secondary" onClick={() => void save()} disabled={!dirty}>
               {t('apiw.save')}
             </Button>
           )}

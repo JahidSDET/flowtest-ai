@@ -326,7 +326,7 @@ export default function Page() {
                     {conn.publicKey}
                   </pre>
                   {canManage && (
-                    <Button type="button" variant="plain" onClick={(e) => save(e, true)}>
+                    <Button type="button" variant="secondary" onClick={(e) => save(e, true)}>
                       {t('git.regenerate')}
                     </Button>
                   )}
@@ -338,10 +338,15 @@ export default function Page() {
                 <Button type="submit">{t('git.save')}</Button>
                 {conn && (
                   <>
-                    <Button type="button" variant="plain" onClick={test}>
+                    <Button type="button" variant="secondary" onClick={test}>
                       {t('git.test')}
                     </Button>
-                    <Button type="button" variant="danger" className="ml-auto" onClick={disconnect}>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      className="ml-auto"
+                      onClick={disconnect}
+                    >
                       {t('git.disconnect')}
                     </Button>
                   </>
@@ -458,13 +463,13 @@ export default function Page() {
             {handEdits && (
               <div role="alert" className="space-y-2 rounded border border-border p-2">
                 <p>{handEdits}</p>
-                <Button variant="danger" onClick={() => push(true)}>
+                <Button variant="destructive" onClick={() => push(true)}>
                   {t('git.replace')}
                 </Button>
               </div>
             )}
             <Button
-              variant="plain"
+              variant="secondary"
               disabled={!canPush || busy || !message.trim()}
               onClick={showPreview}
             >

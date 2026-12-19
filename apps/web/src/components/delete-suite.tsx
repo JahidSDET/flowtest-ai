@@ -40,7 +40,7 @@ export function DeleteSuiteButton({
   return (
     <>
       <ErrorNote>{error}</ErrorNote>
-      <Button variant="danger" onClick={() => setOpen(true)}>
+      <Button variant="destructive" onClick={() => setOpen(true)}>
         {t('lib.deleteSuite')}
       </Button>
       <ConfirmationDialog

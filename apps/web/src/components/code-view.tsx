@@ -149,7 +149,7 @@ export default function CodeView({
             <div className="flex items-center justify-between gap-2">
               <code className="text-sm">{current.path}</code>
               <Button
-                variant="plain"
+                variant="secondary"
                 onClick={async () => {
                   await navigator.clipboard.writeText(current.content);
                   setCopied(true);

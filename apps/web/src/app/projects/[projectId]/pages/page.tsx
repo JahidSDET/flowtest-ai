@@ -237,7 +237,7 @@ export default function Page() {
                 <h3 className="font-medium">{detail.data.name}</h3>
                 {canWrite && (
                   <Button
-                    variant="plain"
+                    variant="secondary"
                     onClick={() => toggle('pages', detail.data!.id, detail.data!.archived)}
                   >
                     {detail.data.archived ? t('pages.restore') : t('pages.archive')}
@@ -324,7 +324,7 @@ export default function Page() {
                               <Button onClick={() => saveEdit(el)} disabled={!editValue.trim()}>
                                 {t('pages.saveLocator')}
                               </Button>
-                              <Button variant="plain" onClick={() => setEditing(undefined)}>
+                              <Button variant="secondary" onClick={() => setEditing(undefined)}>
                                 {t('pages.cancel')}
                               </Button>
                             </span>

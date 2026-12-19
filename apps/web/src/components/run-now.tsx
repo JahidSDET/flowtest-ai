@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n';
 import { errorMessage, useCan } from '@/lib/session';
 import { useToast } from '@/components/ui/toast';
 import { IconButton } from '@/components/ui/icon-button';
+import { buttonClass } from '@/components/form';
 
 /**
  * Starts one run of a test with the project's defaults and opens it. Used for the big Run button on a
@@ -59,11 +60,7 @@ export function RunNowButton({
       onClick={start}
       disabled={busy}
       aria-label={name ? `${label ?? t('run.now')}: ${name}` : undefined}
-      className={`inline-flex min-h-10 items-center gap-1.5 rounded-control px-3 text-sm font-medium disabled:opacity-60 ${
-        variant === 'primary'
-          ? 'bg-primary text-primary-contrast hover:brightness-90'
-          : 'border border-border bg-surface hover:bg-soft'
-      }`}
+      className={buttonClass(variant === 'primary' ? 'primary' : 'secondary')}
     >
       <Play aria-hidden className="size-4" />
       {busy ? t('run.starting') : (label ?? t('run.now'))}

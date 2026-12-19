@@ -55,7 +55,7 @@ export default function Page() {
         <RunKindBadge kind={data.kind} />
         {run.live && <span className="text-xs text-muted">● {t('runs.live')}</span>}
         {canRun && !isFinishedRun(data.status) && (
-          <Button variant="plain" onClick={cancel}>
+          <Button variant="secondary" onClick={cancel}>
             {t('runs.cancel')}
           </Button>
         )}

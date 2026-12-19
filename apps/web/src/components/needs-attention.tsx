@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { Dashboard } from '@flowtest/contracts';
-import { Card } from '@/components/form';
+import { Card, buttonClass } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
 import { t } from '@/lib/i18n';
 import { timeAgo } from '@/lib/time';
@@ -49,7 +49,7 @@ export function NeedsAttention({ items }: { items: Dashboard['needsAttention'] }
                 <RunNowButton testId={i.testId} projectId={i.projectId} label={t('attn.rerun')} />
                 <Link
                   href={`/projects/${i.projectId}/tests/${i.testId}`}
-                  className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
+                  className={buttonClass('secondary')}
                 >
                   {t('attn.edit')}
                 </Link>

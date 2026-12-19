@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { t, type MessageKey } from '@/lib/i18n';
+import { buttonClass } from '@/components/form';
 
 const LIST: { keys: string; label: MessageKey }[] = [
   { keys: 'Ctrl + K', label: 'shortcuts.palette' },
@@ -53,7 +54,7 @@ export function ShortcutsDialog() {
           ref={close}
           type="button"
           onClick={() => setOpen(false)}
-          className="mt-4 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-background"
+          className={buttonClass('secondary', 'mt-4')}
         >
           {t('common.close')}
         </button>

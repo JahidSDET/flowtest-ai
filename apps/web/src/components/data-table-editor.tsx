@@ -156,7 +156,7 @@ export function TableEditor({
                 {canWrite && (
                   <td className="p-1">
                     <Button
-                      variant="danger"
+                      variant="destructive"
                       aria-label={t('tables.removeKey', { n: String(i + 1) })}
                       disabled={pairs.length === 1}
                       onClick={() => edit(() => setPairs(pairs.filter((_, pi) => pi !== i)))}
@@ -195,7 +195,7 @@ export function TableEditor({
       )}
       {canWrite && (
         <Button
-          variant="plain"
+          variant="secondary"
           onClick={() => edit(() => setPairs([...pairs, { key: '', values: '' }]))}
         >
           {t('tables.addKey')}
@@ -207,7 +207,7 @@ export function TableEditor({
             {t('tables.save')}
           </Button>
           {dirty && <span className="text-sm text-muted">{t('tables.unsaved')}</span>}
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+          <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
             {t('tables.delete')}
           </Button>
           <ConfirmationDialog

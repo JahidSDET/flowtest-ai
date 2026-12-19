@@ -53,7 +53,7 @@ function Pairs({
             }
           />
           <Button
-            variant="plain"
+            variant="secondary"
             disabled={disabled}
             onClick={() => onChange(list.filter((_, j) => j !== i))}
           >
@@ -62,7 +62,7 @@ function Pairs({
         </div>
       ))}
       <Button
-        variant="plain"
+        variant="secondary"
         disabled={disabled}
         onClick={() => onChange([...list, { name: '', value: '' }])}
       >
@@ -315,7 +315,7 @@ export function ApiRequestFields({
               />
             )}
             <Button
-              variant="plain"
+              variant="secondary"
               disabled={disabled}
               onClick={() => set({ save: step.save.filter((_, j) => j !== i) })}
             >
@@ -324,7 +324,7 @@ export function ApiRequestFields({
           </div>
         ))}
         <Button
-          variant="plain"
+          variant="secondary"
           disabled={disabled}
           onClick={() =>
             set({ save: [...step.save, { variable: '', from: 'jsonPath', path: '' }] })
@@ -481,7 +481,7 @@ export function ApiAssertFields({
             </span>
           </label>
           {!disabled && (
-            <Button variant="plain" onClick={buildSchema}>
+            <Button variant="secondary" onClick={buildSchema}>
               {t('api.schemaFromResponse')}
             </Button>
           )}

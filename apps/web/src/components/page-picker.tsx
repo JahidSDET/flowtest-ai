@@ -45,7 +45,7 @@ export function PagePicker({
   if (!open)
     return (
       <Button
-        variant="plain"
+        variant="secondary"
         onClick={() => {
           setOpen(true);
           if (!page) void look();
@@ -69,10 +69,10 @@ export function PagePicker({
             hint={t('pick.hint')}
           />
         </div>
-        <Button variant="plain" onClick={look} disabled={busy}>
+        <Button variant="secondary" onClick={look} disabled={busy}>
           {busy ? t('pick.looking') : t('pick.look')}
         </Button>
-        <Button variant="plain" onClick={() => setOpen(false)}>
+        <Button variant="secondary" onClick={() => setOpen(false)}>
           {t('pick.close')}
         </Button>
       </div>

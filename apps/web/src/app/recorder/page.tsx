@@ -41,7 +41,7 @@ export default function Page() {
                 {address}
               </code>
               <Button
-                variant="plain"
+                variant="secondary"
                 onClick={async () => {
                   await navigator.clipboard.writeText(address);
                   setCopied(true);

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { Card } from '@/components/form';
+import { Card, buttonClass } from '@/components/form';
 import { ClaudeLogo, CodexLogo } from '@/components/ai-logos';
 import { Command } from '@/components/connect-claude';
 import { t } from '@/lib/i18n';
@@ -35,7 +35,7 @@ export function CreateWithClaude() {
           type="button"
           aria-expanded={open}
           onClick={toggle}
-          className="flex min-h-8 items-center gap-1 rounded-control border border-border bg-surface px-3 text-xs font-medium hover:bg-soft"
+          className={buttonClass('secondary', '!min-h-8 !px-3 !py-1 !text-xs')}
         >
           {open ? t('cwc.hide') : t('cwc.show')}
           <Chevron aria-hidden className="size-4" />

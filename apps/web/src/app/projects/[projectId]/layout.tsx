@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { FolderTabs } from '@/components/ui/folder-tabs';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { ErrorNote } from '@/components/form';
+import { ErrorNote, buttonClass } from '@/components/form';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
 
@@ -98,10 +98,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
               <StatusBadge tone="neutral">{t('projects.archivedBadge')}</StatusBadge>
             )}
             {!config && (
-              <Link
-                href={`${base}/settings`}
-                className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
-              >
+              <Link href={`${base}/settings`} className={buttonClass('secondary')}>
                 {t('tab.settings')}
               </Link>
             )}

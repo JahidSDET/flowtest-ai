@@ -141,7 +141,7 @@ export function OrganizeWizard({ projectId }: { projectId: string }) {
       {plan && plan.tests.length === 0 && (
         <div className="space-y-2">
           <p className="text-sm">{t('org.nothing')}</p>
-          <Button variant="plain" onClick={() => setPlan(undefined)}>
+          <Button variant="secondary" onClick={() => setPlan(undefined)}>
             {t('org.cancel')}
           </Button>
         </div>
@@ -261,7 +261,7 @@ export function OrganizeWizard({ projectId }: { projectId: string }) {
             <Button onClick={() => setConfirming(true)} disabled={busy}>
               {t('org.apply', { n: String(plan.tests.length) })}
             </Button>
-            <Button variant="plain" onClick={() => setPlan(undefined)} disabled={busy}>
+            <Button variant="secondary" onClick={() => setPlan(undefined)} disabled={busy}>
               {t('org.cancel')}
             </Button>
           </div>
@@ -287,7 +287,7 @@ export function OrganizeWizard({ projectId }: { projectId: string }) {
                     {t('org.undone')}
                   </StatusBadge>
                 ) : (
-                  <Button variant="plain" onClick={() => setUndoing(r.id)} disabled={busy}>
+                  <Button variant="secondary" onClick={() => setUndoing(r.id)} disabled={busy}>
                     {t('org.undo')}
                   </Button>
                 )}

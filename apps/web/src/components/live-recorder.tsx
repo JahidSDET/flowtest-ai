@@ -270,10 +270,10 @@ export function LiveRecorder({
           send({ kind: 'navigate', url: address });
         }}
       >
-        <Button variant="plain" disabled={!!closed} onClick={() => send({ kind: 'back' })}>
+        <Button variant="secondary" disabled={!!closed} onClick={() => send({ kind: 'back' })}>
           {t('rec.back')}
         </Button>
-        <Button variant="plain" disabled={!!closed} onClick={() => send({ kind: 'reload' })}>
+        <Button variant="secondary" disabled={!!closed} onClick={() => send({ kind: 'reload' })}>
           {t('rec.reload')}
         </Button>
         <input
@@ -282,7 +282,7 @@ export function LiveRecorder({
           value={address}
           onChange={(e) => setAddress(e.target.value)}
         />
-        <Button type="submit" variant="plain" disabled={!!closed}>
+        <Button type="submit" variant="secondary" disabled={!!closed}>
           {t('rec.go')}
         </Button>
       </form>
@@ -329,7 +329,7 @@ export function LiveRecorder({
           {picking && <p className="text-sm text-primary">{t('rec.picking')}</p>}
           <div className="flex flex-wrap gap-2">
             <Button
-              variant="plain"
+              variant="secondary"
               disabled={!!closed}
               onClick={() => {
                 setPicking(true);
@@ -339,7 +339,7 @@ export function LiveRecorder({
               {t('rec.checkVisible')}
             </Button>
             <Button
-              variant="plain"
+              variant="secondary"
               disabled={!!closed}
               onClick={() => {
                 setPicking(true);
@@ -349,7 +349,7 @@ export function LiveRecorder({
               {t('rec.checkText')}
             </Button>
             <Button
-              variant="plain"
+              variant="secondary"
               disabled={!!closed || steps.length === 0}
               onClick={() => send({ kind: 'undo' })}
             >
@@ -360,7 +360,7 @@ export function LiveRecorder({
             <Button disabled={saving || steps.length === 0} onClick={() => void save()}>
               {saving ? t('rec.saving') : t('rec.save')}
             </Button>
-            <Button variant="danger" onClick={() => void discard()}>
+            <Button variant="destructive" onClick={() => void discard()}>
               {t('rec.discard')}
             </Button>
           </div>

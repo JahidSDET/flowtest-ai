@@ -237,7 +237,7 @@ export default function Page() {
                       </label>
                     )}
                     <Button type="submit">{t('env.save')}</Button>
-                    <Button variant="plain" onClick={() => setEditing(undefined)}>
+                    <Button variant="secondary" onClick={() => setEditing(undefined)}>
                       {t('common.cancel')}
                     </Button>
                   </form>
@@ -266,7 +266,7 @@ export default function Page() {
                       <span className="space-x-2">
                         {!e.isDefault && (
                           <Button
-                            variant="plain"
+                            variant="secondary"
                             onClick={() =>
                               run(() =>
                                 api.PATCH('/api/v1/environments/{environmentId}', {
@@ -280,7 +280,7 @@ export default function Page() {
                           </Button>
                         )}
                         <Button
-                          variant="plain"
+                          variant="secondary"
                           onClick={() => {
                             setEditing(e.id);
                             setEditForm({
@@ -295,7 +295,7 @@ export default function Page() {
                           {t('common.edit')}
                         </Button>
                         <Button
-                          variant="danger"
+                          variant="destructive"
                           onClick={() => {
                             if (confirm(t('env.confirmDelete', { name: e.name })))
                               run(() =>
@@ -409,18 +409,18 @@ export default function Page() {
                     {(canManage || canReveal) && (
                       <td className="space-x-2 py-1">
                         {v.isSecret && canReveal && (
-                          <Button variant="plain" onClick={() => toggleReveal(v)}>
+                          <Button variant="secondary" onClick={() => toggleReveal(v)}>
                             {revealed[v.id] !== undefined ? t('var.hide') : t('var.reveal')}
                           </Button>
                         )}
                         {canManage && v.isSecret && (
-                          <Button variant="plain" onClick={() => setNewValue(v)}>
+                          <Button variant="secondary" onClick={() => setNewValue(v)}>
                             {t('var.newValue')}
                           </Button>
                         )}
                         {canManage && !v.isSecret && (
                           <Button
-                            variant="plain"
+                            variant="secondary"
                             onClick={() => {
                               const value = prompt(
                                 t('var.newValuePrompt', { key: v.key }),
@@ -440,7 +440,7 @@ export default function Page() {
                         )}
                         {canManage && (
                           <Button
-                            variant="danger"
+                            variant="destructive"
                             onClick={() => {
                               if (confirm(t('var.confirmDelete', { key: v.key })))
                                 run(() =>

@@ -110,7 +110,7 @@ export default function Page() {
               {canRun && (
                 <span className="ml-auto flex gap-2">
                   <Button
-                    variant="plain"
+                    variant="secondary"
                     onClick={async () => {
                       const res = await api.PATCH('/api/v1/schedules/{scheduleId}', {
                         params: { path: { scheduleId: s.id } },
@@ -123,7 +123,7 @@ export default function Page() {
                     {s.enabled ? t('sched.pause') : t('sched.resume')}
                   </Button>
                   <Button
-                    variant="danger"
+                    variant="destructive"
                     onClick={async () => {
                       if (!confirm(t('sched.confirmDelete', { name: s.name }))) return;
                       await api.DELETE('/api/v1/schedules/{scheduleId}', {

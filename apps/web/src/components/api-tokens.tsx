@@ -105,7 +105,7 @@ export function ApiTokens({ orgId }: { orgId: string }) {
             </span>
             {!k.revoked && (
               <Button
-                variant="danger"
+                variant="destructive"
                 className="ml-auto"
                 onClick={async () => {
                   if (!confirm(t('tok.confirmRevoke', { name: k.name }))) return;

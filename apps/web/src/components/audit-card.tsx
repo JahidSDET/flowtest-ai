@@ -98,7 +98,7 @@ export function AuditCard() {
           )}
           {log.hasNextPage && (
             <Button
-              variant="plain"
+              variant="secondary"
               onClick={() => log.fetchNextPage()}
               disabled={log.isFetchingNextPage}
             >

@@ -254,7 +254,7 @@ export default function Page() {
       </label>
       <div className="flex items-center gap-3">
         <Button
-          variant="plain"
+          variant="secondary"
           disabled={picked.length !== 2}
           onClick={() => {
             const [x, y] = picked.map((id) => runs.find((r) => r.id === id)!);
@@ -268,7 +268,7 @@ export default function Page() {
           <span className="text-xs text-muted">{t('runs.compareNeedTwo')}</span>
         )}
         {canDelete && picked.length > 0 && (
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+          <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
             {t('runs.deleteSelected', { n: String(picked.length) })}
           </Button>
         )}
@@ -333,7 +333,7 @@ export default function Page() {
           ))}
         </ul>
         {q.hasNextPage && (
-          <Button variant="plain" className="mt-3" onClick={() => q.fetchNextPage()}>
+          <Button variant="secondary" className="mt-3" onClick={() => q.fetchNextPage()}>
             {t('runs.loadMore')}
           </Button>
         )}
