@@ -326,6 +326,17 @@ export class LibraryController {
   ) {
     return this.customItems.list(u.id, projectId, q);
   }
+  @Post('projects/:projectId/custom-items/try')
+  @UseGuards(RateLimitGuard)
+  @RateLimit(20)
+  @HttpCode(200)
+  tryNewCustomItem(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.TryNewCustomSchema)) b: Out<typeof C.TryNewCustomSchema>,
+  ) {
+    return this.customItems.tryNew(u.id, projectId, b);
+  }
   @Post('projects/:projectId/custom-items')
   createCustomItem(
     @CurrentUser() u: AuthUser,
@@ -346,13 +357,10 @@ export class LibraryController {
   ) {
     return this.customItems.update(u.id, id, b);
   }
-  @Post('custom-items/:itemId/archive')
-  archiveCustomItem(@CurrentUser() u: AuthUser, @Param('itemId') id: string) {
-    return this.customItems.setArchived(u.id, id, true);
-  }
-  @Post('custom-items/:itemId/unarchive')
-  unarchiveCustomItem(@CurrentUser() u: AuthUser, @Param('itemId') id: string) {
-    return this.customItems.setArchived(u.id, id, false);
+  @Delete('custom-items/:itemId')
+  @HttpCode(204)
+  async deleteCustomItem(@CurrentUser() u: AuthUser, @Param('itemId') id: string) {
+    await this.customItems.remove(u.id, id);
   }
   @Post('custom-items/:itemId/versions')
   saveCustomVersion(

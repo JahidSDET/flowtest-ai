@@ -52632,6 +52632,10 @@
                   "code": {
                     "type": "string",
                     "maxLength": 8000
+                  },
+                  "testProof": {
+                    "type": "string",
+                    "maxLength": 200
                   }
                 },
                 "required": [
@@ -53724,12 +53728,10 @@
             }
           }
         }
-      }
-    },
-    "/api/v1/custom-items/{itemId}/archive": {
-      "post": {
-        "operationId": "archiveCustomItem",
-        "summary": "Hide a custom step or check from the editor (tests that use it keep working)",
+      },
+      "delete": {
+        "operationId": "deleteCustomItem",
+        "summary": "Delete a custom step or check for good (refused while a test or step group uses it)",
         "tags": [
           "custom-items"
         ],
@@ -53744,89 +53746,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "projectId": {
-                      "type": "string"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "step",
-                        "check"
-                      ]
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "archived": {
-                      "type": "boolean"
-                    },
-                    "currentVersion": {
-                      "type": "integer"
-                    },
-                    "inputs": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string",
-                            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
-                          },
-                          "label": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 80
-                          },
-                          "defaultValue": {
-                            "type": "string",
-                            "maxLength": 500
-                          }
-                        },
-                        "required": [
-                          "name",
-                          "label"
-                        ]
-                      },
-                      "maxItems": 10
-                    },
-                    "hasDraft": {
-                      "type": "boolean"
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "projectId",
-                    "kind",
-                    "name",
-                    "description",
-                    "archived",
-                    "currentVersion",
-                    "inputs",
-                    "hasDraft",
-                    "updatedAt"
-                  ]
-                }
-              }
-            }
+          "204": {
+            "description": "Success"
           },
           "400": {
             "description": "Invalid request",
@@ -54011,10 +53932,10 @@
         }
       }
     },
-    "/api/v1/custom-items/{itemId}/unarchive": {
+    "/api/v1/projects/{projectId}/custom-items/try": {
       "post": {
-        "operationId": "unarchiveCustomItem",
-        "summary": "Show an archived custom step or check again",
+        "operationId": "tryNewCustomItem",
+        "summary": "Run code that is not saved yet on a page. A good run returns a proof so Add can create it.",
         "tags": [
           "custom-items"
         ],
@@ -54024,10 +53945,81 @@
               "type": "string"
             },
             "required": true,
-            "name": "itemId",
+            "name": "projectId",
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "inputs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "defaultValue": {
+                          "type": "string",
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "label"
+                      ]
+                    },
+                    "maxItems": 10
+                  },
+                  "environmentId": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "step",
+                      "check"
+                    ]
+                  },
+                  "sample": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "default": {}
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 8000
+                  }
+                },
+                "required": [
+                  "url",
+                  "inputs",
+                  "kind",
+                  "code"
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success",
@@ -54036,78 +54028,62 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "id": {
-                      "type": "string"
+                    "ok": {
+                      "type": "boolean"
                     },
-                    "projectId": {
-                      "type": "string"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "step",
-                        "check"
-                      ]
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "description": {
+                    "error": {
                       "type": [
                         "string",
                         "null"
                       ]
                     },
-                    "archived": {
-                      "type": "boolean"
+                    "logs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     },
-                    "currentVersion": {
+                    "vars": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "durationMs": {
                       "type": "integer"
                     },
-                    "inputs": {
+                    "problems": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "name": {
-                            "type": "string",
-                            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
+                          "line": {
+                            "type": "integer"
                           },
-                          "label": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 80
-                          },
-                          "defaultValue": {
-                            "type": "string",
-                            "maxLength": 500
+                          "message": {
+                            "type": "string"
                           }
                         },
                         "required": [
-                          "name",
-                          "label"
+                          "message"
                         ]
-                      },
-                      "maxItems": 10
+                      }
                     },
-                    "hasDraft": {
-                      "type": "boolean"
-                    },
-                    "updatedAt": {
-                      "type": "string"
+                    "testProof": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
-                    "id",
-                    "projectId",
-                    "kind",
-                    "name",
-                    "description",
-                    "archived",
-                    "currentVersion",
-                    "inputs",
-                    "hasDraft",
-                    "updatedAt"
+                    "ok",
+                    "error",
+                    "logs",
+                    "vars",
+                    "durationMs",
+                    "problems",
+                    "testProof"
                   ]
                 }
               }

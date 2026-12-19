@@ -113,7 +113,6 @@ const en = {
   'custom.newStep': 'New step',
   'custom.newCheck': 'New check',
   'custom.namePlaceholder': 'A short name, for example Apply coupon',
-  'custom.create': 'Create from the template',
   'custom.published': 'Added (version {n})',
   'custom.draft': 'Draft',
   'custom.draftOnly': 'Draft, not added yet',
@@ -158,10 +157,13 @@ const en = {
   'custom.versionRow': 'Version {n}: {status}{who}',
   'custom.statusPublished': 'added',
   'custom.statusDraft': 'draft',
-  'custom.archive': 'Archive',
-  'custom.unarchive': 'Show again',
-  'custom.archiveHint':
-    'Archived items disappear from the editor. Tests that already use them keep working.',
+  'custom.delete': 'Delete',
+  'custom.discard': 'Discard',
+  'custom.deleteTitle': 'Delete "{name}"?',
+  'custom.deleteWarning':
+    'This removes it for good, with all its versions. If a test or step group uses it, FlowTest will not delete it and will tell you which ones to change first.',
+  'custom.newNotSaved':
+    'Nothing is saved yet. It is stored only when you press Add to the editor, after a good test run.',
   'custom.pickMine': 'My steps',
   'custom.pickMyChecks': 'My checks',
   'custom.versionLabel': 'version {n}',
