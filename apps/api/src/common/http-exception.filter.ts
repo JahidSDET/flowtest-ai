@@ -1,4 +1,4 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import { ArgumentsHost, Logger, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { ErrorResponse } from '@flowtest/contracts';
 
@@ -16,6 +16,8 @@ const CODES: Record<number, string> = {
 /** Turns every error into the shared { error: { code, message, requestId } } format. */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger('HttpExceptionFilter');
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const res = ctx.getResponse<Response>();
@@ -26,6 +28,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       exception instanceof HttpException && (status < 500 || status === 502)
         ? exception.message
         : 'Something went wrong on our side. Try again, and contact your administrator if it continues.';
+    // The person sees a plain message; the administrator needs the real cause in the logs.
+    if (status >= 500) {
+      this.logger.error(
+        `${req.method} ${req.url} failed: ${exception instanceof Error ? exception.stack : String(exception)}`,
+      );
+    }
     const body: ErrorResponse = {
       error: {
         code: CODES[status] ?? (status >= 500 ? 'INTERNAL_ERROR' : 'ERROR'),
