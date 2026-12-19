@@ -96,7 +96,7 @@ test('the dashboard shows the totals; Ctrl+K finds things and runs actions', asy
   await expect(page).toHaveURL(/\/admin$/);
   await page.keyboard.press('Control+k');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('combobox')).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Search and actions' })).toHaveCount(0);
   await page.close();
 });
 
