@@ -9,7 +9,7 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ApiTokens } from '@/components/api-tokens';
 import { ConnectToClaude } from '@/components/connect-claude';
 import { ConnectedApps } from '@/components/connected-apps';
-import { RunHealth } from '@/components/run-health';
+import { AboutCard } from '@/components/about-card';
 import { ParallelRuns } from '@/components/parallel-runs';
 import { api } from '@/lib/api';
 import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
@@ -84,7 +84,6 @@ export default function Page() {
   const sections = [
     ...(isAdmin
       ? [
-          { id: 'sec-runs', label: t('settings.sec.runs') },
           { id: 'sec-claude', label: t('settings.sec.claude') },
           { id: 'sec-tokens', label: t('settings.sec.tokens') },
         ]
@@ -95,6 +94,7 @@ export default function Page() {
       ? [{ id: 'sec-branding', label: t('settings.sec.branding') }]
       : []),
     ...(me.organization ? [{ id: 'sec-org', label: t('settings.sec.org') }] : []),
+    { id: 'sec-about', label: t('settings.sec.about') },
   ];
   return (
     <div className="space-y-4">
@@ -122,9 +122,6 @@ export default function Page() {
       <div className="space-y-4 lg:block lg:columns-2 lg:gap-4 lg:space-y-0 [&>*]:break-inside-avoid lg:[&>*]:mb-4">
         {me.organization && me.role !== null && can(me.role, 'audit.view') && (
           <>
-            <div id="sec-runs" className="scroll-mt-16">
-              <RunHealth orgId={me.organization.id} />
-            </div>
             {canEditOrg && (
               <div id="sec-parallel" className="scroll-mt-16">
                 <ParallelRuns />
@@ -233,6 +230,9 @@ export default function Page() {
             </form>
           </Card>
         )}
+        <div id="sec-about" className="scroll-mt-16">
+          <AboutCard />
+        </div>
       </div>
     </div>
   );

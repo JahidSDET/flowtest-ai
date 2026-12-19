@@ -43,13 +43,6 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         match: (p) => p === '/',
       },
       {
-        label: 'nav.getStarted',
-        color: '#e0a526',
-        icon: Compass,
-        href: '/get-started',
-        match: (p) => p === '/get-started',
-      },
-      {
         label: 'nav.projects',
         color: '#945fdd',
         icon: FolderKanban,
@@ -103,6 +96,13 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         href: '/admin',
         match: (p) => p.startsWith('/admin'),
         adminOnly: true,
+      },
+      {
+        label: 'nav.getStarted',
+        color: '#e0a526',
+        icon: Compass,
+        href: '/get-started',
+        match: (p) => p === '/get-started',
       },
     ],
   },
