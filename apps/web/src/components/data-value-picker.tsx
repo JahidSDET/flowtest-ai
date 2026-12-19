@@ -56,7 +56,7 @@ export function DataValuePicker({
         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium">
           {t('data.linked', { name: linked })}
         </span>
-        <Button variant="plain" onClick={() => onChange('')}>
+        <Button variant="secondary" onClick={() => onChange('')}>
           {t('data.useFixed')}
         </Button>
       </p>
@@ -93,7 +93,7 @@ export function DataValuePicker({
           >
             {t('data.createColumn')}
           </Button>
-          <Button variant="plain" onClick={() => setNaming(undefined)}>
+          <Button variant="secondary" onClick={() => setNaming(undefined)}>
             {t('common.cancel')}
           </Button>
         </div>

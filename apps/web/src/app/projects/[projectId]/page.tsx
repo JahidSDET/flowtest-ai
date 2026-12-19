@@ -221,7 +221,7 @@ export default function Page() {
                 maxLength={40}
                 required
               />
-              <Button type="submit" variant="plain">
+              <Button type="submit" variant="secondary">
                 {t('lib.addTagButton')}
               </Button>
             </form>
@@ -374,11 +374,11 @@ export default function Page() {
                 </select>
               </>
             )}
-            <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+            <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
               {t('lib.deleteSelected')}
             </Button>
             {archived && (
-              <Button variant="plain" onClick={() => bulk({ action: 'unarchive' })}>
+              <Button variant="secondary" onClick={() => bulk({ action: 'unarchive' })}>
                 {t('lib.unarchiveSelected')}
               </Button>
             )}
@@ -526,14 +526,14 @@ export default function Page() {
                     {canReorder && (
                       <td className="space-x-1 pr-2">
                         <Button
-                          variant="plain"
+                          variant="secondary"
                           aria-label={`${t('lib.moveUp')}: ${i.name}`}
                           onClick={() => moveBy(i.id, -1)}
                         >
                           ↑
                         </Button>
                         <Button
-                          variant="plain"
+                          variant="secondary"
                           aria-label={`${t('lib.moveDown')}: ${i.name}`}
                           onClick={() => moveBy(i.id, 1)}
                         >
@@ -548,7 +548,7 @@ export default function Page() {
           </Card>
         )}
         {tests.hasNextPage && (
-          <Button variant="plain" onClick={() => tests.fetchNextPage()}>
+          <Button variant="secondary" onClick={() => tests.fetchNextPage()}>
             {t('lib.loadMore')}
           </Button>
         )}

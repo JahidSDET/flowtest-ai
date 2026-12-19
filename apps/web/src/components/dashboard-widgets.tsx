@@ -218,7 +218,7 @@ export function DashboardWidgets({ projects }: { projects: { id: string; name: s
             ))}
           </select>
           {!edit && (
-            <Button variant="plain" onClick={() => setEdit(l.widgets)}>
+            <Button variant="secondary" onClick={() => setEdit(l.widgets)}>
               {t('widget.customize')}
             </Button>
           )}
@@ -249,14 +249,14 @@ export function DashboardWidgets({ projects }: { projects: { id: string; name: s
             )}
             <Button onClick={() => save(false)}>{t('widget.save')}</Button>
             {isAdmin && (
-              <Button variant="plain" onClick={() => save(true)}>
+              <Button variant="secondary" onClick={() => save(true)}>
                 {t('widget.saveDefault')}
               </Button>
             )}
-            <Button variant="plain" onClick={reset}>
+            <Button variant="secondary" onClick={reset}>
               {t('widget.reset')}
             </Button>
-            <Button variant="plain" onClick={() => setEdit(undefined)}>
+            <Button variant="secondary" onClick={() => setEdit(undefined)}>
               {t('widget.cancel')}
             </Button>
           </div>
@@ -268,7 +268,7 @@ export function DashboardWidgets({ projects }: { projects: { id: string; name: s
             {edit && (
               <div className="mb-2 flex flex-wrap items-center gap-1 text-xs">
                 <Button
-                  variant="plain"
+                  variant="secondary"
                   aria-label={t('widget.moveUp')}
                   disabled={i === 0}
                   onClick={() => move(i, i - 1)}
@@ -276,7 +276,7 @@ export function DashboardWidgets({ projects }: { projects: { id: string; name: s
                   ↑
                 </Button>
                 <Button
-                  variant="plain"
+                  variant="secondary"
                   aria-label={t('widget.moveDown')}
                   disabled={i === edit.length - 1}
                   onClick={() => move(i, i + 1)}
@@ -301,7 +301,10 @@ export function DashboardWidgets({ projects }: { projects: { id: string; name: s
                     </option>
                   ))}
                 </select>
-                <Button variant="plain" onClick={() => setEdit(edit.filter((x) => x.id !== w.id))}>
+                <Button
+                  variant="secondary"
+                  onClick={() => setEdit(edit.filter((x) => x.id !== w.id))}
+                >
                   {t('widget.remove')}
                 </Button>
               </div>

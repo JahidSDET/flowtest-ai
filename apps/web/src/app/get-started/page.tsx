@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { Command } from '@/components/connect-claude';
-import { Button, Card, ErrorNote } from '@/components/form';
+import { Button, Card, ErrorNote, buttonClass } from '@/components/form';
 import { ConnectArt, ProjectArt, PromptArt, TokenArt } from '@/components/get-started-art';
 import { GET_STARTED_KEY, useSetupProgress } from '@/components/get-started-checklist';
 import { PageHeader } from '@/components/ui/page-header';
@@ -13,8 +13,7 @@ import { useKnownProjectId } from '@/lib/current-project';
 import { t } from '@/lib/i18n';
 import { errorMessage, useCan, useMe } from '@/lib/session';
 
-const linkClass =
-  'inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft';
+const linkClass = buttonClass('secondary');
 
 function Step({
   n,
@@ -83,7 +82,7 @@ function TokenStep({ orgId }: { orgId: string }) {
           <Command text={token} label={t('tok.copy')} />
         </>
       )}
-      <Button variant={token ? 'plain' : 'primary'} onClick={create}>
+      <Button variant={token ? 'secondary' : 'primary'} onClick={create}>
         {token ? t('gs.s2.again') : t('gs.s2.button')}
       </Button>
     </div>

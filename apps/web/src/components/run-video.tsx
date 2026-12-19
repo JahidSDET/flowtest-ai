@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { t } from '@/lib/i18n';
+import { buttonClass } from '@/components/form';
 
 export interface VideoMoment {
   position: number;
@@ -41,7 +42,7 @@ export function RunVideo({ videoId, moments }: { videoId: string; moments: Video
             key={m.position}
             type="button"
             onClick={() => jump(m.atMs)}
-            className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm hover:bg-soft"
+            className={buttonClass('secondary')}
           >
             {t('video.jump', { n: String(m.position + 1) })}
           </button>

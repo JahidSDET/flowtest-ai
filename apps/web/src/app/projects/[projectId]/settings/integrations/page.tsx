@@ -93,7 +93,7 @@ export default function Page() {
                 {canManage && (
                   <span className="ml-auto flex gap-2">
                     <Button
-                      variant="plain"
+                      variant="secondary"
                       onClick={async () => {
                         const res = await api.POST(
                           '/api/v1/notification-channels/{channelId}/test',
@@ -108,7 +108,7 @@ export default function Page() {
                       {t('int.test')}
                     </Button>
                     <Button
-                      variant="plain"
+                      variant="secondary"
                       onClick={async () => {
                         await api.PATCH('/api/v1/notification-channels/{channelId}', {
                           params: { path: { channelId: c.id } },
@@ -120,7 +120,7 @@ export default function Page() {
                       {c.enabled ? t('sched.pause') : t('sched.resume')}
                     </Button>
                     <Button
-                      variant="danger"
+                      variant="destructive"
                       onClick={async () => {
                         if (!confirm(t('int.confirmDelete', { name: c.name }))) return;
                         await api.DELETE('/api/v1/notification-channels/{channelId}', {
@@ -283,7 +283,7 @@ function CiSection({ projectId }: { projectId: string }) {
               {text}
             </pre>
             <Button
-              variant="plain"
+              variant="secondary"
               onClick={async () => {
                 await navigator.clipboard.writeText(text);
                 setCopied(true);

@@ -43,7 +43,7 @@ export default function Page() {
         <RunStatusBadge status={d.status} />
         {canRun && d.counts.active > 0 && (
           <Button
-            variant="plain"
+            variant="secondary"
             onClick={async () => {
               await api.POST('/api/v1/suite-runs/{suiteRunId}/cancel', {
                 params: { path: { suiteRunId } },

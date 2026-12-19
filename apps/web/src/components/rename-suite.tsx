@@ -38,7 +38,7 @@ export function RenameSuite({
   if (!editing)
     return (
       <Button
-        variant="plain"
+        variant="secondary"
         aria-label={`${t('lib.renameSuite')}: ${suite.name}`}
         onClick={() => {
           setName(suite.name);
@@ -61,7 +61,7 @@ export function RenameSuite({
         />
       </div>
       <Button type="submit">{t('common.save')}</Button>
-      <Button variant="plain" type="button" onClick={() => setEditing(false)}>
+      <Button variant="secondary" type="button" onClick={() => setEditing(false)}>
         {t('common.cancel')}
       </Button>
     </form>

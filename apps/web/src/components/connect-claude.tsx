@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { Button, Card, ErrorNote, Field, buttonClass } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
@@ -30,7 +30,7 @@ export function Command({
       <div className="flex justify-end">
         <Button
           className={inline ? 'shrink-0' : ''}
-          variant={inline ? 'plain' : 'primary'}
+          variant={inline ? 'secondary' : 'primary'}
           onClick={async () => {
             await navigator.clipboard.writeText(text);
             setCopied(true);
@@ -134,11 +134,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
       <ErrorNote>{error}</ErrorNote>
       <div className="space-y-3 text-sm">
         <p>{t('claude.step1')}</p>
-        <a
-          href="/flowtest-mcp.mjs"
-          download
-          className="inline-block rounded-control border border-border bg-surface px-3 py-2 hover:bg-soft"
-        >
+        <a href="/flowtest-mcp.mjs" download className={buttonClass('secondary')}>
           {t('claude.download')}
         </a>
         <p>{t('claude.step2')}</p>
@@ -205,7 +201,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
           </div>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="plain" onClick={runTest} disabled={testing}>
+          <Button variant="secondary" onClick={runTest} disabled={testing}>
             {testing ? t('claude.testing') : t('claude.test')}
           </Button>
           {test && (

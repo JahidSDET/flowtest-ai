@@ -364,7 +364,7 @@ function CustomStepFields({
             })}
           </span>
           {!disabled && (
-            <Button variant="plain" onClick={() => set({ version: item.currentVersion })}>
+            <Button variant="secondary" onClick={() => set({ version: item.currentVersion })}>
               {t('custom.step.update', { n: String(item.currentVersion) })}
             </Button>
           )}
@@ -787,7 +787,7 @@ function StepFields({
             disabled={disabled}
           />
           <Button
-            variant="plain"
+            variant="secondary"
             disabled={disabled}
             onClick={() => onChange({ ...step, milliseconds: undefined, target: blankTarget() })}
           >
@@ -983,7 +983,7 @@ export function StepEditor({
           <Button onClick={makeGroup} disabled={groupBusy || !groupName.trim()}>
             {t('step.makeGroup')}
           </Button>
-          <Button variant="plain" onClick={() => setPicked([])}>
+          <Button variant="secondary" onClick={() => setPicked([])}>
             {t('common.cancel')}
           </Button>
         </div>

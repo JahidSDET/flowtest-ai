@@ -59,7 +59,7 @@ export function ParallelRuns() {
         <div className="flex gap-2">
           <Button type="submit">{t('common.save')}</Button>
           {d.parallelRuns !== null && (
-            <Button type="button" variant="plain" onClick={(e) => void save(e, true)}>
+            <Button type="button" variant="secondary" onClick={(e) => void save(e, true)}>
               {t('parallel.useDefault')}
             </Button>
           )}

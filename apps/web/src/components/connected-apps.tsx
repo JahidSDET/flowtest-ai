@@ -105,7 +105,7 @@ export function ConnectedApps({ canManageOthers }: { canManageOthers: boolean })
             cell: (a) =>
               a.mine || canManageOthers ? (
                 <Button
-                  variant="danger"
+                  variant="destructive"
                   className="whitespace-nowrap !border-bad font-medium"
                   onClick={() => setTarget(a)}
                 >

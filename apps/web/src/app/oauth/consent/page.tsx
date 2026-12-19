@@ -170,7 +170,7 @@ function Consent() {
         <Button onClick={() => decide(true)} disabled={busy}>
           {t('oauth.allow')}
         </Button>
-        <Button variant="plain" onClick={() => decide(false)} disabled={busy}>
+        <Button variant="secondary" onClick={() => decide(false)} disabled={busy}>
           {t('oauth.deny')}
         </Button>
       </div>

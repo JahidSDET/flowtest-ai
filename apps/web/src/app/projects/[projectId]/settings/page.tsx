@@ -257,7 +257,7 @@ export default function Page() {
         <h2 className="mb-1 font-medium">{t('projects.archiveTitle')}</h2>
         <p className="mb-3 text-sm text-muted">{t('projects.archiveHelp')}</p>
         {canArchive ? (
-          <Button variant="danger" onClick={toggleArchive}>
+          <Button variant="destructive" onClick={toggleArchive}>
             {project.archived ? t('projects.unarchive') : t('projects.archive')}
           </Button>
         ) : (
@@ -278,7 +278,7 @@ export default function Page() {
         <h2 className="mb-1 font-medium">{t('projects.deleteTitle')}</h2>
         <p className="mb-3 text-sm text-muted">{t('projects.deleteHelp')}</p>
         {canDelete ? (
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+          <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
             {t('projects.delete')}
           </Button>
         ) : (

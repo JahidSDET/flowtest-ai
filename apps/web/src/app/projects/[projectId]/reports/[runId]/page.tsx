@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { CheckCircle2, CircleDashed, XCircle } from 'lucide-react';
 import { isFinishedRun } from '@flowtest/contracts';
 import { ApiExchange } from '@/components/api-exchange';
-import { ErrorNote } from '@/components/form';
+import { ErrorNote, buttonClass } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
 import { RunVideo, failedMoments } from '@/components/run-video';
 import { ReportLinks } from '@/components/report-links';
@@ -173,7 +173,7 @@ export default function Page() {
             <RunNowButton testId={d.testId} projectId={projectId} label={t('fail.rerun')} />
             <Link
               href={`/projects/${projectId}/tests/${d.testId}`}
-              className="inline-flex min-h-10 items-center rounded-control border border-border bg-surface px-3 text-sm font-medium hover:bg-soft"
+              className={buttonClass('secondary')}
             >
               {t('fail.edit')}
             </Link>

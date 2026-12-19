@@ -43,10 +43,10 @@ export function ConfirmationDialog({
         </h2>
         {children && <div className="text-sm text-muted">{children}</div>}
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-          <Button variant="plain" onClick={onCancel}>
+          <Button variant="secondary" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} disabled={busy}>
+          <Button variant={danger ? 'destructive' : 'primary'} onClick={onConfirm} disabled={busy}>
             {confirmLabel}
           </Button>
         </div>

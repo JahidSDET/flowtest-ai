@@ -183,7 +183,7 @@ export default function Page() {
           ))}
         </ul>
         {shown < runs.length && (
-          <Button variant="plain" onClick={() => setShown(shown + 10)}>
+          <Button variant="secondary" onClick={() => setShown(shown + 10)}>
             {t('reports.showMore')}
           </Button>
         )}

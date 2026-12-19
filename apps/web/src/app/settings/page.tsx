@@ -211,7 +211,7 @@ export default function Page() {
               />
               <div className="flex gap-2">
                 <Button type="submit">{t('common.save')}</Button>
-                <Button variant="plain" onClick={(e) => void saveBranding(e, true)}>
+                <Button variant="secondary" onClick={(e) => void saveBranding(e, true)}>
                   {t('brand.reset')}
                 </Button>
               </div>

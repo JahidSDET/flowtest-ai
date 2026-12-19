@@ -27,26 +27,40 @@ export function Field({
   );
 }
 
+export type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'ghost' | 'ghostDanger';
+/** Old names, kept so branches written before the rename still compile. */
+type LegacyVariant = 'plain' | 'danger';
+
+const base =
+  'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control px-4 py-2 text-sm font-medium transition-transform active:scale-[0.98] disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100';
+
+// One place that decides what a button looks like, so links styled as buttons match <Button>.
+// Hover on filled buttons uses brightness, not opacity, to keep axe contrast.
+const variantStyles: Record<ButtonVariant, string> = {
+  primary: 'bg-primary text-primary-contrast shadow-sm hover:brightness-90',
+  secondary: 'border border-border bg-surface hover:bg-soft',
+  destructive: 'border border-bad/40 bg-surface text-bad hover:bg-bad-soft',
+  ghost: '!px-2 !py-1 text-muted hover:bg-soft hover:text-text',
+  ghostDanger: '!px-2 !py-1 text-muted hover:bg-bad-soft hover:text-bad',
+};
+
+export function buttonClass(
+  variant: ButtonVariant | LegacyVariant = 'primary',
+  className = '',
+): string {
+  if (variant === 'plain') variant = 'secondary';
+  if (variant === 'danger') variant = 'destructive';
+  return `${base} ${variantStyles[variant]} ${className}`.trim();
+}
+
 export function Button({
   variant = 'primary',
   className = '',
   ...p
 }: {
-  variant?: 'primary' | 'plain' | 'danger' | 'ghostDanger';
+  variant?: ButtonVariant | LegacyVariant;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  const styles = {
-    primary: 'bg-primary text-primary-contrast shadow-sm hover:brightness-90',
-    plain: 'border border-border bg-surface hover:bg-soft',
-    danger: 'border border-border bg-surface text-bad hover:bg-bad-soft',
-    ghostDanger: 'px-2 py-1 text-muted hover:bg-bad-soft hover:text-bad',
-  }[variant];
-  return (
-    <button
-      type="button"
-      {...p}
-      className={`min-h-10 rounded-control px-4 py-2 text-sm font-medium transition-transform active:scale-[0.98] disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 ${styles} ${className}`}
-    />
-  );
+  return <button type="button" {...p} className={buttonClass(variant, className)} />;
 }
 
 export function ErrorNote({ children }: { children?: ReactNode }) {

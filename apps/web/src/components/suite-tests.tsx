@@ -46,7 +46,7 @@ export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId:
             <span className="flex items-center gap-2">
               {canWrite && (
                 <Button
-                  variant="danger"
+                  variant="destructive"
                   aria-label={`${t('common.delete')}: ${x.name}`}
                   onClick={() => setTarget({ id: x.id, name: x.name })}
                 >
@@ -110,7 +110,7 @@ export function AddExistingTests({
   }
   if (!open)
     return (
-      <Button variant="plain" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         {t('suites.addExisting')}
       </Button>
     );
@@ -120,7 +120,7 @@ export function AddExistingTests({
         <div className="min-w-64 flex-1">
           <Field label={t('lib.search')} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <Button variant="plain" onClick={() => setOpen(false)}>
+        <Button variant="secondary" onClick={() => setOpen(false)}>
           {t('common.cancel')}
         </Button>
       </div>

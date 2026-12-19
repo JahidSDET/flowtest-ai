@@ -229,7 +229,7 @@ export default function Page() {
                 </span>
               </span>
               {editable && v.version !== data.currentVersion && (
-                <Button variant="plain" onClick={() => restore(v.version)}>
+                <Button variant="secondary" onClick={() => restore(v.version)}>
                   {t('test.restore')}
                 </Button>
               )}
@@ -240,12 +240,12 @@ export default function Page() {
 
       <div>
         {canWrite && data.archived && (
-          <Button variant="plain" onClick={unarchive}>
+          <Button variant="secondary" onClick={unarchive}>
             {t('groups.unarchive')}
           </Button>
         )}{' '}
         {canWrite && (
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+          <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
             {t('groups.delete')}
           </Button>
         )}{' '}

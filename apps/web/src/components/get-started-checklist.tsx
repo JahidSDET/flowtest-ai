@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Compass } from 'lucide-react';
-import { Button, Card } from '@/components/form';
+import { Button, Card, buttonClass } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useCan, useMe } from '@/lib/session';
@@ -79,15 +79,12 @@ export function GetStartedChecklist({ totals }: { totals: Totals }) {
               </li>
             ))}
           </ol>
-          <Link
-            href="/get-started"
-            className="mt-3 inline-flex min-h-10 items-center rounded-control bg-primary px-4 text-sm font-medium text-primary-contrast hover:brightness-90"
-          >
+          <Link href="/get-started" className={buttonClass('primary', 'mt-3')}>
             {t('gs.dash.open')}
           </Link>
         </div>
         <Button
-          variant="plain"
+          variant="secondary"
           onClick={() => {
             localStorage.setItem(GET_STARTED_KEY, '1');
             setHidden(true);

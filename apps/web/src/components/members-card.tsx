@@ -28,7 +28,7 @@ function CopyBox({ title, link }: { title: string; link: string }) {
           onFocus={(e) => e.target.select()}
         />
         <Button
-          variant="plain"
+          variant="secondary"
           onClick={async () => {
             await navigator.clipboard.writeText(link);
             setCopied(true);
@@ -162,7 +162,7 @@ export function MembersCard() {
                   {manage && myRole && !isMe && canRemoveMember(myRole, m.role) && (
                     <>
                       <Button
-                        variant="plain"
+                        variant="secondary"
                         onClick={() =>
                           run.mutate(async () => {
                             const res = await api.POST('/api/v1/members/{memberId}/reset-link', {
@@ -180,7 +180,7 @@ export function MembersCard() {
                         {t('members.resetLink')}
                       </Button>
                       <Button
-                        variant="danger"
+                        variant="destructive"
                         onClick={() => {
                           if (confirm(t('members.confirmRemove', { name: m.name })))
                             run.mutate(() =>
@@ -262,7 +262,7 @@ export function MembersCard() {
                       <span className="space-x-2">
                         {i.status !== 'REVOKED' && (
                           <Button
-                            variant="plain"
+                            variant="secondary"
                             onClick={() =>
                               run.mutate(async () => {
                                 const res = await api.POST(
@@ -283,7 +283,7 @@ export function MembersCard() {
                         )}
                         {i.status === 'PENDING' && (
                           <Button
-                            variant="danger"
+                            variant="destructive"
                             onClick={() =>
                               run.mutate(() =>
                                 api.POST('/api/v1/invitations/{invitationId}/revoke', {
