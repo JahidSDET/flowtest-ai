@@ -137,6 +137,8 @@ export class IntegrationsService {
       onlyFailures: c.onlyFailures,
       onRecovered: c.onRecovered,
       remindAfterMinutes: c.remindAfterMinutes,
+      suiteIds: c.scopeSuiteIds,
+      testIds: c.scopeTestIds,
       enabled: c.enabled,
       lastStatus: c.lastStatus,
       lastAttemptAt: c.lastAttemptAt?.toISOString() ?? null,
@@ -160,6 +162,28 @@ export class IntegrationsService {
           'Enter one or more email addresses separated by commas.',
         );
     }
+  }
+
+  /** Keeps only suites and tests that belong to the project, so a channel can never watch someone else's. */
+  private async scope(projectId: string, suiteIds: string[], testIds: string[]) {
+    const [suites, tests] = await Promise.all([
+      suiteIds.length
+        ? this.prisma.testSuite.findMany({
+            where: { projectId, id: { in: suiteIds } },
+            select: { id: true },
+          })
+        : [],
+      testIds.length
+        ? this.prisma.testCase.findMany({
+            where: { projectId, id: { in: testIds } },
+            select: { id: true },
+          })
+        : [],
+    ]);
+    return {
+      scopeSuiteIds: suites.map((s) => s.id),
+      scopeTestIds: tests.map((x) => x.id),
+    };
   }
 
   async listChannels(userId: string, projectId: string) {
@@ -193,6 +217,7 @@ export class IntegrationsService {
         onlyFailures: input.onlyFailures,
         onRecovered: input.onRecovered,
         remindAfterMinutes: input.remindAfterMinutes,
+        ...(await this.scope(projectId, input.suiteIds, input.testIds)),
         enabled: input.enabled,
       },
     });
@@ -231,6 +256,12 @@ export class IntegrationsService {
         }),
         ...(input.onlyFailures !== undefined && { onlyFailures: input.onlyFailures }),
         ...(input.onRecovered !== undefined && { onRecovered: input.onRecovered }),
+        ...((input.suiteIds !== undefined || input.testIds !== undefined) &&
+          (await this.scope(
+            row.projectId,
+            input.suiteIds ?? row.scopeSuiteIds,
+            input.testIds ?? row.scopeTestIds,
+          ))),
         ...(input.remindAfterMinutes !== undefined && {
           remindAfterMinutes: input.remindAfterMinutes,
         }),

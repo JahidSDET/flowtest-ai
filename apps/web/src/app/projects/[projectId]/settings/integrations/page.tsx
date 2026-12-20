@@ -30,6 +30,19 @@ export default function Page() {
   const [format, setFormat] = useState<'JSON' | 'SLACK'>('SLACK');
   const [target, setTarget] = useState('');
   const [secret, setSecret] = useState('');
+  const suites = useSuites(projectId).data ?? [];
+  const allTests = useQuery({
+    queryKey: ['alert-tests', projectId],
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/projects/{projectId}/tests', {
+          params: { path: { projectId }, query: { limit: 100 } },
+        })
+      ).data?.items ?? [],
+  });
+  const [watchAll, setWatchAll] = useState(true);
+  const [suiteIds, setSuiteIds] = useState<string[]>([]);
+  const [testIds, setTestIds] = useState<string[]>([]);
   const [onlyFailures, setOnlyFailures] = useState(true);
   const [onRecovered, setOnRecovered] = useState(true);
   const [remind, setRemind] = useState('');
@@ -50,6 +63,8 @@ export default function Page() {
         onlyFailures,
         onRecovered,
         remindAfterMinutes: remind ? Number(remind) : null,
+        suiteIds: watchAll ? [] : suiteIds,
+        testIds: watchAll ? [] : testIds,
         ...(kind === 'WEBHOOK' && secret && { secret }),
       },
     });
@@ -57,6 +72,9 @@ export default function Page() {
     setName('');
     setTarget('');
     setSecret('');
+    setSuiteIds([]);
+    setTestIds([]);
+    setWatchAll(true);
     await refresh();
   }
 
@@ -87,6 +105,14 @@ export default function Page() {
               <li key={c.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
                 <span className="font-medium">{c.name}</span>
                 <span className="break-all text-muted">{c.target}</span>
+                <span className="text-xs text-muted">
+                  {c.suiteIds.length + c.testIds.length === 0
+                    ? t('int.watchesAll')
+                    : t('int.watchesSome', {
+                        suites: String(c.suiteIds.length),
+                        tests: String(c.testIds.length),
+                      })}
+                </span>
                 <span className="text-xs text-muted">
                   {c.lastStatus === null
                     ? ''
@@ -191,6 +217,33 @@ export default function Page() {
                   onChange={(e) => setSecret(e.target.value)}
                 />
               )}
+              <fieldset className="space-y-2 text-sm sm:col-span-2">
+                <legend className="font-medium">{t('int.watch')}</legend>
+                <label className="flex items-center gap-2">
+                  <input type="radio" checked={watchAll} onChange={() => setWatchAll(true)} />
+                  {t('int.watchAll')}
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="radio" checked={!watchAll} onChange={() => setWatchAll(false)} />
+                  {t('int.watchPick')}
+                </label>
+                {!watchAll && (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <PickList
+                      title={t('int.pickSuites')}
+                      items={suiteOptions(suites)}
+                      value={suiteIds}
+                      onChange={setSuiteIds}
+                    />
+                    <PickList
+                      title={t('int.pickTests')}
+                      items={(allTests.data ?? []).map((x) => ({ id: x.id, label: x.name }))}
+                      value={testIds}
+                      onChange={setTestIds}
+                    />
+                  </div>
+                )}
+              </fieldset>
               <label className="flex items-center gap-2 text-sm sm:col-span-2">
                 <input
                   type="checkbox"
@@ -228,6 +281,41 @@ export default function Page() {
         )}
       </section>
       <CiSection projectId={projectId} />
+    </div>
+  );
+}
+
+function PickList({
+  title,
+  items,
+  value,
+  onChange,
+}: {
+  title: string;
+  items: { id: string; label: string }[];
+  value: string[];
+  onChange: (v: string[]) => void;
+}) {
+  return (
+    <div>
+      <p className="font-medium">{title}</p>
+      <ul className="mt-1 max-h-40 overflow-auto rounded-md border border-border p-2">
+        {items.length === 0 && <li className="text-muted">{t('int.pickNone')}</li>}
+        {items.map((i) => (
+          <li key={i.id}>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={value.includes(i.id)}
+                onChange={(e) =>
+                  onChange(e.target.checked ? [...value, i.id] : value.filter((x) => x !== i.id))
+                }
+              />
+              {i.label}
+            </label>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

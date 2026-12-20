@@ -515,6 +515,46 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
       hook.close();
     }
   });
+  it('only tells a channel about the tests and suites it watches', async () => {
+    const got: string[] = [];
+    const hook = createServer((req, res) => {
+      let b = '';
+      req.on('data', (c) => (b += c));
+      req.on('end', () => {
+        got.push(b);
+        res.end('ok');
+      });
+    });
+    await new Promise<void>((r) => hook.listen(0, '127.0.0.1', r));
+    const hookUrl = `http://127.0.0.1:${(hook.address() as AddressInfo).port}/hook`;
+    try {
+      const failing = await queueRun('wrong');
+      const run = await prisma.run.findUniqueOrThrow({ where: { id: failing } });
+      const make = (name: string, scopeTestIds: string[]) =>
+        prisma.notificationChannel.create({
+          data: { projectId: run.projectId, name, kind: 'WEBHOOK', target: hookUrl, scopeTestIds },
+        });
+      await make('Other test', ['not-this-test']);
+      expect(got).toHaveLength(0);
+      await executeRun(deps, failing);
+      expect(got).toHaveLength(0);
+
+      await make('This test', [run.testCaseId]);
+      const again = await prisma.run.create({
+        data: {
+          projectId: run.projectId,
+          testCaseId: run.testCaseId,
+          testVersionId: run.testVersionId,
+          environmentId: run.environmentId,
+          timeoutMs: 60_000,
+        },
+      });
+      await executeRun(deps, again.id);
+      expect(got).toHaveLength(1);
+    } finally {
+      hook.close();
+    }
+  }, 30_000);
   it('hands generated values to later tests of the same suite run and hides passwords', async () => {
     const first = await queueRun('x', [
       { id: 'g1', type: 'generateValue', kind: 'email', name: 'newEmail' },
