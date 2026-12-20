@@ -73,9 +73,102 @@ export function bodyText(n: RunNotice): string {
   return lines.join('\n');
 }
 
+/** Slack treats & < > as markup, so text from tests and sites is escaped before it goes in. */
+export const slackEscape = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const htmlEscape = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const COLOR: Record<string, string> = {
+  PASSED: '#2eb67d',
+  FAILED: '#e01e5a',
+  ERROR: '#ecb22e',
+  TIMED_OUT: '#ecb22e',
+  CANCELLED: '#9aa0a6',
+};
+
+/** A message with a coloured edge, the facts side by side and an "Open report" button. */
+export function slackPayload(n: RunNotice) {
+  const facts: string[] = [`*Project*\n${slackEscape(n.projectName)}`];
+  if (n.environmentName) facts.push(`*Environment*\n${slackEscape(n.environmentName)}`);
+  if (n.counts)
+    facts.push(
+      `*Result*\n${n.counts.passed} of ${n.counts.total} passed, ${n.counts.failed} failed`,
+    );
+  if (n.durationSeconds !== null) facts.push(`*Took*\n${n.durationSeconds} s`);
+  if (n.recovered)
+    facts.push(
+      `*Failed before*\n${n.recovered.failedRuns} ${n.recovered.failedRuns === 1 ? 'time' : 'times'} in a row`,
+    );
+  const blocks: unknown[] = [
+    { type: 'section', text: { type: 'mrkdwn', text: `*${slackEscape(headline(n))}*` } },
+    { type: 'section', fields: facts.map((text) => ({ type: 'mrkdwn', text })) },
+  ];
+  if (n.detail)
+    blocks.push({
+      type: 'section',
+      text: { type: 'mrkdwn', text: slackEscape(n.detail).slice(0, 2800) },
+    });
+  blocks.push({
+    type: 'actions',
+    elements: [
+      {
+        type: 'button',
+        text: { type: 'plain_text', text: 'Open report' },
+        url: n.url,
+      },
+    ],
+  });
+  // "text" is what notifications and old clients show.
+  return {
+    text: headline(n),
+    attachments: [{ color: COLOR[n.status] ?? '#9aa0a6', blocks }],
+  };
+}
+
+/** The same facts as web page text for the email body. */
+export function bodyHtml(n: RunNotice): string {
+  const row = (k: string, v: string) =>
+    `<tr><td style="padding:2px 12px 2px 0;color:#667085">${htmlEscape(k)}</td><td style="padding:2px 0">${htmlEscape(v)}</td></tr>`;
+  const rows = [row('Project', n.projectName)];
+  if (n.environmentName) rows.push(row('Environment', n.environmentName));
+  if (n.counts)
+    rows.push(
+      row('Result', `${n.counts.passed} of ${n.counts.total} passed, ${n.counts.failed} failed`),
+    );
+  if (n.durationSeconds !== null) rows.push(row('Took', `${n.durationSeconds} s`));
+  if (n.recovered) rows.push(row('Failed before', `${n.recovered.failedRuns} in a row`));
+  const url = /^https?:\/\//.test(n.url) ? htmlEscape(n.url) : '#';
+  return (
+    `<div style="font-family:system-ui,sans-serif;font-size:14px;color:#101828">` +
+    `<h2 style="margin:0 0 12px;font-size:18px;border-left:4px solid ${COLOR[n.status] ?? '#9aa0a6'};padding-left:10px">${htmlEscape(headline(n))}</h2>` +
+    `<table style="border-collapse:collapse">${rows.join('')}</table>` +
+    (n.detail ? `<p style="margin:12px 0">${htmlEscape(n.detail)}</p>` : '') +
+    `<p><a href="${url}" style="background:#1f6f54;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none">Open report</a></p>` +
+    `</div>`
+  );
+}
+
 export function webhookBody(c: Channel, n: RunNotice): string {
-  if (c.format === 'SLACK') return JSON.stringify({ text: bodyText(n) });
+  if (c.format === 'SLACK') return JSON.stringify(slackPayload(n));
   return JSON.stringify({ event: `${n.kind}.finished`, text: headline(n), ...n });
+}
+
+/** Shows enough of a secret web address to recognise it, not enough to use it. */
+export function maskWebhookUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    const tail = u.pathname.replace(/\/$/, '').slice(-4);
+    return `${u.protocol}//${u.host}/…${tail}`;
+  } catch {
+    return '…';
+  }
 }
 
 /** Posts to a web address. Signed with HMAC-SHA256 when the channel has a secret. */
@@ -141,6 +234,7 @@ export async function sendEmail(
       to: c.target,
       subject: headline(n),
       text: bodyText(n),
+      html: bodyHtml(n),
     });
     return { ok: true, message: 'Email sent.' };
   } catch (e) {

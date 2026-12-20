@@ -57,7 +57,7 @@ async function deliver(
       {
         kind: c.kind as Channel['kind'],
         format: c.format as Channel['format'],
-        target: c.target,
+        target: c.targetSecret ? (tryDecrypt(deps.secrets, c.targetSecret) ?? '') : c.target,
         secret,
       },
       message,

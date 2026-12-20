@@ -656,6 +656,8 @@ model NotificationChannel {
   format        String    @default("JSON")
   /// Web address, or comma-separated email addresses.
   target        String
+  /// Webhooks: the real web address, encrypted (it often works like a password). `target` then only holds a masked version.
+  targetSecret  String?
   /// Signs webhook bodies (HMAC-SHA256); stored encrypted like secret variables.
   secret        String?
   onlyFailures  Boolean   @default(true)

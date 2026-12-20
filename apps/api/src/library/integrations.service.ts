@@ -2,11 +2,14 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
+  type OnModuleInit,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   emailAvailable,
+  maskWebhookUrl,
   send,
   type Channel,
   type RunNotice,
@@ -25,7 +28,7 @@ type ChannelRow = Awaited<ReturnType<PrismaClient['notificationChannel']['findUn
 const NO_ORG = 'That organization was not found.';
 
 @Injectable()
-export class IntegrationsService {
+export class IntegrationsService implements OnModuleInit {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(ENV) private readonly env: Env,
@@ -34,6 +37,35 @@ export class IntegrationsService {
     @Inject(LibraryAccess) private readonly lib: LibraryAccess,
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
+
+  /** Older channels kept the web address in plain text. Lock them up once; later starts find nothing to do. */
+  async onModuleInit() {
+    try {
+      const rows = await this.prisma.notificationChannel.findMany({
+        where: { kind: 'WEBHOOK', targetSecret: null },
+      });
+      for (const r of rows)
+        await this.prisma.notificationChannel.update({
+          where: { id: r.id },
+          data: { ...this.targetFields('WEBHOOK', r.target) },
+        });
+    } catch (e) {
+      new Logger('IntegrationsService').warn(
+        `Could not lock up notification addresses: ${e instanceof Error ? e.message : e}`,
+      );
+    }
+  }
+
+  /** Web addresses are stored encrypted and shown masked; email addresses are plain. */
+  private targetFields(kind: string, target: string) {
+    return kind === 'WEBHOOK'
+      ? { target: maskWebhookUrl(target), targetSecret: this.secrets.encrypt(target) }
+      : { target, targetSecret: null };
+  }
+
+  private realTarget(row: ChannelRow) {
+    return row.targetSecret ? this.secrets.decrypt(row.targetSecret) : row.target;
+  }
 
   // ---- API tokens ----
   private tokenView(
@@ -145,11 +177,13 @@ export class IntegrationsService {
     };
   }
 
-  private checkTarget(kind: string, target: string) {
+  private checkTarget(kind: string, target: string, format: string) {
     if (kind === 'WEBHOOK') {
       try {
         const u = new URL(target);
         if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('protocol');
+        if (format === 'SLACK' && u.hostname.endsWith('slack.com') && u.protocol !== 'https:')
+          throw new Error('slack');
       } catch {
         throw new UnprocessableEntityException(
           'Enter a full web address that starts with http:// or https://.',
@@ -204,14 +238,14 @@ export class IntegrationsService {
     input: z.output<typeof C.CreateNotificationChannelSchema>,
   ) {
     const { project } = await this.lib.project(userId, projectId, 'environments.manage', true);
-    this.checkTarget(input.kind, input.target);
+    this.checkTarget(input.kind, input.target, input.format);
     const row = await this.prisma.notificationChannel.create({
       data: {
         projectId,
         name: input.name,
         kind: input.kind,
         format: input.kind === 'WEBHOOK' ? input.format : 'JSON',
-        target: input.target,
+        ...this.targetFields(input.kind, input.target),
         secret:
           input.kind === 'WEBHOOK' && input.secret ? this.secrets.encrypt(input.secret) : null,
         onlyFailures: input.onlyFailures,
@@ -244,13 +278,14 @@ export class IntegrationsService {
     input: z.output<typeof C.UpdateNotificationChannelSchema>,
   ) {
     const { row, project } = await this.findChannel(userId, id);
-    if (input.target !== undefined) this.checkTarget(row.kind, input.target);
+    if (input.target !== undefined)
+      this.checkTarget(row.kind, input.target, input.format ?? row.format);
     const updated = await this.prisma.notificationChannel.update({
       where: { id },
       data: {
         ...(input.name !== undefined && { name: input.name }),
         ...(input.format && row.kind === 'WEBHOOK' && { format: input.format }),
-        ...(input.target !== undefined && { target: input.target }),
+        ...(input.target !== undefined && this.targetFields(row.kind, input.target)),
         ...(input.secret !== undefined && {
           secret: input.secret ? this.secrets.encrypt(input.secret) : null,
         }),
@@ -305,7 +340,7 @@ export class IntegrationsService {
     const channel: Channel = {
       kind: row.kind as Channel['kind'],
       format: row.format as Channel['format'],
-      target: row.target,
+      target: this.realTarget(row),
       secret: row.secret ? this.secrets.decrypt(row.secret) : null,
     };
     const result = await send(channel, notice, process.env, {
