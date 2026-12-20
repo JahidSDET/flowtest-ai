@@ -17,6 +17,7 @@ import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields'
 import { ApiTestPicker } from '@/components/api-test-picker';
 import { ExtractFields, blankExtract } from '@/components/extract-fields';
 import { GenerateFields } from '@/components/generate-fields';
+import { RandomValuePicker } from '@/components/random-value-picker';
 import { DataValuePicker } from '@/components/data-value-picker';
 import { Button, Field } from '@/components/form';
 import { PagePicker, type Picked } from '@/components/page-picker';
@@ -588,6 +589,12 @@ function StepFields({
           label={t('step.value')}
           value={step.value}
           onChange={(e) => set({ value: e.target.value })}
+          disabled={disabled}
+        />
+      )}
+      {(step.type === 'fill' || step.type === 'setVariable') && (
+        <RandomValuePicker
+          onPick={(token) => set({ value: `${step.value}${token}` })}
           disabled={disabled}
         />
       )}

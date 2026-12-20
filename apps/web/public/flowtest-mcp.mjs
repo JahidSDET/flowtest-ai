@@ -27350,7 +27350,7 @@ var require_schemas2 = __commonJS({
     exports.currencyCode = currencyCode3;
     exports.hash = hash2;
     exports.number = number4;
-    exports.int = int2;
+    exports.int = int3;
     exports.float32 = float322;
     exports.float64 = float642;
     exports.int32 = int322;
@@ -28007,10 +28007,10 @@ var require_schemas2 = __commonJS({
           return this.check(checks.lte(value, params));
         },
         int(params) {
-          return this.check(int2(params));
+          return this.check(int3(params));
         },
         safe(params) {
-          return this.check(int2(params));
+          return this.check(int3(params));
         },
         positive(params) {
           return this.check(checks.gt(0, params));
@@ -28042,7 +28042,7 @@ var require_schemas2 = __commonJS({
       core.$ZodNumberFormat.init(inst, def2);
       exports.ZodNumber.init(inst, def2);
     });
-    function int2(params) {
+    function int3(params) {
       return core._int(exports.ZodNumberFormat, params);
     }
     function float322(params) {
@@ -61791,6 +61791,157 @@ function describeExtract(e) {
   }
 }
 
+// ../test-format/dist/random.js
+var GENERATE_KINDS = [
+  "username",
+  "email",
+  "password",
+  "firstName",
+  "lastName",
+  "fullName",
+  "phone",
+  "address",
+  "company",
+  "uuid",
+  "number",
+  "date",
+  "timestamp",
+  "text"
+];
+var GENERATE_KIND_LABELS = {
+  username: "username",
+  email: "email address",
+  password: "password",
+  firstName: "first name",
+  lastName: "last name",
+  fullName: "full name",
+  phone: "phone number",
+  address: "street address",
+  company: "company name",
+  uuid: "unique id (UUID)",
+  number: "number in a range",
+  date: "date",
+  timestamp: "timestamp",
+  text: "random text"
+};
+var DEFAULT_EMAIL_DOMAIN = "example.test";
+var int2 = (min, max) => external_exports.number().int().min(min).max(max).optional();
+var RandomOptionsShape = {
+  length: int2(4, 128),
+  min: int2(-1e9, 1e9),
+  max: int2(-1e9, 1e9),
+  daysFrom: int2(-36500, 36500),
+  daysTo: int2(-36500, 36500),
+  domain: external_exports.string().trim().regex(/^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/, "Enter a domain such as example.test.").max(100).optional()
+};
+var KEY = (s) => s.toLowerCase().replace(/[_-]/g, "");
+var KIND_BY_KEY = new Map([
+  ...GENERATE_KINDS.map((k) => [KEY(k), k]),
+  ["string", "text"],
+  ["phonenumber", "phone"],
+  ["street", "address"],
+  ["guid", "uuid"]
+]);
+var RANDOM_TOKEN = /\{\{\s*((?:random\.[A-Za-z_]+(?:\([^(){}]*\))?)|timestamp)\s*\}\}/g;
+var whole = (raw) => {
+  const t = raw.trim();
+  return /^-?\d{1,10}$/.test(t) ? Number(t) : void 0;
+};
+function parseRandomToken(body) {
+  const t = body.trim();
+  if (t === "timestamp")
+    return { ok: true, kind: "timestamp", options: {} };
+  const m = /^random\.([A-Za-z_]+)(?:\(([^(){}]*)\))?$/.exec(t);
+  if (!m)
+    return void 0;
+  const kind = KIND_BY_KEY.get(KEY(m[1]));
+  if (!kind)
+    return {
+      ok: false,
+      error: `{{random.${m[1]}}} is not a known value. Use one of: ${GENERATE_KINDS.map((k) => `random.${k}`).join(", ")}.`
+    };
+  const args = m[2] === void 0 || m[2].trim() === "" ? [] : m[2].split(",").map((a) => a.trim());
+  const options = {};
+  const bad = (hint) => ({
+    ok: false,
+    error: `{{${t}}} is not written correctly. ${hint}`
+  });
+  switch (kind) {
+    case "password":
+    case "text": {
+      if (args.length > 1)
+        return bad(`Use {{random.${kind}(8)}} with the number of characters.`);
+      if (args.length === 1) {
+        const n = whole(args[0]);
+        if (n === void 0 || n < 4 || n > 128)
+          return bad("The length must be a whole number from 4 to 128.");
+        options.length = n;
+      }
+      break;
+    }
+    case "number": {
+      if (args.length === 1 || args.length > 2)
+        return bad("Use {{random.number(1,100)}} with the smallest and the largest number.");
+      if (args.length === 2) {
+        const lo = whole(args[0]);
+        const hi = whole(args[1]);
+        if (lo === void 0 || hi === void 0 || lo > hi)
+          return bad("Give two whole numbers, the smaller first.");
+        options.min = lo;
+        options.max = hi;
+      }
+      break;
+    }
+    case "date": {
+      if (args.length === 1 || args.length > 2)
+        return bad("Use {{random.date(-30,30)}} with days from today, earliest first.");
+      if (args.length === 2) {
+        const from = whole(args[0]);
+        const to = whole(args[1]);
+        if (from === void 0 || to === void 0 || from > to)
+          return bad("Give two whole numbers of days, the smaller first.");
+        options.daysFrom = from;
+        options.daysTo = to;
+      }
+      break;
+    }
+    case "email": {
+      if (args.length > 1)
+        return bad("Use {{random.email(example.test)}} with one domain.");
+      if (args.length === 1) {
+        const d = RandomOptionsShape.domain.safeParse(args[0]);
+        if (!d.success)
+          return bad("The domain must look like example.test.");
+        options.domain = d.data;
+      }
+      break;
+    }
+    default:
+      if (args.length)
+        return bad(`{{random.${kind}}} takes nothing in brackets.`);
+  }
+  return { ok: true, kind, options };
+}
+function randomTokenProblems(text2) {
+  const out = [];
+  for (const m of text2.matchAll(RANDOM_TOKEN)) {
+    const p = parseRandomToken(m[1]);
+    if (p && !p.ok)
+      out.push(p.error);
+  }
+  return out;
+}
+function randomStepProblems(step) {
+  const o = step;
+  if (o.type === "generateValue") {
+    if (typeof o.min === "number" && typeof o.max === "number" && o.min > o.max)
+      return "The smallest number is larger than the largest. Swap them.";
+    if (typeof o.daysFrom === "number" && typeof o.daysTo === "number" && o.daysFrom > o.daysTo)
+      return "The earliest day is after the latest day. Swap them.";
+  }
+  return randomTokenProblems(JSON.stringify(step))[0];
+}
+
 // ../test-format/dist/schema.js
 var CURRENT_SCHEMA_VERSION = 5;
 var TEST_ID_ATTRIBUTE_PATTERN = /^data-[a-z][a-z0-9-]*$/;
@@ -61850,6 +62001,7 @@ var STEP_TYPES = [
   "assertDisabled",
   "useStepGroup",
   "setVariable",
+  "generateValue",
   "saveValue",
   "extractText",
   "addNote",
@@ -61981,6 +62133,15 @@ var StepSchema = external_exports.discriminatedUnion("type", [
   }),
   external_exports.object({
     ...base,
+    type: external_exports.literal("generateValue"),
+    /** What to make. Later steps use the value as {{name}}; it stays the same for the whole run. */
+    kind: external_exports.enum(GENERATE_KINDS),
+    name: varName,
+    /** Length, range, days or domain, for the kinds that use them. */
+    ...RandomOptionsShape
+  }),
+  external_exports.object({
+    ...base,
     type: external_exports.literal("addNote"),
     /** Shown in the run report at this step. May hold saved values, for example "Order created: {{orderNumber}}". */
     text: external_exports.string().min(1, "Write the note.").max(1e3)
@@ -62077,6 +62238,11 @@ var StepList = external_exports.array(StepSchema).max(1e3).superRefine((steps, c
   const bad = findBlockError(steps);
   if (bad)
     ctx.addIssue({ code: "custom", message: bad.message, path: [bad.index] });
+  steps.forEach((step, index) => {
+    const wrong = randomStepProblems(step);
+    if (wrong)
+      ctx.addIssue({ code: "custom", message: wrong, path: [index] });
+  });
 }).refine((steps) => new Set(steps.map((x) => x.id)).size === steps.length, {
   message: "Every step needs its own id."
 });
@@ -62090,6 +62256,17 @@ var TestDefinitionSchema = StepGroupDefinitionSchema.extend({
 });
 
 // ../test-format/dist/describe.js
+function describeRandom(s) {
+  if (s.kind === "number" && s.min !== void 0 && s.max !== void 0)
+    return ` from ${String(s.min)} to ${String(s.max)}`;
+  if ((s.kind === "password" || s.kind === "text") && s.length !== void 0)
+    return ` of ${String(s.length)} characters`;
+  if (s.kind === "email" && s.domain && s.domain !== DEFAULT_EMAIL_DOMAIN)
+    return ` at ${s.domain}`;
+  if (s.kind === "date" && s.daysFrom !== void 0 && s.daysTo !== void 0)
+    return ` between ${String(s.daysFrom)} and ${String(s.daysTo)} days from today`;
+  return "";
+}
 function describeTarget(t) {
   if (!t)
     return "the page";
@@ -62192,6 +62369,8 @@ function describeStep(s, names) {
     }
     case "setVariable":
       return `Set {{${s.name}}} to "${s.value}"`;
+    case "generateValue":
+      return `Make a random ${GENERATE_KIND_LABELS[s.kind]}${describeRandom(s)} and save it as {{${s.name}}}`;
     case "addNote":
       return `Note for the report: ${s.text}`;
     case "extractText":
@@ -62930,8 +63109,18 @@ var RunResultSchema = external_exports.object({
   videoId: external_exports.string().nullable(),
   steps: external_exports.array(StepResultSchema)
 });
+var GeneratedValueSchema = external_exports.object({
+  /** The name later steps used ({{name}}), or the token such as random.email. */
+  name: external_exports.string(),
+  kind: external_exports.string(),
+  value: external_exports.string().nullable(),
+  secret: external_exports.boolean(),
+  /** A "Generate a value" step, a data table cell, or a {{random.x}} token. */
+  source: external_exports.enum(["step", "table", "token"])
+});
 var RunDetailSchema = RunSchema.extend({
-  results: external_exports.array(RunResultSchema)
+  results: external_exports.array(RunResultSchema),
+  generatedValues: external_exports.array(GeneratedValueSchema)
 });
 var RunListSchema = external_exports.object({ items: external_exports.array(RunSchema) });
 var DeleteRunsSchema = external_exports.object({
@@ -63785,16 +63974,18 @@ Examples:
 { "id": "s8", "type": "apiAssert", "check": "jsonPath", "path": "$.items[*].id", "compare": "greaterThan", "expected": "0" }
 { "id": "s8b", "type": "saveValue", "target": <target>, "name": "orderNumber", "source": "text", "keep": { "mode": "pattern", "text": "Order #(\\d+)" }, "saveGlobal": false, "secret": false }
 { "id": "s8d", "type": "extractText", "source": "{{message}}", "keep": { "mode": "after", "text": "order number" }, "name": "orderNo", "whenMissing": "fail", "saveGlobal": false, "secret": false }
+{ "id": "s8e", "type": "generateValue", "kind": "number", "name": "age", "min": 18, "max": 65 }
 { "id": "s8c", "type": "addNote", "text": "Order created: {{orderNumber}}" }
 { "id": "s9", "type": "callApiTest", "testId": "<id of a test in an API project>" }
 { "id": "s9b", "type": "custom", "itemId": "<id from list_custom_items>", "version": 1, "name": "Apply coupon", "kind": "step", "inputs": { "code": "SAVE10" } }
-API checks (apiAssert): check is status, header, jsonPath or responseTime; compare is equals, notEquals, contains, exists, notExists, lessThan, greaterThan, matches (regular expression), lengthEquals (items in a list), oneOf (comma-separated values), jsonSchema (expected holds the schema; use path "" for the whole body), inRange (expected "2xx" or "200-299", for status or response time), isType (expected string, number, integer, boolean, array, object or null), lengthAtLeast, lengthAtMost (list size) or everyHas (path is a list, expected is a field every item must have). A path with * (for example $.items[*].id) checks every match. API projects hold only apiRequest, apiAssert, setVariable and callApiTest steps; browser steps are refused there.
+API checks (apiAssert): check is status, header, jsonPath or responseTime; compare is equals, notEquals, contains, exists, notExists, lessThan, greaterThan, matches (regular expression), lengthEquals (items in a list), oneOf (comma-separated values), jsonSchema (expected holds the schema; use path "" for the whole body), inRange (expected "2xx" or "200-299", for status or response time), isType (expected string, number, integer, boolean, array, object or null), lengthAtLeast, lengthAtMost (list size) or everyHas (path is a list, expected is a field every item must have). A path with * (for example $.items[*].id) checks every match. API projects hold only apiRequest, apiAssert, setVariable, generateValue and callApiTest steps; browser steps are refused there.
 
 Custom steps and checks: an Owner or Admin writes small pieces of code under Runs > Create steps and checks. Call list_custom_items to see the published ones (id, kind "step" or "check", currentVersion, and the inputs each one asks for). Use one with a "custom" step: itemId, version (use currentVersion), name and kind copied from the list, and "inputs" with a value (or {{variable}}) for each input name. A "custom" step with kind "check" counts as a check. You cannot write or change their code from here, and a test can only point at a published version; saving a test that points at anything else is refused.
 
 Blocks: the list of steps stays flat. An "if" step (with "condition": { "kind": "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals", "target", "name", "text" }) runs the steps after it until the matching "end" only when the condition holds; one "else" step may split the block. A "repeat" step ("times" up to 50, optional "until": <target>, stops early once that element is visible) repeats the steps up to its "end". Blocks can nest 3 deep and every if/repeat needs its own "end". Example: if, click, else, click, end. Use them sparingly: most tests need none.
 
 Saving values: a saveValue step reads the text of an element (source "text") or a field's typed value (source "value"), optionally keeps only a part ("keep"), and stores it as {{name}} for the later steps of that run; each run replaces the earlier value. Set saveGlobal true to also keep it as a project variable so other tests can read {{name}}, and secret true to hide it in results. An extractText step cuts a part out of a longer text (usually a saved value such as {{message}}) with keep.mode number (first number), after or before a phrase (text), between two phrases (text, endText), characters (from, to, counting from 1), last (count) or pattern (a regular expression; its first group is kept); whenMissing is fail (stop with a message) or empty. An addNote step writes text (it may use {{name}}) into the run report and into the JUnit report output.
+Random test data: never type a fixed email, username or phone number that must be new on every run. A generateValue step makes one value and saves it as {{name}}: { "id": "g1", "type": "generateValue", "kind": "email", "name": "newEmail" }. kind is username, email, password (12 characters with upper, lower, digit and symbol; "length" 4 to 128 changes it), firstName, lastName, fullName, phone, address, company, uuid, number ("min" and "max", whole numbers), date ("daysFrom" and "daysTo" count days from today, negative = past; the result looks like 2026-12-20), timestamp (now, in milliseconds) or text (letters and digits, "length" default 10). "domain" changes the email domain (default example.test, which never reaches a real inbox). The value stays the same for the whole run, so a sign-up step and a later sign-in step both read {{newEmail}}; a generateValue step inside a repeat makes a new value each round, and later tests of the same suite run read the values made by earlier ones (run the tests as a suite, put the generating test first). Passwords and names that look secret (password, secret, token, key) are hidden in reports. For a one-off value, write a token in any text field instead of a step: {{random.email}}, {{random.username}}, {{random.password}}, {{random.password(16)}}, {{random.firstName}}, {{random.lastName}}, {{random.fullName}}, {{random.phone}}, {{random.address}}, {{random.company}}, {{random.uuid}}, {{random.number(1,100)}}, {{random.date}}, {{random.date(-30,30)}}, {{random.string(8)}} and {{timestamp}}. Each token makes a new value every time it is read, so when two steps need the same value use generateValue and {{name}}. Data table cells may hold tokens; each row gets its own values. Mistyped tokens are refused by validate_test with the fix.
 Variables: write {{name}} in any text field. {{baseUrl}} is the environment's address; {{username}} and {{password}} are the environment's saved login (use them in sign-in steps, never type real credentials into a step). Other variables come from the project's variables and data tables (secret values are never shown to you).
 A test with no check (assertUrl, assertText, assertVisible, assertHidden, assertCount, assertDisabled, assertValue or apiAssert) passes even when the app is broken: validate_test warns about it, so always end with at least one check.
 Rules: navigate to {{baseUrl}}/path rather than a hard-coded host; add an assertion after the important actions; keep one idea per test; use plain names such as "Customer can sign in".

@@ -5,6 +5,7 @@ import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { Button, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { api } from '@/lib/api';
+import { RandomValuePicker } from '@/components/random-value-picker';
 import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
 
@@ -152,6 +153,15 @@ export function TableEditor({
                     readOnly={!canWrite}
                     onChange={(e) => change(i, { values: e.target.value })}
                   />
+                  {canWrite && (
+                    <div className="mt-1">
+                      <RandomValuePicker
+                        onPick={(token) =>
+                          change(i, { values: p.values ? `${p.values}\n${token}` : token })
+                        }
+                      />
+                    </div>
+                  )}
                 </td>
                 {canWrite && (
                   <td className="p-1">
