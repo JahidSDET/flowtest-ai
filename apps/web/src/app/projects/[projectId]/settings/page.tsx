@@ -1,7 +1,6 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
@@ -263,16 +262,6 @@ export default function Page() {
         ) : (
           <p className="text-sm text-muted">{t('projects.archiveOnlyAdmin')}</p>
         )}
-      </Card>
-      <Card>
-        <h2 className="mb-1 font-medium">{t('nav.integrations')}</h2>
-        <p className="mb-3 text-sm text-muted">{t('int.cardHelp')}</p>
-        <Link
-          href={`/projects/${projectId}/settings/integrations`}
-          className="text-sm font-medium underline"
-        >
-          {t('int.open')}
-        </Link>
       </Card>
       <Card>
         <h2 className="mb-1 font-medium">{t('projects.deleteTitle')}</h2>

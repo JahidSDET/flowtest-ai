@@ -55,10 +55,7 @@ export function SidebarContent({
             )}
           </>
         ) : (
-          <Logo
-            variant={collapsed ? 'mark' : 'full'}
-            className={collapsed ? 'size-9' : 'w-44'}
-          />
+          <Logo variant={collapsed ? 'mark' : 'full'} className={collapsed ? 'size-9' : 'w-44'} />
         )}
       </Link>
       <WorkspaceSwitcher collapsed={collapsed} />

@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Compass,
+  Plug,
   FileText,
   FolderKanban,
   LayoutDashboard,
@@ -98,6 +99,13 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
         adminOnly: true,
       },
       {
+        label: 'nav.integrations',
+        color: '#16869c',
+        icon: Plug,
+        project: { path: '/integrations', section: 'integrations' },
+        match: (p) => inProject(p, 'integrations'),
+      },
+      {
         label: 'nav.getStarted',
         color: '#e0a526',
         icon: Compass,
@@ -126,5 +134,5 @@ export const PICKER_TARGETS: Record<string, { path: string; title: MessageKey }>
   reports: { path: '/reports', title: 'nav.reports' },
   api: { path: '/import', title: 'nav.apiTesting' },
   apiw: { path: '/api', title: 'nav.apiWorkspace' },
-  integrations: { path: '/settings/integrations', title: 'nav.integrations' },
+  integrations: { path: '/integrations', title: 'nav.integrations' },
 };

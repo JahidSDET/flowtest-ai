@@ -36,6 +36,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
     is('import');
   const execution =
     is('runs') || is('suite-runs') || is('schedules') || is('reports') || is('metrics');
+  const integrations = is('integrations');
   const config = is('environments') || is('settings') || is('git');
   // The menu has four items, so the parts of testing are tabs: Tests, Suites, Groups, Pages, Data tables.
   const isApiProject = project.data?.kind === 'API';
@@ -82,12 +83,17 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   return (
     <div className="space-y-4">
       <PageHeader
-        title={project.data.name}
-        description={project.data.description ?? undefined}
+        title={integrations ? t('nav.integrations') : project.data.name}
+        description={
+          integrations
+            ? t('int.forProject', { project: project.data.name })
+            : (project.data.description ?? undefined)
+        }
         crumbs={[
           { label: t('nav.dashboard'), href: '/' },
-          { label: t('nav.projects'), href: '/projects' },
-          { label: project.data.name },
+          ...(integrations
+            ? [{ label: t('nav.integrations') }]
+            : [{ label: t('nav.projects'), href: '/projects' }, { label: project.data.name }]),
         ]}
         actions={
           <>
@@ -97,7 +103,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
             {project.data.archived && (
               <StatusBadge tone="neutral">{t('projects.archivedBadge')}</StatusBadge>
             )}
-            {!config && (
+            {!config && !integrations && (
               <Link href={`${base}/settings`} className={buttonClass('secondary')}>
                 {t('tab.settings')}
               </Link>

@@ -1,18 +1,22 @@
 'use client';
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
-import { ciTemplate, type CiProvider } from '@/lib/ci-templates';
 import { t } from '@/lib/i18n';
-import { suiteOptions, useProjectId, useProject, useSuites } from '@/lib/library';
+import { suiteOptions, useProject, useSuites } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 
-export default function Page() {
-  const projectId = useProjectId();
+/** The alert channels of one project, shown for one kind: Slack (web address) or email. */
+export function NotificationChannels({
+  projectId,
+  only,
+}: {
+  projectId: string;
+  only: 'slack' | 'email';
+}) {
   const qc = useQueryClient();
   const project = useProject(projectId).data;
   const canManage = useCan('environments.manage') && !project?.archived;
@@ -26,7 +30,7 @@ export default function Page() {
       ).data,
   });
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<'WEBHOOK' | 'EMAIL'>('WEBHOOK');
+  const kind: 'WEBHOOK' | 'EMAIL' = only === 'email' ? 'EMAIL' : 'WEBHOOK';
   const [format, setFormat] = useState<'JSON' | 'SLACK'>('SLACK');
   const [target, setTarget] = useState('');
   const [secret, setSecret] = useState('');
@@ -48,6 +52,7 @@ export default function Page() {
   const [remind, setRemind] = useState('');
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
+  const channels = (list.data?.items ?? []).filter((c) => c.kind === kind);
   const refresh = () => qc.invalidateQueries({ queryKey: ['channels', projectId] });
 
   async function create(e: FormEvent) {
@@ -80,10 +85,6 @@ export default function Page() {
 
   return (
     <div className="space-y-6">
-      <Link href={`/projects/${projectId}/settings`} className="text-sm underline">
-        {t('int.back')}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t('int.title')}</h1>
       <ErrorNote>{error}</ErrorNote>
       {note && (
         <p role="status" className="text-sm text-muted">
@@ -91,26 +92,29 @@ export default function Page() {
         </p>
       )}
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">{t('int.notifyTitle')}</h2>
         <p className="text-sm text-muted">{t('int.notifyIntro')}</p>
-        <details className="rounded-md border border-border p-3 text-sm">
-          <summary className="cursor-pointer font-medium">{t('int.helpSlackTitle')}</summary>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted">
-            <li>{t('int.helpSlack1')}</li>
-            <li>{t('int.helpSlack2')}</li>
-            <li>{t('int.helpSlack3')}</li>
-            <li>{t('int.helpSlack4')}</li>
-            <li>{t('int.helpSlack5')}</li>
-          </ol>
-          <p className="mt-2 text-muted">{t('int.helpSecret')}</p>
-        </details>
-        <details className="rounded-md border border-border p-3 text-sm">
-          <summary className="cursor-pointer font-medium">{t('int.helpEmailTitle')}</summary>
-          <p className="mt-2 text-muted">{t('int.helpEmail')}</p>
-          <p className="mt-2 font-medium">
-            {list.data?.emailAvailable ? t('int.emailReady') : t('int.noSmtp')}
-          </p>
-        </details>
+        {only === 'slack' && (
+          <details open className="rounded-md border border-border p-3 text-sm">
+            <summary className="cursor-pointer font-medium">{t('int.helpSlackTitle')}</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted">
+              <li>{t('int.helpSlack1')}</li>
+              <li>{t('int.helpSlack2')}</li>
+              <li>{t('int.helpSlack3')}</li>
+              <li>{t('int.helpSlack4')}</li>
+              <li>{t('int.helpSlack5')}</li>
+            </ol>
+            <p className="mt-2 text-muted">{t('int.helpSecret')}</p>
+          </details>
+        )}
+        {only === 'email' && (
+          <details open className="rounded-md border border-border p-3 text-sm">
+            <summary className="cursor-pointer font-medium">{t('int.helpEmailTitle')}</summary>
+            <p className="mt-2 text-muted">{t('int.helpEmail')}</p>
+            <p className="mt-2 font-medium">
+              {list.data?.emailAvailable ? t('int.emailReady') : t('int.noSmtp')}
+            </p>
+          </details>
+        )}
         <p className="text-sm text-muted">
           <a
             className="underline"
@@ -122,11 +126,9 @@ export default function Page() {
           </a>
         </p>
         <Card>
-          {(list.data?.items ?? []).length === 0 && (
-            <p className="text-sm text-muted">{t('int.empty')}</p>
-          )}
+          {channels.length === 0 && <p className="text-sm text-muted">{t('int.empty')}</p>}
           <ul className="divide-y divide-border">
-            {(list.data?.items ?? []).map((c) => (
+            {channels.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
                 <span className="font-medium">{c.name}</span>
                 <span className="break-all text-muted">{c.target}</span>
@@ -201,17 +203,6 @@ export default function Page() {
                 onChange={(e) => setName(e.target.value)}
                 required
               />
-              <label className="block text-sm font-medium">
-                {t('int.kind')}
-                <select
-                  className={`${selectClass} mt-1`}
-                  value={kind}
-                  onChange={(e) => setKind(e.target.value as typeof kind)}
-                >
-                  <option value="WEBHOOK">{t('int.kindWebhook')}</option>
-                  <option value="EMAIL">{t('int.kindEmail')}</option>
-                </select>
-              </label>
               <Field
                 label={t('int.target')}
                 hint={kind === 'EMAIL' ? t('int.targetHintEmail') : undefined}
@@ -305,7 +296,6 @@ export default function Page() {
           </Card>
         )}
       </section>
-      <CiSection projectId={projectId} />
     </div>
   );
 }
@@ -342,96 +332,5 @@ function PickList({
         ))}
       </ul>
     </div>
-  );
-}
-
-function CiSection({ projectId }: { projectId: string }) {
-  const suites = useSuites(projectId).data ?? [];
-  const tests = useQuery({
-    queryKey: ['schedule-tests', projectId],
-    queryFn: async () =>
-      (
-        await api.GET('/api/v1/projects/{projectId}/tests', {
-          params: { path: { projectId }, query: { limit: 100 } },
-        })
-      ).data?.items ?? [],
-  });
-  const [provider, setProvider] = useState<CiProvider>('github');
-  const [kind, setKind] = useState<'test' | 'suite'>('suite');
-  const [id, setId] = useState('');
-  const [copied, setCopied] = useState(false);
-  const names =
-    kind === 'test'
-      ? new Map((tests.data ?? []).map((x) => [x.id, x.name]))
-      : new Map(suiteOptions(suites).map((x) => [x.id, x.label]));
-  const appUrl = typeof window === 'undefined' ? '' : window.location.origin;
-  const text = id
-    ? ciTemplate(provider, { kind, id, name: names.get(id) ?? '' }, appUrl).replace(
-        'FLOWTEST_PROJECT:-',
-        `FLOWTEST_PROJECT:-${projectId}`,
-      )
-    : '';
-  return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-medium">{t('int.ciTitle')}</h2>
-      <p className="text-sm text-muted">{t('int.ciIntro')}</p>
-      <Card className="space-y-3">
-        <div className="flex flex-wrap gap-3">
-          <label className="block text-sm font-medium">
-            {t('int.ciProvider')}
-            <select
-              className={`${selectClass} mt-1`}
-              value={provider}
-              onChange={(e) => setProvider(e.target.value as CiProvider)}
-            >
-              <option value="github">GitHub Actions</option>
-              <option value="gitlab">GitLab CI</option>
-              <option value="jenkins">Jenkins</option>
-            </select>
-          </label>
-          <label className="block text-sm font-medium">
-            {t('sched.target')}
-            <div className="mt-1 flex gap-2">
-              <select
-                className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
-                value={kind}
-                onChange={(e) => {
-                  setKind(e.target.value as 'test' | 'suite');
-                  setId('');
-                }}
-              >
-                <option value="suite">{t('sched.targetSuite')}</option>
-                <option value="test">{t('sched.targetTest')}</option>
-              </select>
-              <select className={selectClass} value={id} onChange={(e) => setId(e.target.value)}>
-                <option value="" />
-                {[...names].map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </label>
-        </div>
-        <p className="text-xs text-muted">{t('int.ciTokenHelp')}</p>
-        {text && (
-          <>
-            <pre className="max-h-96 overflow-auto rounded border border-border bg-background p-3 text-xs">
-              {text}
-            </pre>
-            <Button
-              variant="secondary"
-              onClick={async () => {
-                await navigator.clipboard.writeText(text);
-                setCopied(true);
-              }}
-            >
-              {copied ? t('int.ciCopied') : t('int.ciCopy')}
-            </Button>
-          </>
-        )}
-      </Card>
-    </section>
   );
 }
