@@ -524,7 +524,7 @@ export class RunsService {
   }
 
   async get(userId: string, runId: string) {
-    await this.findRun(userId, runId, 'content.read');
+    const { run } = await this.findRun(userId, runId, 'content.read');
     const results = await this.prisma.runResult.findMany({
       where: { runId },
       orderBy: [{ attempt: 'asc' }, { rowIndex: 'asc' }],
@@ -532,6 +532,9 @@ export class RunsService {
     });
     return {
       ...(await this.view(runId)),
+      generatedValues: Array.isArray(run.generatedValues)
+        ? (run.generatedValues as unknown as z.infer<typeof C.GeneratedValueSchema>[])
+        : [],
       results: results.map((r) => ({
         id: r.id,
         rowIndex: r.rowIndex,

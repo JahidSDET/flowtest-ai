@@ -501,4 +501,71 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
       hook.close();
     }
   });
+  it('hands generated values to later tests of the same suite run and hides passwords', async () => {
+    const first = await queueRun('x', [
+      { id: 'g1', type: 'generateValue', kind: 'email', name: 'newEmail' },
+      { id: 'g2', type: 'generateValue', kind: 'password', name: 'newPassword' },
+      { id: 'g3', type: 'generateValue', kind: 'uuid', name: 'ref' },
+    ]);
+    const a = await prisma.run.findUniqueOrThrow({ where: { id: first } });
+    const suiteRun = await prisma.suiteRun.create({
+      data: { projectId: a.projectId, name: 'Suite', environmentId: a.environmentId },
+    });
+    await prisma.run.update({ where: { id: first }, data: { suiteRunId: suiteRun.id } });
+    await executeRun(deps, first);
+
+    // The second test never generates the values; it only uses them.
+    const test2 = await prisma.testCase.create({
+      data: { projectId: a.projectId, name: 'Second' },
+    });
+    const steps2 = [
+      {
+        id: 'u1',
+        type: 'setVariable',
+        name: 'seen',
+        value: '{{newEmail}}|{{ref}}|{{newPassword}}',
+      },
+    ];
+    const v2 = await prisma.testVersion.create({
+      data: {
+        testCaseId: test2.id,
+        version: 1,
+        schemaVersion: 1,
+        definition: { schemaVersion: 1, steps: steps2 },
+      },
+    });
+    const second = await prisma.run.create({
+      data: {
+        projectId: a.projectId,
+        testCaseId: test2.id,
+        testVersionId: v2.id,
+        environmentId: a.environmentId,
+        suiteRunId: suiteRun.id,
+        timeoutMs: 60_000,
+      },
+    });
+    await executeRun(deps, second.id);
+
+    const r1 = await prisma.run.findUniqueOrThrow({ where: { id: first } });
+    const values = r1.generatedValues as { name: string; value: string | null; secret: boolean }[];
+    const email = values.find((v) => v.name === 'newEmail')!.value!;
+    const ref = values.find((v) => v.name === 'ref')!.value!;
+    expect(email).toMatch(/@example\.test$/);
+    expect(values.find((v) => v.name === 'newPassword')).toMatchObject({
+      secret: true,
+      value: null,
+    });
+
+    const stored = (await prisma.suiteRun.findUniqueOrThrow({ where: { id: suiteRun.id } }))
+      .generatedValues as Record<string, { value: string; secret: boolean }>;
+    expect(stored.newEmail!.value).toBe(email);
+    // The password is kept encrypted, never in the clear.
+    expect(stored.newPassword!.secret).toBe(true);
+    expect(stored.newPassword!.value).toMatch(/^v\d+\./);
+
+    const run2 = await load(second.id);
+    expect(run2.status).toBe('PASSED');
+    const shown = run2.results[0]!.steps[0]!.description;
+    expect(shown).toContain(`${email}|${ref}|••••`);
+  });
 });

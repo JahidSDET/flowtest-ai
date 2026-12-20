@@ -31,6 +31,15 @@ import type { WorkerEnv } from './config.js';
 import { loadCalledTests } from './called-tests.js';
 import { notifyFinished } from './notify.js';
 
+/** One value in Run.generatedValues. */
+interface GeneratedRow {
+  name: string;
+  kind: string;
+  value: string | null;
+  secret: boolean;
+  source: 'step' | 'table' | 'token';
+}
+
 export interface Deps {
   prisma: PrismaClient;
   storage: StorageDriver;
@@ -78,6 +87,29 @@ function elementColumns(library: ElementLibrary) {
     return id ? { elementId: id, elementVersion: library.get(id)?.version ?? null } : {};
   };
 }
+
+/** What a stored value looks like inside SuiteRun.generatedValues. */
+type CarriedValue = { value: string; secret: boolean };
+
+async function loadCarried(deps: Deps, suiteRunId: string | null) {
+  const out = { values: {} as Record<string, string>, secrets: [] as string[] };
+  if (!suiteRunId) return out;
+  const row = await deps.prisma.suiteRun.findUnique({
+    where: { id: suiteRunId },
+    select: { generatedValues: true },
+  });
+  const stored = (row?.generatedValues ?? {}) as Record<string, CarriedValue>;
+  for (const [name, v] of Object.entries(stored)) {
+    if (typeof v?.value !== 'string') continue;
+    const plain = v.secret ? deps.secrets.decrypt(v.value) : v.value;
+    out.values[name] = plain;
+    if (v.secret && plain) out.secrets.push(plain);
+  }
+  return out;
+}
+
+/** Most values one run keeps for its report. */
+const MAX_REPORTED_VALUES = 200;
 
 async function prepare(deps: Deps, runId: string) {
   const { prisma, secrets } = deps;
@@ -191,6 +223,10 @@ async function prepare(deps: Deps, runId: string) {
         inputs: CustomInputsSchema.safeParse(r.inputs).data ?? [],
       });
   }
+  // Values made earlier in the same suite run: later tests use them as {{name}}.
+  const carried = await loadCarried(deps, run.suiteRunId);
+  Object.assign(variables, carried.values);
+  secretValues.push(...carried.secrets);
   const healing = (['off', 'suggest', 'heal'] as const).find((h) => h === run.project.selfHealing);
   return {
     run,
@@ -253,7 +289,32 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
     };
     let lastCheck = 0;
     let cancelled = false;
+    // Random values made by this attempt, for the report; a retry starts the list again.
+    const generated = new Map<string, GeneratedRow>();
+    const pendingWrites: Promise<unknown>[] = [];
     const hooks: RunHooks = {
+      async generatedValue(g) {
+        if (generated.size < MAX_REPORTED_VALUES || generated.has(`${g.source}:${g.name}`))
+          generated.set(`${g.source}:${g.name}`, {
+            name: g.name,
+            kind: g.kind,
+            // A secret value is never stored in the clear: the report shows it hidden.
+            value: g.secret ? null : g.value,
+            secret: g.secret,
+            source: g.source,
+          });
+        // A value made by a step goes on to the later tests of the same suite run.
+        if (g.source !== 'step' || !p.run.suiteRunId) return;
+        const stored: Record<string, CarriedValue> = {
+          [g.name]: {
+            value: g.secret && g.value ? deps.secrets.encrypt(g.value) : g.value,
+            secret: g.secret,
+          },
+        };
+        pendingWrites.push(
+          prisma.$executeRaw`UPDATE "SuiteRun" SET "generatedValues" = "generatedValues" || ${JSON.stringify(stored)}::jsonb WHERE "id" = ${p.run.suiteRunId}`,
+        );
+      },
       async isCancelled() {
         if (cancelled) return true;
         if (Date.now() - lastCheck < 500) return false;
@@ -378,7 +439,13 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
       const refused = await guard(base);
       if (refused) throw new Error(refused);
     }
-    const attemptOnce = () =>
+    // A suite run shares one seed, so tests that use the same name make the same value.
+    const seed = p.run.suiteRunId ?? runId;
+    const attemptOnce = async () => {
+      generated.clear();
+      return runAttempt();
+    };
+    const runAttempt = () =>
       runTest(
         {
           test: { name: p.run.testCase.name, definition: p.definition, dataTable: p.dataTable },
@@ -386,6 +453,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           checkUrl: guard,
           variables: p.variables,
           secretValues: p.secretValues,
+          randomSeed: attempt === 1 ? seed : `${seed}:retry${String(attempt - 1)}`,
           stepGroups: p.stepGroups,
           customItems: p.customItems,
           browser: p.run.browser as BrowserName,
@@ -423,6 +491,11 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
       attempt += 1;
     }
 
+    await Promise.allSettled(pendingWrites);
+    await prisma.run.update({
+      where: { id: runId },
+      data: { generatedValues: [...generated.values()] as unknown as object },
+    });
     await finish(deps, runId, outcome.status, outcome.error);
     deps.log.info({ runId, status: outcome.status }, 'run finished');
   } catch (e) {

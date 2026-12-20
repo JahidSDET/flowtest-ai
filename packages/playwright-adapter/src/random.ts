@@ -22,8 +22,11 @@ export interface GeneratedValue {
   value: string;
   /** Passwords and secret-looking names: shown as •••• in reports. */
   secret: boolean;
-  /** True for a named value (a step, or a data table cell), false for a {{random.x}} token. */
-  named: boolean;
+  /**
+   * Where it came from: a "Generate a value" step (carried on to later tests of the suite run), a
+   * data table cell, or a {{random.x}} token.
+   */
+  source: 'step' | 'table' | 'token';
 }
 
 const SYMBOLS = '!@#$%^&*-_=+?';
@@ -38,6 +41,8 @@ const asciiWord = (s: string) =>
     .toLowerCase();
 
 const seedNumber = (s: string) => createHash('sha256').update(s).digest().readUInt32BE(0);
+
+const tokenName = (kind: GenerateKind) => (kind === 'timestamp' ? 'timestamp' : `random.${kind}`);
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -66,7 +71,13 @@ export class RandomSource {
   }
 
   /** A value of `kind`. With a `name` the value is remembered, so asking again returns it. */
-  generate(kind: GenerateKind, options: RandomOptions = {}, name?: string, salt = ''): string {
+  generate(
+    kind: GenerateKind,
+    options: RandomOptions = {},
+    name?: string,
+    salt = '',
+    label?: string,
+  ): string {
     const key = name === undefined ? undefined : `${name}${salt}`;
     const memo =
       key === undefined ? undefined : `${key}\u0000${kind}\u0000${JSON.stringify(options)}`;
@@ -75,11 +86,11 @@ export class RandomSource {
     const value = this.make(kind, options);
     if (memo !== undefined) this.named.set(memo, value);
     this.onGenerated?.({
-      name: name ?? kind,
+      name: label ?? name ?? tokenName(kind),
       kind,
       value,
-      secret: isSecretGenerated(kind, name ?? ''),
-      named: name !== undefined,
+      secret: isSecretGenerated(kind, label ?? name ?? ''),
+      source: label === undefined ? (name === undefined ? 'token' : 'step') : 'table',
     });
     return value;
   }
@@ -97,7 +108,7 @@ export class RandomSource {
       if (!parsed) return whole;
       if (!parsed.ok) throw new Error(parsed.error);
       const name = scope === undefined ? undefined : `${scope}#${String(index++)}`;
-      return this.generate(parsed.kind, parsed.options, name);
+      return this.generate(parsed.kind, parsed.options, name, '', scope);
     });
   }
 

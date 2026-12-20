@@ -7910,6 +7910,14 @@ export interface operations {
                                 elementVersion?: number | null;
                             }[];
                         }[];
+                        generatedValues: {
+                            name: string;
+                            kind: string;
+                            value: string | null;
+                            secret: boolean;
+                            /** @enum {string} */
+                            source: "step" | "table" | "token";
+                        }[];
                     };
                 };
             };
