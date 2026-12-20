@@ -6,6 +6,7 @@ import {
   type ApiExchange,
   type ApiRecord,
 } from './api.js';
+import { randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -24,6 +25,8 @@ import {
   DEFAULT_TEST_ID_ATTRIBUTE,
   describeExtract,
   describeStep,
+  GENERATE_KIND_LABELS,
+  isSecretGenerated,
   extractPart,
   extractProblem,
   withInputDefaults,
@@ -34,6 +37,7 @@ import {
   type Target,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
+import { RandomSource, bindRandom, expandRandom, randomOf, type GeneratedValue } from './random.js';
 import { bestLocator, rankLocators } from './steps.js';
 import { createPageHost, runInSandbox } from './sandbox.js';
 import type { ExportCustomItem, ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
@@ -42,6 +46,7 @@ const API_ONLY: string[] = [
   'apiRequest',
   'apiAssert',
   'setVariable',
+  'generateValue',
   'callApiTest',
   'if',
   'else',
@@ -83,6 +88,11 @@ export interface RunTestInput {
   healAfterMs?: number;
   /** The attribute `testId` locators read. Default data-testid. */
   testIdAttribute?: string;
+  /**
+   * Seeds the random values: the same seed and name give the same value. Use the suite run's id
+   * so the tests of a suite run agree on a name. Default: a new one for every run.
+   */
+  randomSeed?: string;
   /** The whole run must end by this time (epoch milliseconds). */
   deadline: number;
   /** Keep a Playwright trace: never, only when the pass failed, or always. Default failed. */
@@ -174,6 +184,8 @@ export interface RunHooks {
   isCancelled(): Promise<boolean>;
   /** A "Save value from page" step asked to keep its value for other tests. The new value replaces the old one. */
   saveGlobalValue?(e: { name: string; value: string; secret: boolean }): Promise<void>;
+  /** A value was made by a "Generate a value" step, a {{random.x}} token or a data table cell. */
+  generatedValue?(e: GeneratedValue & { rowIndex: number }): Promise<void>;
 }
 
 export interface RunOutcome {
@@ -188,8 +200,12 @@ class Stop extends Error {
 }
 
 const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
-const interpolate = (s: string, vars: Record<string, string>) =>
+/** Fills in {{names}} only. The report uses this one so it never makes a second random value. */
+const interpolateNames = (s: string, vars: Record<string, string>) =>
   s.replace(VAR, (whole, name: string) => vars[name] ?? whole);
+/** Fills in {{names}}, then makes a value for every {{random.x}} token and {{timestamp}} left. */
+const interpolate = (s: string, vars: Record<string, string>) =>
+  expandRandom(interpolateNames(s, vars), vars);
 
 /** What `getByTestId` does, for a project whose test id attribute is not data-testid. */
 const testIdSelector = (attr: string, value: string) =>
@@ -547,6 +563,7 @@ async function perform(
   if (
     !maybePage &&
     step.type !== 'setVariable' &&
+    step.type !== 'generateValue' &&
     step.type !== 'addNote' &&
     step.type !== 'extractText' &&
     step.type !== 'useStepGroup' &&
@@ -622,6 +639,18 @@ async function perform(
     case 'setVariable':
       vars[step.name] = v(step.value);
       return;
+    case 'generateValue': {
+      const source = randomOf(vars);
+      if (!source) throw new Error('Random values are not available in this run.');
+      const { kind, name, type: _t, id: _i, note: _n, ...options } = step;
+      void [_t, _i, _n];
+      const again = source.nextRun(`${groupId ?? ''}/${step.id}`);
+      const value = source.generate(kind, options, name, again ? `#${String(again)}` : '');
+      vars[name] = value;
+      const shown = isSecretGenerated(kind, name) ? '••••' : value;
+      ctx.captured = `Made ${GENERATE_KIND_LABELS[kind]} "${shown}" and saved it as {{${name}}}`;
+      return;
+    }
     case 'addNote':
       ctx.captured = `Note: ${mask(v(step.text), ctx.secrets)}`;
       return;
@@ -869,8 +898,20 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       const vars: Record<string, string> = {
         baseUrl: input.baseUrl,
         ...input.variables,
-        ...row.vars,
       };
+      // Random values: one source per pass, so a name keeps its value through the whole pass.
+      const source = new RandomSource(
+        `${input.randomSeed ?? randomUUID()}:${String(rowIndex)}`,
+        Date.now,
+        (g) => {
+          if (g.secret && g.value) input.secretValues.push(g.value);
+          void hooks.generatedValue?.({ ...g, rowIndex })?.catch(() => undefined);
+        },
+      );
+      bindRandom(vars, source);
+      // A data table cell may hold a token such as {{random.email}}: each row gets its own value.
+      for (const [column, cell] of Object.entries(row.vars))
+        vars[column] = source.expand(cell, column);
       const steps = input.test.definition.steps;
       // Set from inside the step walker, which TypeScript cannot follow, hence the explicit type.
       let rowStatus = 'PASSED' as RunStatus;
@@ -881,7 +922,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         const reported = new Set<number>();
         // The report shows the real values (a full address, not {{baseUrl}}); secrets show as ••••.
         const withValues = (e: Parameters<RunHooks['stepFinished']>[0]) => {
-          let text = interpolate(e.description, vars);
+          let text = interpolateNames(e.description, vars);
           for (const sv of input.secretValues)
             if (sv.length >= 3) text = text.split(sv).join('••••');
           return text === e.description

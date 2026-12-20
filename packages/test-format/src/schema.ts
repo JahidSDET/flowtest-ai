@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { findBlockError } from './blocks.js';
 import { ExtractSchema } from './extract.js';
+import { GENERATE_KINDS, RandomOptionsShape, randomStepProblems } from './random.js';
 
 /** Bump when the stored shape changes, and add a migration in migrate.ts. */
 export const CURRENT_SCHEMA_VERSION = 5;
@@ -73,6 +74,7 @@ export const STEP_TYPES = [
   'assertDisabled',
   'useStepGroup',
   'setVariable',
+  'generateValue',
   'saveValue',
   'extractText',
   'addNote',
@@ -219,6 +221,15 @@ export const StepSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     ...base,
+    type: z.literal('generateValue'),
+    /** What to make. Later steps use the value as {{name}}; it stays the same for the whole run. */
+    kind: z.enum(GENERATE_KINDS),
+    name: varName,
+    /** Length, range, days or domain, for the kinds that use them. */
+    ...RandomOptionsShape,
+  }),
+  z.object({
+    ...base,
     type: z.literal('addNote'),
     /** Shown in the run report at this step. May hold saved values, for example "Order created: {{orderNumber}}". */
     text: z.string().min(1, 'Write the note.').max(1000),
@@ -324,6 +335,10 @@ const StepList = z
   .superRefine((steps, ctx) => {
     const bad = findBlockError(steps);
     if (bad) ctx.addIssue({ code: 'custom', message: bad.message, path: [bad.index] });
+    steps.forEach((step, index) => {
+      const wrong = randomStepProblems(step);
+      if (wrong) ctx.addIssue({ code: 'custom', message: wrong, path: [index] });
+    });
   })
   .refine((steps) => new Set(steps.map((x) => x.id)).size === steps.length, {
     message: 'Every step needs its own id.',

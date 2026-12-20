@@ -32,9 +32,14 @@ const MAX_RECORDED_BODY = 20_000;
 const MAX_READ_BYTES = 1_000_000;
 const SECRET_HEADERS = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$/i;
 
+import { expandRandom } from './random.js';
+
 const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 const fill = (s: string, vars: Record<string, string>) =>
-  s.replace(VAR, (whole, name: string) => vars[name] ?? whole);
+  expandRandom(
+    s.replace(VAR, (whole, name: string) => vars[name] ?? whole),
+    vars,
+  );
 
 function maskText(text: string, secrets: string[]): string {
   let out = text;

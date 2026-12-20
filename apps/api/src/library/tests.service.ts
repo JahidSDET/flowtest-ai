@@ -48,7 +48,13 @@ type VersionRow = {
 
 const withTags = { tags: { include: { tag: true }, orderBy: { tag: { name: 'asc' as const } } } };
 
-const API_PROJECT_STEPS: string[] = ['apiRequest', 'apiAssert', 'setVariable', 'callApiTest'];
+const API_PROJECT_STEPS: string[] = [
+  'apiRequest',
+  'apiAssert',
+  'setVariable',
+  'generateValue',
+  'callApiTest',
+];
 
 @Injectable()
 export class TestsService {

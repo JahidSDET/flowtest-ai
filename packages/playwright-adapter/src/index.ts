@@ -25,3 +25,4 @@ export { checkCustomCode, runInSandbox, createPageHost } from './sandbox.js';
 export type { PageHost, SandboxOp, SandboxResult } from './sandbox.js';
 export { tryCustomCode, TryCustomError } from './try-custom.js';
 export type { TryCustomOptions } from './try-custom.js';
+export { RandomSource, bindRandom, expandRandom, type GeneratedValue } from './random.js';

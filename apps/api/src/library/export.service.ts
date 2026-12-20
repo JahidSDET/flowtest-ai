@@ -147,7 +147,7 @@ export class ExportService {
     }
 
     // Warn about variables that nothing defines, so a broken export is caught before it is downloaded.
-    const defined = new Set(['baseUrl', ...variables.map((v) => v.key)]);
+    const defined = new Set(['baseUrl', 'timestamp', ...variables.map((v) => v.key)]);
     for (const t of tests) {
       const own = new Set(defined);
       t.dataTable?.columns.forEach((c) => own.add(c));
@@ -155,7 +155,9 @@ export class ExportService {
         ...t.definition.steps,
         ...stepGroupsUsedSteps(t.definition.steps, stepGroups),
       ];
-      all.forEach((s) => s.type === 'setVariable' && own.add(s.name));
+      all.forEach(
+        (s) => (s.type === 'setVariable' || s.type === 'generateValue') && own.add(s.name),
+      );
       const missing = variablesUsed(all).filter((v) => !own.has(v));
       if (missing.length)
         warnings.push(
