@@ -1,4 +1,5 @@
 'use client';
+import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
@@ -12,7 +13,13 @@ import { errorMessage } from '@/lib/session';
 /** One line of the editor: a key (the variable name) and its values, one per line of text. */
 type Pair = { key: string; values: string };
 
-const inputClass = 'w-full rounded border border-border bg-surface px-2 py-1.5 text-sm';
+// Every control in a row is h-9 so Key, Value, Random value and the trash button line up.
+const inputClass =
+  'block w-full min-h-9 rounded border border-border px-2 py-1.5 text-sm leading-5';
+// Soft tints from the theme colour, so they follow light and dark themes and any client branding.
+const nameTint = 'bg-[color-mix(in_srgb,var(--color-primary)_10%,var(--color-surface))]';
+const keyTint = 'bg-[color-mix(in_srgb,var(--color-primary)_5%,var(--color-surface))]';
+const valueTint = 'bg-[color-mix(in_srgb,var(--color-primary)_10%,var(--color-surface))]';
 
 /** Turns the stored columns and rows into Key / Values lines. Nothing is lost for existing tables. */
 export function toPairs(columns: string[], rows: Record<string, string>[]): Pair[] {
@@ -120,13 +127,15 @@ export function TableEditor({
         value={name}
         onChange={(e) => edit(() => setName(e.target.value))}
         readOnly={!canWrite}
+        className={`w-full rounded-control border border-border px-3 py-2 text-sm ${nameTint}`}
       />
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
+        <table className="w-full min-w-[34rem] border-collapse text-sm">
           <thead>
             <tr className="text-left text-muted">
-              <th className="w-1/3 p-1 font-medium">{t('tables.keyHeading')}</th>
+              <th className="w-1/4 p-1 font-medium">{t('tables.keyHeading')}</th>
               <th className="p-1 font-medium">{t('tables.valuesHeading')}</th>
+              {canWrite && <th className="w-44" />}
               {canWrite && <th className="w-10" />}
             </tr>
           </thead>
@@ -136,7 +145,7 @@ export function TableEditor({
                 <td className="p-1">
                   <input
                     aria-label={t('tables.keyLabel', { n: String(i + 1) })}
-                    className={inputClass}
+                    className={`${inputClass} ${keyTint} h-9`}
                     value={p.key}
                     placeholder={t('tables.keyPlaceholder')}
                     readOnly={!canWrite}
@@ -146,32 +155,34 @@ export function TableEditor({
                 <td className="p-1">
                   <textarea
                     aria-label={t('tables.valuesLabel', { key: p.key || String(i + 1) })}
-                    className={inputClass}
-                    rows={Math.min(6, Math.max(2, p.values.split('\n').length))}
+                    className={`${inputClass} ${valueTint} resize-none`}
+                    rows={Math.min(6, Math.max(1, p.values.split('\n').length))}
                     value={p.values}
                     placeholder={t('tables.valuesPlaceholder')}
                     readOnly={!canWrite}
                     onChange={(e) => change(i, { values: e.target.value })}
                   />
-                  {canWrite && (
-                    <div className="mt-1">
-                      <RandomValuePicker
-                        onPick={(token) =>
-                          change(i, { values: p.values ? `${p.values}\n${token}` : token })
-                        }
-                      />
-                    </div>
-                  )}
                 </td>
+                {canWrite && (
+                  <td className="p-1">
+                    <RandomValuePicker
+                      compact
+                      onPick={(token) =>
+                        change(i, { values: p.values ? `${p.values}\n${token}` : token })
+                      }
+                    />
+                  </td>
+                )}
                 {canWrite && (
                   <td className="p-1">
                     <Button
                       variant="destructive"
                       aria-label={t('tables.removeKey', { n: String(i + 1) })}
+                      className="h-9 w-9 !p-0 inline-flex items-center justify-center"
                       disabled={pairs.length === 1}
                       onClick={() => edit(() => setPairs(pairs.filter((_, pi) => pi !== i)))}
                     >
-                      ×
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </td>
                 )}
