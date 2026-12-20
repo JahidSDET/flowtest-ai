@@ -115,8 +115,13 @@ export default function GetStartedPage() {
         title={t('gs.title')}
         description={t('gs.subtitle')}
         actions={
-          <span className="text-sm text-muted">
-            {t('gs.progress', { done: String(doneCount), total: String(steps.length) })}
+          <span className="flex items-center gap-3 text-sm text-muted">
+            <Link href="/get-started/guide" className="underline">
+              {t('gs.guideLink')}
+            </Link>
+            <span>
+              {t('gs.progress', { done: String(doneCount), total: String(steps.length) })}
+            </span>
           </span>
         }
       />
@@ -159,9 +164,14 @@ export default function GetStartedPage() {
             <Command inline text={t('gs.prompt.fail')} />
           </div>
           <p className="text-xs text-muted">{t('gs.tip')}</p>
-          <Link href={projectId ? `/projects/${projectId}` : '/p/cases'} className={linkClass}>
-            {t('gs.s4.button')}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={projectId ? `/projects/${projectId}` : '/p/cases'} className={linkClass}>
+              {t('gs.s4.button')}
+            </Link>
+            <Link href="/get-started/guide" className={linkClass}>
+              {t('gs.guideLink')}
+            </Link>
+          </div>
           <span className="sr-only">{t('gs.s4.alt')}</span>
         </Step>
       </div>

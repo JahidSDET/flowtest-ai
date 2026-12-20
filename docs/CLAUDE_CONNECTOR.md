@@ -67,3 +67,7 @@ Claude explores with it, then saves the test with `create_test` and runs it with
 ## Tests made by Claude
 
 A test created through the connector is marked "Made by Claude" and "Review needed" in the test list. Open it, read the steps, run it, then press **Looks good**. Only a signed-in person can do that; a token cannot.
+
+## The workflow Claude follows
+
+Claude is told to work in the same order every time: pick the project, look at each page, write steps that end with a check, validate, save, run, and, if the run fails, read the report, explain the cause and fix the test only when the test was wrong. In the app, the page Get started > Claude workflow guide shows what to say and example messages. The same text is in the connector instructions and in `get_test_format_guide`.

@@ -4,6 +4,8 @@ import { CURRENT_SCHEMA_VERSION, STEP_TYPES } from '@flowtest/test-format';
 export function formatGuide(): string {
   return `# FlowTest test format (schemaVersion ${CURRENT_SCHEMA_VERSION})
 
+Workflow to follow every time: (1) list_projects and choose the project; (2) look_at_page for each page the test touches; (3) write the steps, ending with at least one check, and call validate_test; (4) create_test, then run_test and wait_for_run; (5) if the run fails, call get_run, tell the user why in plain words, and change the test with save_test_steps only when the test was wrong (if the app looks broken, say so instead of weakening the test), then run it again; (6) report the result in a sentence or two. Use pages, step groups and data tables (list them first) for steps that repeat, and random data for anything that must be new each run. Ask the user only for what you cannot find out yourself, such as the page address or what a correct result looks like.
+
 A test is { "schemaVersion": ${CURRENT_SCHEMA_VERSION}, "steps": [ ... ] }. Every step needs a unique "id" (any short string, for example "s1") and a "type". An optional "note" replaces the generated plain-language sentence.
 
 Step types: ${STEP_TYPES.join(', ')}.

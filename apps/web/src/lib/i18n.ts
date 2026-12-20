@@ -1565,6 +1565,56 @@ const en = {
   'gs.prompt.fail':
     'Use FlowTest to look at the last failed run of [test name], explain in plain words why it failed and fix the test if the test was wrong.',
   'gs.tip': 'Tip: a good test has one goal, such as "a wrong password shows an error".',
+  'gs.guideLink': 'Read the Claude workflow guide',
+  'guide.title': 'Working with Claude',
+  'guide.subtitle':
+    'Once Claude is connected, you describe a test in plain words and Claude builds, runs and fixes it. This page shows what to say and what happens.',
+  'guide.flow.title': 'The five steps',
+  'guide.flow.1': 'Connect. Add the FlowTest address to Claude once (see Get started).',
+  'guide.flow.2':
+    'Look at the page. Claude opens your page and reads the real buttons and fields, so it does not guess.',
+  'guide.flow.3':
+    'Create the test. Claude checks the steps, adds at least one check and saves the test.',
+  'guide.flow.4': 'Run it. Claude runs the test in a real browser and reads the result.',
+  'guide.flow.5':
+    'Fix failures. If a run fails, Claude reads the report, tells you why and fixes the test when the test was wrong.',
+  'guide.say.title': 'What to say',
+  'guide.say.body':
+    'Name the project, the page address, what a person does and what they should see. Replace the words in [brackets]. One goal per test works best.',
+  'guide.say.create':
+    'Use FlowTest to create a test in [project name]. Open [page address], sign in with the saved login, and open [page]. Check that [what should be visible]. Run it and tell me the result.',
+  'guide.say.several':
+    'Use FlowTest to write 5 tests for the [feature] page in [project name]: one that works, and four with wrong or empty input. Put them in a suite called [suite name] and run it.',
+  'guide.say.fix':
+    'Use FlowTest to look at the last failed run of [test name]. Explain why it failed in plain words. Fix the test if the test was wrong, run it again and tell me if the app has a real bug.',
+  'guide.say.tag':
+    'Use FlowTest to run all tests tagged Smoke in [project name] and summarize what failed.',
+  'guide.login.title': 'Pages behind a sign-in',
+  'guide.login.body':
+    'Claude can only look at pages that open without signing in. For other pages, tell Claude what the page contains, or record the steps once with the recorder. Claude then runs the test, reads what the run shows and fixes the steps. Save the login in the project environment; tests use it without Claude ever seeing the password.',
+  'guide.random.title': 'New data on every run',
+  'guide.random.body':
+    'Sign-up forms need a new email each time. Ask Claude to "use random data". It uses tokens that FlowTest fills in when the test runs:',
+  'guide.random.tokens':
+    '{{random.email}}  {{random.fullName}}  {{random.password}}  {{random.phone}}  {{random.address}}  {{random.number(1,100)}}',
+  'guide.random.same':
+    'When two steps need the same value (sign up, then sign in), ask Claude to "generate the email once and reuse it". That is a Generate a value step.',
+  'guide.reuse.title': 'Keep tests short and easy to change',
+  'guide.reuse.pages':
+    'Pages: names for the buttons and fields of one page. When the page changes, fix it in one place and every test follows.',
+  'guide.reuse.groups':
+    'Step groups: steps you repeat, such as "Log in". Ask Claude to put them in a group.',
+  'guide.reuse.tables': 'Data tables: one test, many rows of values, such as 10 wrong passwords.',
+  'guide.reuse.ask':
+    'Use FlowTest to move the login steps of my tests into a step group called "Log in", and use it in each test.',
+  'guide.tips.title': 'Tips',
+  'guide.tips.1':
+    'Always ask for at least one check. A test with no check passes even when the app is broken.',
+  'guide.tips.2':
+    'Ask Claude to explain a failure before it changes the test. Sometimes the app is wrong, not the test.',
+  'guide.tips.3':
+    'Running a test opens a real browser against your project environment. Use a test site, not live data.',
+  'guide.back': 'Back to Get started',
   'gs.dash.title': 'Get started',
   'gs.dash.open': 'Open the guide',
   'gs.dash.s1': 'Create a project',
