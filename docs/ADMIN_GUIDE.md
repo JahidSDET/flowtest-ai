@@ -39,12 +39,12 @@ Admin > Audit log (also under Settings). Filter by action, person and date. It r
 
 ## Secrets and keys
 
-| Secret                                                                        | Where it is          | Protection                                                                                                           |
-| ----------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Install secrets (`POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`) | `.env` on the server | File readable only by the install user. Never in Git or images.                                                      |
-| Passwords of people                                                           | Database             | One-way hash. Never shown.                                                                                           |
-| Secret test variables, environment passwords, webhook signing secrets         | Database             | AES-256-GCM with `ENCRYPTION_KEY`. Masked in the app. Only Admins and Owners can reveal, and each reveal is audited. |
-| API tokens, invitation and reset links                                        | Database             | Only a hash is stored.                                                                                               |
+| Secret                                                                                | Where it is          | Protection                                                                                                           |
+| ------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Install secrets (`POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`)         | `.env` on the server | File readable only by the install user. Never in Git or images.                                                      |
+| Passwords of people                                                                   | Database             | One-way hash. Never shown.                                                                                           |
+| Secret test variables, environment passwords, alert web addresses and signing secrets | Database             | AES-256-GCM with `ENCRYPTION_KEY`. Masked in the app. Only Admins and Owners can reveal, and each reveal is audited. |
+| API tokens, invitation and reset links                                                | Database             | Only a hash is stored.                                                                                               |
 
 **Exported tests never contain secret values.** An exported project reads them from environment variables and ships a `.env.example` with the names.
 

@@ -39,7 +39,7 @@ Status: **Draft** (still being built), **Ready** (trusted), **Deprecated** (kept
 
 ## 5. Run it
 
-Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Notifications tell your team on failure (Settings > Integrations).
+Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Alerts tell your team in Slack or email when a test starts failing and when it passes again (Settings > Integrations, see [ALERTS.md](ALERTS.md)).
 
 ## 6. Export
 
