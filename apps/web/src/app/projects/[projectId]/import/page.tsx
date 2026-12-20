@@ -1,4 +1,5 @@
 'use client';
+import { TabList } from '@/components/ui/folder-tabs';
 import { useState, type ChangeEvent } from 'react';
 import { useParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -121,32 +122,19 @@ export default function ImportPage() {
         </Card>
       )}
       <Card className="space-y-3">
-        <div role="tablist" aria-label={t('openapi.how')} className="flex flex-wrap gap-1">
-          {(
-            [
-              ['file', t('openapi.tabFile')],
-              ['paste', t('openapi.tabPaste')],
-              ...(canUrl ? [['url', t('openapi.tabUrl')]] : []),
-            ] as ['file' | 'paste' | 'url', string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`import-tab-${id}`}
-              aria-selected={mode === id}
-              aria-controls="import-panel"
-              onClick={() => setMode(id)}
-              className={`min-h-10 rounded-control border px-4 text-sm font-medium ${
-                mode === id
-                  ? 'border-primary bg-primary text-primary-contrast'
-                  : 'border-border bg-surface hover:bg-soft'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <TabList
+          label={t('openapi.how')}
+          idPrefix="import-tab"
+          controls="import-panel"
+          items={[
+            { id: 'file' as const, label: t('openapi.tabFile') },
+            { id: 'paste' as const, label: t('openapi.tabPaste') },
+            ...(canUrl ? [{ id: 'url' as const, label: t('openapi.tabUrl') }] : []),
+          ]}
+          value={mode}
+          onChange={setMode}
+          tone="teal"
+        />
         <div
           role="tabpanel"
           id="import-panel"

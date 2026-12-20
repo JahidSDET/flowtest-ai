@@ -136,7 +136,7 @@ export default function Page() {
               <li key={p.id} className="flex flex-col">
                 <Link
                   href={`/projects/${p.id}`}
-                  className={`block min-h-32 flex-1 rounded-lg border p-4 hover:border-primary ${p.kind === 'API' ? 'border-violet-300 bg-violet-50 dark:border-violet-800 dark:bg-violet-950/40' : 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40'}`}
+                  className={`block min-h-32 flex-1 rounded-lg border p-4 hover:border-primary ${p.kind === 'API' ? 'ft-card-api' : 'ft-card-ui'}`}
                 >
                   <span className="flex flex-wrap items-center gap-2 font-medium">
                     <span className="min-w-0 break-words">{p.name}</span>

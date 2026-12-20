@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { FolderTabs } from '@/components/ui/folder-tabs';
+import { FolderTabs, type TabTone } from '@/components/ui/folder-tabs';
+import type { TabIconName } from '@/components/ui/tab-icons';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ErrorNote, buttonClass } from '@/components/form';
@@ -18,10 +19,17 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const base = `/projects/${projectId}`;
   const is = (sub: string) => path.startsWith(`${base}/${sub}`);
-  const tab = (sub: string, label: Parameters<typeof t>[0], color: string, active = is(sub)) => ({
+  const tab = (
+    sub: string,
+    label: Parameters<typeof t>[0],
+    tone: TabTone,
+    icon: TabIconName,
+    active = is(sub),
+  ) => ({
     href: `${base}/${sub}`,
     label: t(label),
-    color,
+    tone,
+    icon,
     active,
   });
   // Each section shows only its own tabs, never the other sections'.
@@ -41,33 +49,37 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const isApiProject = project.data?.kind === 'API';
   const tabs = library
     ? [
-        tab('suites', 'tab.suites', '#288a7a'),
+        tab('suites', 'tab.suites', 'teal', 'suites'),
         ...(isApiProject
-          ? [tab('api', 'tab.apiTests', '#7c5cd6')]
+          ? [tab('api', 'tab.apiTests', 'teal', 'api')]
           : [
               {
                 href: base,
                 label: t('tab.tests'),
-                color: '#b66435',
+                tone: 'teal' as const,
+                icon: 'tests' as const,
                 active: path === base || is('tests'),
               },
             ]),
         ...(isApiProject
           ? []
-          : [tab('step-groups', 'tab.groups', '#945fdd'), tab('pages', 'tab.pages', '#c2548f')]),
-        tab('data-tables', 'tab.dataTables', '#16869c'),
+          : [
+              tab('step-groups', 'tab.groups', 'teal', 'groups'),
+              tab('pages', 'tab.pages', 'teal', 'pages'),
+            ]),
+        tab('data-tables', 'tab.dataTables', 'teal', 'data-tables'),
       ]
     : execution
       ? [
-          tab('runs', 'exec.tab', '#288a49', is('runs') || is('suite-runs')),
-          tab('schedules', 'sched.tab', '#3f76e4'),
-          tab('reports', 'tab.reports', '#6c6cea'),
-          tab('metrics', 'tab.metrics', '#c2548f'),
+          tab('runs', 'exec.tab', 'gold', 'runs', is('runs') || is('suite-runs')),
+          tab('schedules', 'sched.tab', 'gold', 'schedules'),
+          tab('reports', 'tab.reports', 'gold', 'reports'),
+          tab('metrics', 'tab.metrics', 'gold', 'metrics'),
         ]
       : config
         ? [
-            tab('environments', 'tab.environments', '#288a7a'),
-            tab('settings', 'tab.settings', '#3580b6'),
+            tab('environments', 'tab.environments', 'indigo', 'environments'),
+            tab('settings', 'tab.settings', 'indigo', 'settings'),
           ]
         : [];
   // An API project has no list of browser tests to start from: its home is the API workspace.

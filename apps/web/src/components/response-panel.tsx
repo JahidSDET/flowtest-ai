@@ -1,4 +1,5 @@
 'use client';
+import { TabList } from '@/components/ui/folder-tabs';
 import { useState } from 'react';
 import { JsonViewer, type ValueCheck } from '@/components/json-viewer';
 import { t } from '@/lib/i18n';
@@ -81,20 +82,15 @@ export function ResponsePanel({
           {error}
         </p>
       )}
-      <div role="tablist" className="flex gap-1 border-b border-border text-sm">
-        {(['body', 'headers'] as const).map((id) => (
-          <button
-            key={id}
-            role="tab"
-            type="button"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={`-mb-px border-b-2 px-3 py-1.5 ${tab === id ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
-          >
-            {id === 'body' ? t('resp.body') : t('resp.headers', { n: String(headers.length) })}
-          </button>
-        ))}
-      </div>
+      <TabList
+        items={[
+          { id: 'body' as const, label: t('resp.body') },
+          { id: 'headers' as const, label: t('resp.headers', { n: String(headers.length) }) },
+        ]}
+        value={tab}
+        onChange={setTab}
+        tone="indigo"
+      />
       {tab === 'body' ? (
         <JsonViewer text={res.body} truncated={res.truncated} onCheck={onCheck} />
       ) : (
