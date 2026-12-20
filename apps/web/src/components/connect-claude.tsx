@@ -1,5 +1,4 @@
 'use client';
-import { TabList } from '@/components/ui/folder-tabs';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -152,12 +151,20 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
             <Command text={token} label={t('tok.copy')} />
           </>
         )}
-        <TabList
-          items={(['claude', 'codex'] as const).map((id) => ({ id, label: t(`claude.tab.${id}`) }))}
-          value={assistant}
-          onChange={setAssistant}
-          tone="indigo"
-        />
+        <div role="tablist" className="flex gap-1 border-b border-border">
+          {(['claude', 'codex'] as const).map((id) => (
+            <button
+              key={id}
+              role="tab"
+              type="button"
+              aria-selected={assistant === id}
+              onClick={() => setAssistant(id)}
+              className={`-mb-px border-b-2 px-3 py-1.5 ${assistant === id ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
+            >
+              {t(`claude.tab.${id}`)}
+            </button>
+          ))}
+        </div>
         {assistant === 'claude' ? (
           <div role="tabpanel" className="space-y-3">
             {token ? (
