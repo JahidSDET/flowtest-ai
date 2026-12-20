@@ -663,6 +663,9 @@ model NotificationChannel {
   onRecovered   Boolean   @default(true)
   /// While something keeps failing, repeat the message after this many minutes. Null: once per failure streak.
   remindAfterMinutes Int?
+  /// Only these suites and tests. Both empty: the whole project.
+  scopeSuiteIds String[] @default([])
+  scopeTestIds  String[] @default([])
   enabled       Boolean   @default(true)
   lastStatus    String?
   lastAttemptAt DateTime?

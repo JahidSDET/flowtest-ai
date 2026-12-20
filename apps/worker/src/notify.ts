@@ -11,11 +11,22 @@ import type { Deps } from './execute.js';
 const seconds = (a: Date | null, b: Date | null) =>
   a && b ? Math.round((b.getTime() - a.getTime()) / 100) / 10 : null;
 
-async function deliver(deps: Deps, projectId: string, notice: RunNotice, key: string) {
+type ChannelScope = { scopeSuiteIds: string[]; scopeTestIds: string[] };
+const unscoped = (c: ChannelScope) => c.scopeSuiteIds.length === 0 && c.scopeTestIds.length === 0;
+
+async function deliver(
+  deps: Deps,
+  projectId: string,
+  notice: RunNotice,
+  key: string,
+  /** Which channels this message is for, given what they watch. */
+  watches: (c: ChannelScope) => boolean,
+) {
   const channels = await deps.prisma.notificationChannel.findMany({
     where: { projectId, enabled: true },
   });
   for (const c of channels) {
+    if (!watches(c)) continue;
     const now = new Date();
     const state = await deps.prisma.alertState.findUnique({
       where: { channelId_key: { channelId: c.id, key } },
@@ -92,8 +103,40 @@ export async function notifyFinished(deps: Deps, runId: string): Promise<void> {
   if (!run || run.status === 'QUEUED' || run.status === 'RUNNING') return;
   const base = deps.env.APP_URL.replace(/\/$/, '');
 
+  /** The message for one run of one test. */
+  const testNotice = async (r: {
+    id: string;
+    projectId: string;
+    status: string;
+    error: string | null;
+    startedAt: Date | null;
+    finishedAt: Date | null;
+    testCase: { name: string };
+    environment: { name: string } | null;
+  }): Promise<RunNotice> => {
+    const failedStep = await prisma.stepResult.findFirst({
+      where: { runResult: { runId: r.id }, status: 'FAILED' },
+      orderBy: { position: 'asc' },
+    });
+    return {
+      kind: 'run',
+      status: r.status,
+      name: r.testCase.name,
+      projectName: run.project.name,
+      environmentName: r.environment?.name ?? null,
+      url: `${base}/projects/${r.projectId}/runs/${r.id}`,
+      durationSeconds: seconds(r.startedAt, r.finishedAt),
+      detail: failedStep
+        ? `Failed at: ${failedStep.description}${failedStep.error ? ` (${failedStep.error})` : ''}`
+        : r.error,
+    };
+  };
+
   if (run.suiteRunId) {
-    const siblings = await prisma.run.findMany({ where: { suiteRunId: run.suiteRunId } });
+    const siblings = await prisma.run.findMany({
+      where: { suiteRunId: run.suiteRunId },
+      include: { testCase: true, environment: true },
+    });
     if (siblings.some((r) => r.status === 'QUEUED' || r.status === 'RUNNING')) return;
     const claimed = await prisma.suiteRun.updateMany({
       where: { id: run.suiteRunId, notifiedAt: null },
@@ -106,6 +149,7 @@ export async function notifyFinished(deps: Deps, runId: string): Promise<void> {
     const status = failed > 0 ? 'FAILED' : passed === siblings.length ? 'PASSED' : 'CANCELLED';
     const starts = siblings.map((r) => r.startedAt).filter((d): d is Date => !!d);
     const ends = siblings.map((r) => r.finishedAt).filter((d): d is Date => !!d);
+    // Channels watching the whole project, or this suite, get the suite summary.
     await deliver(
       deps,
       run.projectId,
@@ -123,7 +167,14 @@ export async function notifyFinished(deps: Deps, runId: string): Promise<void> {
         counts: { total: siblings.length, passed, failed },
       },
       `suite:${sr.suiteId ?? sr.name}`,
+      (c) => unscoped(c) || (!!sr.suiteId && c.scopeSuiteIds.includes(sr.suiteId)),
     );
+    // Channels that watch single tests hear about those tests even when a suite ran them.
+    for (const r of siblings) {
+      await deliver(deps, run.projectId, await testNotice(r), `test:${r.testCaseId}`, (c) =>
+        c.scopeTestIds.includes(r.testCaseId),
+      );
+    }
     return;
   }
 
@@ -132,25 +183,11 @@ export async function notifyFinished(deps: Deps, runId: string): Promise<void> {
     data: { notifiedAt: new Date() },
   });
   if (claimed.count === 0) return;
-  const failedStep = await prisma.stepResult.findFirst({
-    where: { runResult: { runId }, status: 'FAILED' },
-    orderBy: { position: 'asc' },
-  });
   await deliver(
     deps,
     run.projectId,
-    {
-      kind: 'run',
-      status: run.status,
-      name: run.testCase.name,
-      projectName: run.project.name,
-      environmentName: run.environment?.name ?? null,
-      url: `${base}/projects/${run.projectId}/runs/${run.id}`,
-      durationSeconds: seconds(run.startedAt, run.finishedAt),
-      detail: failedStep
-        ? `Failed at: ${failedStep.description}${failedStep.error ? ` (${failedStep.error})` : ''}`
-        : run.error,
-    },
+    await testNotice(run),
     `test:${run.testCaseId}`,
+    (c) => unscoped(c) || c.scopeTestIds.includes(run.testCaseId),
   );
 }

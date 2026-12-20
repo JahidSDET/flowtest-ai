@@ -19913,6 +19913,18 @@
                               "null"
                             ]
                           },
+                          "suiteIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "testIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "enabled": {
                             "type": "boolean"
                           },
@@ -19940,6 +19952,8 @@
                           "onlyFailures",
                           "onRecovered",
                           "remindAfterMinutes",
+                          "suiteIds",
+                          "testIds",
                           "enabled",
                           "lastStatus",
                           "lastAttemptAt"
@@ -20209,6 +20223,22 @@
                     "maximum": 10080,
                     "default": null
                   },
+                  "suiteIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 200,
+                    "default": []
+                  },
+                  "testIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 200,
+                    "default": []
+                  },
                   "enabled": {
                     "type": "boolean",
                     "default": true
@@ -20272,6 +20302,18 @@
                         "null"
                       ]
                     },
+                    "suiteIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "testIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "enabled": {
                       "type": "boolean"
                     },
@@ -20299,6 +20341,8 @@
                     "onlyFailures",
                     "onRecovered",
                     "remindAfterMinutes",
+                    "suiteIds",
+                    "testIds",
                     "enabled",
                     "lastStatus",
                     "lastAttemptAt"
@@ -20552,6 +20596,20 @@
                     "minimum": 15,
                     "maximum": 10080
                   },
+                  "suiteIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 200
+                  },
+                  "testIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 200
+                  },
                   "enabled": {
                     "type": "boolean"
                   }
@@ -20609,6 +20667,18 @@
                         "null"
                       ]
                     },
+                    "suiteIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "testIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "enabled": {
                       "type": "boolean"
                     },
@@ -20636,6 +20706,8 @@
                     "onlyFailures",
                     "onRecovered",
                     "remindAfterMinutes",
+                    "suiteIds",
+                    "testIds",
                     "enabled",
                     "lastStatus",
                     "lastAttemptAt"

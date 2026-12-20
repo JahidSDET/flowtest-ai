@@ -59,6 +59,9 @@ export const NotificationChannelSchema = z.object({
   onRecovered: z.boolean(),
   /** Minutes before a failure that keeps happening is announced again. Null: once per failure streak. */
   remindAfterMinutes: z.number().int().nullable(),
+  /** Only these suites and tests. Both empty: the whole project. */
+  suiteIds: z.array(z.string()),
+  testIds: z.array(z.string()),
   enabled: z.boolean(),
   lastStatus: z.string().nullable(),
   lastAttemptAt: z.string().nullable(),
@@ -78,6 +81,8 @@ export const CreateNotificationChannelSchema = z.object({
   onlyFailures: z.boolean().default(true),
   onRecovered: z.boolean().default(true),
   remindAfterMinutes: z.number().int().min(15).max(10080).nullable().default(null),
+  suiteIds: z.array(z.string()).max(200).default([]),
+  testIds: z.array(z.string()).max(200).default([]),
   enabled: z.boolean().default(true),
 });
 export const UpdateNotificationChannelSchema = z.object({
@@ -88,6 +93,8 @@ export const UpdateNotificationChannelSchema = z.object({
   onlyFailures: z.boolean().optional(),
   onRecovered: z.boolean().optional(),
   remindAfterMinutes: z.number().int().min(15).max(10080).nullable().optional(),
+  suiteIds: z.array(z.string()).max(200).optional(),
+  testIds: z.array(z.string()).max(200).optional(),
   enabled: z.boolean().optional(),
 });
 export const TestNotificationResultSchema = z.object({
