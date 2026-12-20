@@ -33,9 +33,10 @@ const when = (iso: string | null) =>
 
 const HTML_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 /** One line per random value the run made; passwords and secret names show as ••••. */
-function generatedFacts(values: RunDetail['generatedValues']): string[] {
-  const shown = values.filter((v) => v.source !== 'token').slice(0, 20);
-  const more = values.filter((v) => v.source !== 'token').length - shown.length;
+function generatedFacts(all: RunDetail['generatedValues'] | undefined): string[] {
+  const listed = (all ?? []).filter((v) => v.source !== 'token');
+  const shown = listed.slice(0, 20);
+  const more = listed.length - shown.length;
   return [
     ...shown.map((v) => `Generated ${v.name}: ${v.secret || v.value === null ? '••••' : v.value}`),
     ...(more > 0 ? [`…and ${String(more)} more generated values`] : []),
