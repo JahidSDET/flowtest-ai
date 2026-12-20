@@ -1217,7 +1217,21 @@ const en = {
   'int.add': 'Add channel',
   'int.test': 'Send a test',
   'int.noSmtp':
-    'This install has no mail server set, so email channels cannot send yet. Ask an admin to set SMTP_URL.',
+    'Email is not set up on this install yet, so email alerts cannot send. Ask an admin to set SMTP_URL (see the steps above).',
+  'int.emailReady': 'Email is set up on this install.',
+  'int.helpSlackTitle': 'How to send alerts to Slack (5 steps)',
+  'int.helpSlack1': 'In Slack, open api.slack.com/apps and choose Create New App, From scratch.',
+  'int.helpSlack2': 'Open Incoming Webhooks and switch it on.',
+  'int.helpSlack3': 'Choose Add New Webhook to Workspace and pick the channel for alerts.',
+  'int.helpSlack4': 'Copy the webhook address. It starts with https://hooks.slack.com/services/.',
+  'int.helpSlack5':
+    'Below, choose Web address (webhook) with Slack-style text, paste the address, add the alert, then press Send a test.',
+  'int.helpSecret':
+    'The address works like a password. FlowTest stores it encrypted and shows only its last four characters afterwards.',
+  'int.helpEmailTitle': 'How to send alerts by email',
+  'int.helpEmail':
+    'Enter one or more email addresses separated by commas. Emails go out through your mail server, which an admin sets once for the whole install: put SMTP_URL (for example smtp://user:password@mail.example.com:587) and SMTP_FROM in the .env file, then run docker compose up -d.',
+  'int.helpDocs': 'Read the full alerts guide',
   'int.lastOk': 'Last message delivered',
   'int.lastFailed': 'Last attempt failed: {message}',
   'int.confirmDelete': 'Delete the channel "{name}"?',

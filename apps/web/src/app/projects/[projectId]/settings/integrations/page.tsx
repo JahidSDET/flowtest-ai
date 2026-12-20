@@ -93,9 +93,34 @@ export default function Page() {
       <section className="space-y-3">
         <h2 className="text-lg font-medium">{t('int.notifyTitle')}</h2>
         <p className="text-sm text-muted">{t('int.notifyIntro')}</p>
-        {list.data && !list.data.emailAvailable && (
-          <p className="text-sm text-muted">{t('int.noSmtp')}</p>
-        )}
+        <details className="rounded-md border border-border p-3 text-sm">
+          <summary className="cursor-pointer font-medium">{t('int.helpSlackTitle')}</summary>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted">
+            <li>{t('int.helpSlack1')}</li>
+            <li>{t('int.helpSlack2')}</li>
+            <li>{t('int.helpSlack3')}</li>
+            <li>{t('int.helpSlack4')}</li>
+            <li>{t('int.helpSlack5')}</li>
+          </ol>
+          <p className="mt-2 text-muted">{t('int.helpSecret')}</p>
+        </details>
+        <details className="rounded-md border border-border p-3 text-sm">
+          <summary className="cursor-pointer font-medium">{t('int.helpEmailTitle')}</summary>
+          <p className="mt-2 text-muted">{t('int.helpEmail')}</p>
+          <p className="mt-2 font-medium">
+            {list.data?.emailAvailable ? t('int.emailReady') : t('int.noSmtp')}
+          </p>
+        </details>
+        <p className="text-sm text-muted">
+          <a
+            className="underline"
+            href="https://github.com/JahidSDET/flowtest-ai/blob/main/docs/ALERTS.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('int.helpDocs')}
+          </a>
+        </p>
         <Card>
           {(list.data?.items ?? []).length === 0 && (
             <p className="text-sm text-muted">{t('int.empty')}</p>
