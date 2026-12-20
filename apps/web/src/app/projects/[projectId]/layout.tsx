@@ -36,7 +36,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
     is('import');
   const execution =
     is('runs') || is('suite-runs') || is('schedules') || is('reports') || is('metrics');
-  const config = is('environments') || is('settings') || is('git');
+  const config = is('environments') || is('settings');
   // The menu has four items, so the parts of testing are tabs: Tests, Suites, Groups, Pages, Data tables.
   const isApiProject = project.data?.kind === 'API';
   const tabs = library
@@ -67,7 +67,6 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
       : config
         ? [
             tab('environments', 'tab.environments', '#288a7a'),
-            tab('git', 'tab.git', '#b66435'),
             tab('settings', 'tab.settings', '#3580b6'),
           ]
         : [];

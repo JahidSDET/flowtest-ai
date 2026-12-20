@@ -149,7 +149,7 @@ export default function GetStartedPage() {
           <p className="text-xs text-muted">{t('gs.s3.address')}</p>
           <Command inline text={`${origin}/api/v1/mcp`} />
           <p className="text-muted">{t('gs.s3.code')}</p>
-          <Link href="/settings#sec-claude" className={linkClass}>
+          <Link href="/integrations/claude" className={linkClass}>
             {t('gs.s3.more')}
           </Link>
           <span className="sr-only">{t('gs.s3.alt')}</span>

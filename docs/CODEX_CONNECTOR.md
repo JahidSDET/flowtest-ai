@@ -4,7 +4,7 @@ Codex (the CLI and the IDE extension) speaks MCP, the same protocol as the Claud
 
 ## Remote connector (nothing to download)
 
-1. Sign in as an Owner or Admin, open **Settings, Connect to Claude**, check the address and press **Create connector token**.
+1. Sign in as an Owner or Admin, open **Integrations, Claude and Codex integration**, check the address and press **Create connector token**.
 2. In a terminal:
 
    ```
@@ -24,7 +24,7 @@ Codex (the CLI and the IDE extension) speaks MCP, the same protocol as the Claud
 
 ## Sign in instead of a token (OAuth)
 
-`codex mcp add flowtest --url https://flowtest.example.com/api/v1/mcp` then `codex mcp login flowtest`. Codex opens FlowTest in your browser; sign in, choose what it may do and which projects, and press Allow. Same rules as for Claude on the web: FlowTest must be reachable at `APP_URL` and the proxy must send `/.well-known/oauth-*` to the API. Connected apps are listed (and can be disconnected) under Settings, Connect to Claude.
+`codex mcp add flowtest --url https://flowtest.example.com/api/v1/mcp` then `codex mcp login flowtest`. Codex opens FlowTest in your browser; sign in, choose what it may do and which projects, and press Allow. Same rules as for Claude on the web: FlowTest must be reachable at `APP_URL` and the proxy must send `/.well-known/oauth-*` to the API. Connected apps are listed (and can be disconnected) under Integrations, Claude and Codex integration.
 
 ## Local file (stdio)
 

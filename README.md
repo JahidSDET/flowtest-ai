@@ -28,7 +28,7 @@ Playwright is imported only by `packages/playwright-adapter`. The browser talks 
 
 ## Connect to Claude
 
-1. Sign in as an Owner or Admin and open **Settings, Connect to Claude**.
+1. Sign in as an Owner or Admin and open **Integrations, Claude and Codex integration**.
 2. Download the connector file and press **Create connector token**. The token is shown once.
 3. Run the command shown, for example `claude mcp add flowtest -e FLOWTEST_URL=https://flowtest.example.com -e FLOWTEST_TOKEN=ft_... -- node flowtest-mcp.mjs`.
 4. Ask Claude: "List my FlowTest projects."

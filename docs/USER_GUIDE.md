@@ -39,7 +39,7 @@ Status: **Draft** (still being built), **Ready** (trusted), **Deprecated** (kept
 
 ## 5. Run it
 
-Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Alerts tell your team in Slack or email when a test starts failing and when it passes again (Settings > Integrations, see [ALERTS.md](ALERTS.md)).
+Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Alerts tell your team in Slack or email when a test starts failing and when it passes again (Integrations in the left menu, see [ALERTS.md](ALERTS.md)).
 
 ## 6. Export
 
@@ -63,7 +63,7 @@ Commit it to your own Git repository; it runs in any CI without FlowTest.
 
 ## Working with Claude
 
-To write, change and run tests by talking to Claude, ask your admin for the connector (Settings, then Connect an AI assistant). Claude saves tests as drafts: read every step and run the test once before you rely on it.
+To write, change and run tests by talking to Claude, ask your admin for the connector (Integrations, then Claude and Codex integration). Claude saves tests as drafts: read every step and run the test once before you rely on it.
 
 ## API tests
 

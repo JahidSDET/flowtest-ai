@@ -18,7 +18,7 @@ Phase 4 Task 3. Lets Claude on the web, desktop and phones connect to an install
    token and a 30-day rotating refresh token.
 7. Access tokens are ordinary `ft_` API tokens with an expiry, linked to the grant, so the REST API applies the same
    scopes, project limit, role, rate limits and audit as for any token. The connector itself has no powers.
-8. People see and disconnect apps under **Settings, Connect to Claude, Connected apps**. Owners and Admins see and can
+8. People see and disconnect apps under **Integrations, Claude and Codex integration, Connected apps**. Owners and Admins see and can
    disconnect everyone's apps in the organization. Apps can also revoke at `POST /api/v1/oauth/revoke` (RFC 7009).
 
 ## Settings (per install, no code change)

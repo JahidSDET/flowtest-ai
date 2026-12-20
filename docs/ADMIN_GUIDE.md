@@ -96,7 +96,7 @@ In `.env`: `RETENTION_DAYS` (screenshots, traces and videos are deleted after th
 
 ## Access for CI and Claude
 
-Settings > API tokens creates tokens for CI jobs and for the Claude connector. A token acts with the role of the person who made it, only for the scopes ticked (run, read, write) and only inside the projects chosen, and can be revoked at any time. It never deletes anything or changes members and settings. Setup for Claude is in `CLAUDE_CONNECTOR.md`.
+Integrations > Claude and Codex integration > API tokens creates tokens for CI jobs and for the Claude connector. A token acts with the role of the person who made it, only for the scopes ticked (run, read, write) and only inside the projects chosen, and can be revoked at any time. It never deletes anything or changes members and settings. Setup for Claude is in `CLAUDE_CONNECTOR.md`.
 
 ## Sending tests to Git
 
