@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, ArrowLeftRight, Users, type LucideIcon } from 'lucide-react';
+import { ClipboardList, ArrowLeftRight, Server, Users, type LucideIcon } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ErrorNote } from '@/components/form';
 import { RunHealth } from '@/components/run-health';
@@ -106,6 +106,12 @@ export default function Page() {
             icon={ArrowLeftRight}
             title={t('transfer.title')}
             help={t('transfer.cardHelp')}
+          />
+          <AdminCard
+            href="/admin/install"
+            icon={Server}
+            title={t('install.title')}
+            help={t('install.cardHelp')}
           />
         </ul>
       )}

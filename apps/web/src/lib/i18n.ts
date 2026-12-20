@@ -71,6 +71,37 @@ const en = {
   'members.cardHelp': 'Add people, choose what each can do, remove access.',
   'audit.cardHelp': 'Who did what, newest first.',
   'transfer.cardHelp': 'Move projects and tests between installs.',
+  'install.title': 'Install on your own server',
+  'install.cardHelp': 'One command to run FlowTest on another computer or server.',
+  'install.intro':
+    'FlowTest runs as ready-made Docker images. The command below downloads them, creates new secret keys and starts everything. It takes about five minutes.',
+  'install.needTitle': 'What you need',
+  'install.need1':
+    'A Linux server, or a Windows or Mac computer with Docker Desktop installed and running.',
+  'install.need2': 'About 4 GB of memory and 20 GB of free disk space.',
+  'install.need3':
+    'For a real web address: a domain name that points at the server, with ports 80 and 443 open.',
+  'install.tryTitle': 'Try it on this computer',
+  'install.tryHelp': 'Paste this into a terminal. It sets up FlowTest at http://localhost.',
+  'install.domainTitle': 'Install on a server with a domain name',
+  'install.domainHelp':
+    'Replace flowtest.example.com with your own address. FlowTest gets a free HTTPS certificate by itself.',
+  'install.checkTitle': 'Check that it works',
+  'install.check1': 'Open the address the command prints. You should see the FlowTest setup page.',
+  'install.check2':
+    'Create the first account. It becomes the Owner. Say yes to the sample project.',
+  'install.check3': 'Open Admin and look at the system health. Every line should say OK.',
+  'install.settingsTitle': 'Settings you may want to change',
+  'install.settingsHelp':
+    'They are in the .env file inside the install folder. Run docker compose up -d after a change.',
+  'install.set1':
+    'APP_URL: the address people type in the browser. The install command sets it for you.',
+  'install.set2':
+    'SMTP_URL: your mail server, so FlowTest can email alerts and invitations. Leave it empty to use copy-a-link invitations.',
+  'install.set3':
+    'Keep keys/encryption-key-v1.txt somewhere safe that is not this server. Backups cannot be read without it.',
+  'install.updateTitle': 'Update later',
+  'install.updateHelp': 'This saves a backup, downloads the newest version and restarts FlowTest.',
   'admin.title': 'Admin',
   'admin.queueHelp': 'Waiting and running tests.',
   'admin.statusOk': 'Test worker and database are running.',

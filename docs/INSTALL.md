@@ -2,6 +2,8 @@
 
 FlowTest runs as a small group of Docker containers on one server you control. Tests, screenshots and secrets stay on that server. This guide is for whoever sets up the server.
 
+Short on time? [QUICK_INSTALL.md](QUICK_INSTALL.md) has one command that does all of this without the install bundle.
+
 ## What you need
 
 - A Linux server (Ubuntu LTS is the tested choice) or a Windows machine with Docker Desktop and WSL2. 2 CPU cores, 4 GB memory and 20 GB disk is enough to start; add memory when several people run tests at the same time.

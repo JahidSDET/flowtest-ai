@@ -52,6 +52,16 @@ Open the web app. On a fresh database it sends you to the setup wizard, which cr
 
 `BETTER_AUTH_SECRET` (16+ characters) and `ENCRYPTION_KEY` (`openssl rand -base64 32`, encrypts secret test variables) are required when `NODE_ENV=production`. `APP_URL` must be the address people open in the browser, because sign-in cookies and origin checks use it. Integration tests need `DATABASE_URL`; without it they are skipped.
 
+## Quick install
+
+One command on a computer or server that has Docker (about five minutes):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash
+```
+
+It downloads the ready-made images, creates new secrets and starts everything. Steps, settings and how to check it works: [docs/QUICK_INSTALL.md](docs/QUICK_INSTALL.md). The same steps are in the app under Admin, Install on your own server.
+
 ## Install for a client
 
 `bash deploy/release.sh 1.0.0` builds the images, the recorder zip and `release/flowtest-install-1.0.0.tar.gz`. On the client's server, `./install.sh --host flowtest.client.com` creates the secrets, starts everything (including the worker) and prints the address. See [docs/INSTALL.md](docs/INSTALL.md), [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md), [docs/USER_GUIDE.md](docs/USER_GUIDE.md) and the training [docs/EXERCISES.md](docs/EXERCISES.md).
