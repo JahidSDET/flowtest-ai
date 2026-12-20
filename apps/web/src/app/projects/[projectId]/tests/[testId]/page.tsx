@@ -1,5 +1,4 @@
 'use client';
-import { TabList } from '@/components/ui/folder-tabs';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -293,23 +292,28 @@ export default function Page() {
         className={`grid gap-4 ${recording ? '' : 'xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start'}`}
       >
         <div className="min-w-0 space-y-4">
-          <TabList
-            items={(['steps', 'code', 'runs', 'history'] as const).map((k) => ({
-              id: k,
-              label: t(
-                k === 'steps'
-                  ? 'test.steps'
-                  : k === 'code'
-                    ? 'test.code'
-                    : k === 'runs'
-                      ? 'runs.tab'
-                      : 'test.history',
-              ),
-            }))}
-            value={tab}
-            onChange={setTab}
-            tone="teal"
-          />
+          <div role="tablist" className="flex gap-1 border-b border-border">
+            {(['steps', 'code', 'runs', 'history'] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={tab === k}
+                onClick={() => setTab(k)}
+                className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
+              >
+                {t(
+                  k === 'steps'
+                    ? 'test.steps'
+                    : k === 'code'
+                      ? 'test.code'
+                      : k === 'runs'
+                        ? 'runs.tab'
+                        : 'test.history',
+                )}
+              </button>
+            ))}
+          </div>
 
           {tab === 'runs' && <RunHistory projectId={projectId} testId={testId} />}
 

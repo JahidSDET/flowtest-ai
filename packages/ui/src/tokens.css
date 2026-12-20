@@ -77,16 +77,3 @@
     scroll-behavior: auto !important;
   }
 }
-
-/* Tab and card tones (WCAG AA verified, see docs/tabs-redesign-plan.md).
-   --tb inactive bg, --tbh hover bg, --tf text, --ta active bg, --taf active text. */
-.ft-tone-teal { --tb: #d9f0ec; --tbh: #c3e6e0; --tf: #0b4f47; --ta: #0f766e; --taf: #ffffff; }
-.ft-tone-gold { --tb: #f8e8c8; --tbh: #f2d9a6; --tf: #6b3a00; --ta: #9a5400; --taf: #ffffff; }
-.ft-tone-indigo { --tb: #e1e5fa; --tbh: #cdd4f5; --tf: #2c3a8c; --ta: #3d4fb8; --taf: #ffffff; }
-.dark .ft-tone-teal { --tb: #12332f; --tbh: #1a4741; --tf: #a8e6dc; --ta: #5fd3c2; --taf: #06201d; }
-.dark .ft-tone-gold { --tb: #3a2c10; --tbh: #4d3a14; --tf: #f3d08a; --ta: #e8b85c; --taf: #2a1a00; }
-.dark .ft-tone-indigo { --tb: #1c2350; --tbh: #283270; --tf: #c3ccff; --ta: #9fb0ff; --taf: #10163a; }
-:root { --ft-card-ui: #e6f5f1; --ft-card-ui-muted: #4f5c56; --ft-card-api: #e8ebfb; --ft-card-api-muted: #4a5163; --ft-card-fg: #0f1b1a; }
-.dark { --ft-card-ui: #13302b; --ft-card-ui-muted: #9db5b2; --ft-card-api: #1b2247; --ft-card-api-muted: #aab4d6; --ft-card-fg: #e8f1f0; }
-.ft-card-ui { background: var(--ft-card-ui); color: var(--ft-card-fg); --ft-muted: var(--ft-card-ui-muted); }
-.ft-card-api { background: var(--ft-card-api); color: var(--ft-card-fg); --ft-muted: var(--ft-card-api-muted); }
