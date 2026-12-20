@@ -515,6 +515,9 @@ const en = {
   'step.type.setVariable': 'Set a variable',
   'step.type.saveValue': 'Save a value from the page',
   'step.type.addNote': 'Add a note to the report',
+  'random.button': 'Random value…',
+  'random.label': 'Add a random value',
+  'random.hint': 'Adds a new value every time the test runs.',
   'runs.generated': 'Generated values',
   'runs.generatedHint':
     'Random values made during this run. Passwords and secrets stay hidden. Later tests of the same suite run use the same values.',
@@ -971,7 +974,7 @@ const en = {
   'tables.valuesLabel': 'Values for {key}',
   'tables.valuesPlaceholder': 'Type one value per line',
   'tables.valuesHint':
-    'Put one value on each line. A test linked to this table runs once for every line, using the key as its variable, for example {{email}}.',
+    'Put one value on each line. A test linked to this table runs once for every line, using the key as its variable, for example {{email}}. A line can also hold a random value such as {{random.email}}; each row then gets its own.',
   'tables.previewTitle': 'Variables this table gives your tests',
   'tables.previewValues': '({n} values)',
   'tables.addKey': 'Add key',

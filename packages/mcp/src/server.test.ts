@@ -100,6 +100,35 @@ describe('FlowTest MCP tools', () => {
     expect((await text('get_test_format_guide')).text).toContain('Locator kinds, best first');
   });
 
+  it('accepts Generate a value steps and random tokens, and explains a mistyped token', async () => {
+    const { text } = await connect(() => ({ json: {} }));
+    const good = await text('validate_test', {
+      definition: {
+        schemaVersion: 5,
+        steps: [
+          { id: 'g1', type: 'generateValue', kind: 'email', name: 'newEmail' },
+          {
+            id: 'g2',
+            type: 'setVariable',
+            name: 'x',
+            value: '{{random.number(1,100)}} {{newEmail}}',
+          },
+        ],
+      },
+    });
+    expect(good.text).toContain('"valid": true');
+    expect(good.text).toContain('Make a random email address and save it as {{newEmail}}');
+    const bad = await text('validate_test', {
+      definition: {
+        schemaVersion: 5,
+        steps: [{ id: 'g1', type: 'setVariable', name: 'x', value: '{{random.number(9,1)}}' }],
+      },
+    });
+    expect(bad.text).toContain('"valid": false');
+    expect(bad.text).toContain('the smaller first');
+    expect((await text('get_test_format_guide')).text).toContain('generateValue');
+  });
+
   it('writes with the base version and runs with options', async () => {
     const { calls, text } = await connect(() => ({ json: { id: 'x', status: 'QUEUED' } }));
     await text('create_test', { projectId: 'p1', name: 'Sign in', definition: steps });
