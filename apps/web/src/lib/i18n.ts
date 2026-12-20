@@ -1199,7 +1199,13 @@ const en = {
   'int.secret': 'Signing secret (optional)',
   'int.secretHint':
     'The receiver can check the X-FlowTest-Signature header (HMAC-SHA256 of the body) to know the message is real.',
-  'int.onlyFailures': 'Only when a run fails',
+  'int.onlyFailures': 'Only tell me about failures (not every pass)',
+  'int.onRecovered': 'Tell me when a failing test or suite passes again',
+  'int.remind': 'While it keeps failing, remind me',
+  'int.remindNever': 'Never (one message per failure streak)',
+  'int.remind1h': 'After 1 hour',
+  'int.remind6h': 'After 6 hours',
+  'int.remind24h': 'After 24 hours',
   'int.add': 'Add channel',
   'int.test': 'Send a test',
   'int.noSmtp':

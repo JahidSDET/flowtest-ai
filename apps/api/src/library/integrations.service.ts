@@ -135,6 +135,8 @@ export class IntegrationsService {
       target: c.target,
       hasSecret: c.secret !== null,
       onlyFailures: c.onlyFailures,
+      onRecovered: c.onRecovered,
+      remindAfterMinutes: c.remindAfterMinutes,
       enabled: c.enabled,
       lastStatus: c.lastStatus,
       lastAttemptAt: c.lastAttemptAt?.toISOString() ?? null,
@@ -189,6 +191,8 @@ export class IntegrationsService {
         secret:
           input.kind === 'WEBHOOK' && input.secret ? this.secrets.encrypt(input.secret) : null,
         onlyFailures: input.onlyFailures,
+        onRecovered: input.onRecovered,
+        remindAfterMinutes: input.remindAfterMinutes,
         enabled: input.enabled,
       },
     });
@@ -226,6 +230,10 @@ export class IntegrationsService {
           secret: input.secret ? this.secrets.encrypt(input.secret) : null,
         }),
         ...(input.onlyFailures !== undefined && { onlyFailures: input.onlyFailures }),
+        ...(input.onRecovered !== undefined && { onRecovered: input.onRecovered }),
+        ...(input.remindAfterMinutes !== undefined && {
+          remindAfterMinutes: input.remindAfterMinutes,
+        }),
         ...(input.enabled !== undefined && { enabled: input.enabled }),
       },
     });

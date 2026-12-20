@@ -1,6 +1,7 @@
 import {
   send,
   isFailure,
+  decideAlert,
   type Channel,
   type RunNotice,
   type SecretBox,
@@ -10,12 +11,36 @@ import type { Deps } from './execute.js';
 const seconds = (a: Date | null, b: Date | null) =>
   a && b ? Math.round((b.getTime() - a.getTime()) / 100) / 10 : null;
 
-async function deliver(deps: Deps, projectId: string, notice: RunNotice) {
+async function deliver(deps: Deps, projectId: string, notice: RunNotice, key: string) {
   const channels = await deps.prisma.notificationChannel.findMany({
     where: { projectId, enabled: true },
   });
   for (const c of channels) {
-    if (c.onlyFailures && !isFailure(notice.status)) continue;
+    const now = new Date();
+    const state = await deps.prisma.alertState.findUnique({
+      where: { channelId_key: { channelId: c.id, key } },
+    });
+    const decision = decideAlert(
+      notice.status,
+      state,
+      {
+        onlyFailures: c.onlyFailures,
+        onRecovered: c.onRecovered,
+        remindAfterMinutes: c.remindAfterMinutes,
+      },
+      now,
+    );
+    if (decision.next)
+      await deps.prisma.alertState.upsert({
+        where: { channelId_key: { channelId: c.id, key } },
+        create: { channelId: c.id, key, ...decision.next },
+        update: decision.next,
+      });
+    if (!decision.send) continue;
+    const message: RunNotice =
+      decision.send === 'recovered'
+        ? { ...notice, recovered: { failedRuns: decision.failedRuns } }
+        : notice;
     const secret = c.secret ? tryDecrypt(deps.secrets, c.secret) : null;
     const result = await send(
       {
@@ -24,7 +49,7 @@ async function deliver(deps: Deps, projectId: string, notice: RunNotice) {
         target: c.target,
         secret,
       },
-      notice,
+      message,
       deps.env,
       {
         blockPrivate: deps.env.BLOCK_PRIVATE_TARGETS,
@@ -81,19 +106,24 @@ export async function notifyFinished(deps: Deps, runId: string): Promise<void> {
     const status = failed > 0 ? 'FAILED' : passed === siblings.length ? 'PASSED' : 'CANCELLED';
     const starts = siblings.map((r) => r.startedAt).filter((d): d is Date => !!d);
     const ends = siblings.map((r) => r.finishedAt).filter((d): d is Date => !!d);
-    await deliver(deps, run.projectId, {
-      kind: 'suite_run',
-      status,
-      name: sr.name,
-      projectName: run.project.name,
-      environmentName: run.environment?.name ?? null,
-      url: `${base}/projects/${run.projectId}/suite-runs/${sr.id}`,
-      durationSeconds: seconds(
-        starts.length ? new Date(Math.min(...starts.map((d) => d.getTime()))) : null,
-        ends.length ? new Date(Math.max(...ends.map((d) => d.getTime()))) : null,
-      ),
-      counts: { total: siblings.length, passed, failed },
-    });
+    await deliver(
+      deps,
+      run.projectId,
+      {
+        kind: 'suite_run',
+        status,
+        name: sr.name,
+        projectName: run.project.name,
+        environmentName: run.environment?.name ?? null,
+        url: `${base}/projects/${run.projectId}/suite-runs/${sr.id}`,
+        durationSeconds: seconds(
+          starts.length ? new Date(Math.min(...starts.map((d) => d.getTime()))) : null,
+          ends.length ? new Date(Math.max(...ends.map((d) => d.getTime()))) : null,
+        ),
+        counts: { total: siblings.length, passed, failed },
+      },
+      `suite:${sr.suiteId ?? sr.name}`,
+    );
     return;
   }
 
@@ -106,16 +136,21 @@ export async function notifyFinished(deps: Deps, runId: string): Promise<void> {
     where: { runResult: { runId }, status: 'FAILED' },
     orderBy: { position: 'asc' },
   });
-  await deliver(deps, run.projectId, {
-    kind: 'run',
-    status: run.status,
-    name: run.testCase.name,
-    projectName: run.project.name,
-    environmentName: run.environment?.name ?? null,
-    url: `${base}/projects/${run.projectId}/runs/${run.id}`,
-    durationSeconds: seconds(run.startedAt, run.finishedAt),
-    detail: failedStep
-      ? `Failed at: ${failedStep.description}${failedStep.error ? ` (${failedStep.error})` : ''}`
-      : run.error,
-  });
+  await deliver(
+    deps,
+    run.projectId,
+    {
+      kind: 'run',
+      status: run.status,
+      name: run.testCase.name,
+      projectName: run.project.name,
+      environmentName: run.environment?.name ?? null,
+      url: `${base}/projects/${run.projectId}/runs/${run.id}`,
+      durationSeconds: seconds(run.startedAt, run.finishedAt),
+      detail: failedStep
+        ? `Failed at: ${failedStep.description}${failedStep.error ? ` (${failedStep.error})` : ''}`
+        : run.error,
+    },
+    `test:${run.testCaseId}`,
+  );
 }

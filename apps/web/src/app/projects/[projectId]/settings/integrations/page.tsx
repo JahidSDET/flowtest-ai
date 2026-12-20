@@ -31,6 +31,8 @@ export default function Page() {
   const [target, setTarget] = useState('');
   const [secret, setSecret] = useState('');
   const [onlyFailures, setOnlyFailures] = useState(true);
+  const [onRecovered, setOnRecovered] = useState(true);
+  const [remind, setRemind] = useState('');
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
   const refresh = () => qc.invalidateQueries({ queryKey: ['channels', projectId] });
@@ -46,6 +48,8 @@ export default function Page() {
         format,
         target,
         onlyFailures,
+        onRecovered,
+        remindAfterMinutes: remind ? Number(remind) : null,
         ...(kind === 'WEBHOOK' && secret && { secret }),
       },
     });
@@ -194,6 +198,27 @@ export default function Page() {
                   onChange={(e) => setOnlyFailures(e.target.checked)}
                 />
                 {t('int.onlyFailures')}
+              </label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={onRecovered}
+                  onChange={(e) => setOnRecovered(e.target.checked)}
+                />
+                {t('int.onRecovered')}
+              </label>
+              <label className="block text-sm font-medium">
+                {t('int.remind')}
+                <select
+                  className={`${selectClass} mt-1`}
+                  value={remind}
+                  onChange={(e) => setRemind(e.target.value)}
+                >
+                  <option value="">{t('int.remindNever')}</option>
+                  <option value="60">{t('int.remind1h')}</option>
+                  <option value="360">{t('int.remind6h')}</option>
+                  <option value="1440">{t('int.remind24h')}</option>
+                </select>
               </label>
               <div className="sm:col-span-2">
                 <Button type="submit">{t('int.add')}</Button>

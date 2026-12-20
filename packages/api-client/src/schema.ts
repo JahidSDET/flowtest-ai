@@ -11423,6 +11423,8 @@ export interface operations {
                             target: string;
                             hasSecret: boolean;
                             onlyFailures: boolean;
+                            onRecovered: boolean;
+                            remindAfterMinutes: number | null;
                             enabled: boolean;
                             lastStatus: string | null;
                             lastAttemptAt: string | null;
@@ -11548,6 +11550,10 @@ export interface operations {
                     /** @default true */
                     onlyFailures?: boolean;
                     /** @default true */
+                    onRecovered?: boolean;
+                    /** @default null */
+                    remindAfterMinutes?: number | null;
+                    /** @default true */
                     enabled?: boolean;
                 };
             };
@@ -11570,6 +11576,8 @@ export interface operations {
                         target: string;
                         hasSecret: boolean;
                         onlyFailures: boolean;
+                        onRecovered: boolean;
+                        remindAfterMinutes: number | null;
                         enabled: boolean;
                         lastStatus: string | null;
                         lastAttemptAt: string | null;
@@ -11796,6 +11804,8 @@ export interface operations {
                     target?: string;
                     secret?: string | null;
                     onlyFailures?: boolean;
+                    onRecovered?: boolean;
+                    remindAfterMinutes?: number | null;
                     enabled?: boolean;
                 };
             };
@@ -11818,6 +11828,8 @@ export interface operations {
                         target: string;
                         hasSecret: boolean;
                         onlyFailures: boolean;
+                        onRecovered: boolean;
+                        remindAfterMinutes: number | null;
                         enabled: boolean;
                         lastStatus: string | null;
                         lastAttemptAt: string | null;

@@ -447,7 +447,7 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(await runSchedule(deps, boss, sch.id)).toBe(0);
   });
 
-  it('sends one signed webhook for a failed run and nothing for a pass', async () => {
+  it('sends one signed webhook for a failed run, one when it recovers and nothing after', async () => {
     const got: { body: string; sig: string | undefined }[] = [];
     const hook = createServer((req, res) => {
       let b = '';
@@ -480,7 +480,7 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
       const channel = await prisma.notificationChannel.findFirstOrThrow();
       expect(channel.lastStatus).toBe('OK');
 
-      // A passing run is quiet while "only failures" is on.
+      // The next pass says the test is back (recovered messages are on by default).
       const passing = await prisma.run.create({
         data: {
           projectId: run.projectId,
@@ -496,7 +496,21 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
       });
       await executeRun(deps, passing.id);
       expect((await load(passing.id)).status).toBe('PASSED');
-      expect(got).toHaveLength(1);
+      expect(got).toHaveLength(2);
+      expect(JSON.parse(got[1]!.body).text).toContain('is passing again');
+
+      // A second pass is quiet.
+      const again = await prisma.run.create({
+        data: {
+          projectId: run.projectId,
+          testCaseId: run.testCaseId,
+          testVersionId: run.testVersionId,
+          environmentId: run.environmentId,
+          timeoutMs: 60_000,
+        },
+      });
+      await executeRun(deps, again.id);
+      expect(got).toHaveLength(2);
     } finally {
       hook.close();
     }
