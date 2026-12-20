@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths: ['apps/**', 'packages/**', 'deploy/**', 'pnpm-lock.yaml']
+    # A version tag such as v1.2.0 publishes images tagged 1.2.0 and 1.2 (what quick-install.sh --version uses).
+    tags: ['v*']
   workflow_dispatch:
 
 # A newer push to main makes an older image build pointless: cancel it.
@@ -31,14 +33,22 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/jahidsdet/${{ matrix.name }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=long,prefix=
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
       - uses: docker/build-push-action@v6
         with:
           context: .
           file: ${{ matrix.dockerfile }}
           push: true
-          tags: |
-            ghcr.io/jahidsdet/${{ matrix.name }}:latest
-            ghcr.io/jahidsdet/${{ matrix.name }}:${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
       - name: Report image size
         run: |
           docker pull -q ghcr.io/jahidsdet/${{ matrix.name }}:${{ github.sha }} >/dev/null

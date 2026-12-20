@@ -130,6 +130,20 @@ check "keeps both keys in keys/" bash -c "grep -q 'key=$OLDKEY' '$D/keys/encrypt
 refuses "refuses while a rotation is in progress" bash -c "cd '$D' && echo 'ENCRYPTION_KEY_PREVIOUS=abc' >>.env && PATH='$D/bin:$PATH' FAKE_STATE='$D/state' FLOWTEST_POLL_SECONDS=0 ./rotate-key.sh"
 check "--check only counts" run "$D" ./rotate-key.sh --check
 
+echo "quick-install.sh"
+QB="$(mktemp -d)"; QD="$(mktemp -d)/flowtest"
+mkdir -p "$QB/bin"; cp "$HERE/fake-docker" "$QB/bin/docker"; chmod +x "$QB/bin/docker"
+qi() { (cd "$QB" && PATH="$QB/bin:$PATH" FAKE_STATE="$QB/state" FLOWTEST_POLL_SECONDS=0 FLOWTEST_RAW_BASE="file://$SRC" bash "$SRC/quick-install.sh" "$@"); }
+mkdir -p "$QB/state"
+qi --dir "$QD" --host localhost </dev/null >/dev/null 2>&1
+check "downloads the files and installs" test -f "$QD/.env" -a -x "$QD/install.sh" -a -f "$QD/.env.example"
+check "runs the latest images by default" test "$(val "$QD" FLOWTEST_VERSION)" = latest
+refuses "does not install over an install" qi --dir "$QD" --host localhost </dev/null
+QD2="$(mktemp -d)/flowtest"
+qi --dir "$QD2" --host flowtest.example.com --version 2.0.0 </dev/null >/dev/null 2>&1
+check "--version pins the images and --host gets HTTPS" test "$(val "$QD2" FLOWTEST_VERSION)" = 2.0.0 -a "$(val "$QD2" APP_URL)" = https://flowtest.example.com
+refuses "a missing download stops with a message" bash -c "cd '$QB' && PATH='$QB/bin:$PATH' FLOWTEST_RAW_BASE=file:///nonexistent bash '$SRC/quick-install.sh' --dir '$(mktemp -d)/x' --host localhost </dev/null"
+
 echo
 echo "$PASS passed, $FAIL failed"
 ((FAIL == 0))
