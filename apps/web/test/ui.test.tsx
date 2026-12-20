@@ -224,8 +224,8 @@ describe('folder tabs, linked cards and run labels', () => {
       <FolderTabs
         label="Project"
         tabs={[
-          { href: '/p/1/suites', label: 'Suites', color: '#288a7a', active: true },
-          { href: '#sec-profile', label: 'Profile', color: '#c2548f' },
+          { href: '/p/1/suites', label: 'Suites', tone: 'teal', active: true },
+          { href: '#sec-profile', label: 'Profile', tone: 'indigo' },
         ]}
       />,
     );

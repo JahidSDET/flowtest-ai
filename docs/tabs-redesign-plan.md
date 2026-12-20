@@ -1,6 +1,6 @@
 # Tabs and cards redesign: plan (Phase 14, task 1)
 
-Status: assets and plan only. No behavior change in this PR. Implement as a follow-up.
+Status: implemented (tabs, TabList, cards). See PR.
 
 ## Tab bar usages found
 
