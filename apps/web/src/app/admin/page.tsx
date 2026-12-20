@@ -1,44 +1,13 @@
 'use client';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, ArrowLeftRight, Server, Users, type LucideIcon } from 'lucide-react';
+import { ClipboardList, ArrowLeftRight, Server, Users } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ErrorNote } from '@/components/form';
+import { FolderCard } from '@/components/folder-card';
 import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useCan, useMe } from '@/lib/session';
-
-/** One folder-style card, the same look as the suite cards. */
-function AdminCard({
-  href,
-  icon: Icon,
-  title,
-  help,
-  meta,
-}: {
-  href: string;
-  icon: LucideIcon;
-  title: string;
-  help: string;
-  meta?: string;
-}) {
-  return (
-    <li className="flex min-w-0 flex-col rounded-card border border-border bg-surface shadow-card">
-      <Link
-        href={href}
-        className="flex min-w-0 flex-1 flex-col gap-2 rounded-card p-4 hover:bg-soft"
-      >
-        <span className="inline-flex items-center gap-2 break-words font-medium">
-          <Icon aria-hidden className="size-4 shrink-0 text-muted" />
-          {title}
-        </span>
-        <span className="text-sm text-muted">{help}</span>
-        {meta && <span className="text-sm text-muted">{meta}</span>}
-      </Link>
-    </li>
-  );
-}
 
 export default function Page() {
   const me = useMe().data;
@@ -81,7 +50,7 @@ export default function Page() {
       {me && !allowed && <ErrorNote>{t('admin.denied')}</ErrorNote>}
       {allowed && (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <AdminCard
+          <FolderCard
             href="/admin/members"
             icon={Users}
             title={t('members.title')}
@@ -94,20 +63,20 @@ export default function Page() {
               .join(' · ')}
           />
           {canAudit && (
-            <AdminCard
+            <FolderCard
               href="/admin/audit"
               icon={ClipboardList}
               title={t('audit.title')}
               help={t('audit.cardHelp')}
             />
           )}
-          <AdminCard
+          <FolderCard
             href="/admin/transfer"
             icon={ArrowLeftRight}
             title={t('transfer.title')}
             help={t('transfer.cardHelp')}
           />
-          <AdminCard
+          <FolderCard
             href="/admin/install"
             icon={Server}
             title={t('install.title')}

@@ -4,7 +4,7 @@ Claude Code (or Claude Desktop) can list your projects, write tests, run them an
 
 ## Set up (5 minutes)
 
-1. Sign in as an Owner or Admin and open **Settings, Connect to Claude**.
+1. Sign in as an Owner or Admin and open **Integrations, Claude and Codex integration**.
 2. Download `flowtest-mcp.mjs` (one file; needs Node 22 or newer on your computer).
 3. Check the address (the one you open FlowTest at) and press **Create connector token**.
 4. Copy the command into a terminal, for example:
@@ -23,7 +23,7 @@ It uses the same API token and the same limits as the local file: the endpoint h
 
 ## Claude on the web, desktop and phones (sign in, no token)
 
-In Claude, open Settings, Connectors, **Add custom connector**, and paste `https://<your FlowTest address>/api/v1/mcp`. Claude sends you to FlowTest: sign in, choose what it may do (look, edit tests, run) and which projects, and press Allow. Claude refreshes its access by itself; the connection lasts 90 days (`OAUTH_GRANT_DAYS`). See and disconnect apps under Settings, Connect to Claude, **Connected apps**.
+In Claude, open Settings, Connectors, **Add custom connector**, and paste `https://<your FlowTest address>/api/v1/mcp`. Claude sends you to FlowTest: sign in, choose what it may do (look, edit tests, run) and which projects, and press Allow. Claude refreshes its access by itself; the connection lasts 90 days (`OAUTH_GRANT_DAYS`). See and disconnect apps under Integrations, Claude and Codex integration, **Connected apps**.
 
 Needs: FlowTest reachable from the internet over https at `APP_URL` (Claude's servers make the calls), and the proxy sending `/.well-known/oauth-*` to the API (the shipped Caddyfiles do). Install settings and the threat model: `docs/oauth-threat-model.md`.
 
@@ -46,7 +46,7 @@ Using OpenAI Codex? See `docs/CODEX_CONNECTOR.md`: the same connector works ther
 
 ## Limits and safety
 
-- A token can be limited to some projects (Settings, API tokens).
+- A token can be limited to some projects (Integrations, Claude and Codex integration, API tokens).
 - Per token and minute: 120 reads, 30 changes, 10 run starts.
 - Runs go through the same target blocking as the app (`BLOCK_PRIVATE_TARGETS`, `TARGET_ALLOW_HOSTS`).
 - Text from the tested site (page text, error messages) comes back as data; the connector tells Claude not to treat it as instructions.

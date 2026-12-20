@@ -365,6 +365,22 @@ test.afterAll(() => {
     console.log(`Accessibility findings (axe, WCAG 2.2 AA):\n  ${violations.join('\n  ')}`);
 });
 
+test('Integrations: menu item, four folder cards, Slack screen', async () => {
+  const page = await open(admin, '/integrations');
+  await expect(page.getByRole('heading', { name: 'Integrations', level: 1 })).toBeVisible();
+  for (const name of [
+    'Slack integration',
+    'Email integration',
+    'Git integration',
+    'Claude and Codex integration',
+  ])
+    await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible();
+  await accessible(page, 'integrations');
+  await page.getByRole('link', { name: /Slack integration/ }).click();
+  await expect(page.getByRole('heading', { name: 'Slack integration', level: 1 })).toBeVisible();
+  await page.close();
+});
+
 test('no page was blocked by the Content-Security-Policy and none crashed', () => {
   expect(cspProblems).toEqual([]);
 });

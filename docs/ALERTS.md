@@ -1,6 +1,6 @@
 # Run alerts (Slack and email)
 
-FlowTest tells your team when a test or suite starts failing and when it passes again. Set it up under **Project > Settings > Integrations > Notifications**.
+FlowTest tells your team when a test or suite starts failing and when it passes again. Set it up under **Integrations > Slack integration** or **Integrations > Email integration** (in the left menu).
 
 ## What you get
 

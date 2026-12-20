@@ -1,20 +1,15 @@
 'use client';
 import { FolderTabs } from '@/components/ui/folder-tabs';
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { can } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
-import { ApiTokens } from '@/components/api-tokens';
-import { ConnectToClaude } from '@/components/connect-claude';
-import { ConnectedApps } from '@/components/connected-apps';
 import { AboutCard } from '@/components/about-card';
 import { ParallelRuns } from '@/components/parallel-runs';
 import { api } from '@/lib/api';
 import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
 import { t } from '@/lib/i18n';
-import { useKnownProjectId } from '@/lib/current-project';
 import { errorMessage, useMe } from '@/lib/session';
 
 const TAB_COLORS = [
@@ -30,7 +25,6 @@ const TAB_COLORS = [
 
 export default function Page() {
   const me = useMe().data;
-  const projectId = useKnownProjectId();
   const qc = useQueryClient();
   const [orgName, setOrgName] = useState<string>();
   const [name, setName] = useState<string>();
@@ -83,15 +77,8 @@ export default function Page() {
   const isAdmin = !!me.organization && me.role !== null && can(me.role, 'audit.view');
   const sections = [
     ...(isAdmin
-      ? [
-          { id: 'sec-claude', label: t('settings.sec.claude') },
-          ...(canEditOrg ? [{ id: 'sec-parallel', label: t('settings.sec.parallel') }] : []),
-          { id: 'sec-tokens', label: t('settings.sec.tokens') },
-        ]
-      : me.role !== null
-        ? [{ id: 'sec-apps', label: t('settings.sec.apps') }]
-        : []),
-    { id: 'sec-integrations', label: t('settings.sec.integrations') },
+      ? [...(canEditOrg ? [{ id: 'sec-parallel', label: t('settings.sec.parallel') }] : [])]
+      : []),
     { id: 'sec-profile', label: t('settings.sec.profile') },
     ...(me.organization && canEditOrg
       ? [{ id: 'sec-branding', label: t('settings.sec.branding') }]
@@ -130,29 +117,8 @@ export default function Page() {
                 <ParallelRuns />
               </div>
             )}
-            <div id="sec-claude" className="scroll-mt-16">
-              <ConnectToClaude orgId={me.organization.id} />
-            </div>
-            <div id="sec-tokens" className="scroll-mt-16">
-              <ApiTokens orgId={me.organization.id} />
-            </div>
           </>
         )}
-        {me.role !== null && !can(me.role, 'audit.view') && (
-          <Card className="scroll-mt-16" id="sec-apps">
-            <ConnectedApps canManageOthers={false} />
-          </Card>
-        )}
-        <Card className="scroll-mt-16" id="sec-integrations">
-          <h2 className="mb-1 font-medium">{t('nav.integrations')}</h2>
-          <p className="mb-3 text-sm text-muted">{t('int.cardHelp')}</p>
-          <Link
-            href={projectId ? `/projects/${projectId}/settings/integrations` : '/p/integrations'}
-            className="text-sm font-medium underline"
-          >
-            {t('int.open')}
-          </Link>
-        </Card>
         <Card className="scroll-mt-16" id="sec-profile">
           <h2 className="mb-3 font-medium">{t('settings.profile')}</h2>
           <form onSubmit={saveProfile} className="space-y-3">

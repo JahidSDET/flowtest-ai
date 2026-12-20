@@ -55,7 +55,7 @@ export function CreateWithClaude() {
               <Command inline text={t('cwc.prompt')} />
             </li>
           </ol>
-          <Link href="/settings#sec-claude" className="mt-3 inline-block text-xs underline">
+          <Link href="/integrations/claude" className="mt-3 inline-block text-xs underline">
             {t('cwc.more')}
           </Link>
         </>

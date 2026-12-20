@@ -1,9 +1,17 @@
 'use client';
+import { createContext, useContext } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
-export const useProjectId = () => useParams<{ projectId: string }>().projectId;
+/** Lets a screen outside /projects/<id> (the Integrations pages) say which project its panels work on. */
+export const ProjectIdContext = createContext<string | null>(null);
+
+export const useProjectId = () => {
+  const fromPath = useParams<{ projectId?: string }>().projectId;
+  const fromContext = useContext(ProjectIdContext);
+  return fromPath ?? fromContext ?? '';
+};
 
 export function useProject(projectId: string) {
   return useQuery({

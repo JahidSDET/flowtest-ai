@@ -100,7 +100,7 @@ test('Claude signs in with OAuth, uses the connector, and is disconnected from S
   expect(call.status()).toBe(200);
 
   // Settings lists the app; disconnecting stops its token at once.
-  await page.goto('/settings#sec-claude');
+  await page.goto('/integrations/claude');
   const row = page.getByRole('row', { name: /Claude/ });
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: 'Disconnect' }).click();
