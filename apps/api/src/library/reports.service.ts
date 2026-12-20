@@ -32,6 +32,16 @@ const when = (iso: string | null) =>
   iso ? new Date(iso).toISOString().replace('T', ' ').slice(0, 19) + ' UTC' : '';
 
 const HTML_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+/** One line per random value the run made; passwords and secret names show as ••••. */
+function generatedFacts(values: RunDetail['generatedValues']): string[] {
+  const shown = values.filter((v) => v.source !== 'token').slice(0, 20);
+  const more = values.filter((v) => v.source !== 'token').length - shown.length;
+  return [
+    ...shown.map((v) => `Generated ${v.name}: ${v.secret || v.value === null ? '••••' : v.value}`),
+    ...(more > 0 ? [`…and ${String(more)} more generated values`] : []),
+  ];
+}
+
 const KIND_LABEL = { UI: 'UI test', API: 'API test', UI_API: 'UI + API test' } as const;
 
 /** Turns runs into files people can attach to a ticket or send to a manager. */
@@ -87,6 +97,7 @@ export class ReportsService {
           : `Test version ${d.testVersion}, ${d.browser}, ${d.viewport}, ${d.environmentName ?? 'no environment'}`,
         `Started: ${when(d.startedAt ?? d.createdAt)}`,
         `Finished: ${when(d.finishedAt)}`,
+        ...generatedFacts(d.generatedValues),
       ],
       attempts: d.results.map((res) => ({
         label: `Attempt ${res.attempt}${res.rowLabel ? `, row ${res.rowLabel}` : ''}`,

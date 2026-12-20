@@ -81,6 +81,28 @@ export default function Page() {
         </p>
       )}
       {data.error && <ErrorNote>{data.error}</ErrorNote>}
+      {data.generatedValues.length > 0 && (
+        <Card>
+          <h3 className="mb-1 font-medium">{t('runs.generated')}</h3>
+          <p className="mb-3 text-xs text-muted">{t('runs.generatedHint')}</p>
+          <ul className="divide-y divide-border text-sm">
+            {data.generatedValues.map((v) => (
+              <li
+                key={`${v.source}:${v.name}`}
+                className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5"
+              >
+                <span className="font-mono text-xs">{v.name}</span>
+                <span className="break-all font-mono">
+                  {v.secret || v.value === null ? '••••' : v.value}
+                </span>
+                <span className="text-xs text-muted">
+                  {t(`runs.generated.${v.source}` as MessageKey)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {data.results.map((r) => (
         <Card key={r.id}>

@@ -515,6 +515,12 @@ const en = {
   'step.type.setVariable': 'Set a variable',
   'step.type.saveValue': 'Save a value from the page',
   'step.type.addNote': 'Add a note to the report',
+  'runs.generated': 'Generated values',
+  'runs.generatedHint':
+    'Random values made during this run. Passwords and secrets stay hidden. Later tests of the same suite run use the same values.',
+  'runs.generated.step': 'Generate a value step',
+  'runs.generated.table': 'Data table',
+  'runs.generated.token': 'Random value in a text',
   'step.type.generateValue': 'Generate a value',
   'generate.kind': 'What to make',
   'generate.kind.username': 'Username',

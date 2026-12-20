@@ -12010,6 +12010,44 @@
                           "steps"
                         ]
                       }
+                    },
+                    "generatedValues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "secret": {
+                            "type": "boolean"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "step",
+                              "table",
+                              "token"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "value",
+                          "secret",
+                          "source"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -12032,7 +12070,8 @@
                     "createdAt",
                     "startedAt",
                     "finishedAt",
-                    "results"
+                    "results",
+                    "generatedValues"
                   ]
                 }
               }

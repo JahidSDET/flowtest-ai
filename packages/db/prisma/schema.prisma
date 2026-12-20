@@ -522,6 +522,9 @@ model Run {
   artifacts       Artifact[]
   suiteRun        SuiteRun?    @relation(fields: [suiteRunId], references: [id])
   suiteRunId      String?
+  /// Random values made during the run, for the report: [{ name, kind, value, secret, source }].
+  /// A secret value is stored as null, never in the clear.
+  generatedValues Json         @default("[]")
 
   @@unique([projectId, idempotencyKey])
   @@index([suiteRunId])
@@ -592,19 +595,22 @@ model StepResult {
 
 /// "Run this suite": one Run per test. Its status is worked out from those runs.
 model SuiteRun {
-  id            String     @id @default(uuid())
-  projectId     String
-  project       Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  suiteId       String?
-  suite         TestSuite? @relation(fields: [suiteId], references: [id], onDelete: SetNull)
-  name          String
-  environmentId String?
-  browser       String     @default("chromium")
-  viewport      String     @default("desktop")
-  notifiedAt    DateTime?
-  startedById   String?
-  createdAt     DateTime   @default(now())
-  runs          Run[]
+  id              String     @id @default(uuid())
+  projectId       String
+  project         Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  suiteId         String?
+  suite           TestSuite? @relation(fields: [suiteId], references: [id], onDelete: SetNull)
+  name            String
+  environmentId   String?
+  browser         String     @default("chromium")
+  viewport        String     @default("desktop")
+  notifiedAt      DateTime?
+  startedById     String?
+  createdAt       DateTime   @default(now())
+  /// Named values made by "Generate a value" steps, handed to later tests of this suite run:
+  /// { name: { value, secret } }. A secret value is encrypted like a secret variable.
+  generatedValues Json       @default("{}")
+  runs            Run[]
 
   @@index([projectId, createdAt])
 }

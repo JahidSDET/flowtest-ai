@@ -86,10 +86,16 @@ describe('RandomSource', () => {
     s.generate('password', {}, 'adminPw');
     s.generate('text', {}, 'apiToken');
     s.generate('email', {}, 'who');
-    expect(seen.map((g) => [g.name, g.secret])).toEqual([
-      ['adminPw', true],
-      ['apiToken', true],
-      ['who', false],
+    expect(seen.map((g) => [g.name, g.secret, g.source])).toEqual([
+      ['adminPw', true, 'step'],
+      ['apiToken', true, 'step'],
+      ['who', false, 'step'],
+    ]);
+    s.generate('uuid');
+    s.expand('{{random.email}}', 'email');
+    expect(seen.slice(3).map((g) => [g.name, g.source])).toEqual([
+      ['random.uuid', 'token'],
+      ['email', 'table'],
     ]);
   });
 

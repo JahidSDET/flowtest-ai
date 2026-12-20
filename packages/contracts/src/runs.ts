@@ -160,8 +160,20 @@ export const RunResultSchema = z.object({
   steps: z.array(StepResultSchema),
 });
 
+/** A random value made during a run. A secret value (a password) comes back as null. */
+export const GeneratedValueSchema = z.object({
+  /** The name later steps used ({{name}}), or the token such as random.email. */
+  name: z.string(),
+  kind: z.string(),
+  value: z.string().nullable(),
+  secret: z.boolean(),
+  /** A "Generate a value" step, a data table cell, or a {{random.x}} token. */
+  source: z.enum(['step', 'table', 'token']),
+});
+
 export const RunDetailSchema = RunSchema.extend({
   results: z.array(RunResultSchema),
+  generatedValues: z.array(GeneratedValueSchema),
 });
 
 export const RunListSchema = z.object({ items: z.array(RunSchema) });
