@@ -1,14 +1,15 @@
 'use client';
-import { Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, Pencil, Trash2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
-import { Button, Field } from '@/components/form';
+import { Button } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { api } from '@/lib/api';
 import { RandomValuePicker } from '@/components/random-value-picker';
 import { t } from '@/lib/i18n';
 import { errorMessage } from '@/lib/session';
+import { useRouter } from 'next/navigation';
 
 /** One line of the editor: a key (the variable name) and its values, one per line of text. */
 type Pair = { key: string; values: string };
@@ -74,17 +75,99 @@ export function TableEditor({
     },
     retry: false,
   });
+  const router = useRouter();
   const [name, setName] = useState('');
   const [pairs, setPairs] = useState<Pair[]>([]);
   const [dirty, setDirty] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [leaveTo, setLeaveTo] = useState<string>();
+  const loadedKey = useRef('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const data = table.data;
   useEffect(() => {
     if (!data) return;
     setName(data.name);
+    // A name-only save must not throw away key edits that are still unsaved.
+    const key = JSON.stringify([data.columns, data.rows]);
+    if (key === loadedKey.current) return;
+    loadedKey.current = key;
     setPairs(toPairs(data.columns, data.rows));
     setDirty(false);
   }, [data]);
+
+  const nameChanged = editingName && draft.trim() !== name;
+  const unsaved = dirty || nameChanged;
+  const unsavedRef = useRef(false);
+  unsavedRef.current = unsaved;
+  useEffect(() => {
+    // Warn on reload or tab close, and ask before in-app links leave the page.
+    const beforeUnload = (e: BeforeUnloadEvent) => {
+      if (unsavedRef.current) e.preventDefault();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!unsavedRef.current || e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.target === '_blank' || a.origin !== window.location.origin) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setLeaveTo(a.pathname + a.search + a.hash);
+    };
+    window.addEventListener('beforeunload', beforeUnload);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, []);
+
+  function startEditName() {
+    setDraft(name);
+    setEditingName(true);
+  }
+  function cancelEditName() {
+    setEditingName(false);
+    setDraft('');
+  }
+  async function saveName(): Promise<boolean> {
+    onError(undefined);
+    const next = draft.trim();
+    if (!next) {
+      onError(t('tables.nameEmpty'));
+      return false;
+    }
+    if (next === name) {
+      cancelEditName();
+      return true;
+    }
+    const res = await api.PATCH('/api/v1/data-tables/{dataTableId}', {
+      params: { path: { dataTableId: id } },
+      body: { name: next },
+    });
+    if (!res.data) {
+      onError(errorMessage(res.error));
+      return false;
+    }
+    setName(next);
+    setEditingName(false);
+    onNote(t('tables.nameSaved'));
+    await Promise.all([table.refetch(), onChanged()]);
+    return true;
+  }
+  async function leaveSave() {
+    const target = leaveTo;
+    if (nameChanged && !(await saveName())) return setLeaveTo(undefined);
+    if (dirty && !(await save())) return setLeaveTo(undefined);
+    setLeaveTo(undefined);
+    if (target) router.push(target);
+  }
+  function leaveDiscard() {
+    const target = leaveTo;
+    unsavedRef.current = false;
+    setLeaveTo(undefined);
+    if (target) router.push(target);
+  }
 
   const edit = (fn: () => void) => {
     fn();
@@ -94,17 +177,24 @@ export function TableEditor({
   const change = (i: number, patch: Partial<Pair>) =>
     edit(() => setPairs(pairs.map((p, pi) => (pi === i ? { ...p, ...patch } : p))));
 
-  async function save() {
+  async function save(): Promise<boolean> {
     onError(undefined);
     const { columns, rows } = fromPairs(pairs);
-    if (columns.length === 0) return onError(t('tables.needKey'));
+    if (columns.length === 0) {
+      onError(t('tables.needKey'));
+      return false;
+    }
     const res = await api.PATCH('/api/v1/data-tables/{dataTableId}', {
       params: { path: { dataTableId: id } },
       body: { name, columns, rows },
     });
-    if (!res.data) return onError(errorMessage(res.error));
+    if (!res.data) {
+      onError(errorMessage(res.error));
+      return false;
+    }
     onNote(t('tables.saved'));
     await Promise.all([table.refetch(), onChanged()]);
+    return true;
   }
   async function remove() {
     setConfirmDelete(false);
@@ -122,13 +212,51 @@ export function TableEditor({
 
   return (
     <div className="space-y-4">
-      <Field
-        label={t('tables.name')}
-        value={name}
-        onChange={(e) => edit(() => setName(e.target.value))}
-        readOnly={!canWrite}
-        className={`w-full rounded-control border border-border px-3 py-2 text-sm ${nameTint}`}
-      />
+      <div className="space-y-1">
+        <label htmlFor="table-name" className="block text-sm font-medium">
+          {t('tables.name')}
+        </label>
+        {editingName ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              id="table-name"
+              autoFocus
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void saveName();
+                if (e.key === 'Escape') cancelEditName();
+              }}
+              className={`min-w-[14rem] flex-1 rounded-control border border-border px-3 py-2 text-sm ${nameTint}`}
+            />
+            <Button onClick={() => void saveName()} disabled={!nameChanged}>
+              <Check className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              {t('tables.nameSave')}
+            </Button>
+            <Button variant="secondary" onClick={cancelEditName}>
+              <X className="mr-1 inline h-4 w-4" aria-hidden="true" />
+              {t('common.cancel')}
+            </Button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <p id="table-name" className="text-base font-semibold">
+              {name}
+            </p>
+            {canWrite && (
+              <Button
+                variant="ghost"
+                onClick={startEditName}
+                aria-label={t('tables.nameEdit')}
+                title={t('tables.nameEdit')}
+                className="h-8 w-8 !p-0 inline-flex items-center justify-center"
+              >
+                <Pencil className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[34rem] border-collapse text-sm">
           <thead>
@@ -224,7 +352,7 @@ export function TableEditor({
       )}
       {canWrite && (
         <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-          <Button onClick={save} disabled={!dirty}>
+          <Button onClick={() => void save()} disabled={!dirty}>
             {t('tables.save')}
           </Button>
           {dirty && <span className="text-sm text-muted">{t('tables.unsaved')}</span>}
@@ -243,6 +371,17 @@ export function TableEditor({
           </ConfirmationDialog>
         </div>
       )}
+      <ConfirmationDialog
+        open={leaveTo !== undefined}
+        title={t('tables.leaveTitle')}
+        confirmLabel={t('tables.leaveSave')}
+        secondaryLabel={t('tables.leaveDiscard')}
+        onSecondary={leaveDiscard}
+        onConfirm={() => void leaveSave()}
+        onCancel={() => setLeaveTo(undefined)}
+      >
+        {t('tables.leaveBody')}
+      </ConfirmationDialog>
     </div>
   );
 }

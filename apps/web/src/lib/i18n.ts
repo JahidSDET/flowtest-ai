@@ -1016,6 +1016,15 @@ const en = {
   'tables.delete': 'Delete table',
   'tables.confirmDelete':
     'Delete "{name}"? Tests that use it cannot be exported until you pick another table.',
+  'tables.nameEdit': 'Edit table name',
+  'tables.nameSave': 'Save name',
+  'tables.nameSaved': 'Table name saved.',
+  'tables.nameEmpty': 'Type a name for the table, then save.',
+  'tables.leaveTitle': 'Save your changes?',
+  'tables.leaveBody':
+    'You have unsaved changes to this table. Save them, or discard them and leave. Choose Cancel to keep editing.',
+  'tables.leaveSave': 'Save and leave',
+  'tables.leaveDiscard': 'Discard changes',
   'tables.unsaved': 'You have unsaved changes.',
   'tables.readOnly':
     'You can look at data tables, but only QA Engineers, Admins and Owners can change them.',

@@ -13,6 +13,8 @@ export function ConfirmationDialog({
   busy = false,
   onConfirm,
   onCancel,
+  secondaryLabel,
+  onSecondary,
 }: {
   open: boolean;
   title: string;
@@ -22,6 +24,9 @@ export function ConfirmationDialog({
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Optional middle button, such as Discard next to Keep editing and Save. */
+  secondaryLabel?: string;
+  onSecondary?: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -46,6 +51,11 @@ export function ConfirmationDialog({
           <Button variant="secondary" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
+          {secondaryLabel && (
+            <Button variant="secondary" onClick={onSecondary}>
+              {secondaryLabel}
+            </Button>
+          )}
           <Button variant={danger ? 'destructive' : 'primary'} onClick={onConfirm} disabled={busy}>
             {confirmLabel}
           </Button>
