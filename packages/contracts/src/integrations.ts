@@ -55,6 +55,10 @@ export const NotificationChannelSchema = z.object({
   target: z.string(),
   hasSecret: z.boolean(),
   onlyFailures: z.boolean(),
+  /** Say so when a failing test or suite passes again. */
+  onRecovered: z.boolean(),
+  /** Minutes before a failure that keeps happening is announced again. Null: once per failure streak. */
+  remindAfterMinutes: z.number().int().nullable(),
   enabled: z.boolean(),
   lastStatus: z.string().nullable(),
   lastAttemptAt: z.string().nullable(),
@@ -72,6 +76,8 @@ export const CreateNotificationChannelSchema = z.object({
   /** Webhooks only: the receiver can check the X-FlowTest-Signature header with it. */
   secret: z.string().max(200).optional(),
   onlyFailures: z.boolean().default(true),
+  onRecovered: z.boolean().default(true),
+  remindAfterMinutes: z.number().int().min(15).max(10080).nullable().default(null),
   enabled: z.boolean().default(true),
 });
 export const UpdateNotificationChannelSchema = z.object({
@@ -80,6 +86,8 @@ export const UpdateNotificationChannelSchema = z.object({
   target: z.string().trim().min(1).max(500).optional(),
   secret: z.string().max(200).nullable().optional(),
   onlyFailures: z.boolean().optional(),
+  onRecovered: z.boolean().optional(),
+  remindAfterMinutes: z.number().int().min(15).max(10080).nullable().optional(),
   enabled: z.boolean().optional(),
 });
 export const TestNotificationResultSchema = z.object({

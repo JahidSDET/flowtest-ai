@@ -17,6 +17,8 @@ export interface RunNotice {
   counts?: { total: number; passed: number; failed: number };
   /** Plain-language reason or first failed step, when there is one. */
   detail?: string | null;
+  /** Set when this run passed after others failed: how many runs in a row had failed. */
+  recovered?: { failedRuns: number };
 }
 
 export interface Channel {
@@ -52,12 +54,17 @@ const WORDS: Record<string, string> = {
 
 export function headline(n: RunNotice): string {
   const what = n.kind === 'suite_run' ? `Suite "${n.name}"` : `Test "${n.name}"`;
+  if (n.recovered) return `✅ ${what} is passing again in ${n.projectName}`;
   return `${ICON[n.status] ?? ''} ${what} ${WORDS[n.status] ?? n.status.toLowerCase()} in ${n.projectName}`.trim();
 }
 
 export function bodyText(n: RunNotice): string {
   const lines = [headline(n)];
   if (n.environmentName) lines.push(`Environment: ${n.environmentName}`);
+  if (n.recovered)
+    lines.push(
+      `It had failed ${n.recovered.failedRuns} ${n.recovered.failedRuns === 1 ? 'time' : 'times'} in a row.`,
+    );
   if (n.counts)
     lines.push(`${n.counts.passed} of ${n.counts.total} passed, ${n.counts.failed} failed`);
   if (n.durationSeconds !== null) lines.push(`Took ${n.durationSeconds} s`);
@@ -150,3 +157,70 @@ export const send = (
   env: { SMTP_URL?: string | undefined; SMTP_FROM?: string | undefined },
   policy?: TargetPolicy,
 ) => (c.kind === 'EMAIL' ? sendEmail(c, n, env) : sendWebhook(c, n, policy));
+
+/** What a channel remembers about one test or suite. */
+export interface AlertMemory {
+  failing: boolean;
+  failStreak: number;
+  failingSince: Date | null;
+  lastNotifiedAt: Date | null;
+}
+
+export interface AlertSettings {
+  onlyFailures: boolean;
+  onRecovered: boolean;
+  /** Minutes before a failure that keeps happening is announced again. Null: never. */
+  remindAfterMinutes: number | null;
+}
+
+export interface AlertDecision {
+  /** What to send, if anything. */
+  send: 'failed' | 'recovered' | 'passed' | null;
+  /** The memory to store afterwards. Null: leave it as it is (cancelled runs change nothing). */
+  next: AlertMemory | null;
+  /** Failed runs in a row before this pass (only with "recovered"). */
+  failedRuns: number;
+}
+
+/**
+ * Decides whether a finished run is worth a message. One message when something starts failing,
+ * none while it keeps failing (unless a reminder is set), one when it passes again.
+ */
+export function decideAlert(
+  status: string,
+  memory: AlertMemory | null,
+  settings: AlertSettings,
+  now: Date,
+): AlertDecision {
+  const was = memory ?? { failing: false, failStreak: 0, failingSince: null, lastNotifiedAt: null };
+  if (isFailure(status)) {
+    const remindMs =
+      settings.remindAfterMinutes === null ? null : settings.remindAfterMinutes * 60_000;
+    const due =
+      !was.failing ||
+      (remindMs !== null &&
+        (was.lastNotifiedAt === null || now.getTime() - was.lastNotifiedAt.getTime() >= remindMs));
+    return {
+      send: due ? 'failed' : null,
+      failedRuns: 0,
+      next: {
+        failing: true,
+        failStreak: was.failStreak + 1,
+        failingSince: was.failing ? was.failingSince : now,
+        lastNotifiedAt: due ? now : was.lastNotifiedAt,
+      },
+    };
+  }
+  if (status === 'PASSED') {
+    const reset = { failing: false, failStreak: 0, failingSince: null, lastNotifiedAt: null };
+    if (was.failing)
+      return {
+        send: settings.onRecovered || !settings.onlyFailures ? 'recovered' : null,
+        failedRuns: was.failStreak,
+        next: reset,
+      };
+    return { send: settings.onlyFailures ? null : 'passed', failedRuns: 0, next: reset };
+  }
+  // Cancelled: says nothing about whether the test works.
+  return { send: settings.onlyFailures ? null : 'passed', failedRuns: 0, next: null };
+}

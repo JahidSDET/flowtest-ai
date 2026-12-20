@@ -19904,6 +19904,15 @@
                           "onlyFailures": {
                             "type": "boolean"
                           },
+                          "onRecovered": {
+                            "type": "boolean"
+                          },
+                          "remindAfterMinutes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
                           "enabled": {
                             "type": "boolean"
                           },
@@ -19929,6 +19938,8 @@
                           "target",
                           "hasSecret",
                           "onlyFailures",
+                          "onRecovered",
+                          "remindAfterMinutes",
                           "enabled",
                           "lastStatus",
                           "lastAttemptAt"
@@ -20185,6 +20196,19 @@
                     "type": "boolean",
                     "default": true
                   },
+                  "onRecovered": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "remindAfterMinutes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 15,
+                    "maximum": 10080,
+                    "default": null
+                  },
                   "enabled": {
                     "type": "boolean",
                     "default": true
@@ -20239,6 +20263,15 @@
                     "onlyFailures": {
                       "type": "boolean"
                     },
+                    "onRecovered": {
+                      "type": "boolean"
+                    },
+                    "remindAfterMinutes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "enabled": {
                       "type": "boolean"
                     },
@@ -20264,6 +20297,8 @@
                     "target",
                     "hasSecret",
                     "onlyFailures",
+                    "onRecovered",
+                    "remindAfterMinutes",
                     "enabled",
                     "lastStatus",
                     "lastAttemptAt"
@@ -20506,6 +20541,17 @@
                   "onlyFailures": {
                     "type": "boolean"
                   },
+                  "onRecovered": {
+                    "type": "boolean"
+                  },
+                  "remindAfterMinutes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 15,
+                    "maximum": 10080
+                  },
                   "enabled": {
                     "type": "boolean"
                   }
@@ -20554,6 +20600,15 @@
                     "onlyFailures": {
                       "type": "boolean"
                     },
+                    "onRecovered": {
+                      "type": "boolean"
+                    },
+                    "remindAfterMinutes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "enabled": {
                       "type": "boolean"
                     },
@@ -20579,6 +20634,8 @@
                     "target",
                     "hasSecret",
                     "onlyFailures",
+                    "onRecovered",
+                    "remindAfterMinutes",
                     "enabled",
                     "lastStatus",
                     "lastAttemptAt"

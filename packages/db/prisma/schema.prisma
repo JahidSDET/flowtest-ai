@@ -659,12 +659,31 @@ model NotificationChannel {
   /// Signs webhook bodies (HMAC-SHA256); stored encrypted like secret variables.
   secret        String?
   onlyFailures  Boolean   @default(true)
+  /// Say so when a failing test or suite passes again.
+  onRecovered   Boolean   @default(true)
+  /// While something keeps failing, repeat the message after this many minutes. Null: once per failure streak.
+  remindAfterMinutes Int?
   enabled       Boolean   @default(true)
   lastStatus    String?
   lastAttemptAt DateTime?
   createdAt     DateTime  @default(now())
+  states        AlertState[]
 
   @@index([projectId])
+}
+
+/// What a channel last told people about one test or suite, so a streak of failures sends one message and the next pass sends "recovered".
+model AlertState {
+  channelId      String
+  channel        NotificationChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  /// "test:<id>" or "suite:<id or name>"
+  key            String
+  failing        Boolean   @default(false)
+  failStreak     Int       @default(0)
+  failingSince   DateTime?
+  lastNotifiedAt DateTime?
+
+  @@id([channelId, key])
 }
 
 /// Lets a CI job or a connector (Claude) act for a person, within its scopes. Only a hash is stored; the token is shown once when created.
