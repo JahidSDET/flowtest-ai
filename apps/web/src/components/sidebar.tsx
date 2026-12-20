@@ -57,8 +57,7 @@ export function SidebarContent({
         ) : (
           <Logo
             variant={collapsed ? 'mark' : 'full'}
-            panel="always"
-            className={collapsed ? 'size-9' : 'w-40'}
+            className={collapsed ? 'size-9' : 'w-44'}
           />
         )}
       </Link>
