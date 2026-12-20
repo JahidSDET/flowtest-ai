@@ -1570,21 +1570,21 @@ const en = {
   'gs.s2.viewer': 'Only an Owner or Admin can create tokens. Ask one of them to do this step.',
   'gs.s2.again': 'Create another token',
   'gs.s2.alt': 'Picture: Settings with the Create token button marked 2.',
-  'gs.s3.title': 'Add FlowTest to Claude',
+  'gs.s3.title': 'Add FlowTest to Claude or Codex',
   'gs.s3.body':
-    'In Claude, open Settings, then Connectors, then Add custom connector. Name it FlowTest and paste this address. Sign in when Claude asks and choose Allow.',
+    'In Claude, open Settings, then Connectors, then Add custom connector. Name it FlowTest and paste this address. Sign in when Claude asks and choose Allow. In Codex, add the same address as an MCP server (commands below).',
   'gs.s3.address': 'Connector address',
   'gs.s3.code':
-    'Using Claude Code or Codex instead? Run one of the commands below in your terminal. They need the token from step 2.',
+    'Using Claude Code or Codex? Run a command in your terminal: Claude Code commands are in Settings, and the Codex commands are on the same card (choose the Codex tab). They need the token from step 2.',
   'gs.s3.more': 'More ways to connect, with ready-made commands',
   'gs.s3.alt':
     'Picture: the Add custom connector window in Claude with the address field marked 3.',
-  'gs.s4.title': 'Ask Claude to create your first test',
+  'gs.s4.title': 'Ask Claude or Codex to create your first test',
   'gs.s4.body':
-    'Start a chat in Claude and paste a message like the one below. Change the parts in brackets. Claude opens your page, writes the steps and saves the test here. Open the test, read the steps, then press Run.',
+    'Start a chat in Claude or Codex and paste a message like the one below. Change the parts in brackets. Claude opens your page, writes the steps and saves the test here. Open the test, read the steps, then press Run.',
   'gs.s4.alt': 'Picture: a chat where Claude saved a test, and the Run button marked 4.',
   'gs.s4.button': 'Open my tests',
-  'gs.prompts': 'Example messages (press Copy, then paste into Claude)',
+  'gs.prompts': 'Example messages (press Copy, then paste into Claude or Codex)',
   'gs.prompt.first':
     'Use FlowTest to create a test in my project [project name]. Open [page address], then [what a person does, for example sign in with the demo account]. Check that [what they should see]. Run it and tell me if it passes.',
   'gs.prompt.list': 'Use FlowTest to show my projects and the tests in each one.',
@@ -1593,12 +1593,12 @@ const en = {
   'gs.prompt.fail':
     'Use FlowTest to look at the last failed run of [test name], explain in plain words why it failed and fix the test if the test was wrong.',
   'gs.tip': 'Tip: a good test has one goal, such as "a wrong password shows an error".',
-  'gs.guideLink': 'Read the Claude workflow guide',
-  'guide.title': 'Working with Claude',
+  'gs.guideLink': 'Read the Claude and Codex workflow guide',
+  'guide.title': 'Working with Claude and Codex',
   'guide.subtitle':
-    'Once Claude is connected, you describe a test in plain words and Claude builds, runs and fixes it. This page shows what to say and what happens.',
+    'Once Claude or Codex is connected, you describe a test in plain words and Claude builds, runs and fixes it. This page shows what to say and what happens.',
   'guide.flow.title': 'The five steps',
-  'guide.flow.1': 'Connect. Add the FlowTest address to Claude once (see Get started).',
+  'guide.flow.1': 'Connect. Add the FlowTest address to Claude or Codex once (see Get started).',
   'guide.flow.2':
     'Look at the page. Claude opens your page and reads the real buttons and fields, so it does not guess.',
   'guide.flow.3':
