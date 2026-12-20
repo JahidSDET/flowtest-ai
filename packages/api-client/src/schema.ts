@@ -13703,6 +13703,20 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "generateValue";
+                            /** @enum {string} */
+                            kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                            name: string;
+                            length?: number;
+                            min?: number;
+                            max?: number;
+                            daysFrom?: number;
+                            daysTo?: number;
+                            domain?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "addNote";
                             text: string;
                         } | {
@@ -14574,6 +14588,20 @@ export interface operations {
                             type: "setVariable";
                             name: string;
                             value: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "generateValue";
+                            /** @enum {string} */
+                            kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                            name: string;
+                            length?: number;
+                            min?: number;
+                            max?: number;
+                            daysFrom?: number;
+                            daysTo?: number;
+                            domain?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -16235,6 +16263,20 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "generateValue";
+                            /** @enum {string} */
+                            kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                            name: string;
+                            length?: number;
+                            min?: number;
+                            max?: number;
+                            daysFrom?: number;
+                            daysTo?: number;
+                            domain?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "addNote";
                             text: string;
                         } | {
@@ -16758,6 +16800,20 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "generateValue";
+                                /** @enum {string} */
+                                kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                                name: string;
+                                length?: number;
+                                min?: number;
+                                max?: number;
+                                daysFrom?: number;
+                                daysTo?: number;
+                                domain?: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -17629,6 +17685,20 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "generateValue";
+                                /** @enum {string} */
+                                kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                                name: string;
+                                length?: number;
+                                min?: number;
+                                max?: number;
+                                daysFrom?: number;
+                                daysTo?: number;
+                                domain?: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -19136,6 +19206,20 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "generateValue";
+                            /** @enum {string} */
+                            kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                            name: string;
+                            length?: number;
+                            min?: number;
+                            max?: number;
+                            daysFrom?: number;
+                            daysTo?: number;
+                            domain?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "addNote";
                             text: string;
                         } | {
@@ -19771,6 +19855,20 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "generateValue";
+                                /** @enum {string} */
+                                kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                                name: string;
+                                length?: number;
+                                min?: number;
+                                max?: number;
+                                daysFrom?: number;
+                                daysTo?: number;
+                                domain?: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -24269,6 +24367,20 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "generateValue";
+                            /** @enum {string} */
+                            kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                            name: string;
+                            length?: number;
+                            min?: number;
+                            max?: number;
+                            daysFrom?: number;
+                            daysTo?: number;
+                            domain?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "addNote";
                             text: string;
                         } | {
@@ -24780,6 +24892,20 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "generateValue";
+                                /** @enum {string} */
+                                kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                                name: string;
+                                length?: number;
+                                min?: number;
+                                max?: number;
+                                daysFrom?: number;
+                                daysTo?: number;
+                                domain?: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -25397,6 +25523,20 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "generateValue";
+                                /** @enum {string} */
+                                kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                                name: string;
+                                length?: number;
+                                min?: number;
+                                max?: number;
+                                daysFrom?: number;
+                                daysTo?: number;
+                                domain?: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -26605,6 +26745,20 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "generateValue";
+                            /** @enum {string} */
+                            kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                            name: string;
+                            length?: number;
+                            min?: number;
+                            max?: number;
+                            daysFrom?: number;
+                            daysTo?: number;
+                            domain?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "addNote";
                             text: string;
                         } | {
@@ -27239,6 +27393,20 @@ export interface operations {
                                 type: "setVariable";
                                 name: string;
                                 value: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "generateValue";
+                                /** @enum {string} */
+                                kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                                name: string;
+                                length?: number;
+                                min?: number;
+                                max?: number;
+                                daysFrom?: number;
+                                daysTo?: number;
+                                domain?: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -30357,6 +30525,20 @@ export interface operations {
                         type: "setVariable";
                         name: string;
                         value: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "generateValue";
+                        /** @enum {string} */
+                        kind: "username" | "email" | "password" | "firstName" | "lastName" | "fullName" | "phone" | "address" | "company" | "uuid" | "number" | "date" | "timestamp" | "text";
+                        name: string;
+                        length?: number;
+                        min?: number;
+                        max?: number;
+                        daysFrom?: number;
+                        daysTo?: number;
+                        domain?: string;
                     } | {
                         id: string;
                         note?: string;

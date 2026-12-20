@@ -9,3 +9,4 @@ export * from './checks.js';
 export * from './blocks.js';
 export * from './extract.js';
 export * from './custom.js';
+export * from './random.js';

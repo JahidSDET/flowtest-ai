@@ -1,5 +1,18 @@
 import { describeExtract } from './extract.js';
+import { DEFAULT_EMAIL_DOMAIN, GENERATE_KIND_LABELS } from './random.js';
 import type { Condition, Step, Target } from './schema.js';
+
+/** The tuning of a generateValue step in words, for example " from 1 to 100". */
+function describeRandom(s: Extract<Step, { type: 'generateValue' }>): string {
+  if (s.kind === 'number' && s.min !== undefined && s.max !== undefined)
+    return ` from ${String(s.min)} to ${String(s.max)}`;
+  if ((s.kind === 'password' || s.kind === 'text') && s.length !== undefined)
+    return ` of ${String(s.length)} characters`;
+  if (s.kind === 'email' && s.domain && s.domain !== DEFAULT_EMAIL_DOMAIN) return ` at ${s.domain}`;
+  if (s.kind === 'date' && s.daysFrom !== undefined && s.daysTo !== undefined)
+    return ` between ${String(s.daysFrom)} and ${String(s.daysTo)} days from today`;
+  return '';
+}
 
 /** The plain-language name of an element, for sentences like "Click the Sign in button". */
 export function describeTarget(t: Target | undefined): string {
@@ -116,6 +129,8 @@ export function describeStep(
     }
     case 'setVariable':
       return `Set {{${s.name}}} to "${s.value}"`;
+    case 'generateValue':
+      return `Make a random ${GENERATE_KIND_LABELS[s.kind]}${describeRandom(s)} and save it as {{${s.name}}}`;
     case 'addNote':
       return `Note for the report: ${s.text}`;
     case 'extractText':
@@ -203,7 +218,16 @@ export type TestKind = (typeof TEST_KINDS)[number];
  * browser or API step at all counts as UI.
  */
 /** Steps that are neither browser nor API work. */
-const NEUTRAL = new Set(['setVariable', 'addNote', 'extractText', 'if', 'else', 'end', 'repeat']);
+const NEUTRAL = new Set([
+  'setVariable',
+  'generateValue',
+  'addNote',
+  'extractText',
+  'if',
+  'else',
+  'end',
+  'repeat',
+]);
 
 export function testKind(
   steps: Step[],

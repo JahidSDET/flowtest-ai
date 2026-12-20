@@ -25,6 +25,7 @@
     "export-run": "tsx scripts/export-run.ts"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@flowtest/test-format": "workspace:*",
     "@playwright/test": "1.63.0",
     "ajv": "^8.20.0",

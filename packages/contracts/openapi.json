@@ -25903,6 +25903,85 @@
                                     "type": {
                                       "type": "string",
                                       "enum": [
+                                        "generateValue"
+                                      ]
+                                    },
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "username",
+                                        "email",
+                                        "password",
+                                        "firstName",
+                                        "lastName",
+                                        "fullName",
+                                        "phone",
+                                        "address",
+                                        "company",
+                                        "uuid",
+                                        "number",
+                                        "date",
+                                        "timestamp",
+                                        "text"
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                    },
+                                    "length": {
+                                      "type": "integer",
+                                      "minimum": 4,
+                                      "maximum": 128
+                                    },
+                                    "min": {
+                                      "type": "integer",
+                                      "minimum": -1000000000,
+                                      "maximum": 1000000000
+                                    },
+                                    "max": {
+                                      "type": "integer",
+                                      "minimum": -1000000000,
+                                      "maximum": 1000000000
+                                    },
+                                    "daysFrom": {
+                                      "type": "integer",
+                                      "minimum": -36500,
+                                      "maximum": 36500
+                                    },
+                                    "daysTo": {
+                                      "type": "integer",
+                                      "minimum": -36500,
+                                      "maximum": 36500
+                                    },
+                                    "domain": {
+                                      "type": "string",
+                                      "maxLength": 100,
+                                      "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "kind",
+                                    "name"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
                                         "addNote"
                                       ]
                                     },
@@ -28861,6 +28940,85 @@
                               "type",
                               "name",
                               "value"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "generateValue"
+                                ]
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "username",
+                                  "email",
+                                  "password",
+                                  "firstName",
+                                  "lastName",
+                                  "fullName",
+                                  "phone",
+                                  "address",
+                                  "company",
+                                  "uuid",
+                                  "number",
+                                  "date",
+                                  "timestamp",
+                                  "text"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                              },
+                              "length": {
+                                "type": "integer",
+                                "minimum": 4,
+                                "maximum": 128
+                              },
+                              "min": {
+                                "type": "integer",
+                                "minimum": -1000000000,
+                                "maximum": 1000000000
+                              },
+                              "max": {
+                                "type": "integer",
+                                "minimum": -1000000000,
+                                "maximum": 1000000000
+                              },
+                              "daysFrom": {
+                                "type": "integer",
+                                "minimum": -36500,
+                                "maximum": 36500
+                              },
+                              "daysTo": {
+                                "type": "integer",
+                                "minimum": -36500,
+                                "maximum": 36500
+                              },
+                              "domain": {
+                                "type": "string",
+                                "maxLength": 100,
+                                "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "kind",
+                              "name"
                             ]
                           },
                           {
@@ -33687,6 +33845,85 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "generateValue"
+                                  ]
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "username",
+                                    "email",
+                                    "password",
+                                    "firstName",
+                                    "lastName",
+                                    "fullName",
+                                    "phone",
+                                    "address",
+                                    "company",
+                                    "uuid",
+                                    "number",
+                                    "date",
+                                    "timestamp",
+                                    "text"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "length": {
+                                  "type": "integer",
+                                  "minimum": 4,
+                                  "maximum": 128
+                                },
+                                "min": {
+                                  "type": "integer",
+                                  "minimum": -1000000000,
+                                  "maximum": 1000000000
+                                },
+                                "max": {
+                                  "type": "integer",
+                                  "minimum": -1000000000,
+                                  "maximum": 1000000000
+                                },
+                                "daysFrom": {
+                                  "type": "integer",
+                                  "minimum": -36500,
+                                  "maximum": 36500
+                                },
+                                "daysTo": {
+                                  "type": "integer",
+                                  "minimum": -36500,
+                                  "maximum": 36500
+                                },
+                                "domain": {
+                                  "type": "string",
+                                  "maxLength": 100,
+                                  "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "kind",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "addNote"
                                   ]
                                 },
@@ -35958,6 +36195,85 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "generateValue"
+                                    ]
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "username",
+                                      "email",
+                                      "password",
+                                      "firstName",
+                                      "lastName",
+                                      "fullName",
+                                      "phone",
+                                      "address",
+                                      "company",
+                                      "uuid",
+                                      "number",
+                                      "date",
+                                      "timestamp",
+                                      "text"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "length": {
+                                    "type": "integer",
+                                    "minimum": 4,
+                                    "maximum": 128
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "max": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "daysFrom": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "daysTo": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "domain": {
+                                    "type": "string",
+                                    "maxLength": 100,
+                                    "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "kind",
+                                  "name"
                                 ]
                               },
                               {
@@ -38960,6 +39276,85 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "generateValue"
+                                    ]
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "username",
+                                      "email",
+                                      "password",
+                                      "firstName",
+                                      "lastName",
+                                      "fullName",
+                                      "phone",
+                                      "address",
+                                      "company",
+                                      "uuid",
+                                      "number",
+                                      "date",
+                                      "timestamp",
+                                      "text"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "length": {
+                                    "type": "integer",
+                                    "minimum": 4,
+                                    "maximum": 128
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "max": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "daysFrom": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "daysTo": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "domain": {
+                                    "type": "string",
+                                    "maxLength": 100,
+                                    "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "kind",
+                                  "name"
                                 ]
                               },
                               {
@@ -43401,6 +43796,85 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "generateValue"
+                                  ]
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "username",
+                                    "email",
+                                    "password",
+                                    "firstName",
+                                    "lastName",
+                                    "fullName",
+                                    "phone",
+                                    "address",
+                                    "company",
+                                    "uuid",
+                                    "number",
+                                    "date",
+                                    "timestamp",
+                                    "text"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "length": {
+                                  "type": "integer",
+                                  "minimum": 4,
+                                  "maximum": 128
+                                },
+                                "min": {
+                                  "type": "integer",
+                                  "minimum": -1000000000,
+                                  "maximum": 1000000000
+                                },
+                                "max": {
+                                  "type": "integer",
+                                  "minimum": -1000000000,
+                                  "maximum": 1000000000
+                                },
+                                "daysFrom": {
+                                  "type": "integer",
+                                  "minimum": -36500,
+                                  "maximum": 36500
+                                },
+                                "daysTo": {
+                                  "type": "integer",
+                                  "minimum": -36500,
+                                  "maximum": 36500
+                                },
+                                "domain": {
+                                  "type": "string",
+                                  "maxLength": 100,
+                                  "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "kind",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "addNote"
                                   ]
                                 },
@@ -45902,6 +46376,85 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "generateValue"
+                                    ]
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "username",
+                                      "email",
+                                      "password",
+                                      "firstName",
+                                      "lastName",
+                                      "fullName",
+                                      "phone",
+                                      "address",
+                                      "company",
+                                      "uuid",
+                                      "number",
+                                      "date",
+                                      "timestamp",
+                                      "text"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "length": {
+                                    "type": "integer",
+                                    "minimum": 4,
+                                    "maximum": 128
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "max": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "daysFrom": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "daysTo": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "domain": {
+                                    "type": "string",
+                                    "maxLength": 100,
+                                    "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "kind",
+                                  "name"
                                 ]
                               },
                               {
@@ -57440,6 +57993,85 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "generateValue"
+                                  ]
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "username",
+                                    "email",
+                                    "password",
+                                    "firstName",
+                                    "lastName",
+                                    "fullName",
+                                    "phone",
+                                    "address",
+                                    "company",
+                                    "uuid",
+                                    "number",
+                                    "date",
+                                    "timestamp",
+                                    "text"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "length": {
+                                  "type": "integer",
+                                  "minimum": 4,
+                                  "maximum": 128
+                                },
+                                "min": {
+                                  "type": "integer",
+                                  "minimum": -1000000000,
+                                  "maximum": 1000000000
+                                },
+                                "max": {
+                                  "type": "integer",
+                                  "minimum": -1000000000,
+                                  "maximum": 1000000000
+                                },
+                                "daysFrom": {
+                                  "type": "integer",
+                                  "minimum": -36500,
+                                  "maximum": 36500
+                                },
+                                "daysTo": {
+                                  "type": "integer",
+                                  "minimum": -36500,
+                                  "maximum": 36500
+                                },
+                                "domain": {
+                                  "type": "string",
+                                  "maxLength": 100,
+                                  "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "kind",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "addNote"
                                   ]
                                 },
@@ -59660,6 +60292,85 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "generateValue"
+                                    ]
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "username",
+                                      "email",
+                                      "password",
+                                      "firstName",
+                                      "lastName",
+                                      "fullName",
+                                      "phone",
+                                      "address",
+                                      "company",
+                                      "uuid",
+                                      "number",
+                                      "date",
+                                      "timestamp",
+                                      "text"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "length": {
+                                    "type": "integer",
+                                    "minimum": 4,
+                                    "maximum": 128
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "max": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "daysFrom": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "daysTo": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "domain": {
+                                    "type": "string",
+                                    "maxLength": 100,
+                                    "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "kind",
+                                  "name"
                                 ]
                               },
                               {
@@ -62105,6 +62816,85 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "generateValue"
+                                    ]
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "username",
+                                      "email",
+                                      "password",
+                                      "firstName",
+                                      "lastName",
+                                      "fullName",
+                                      "phone",
+                                      "address",
+                                      "company",
+                                      "uuid",
+                                      "number",
+                                      "date",
+                                      "timestamp",
+                                      "text"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "length": {
+                                    "type": "integer",
+                                    "minimum": 4,
+                                    "maximum": 128
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "max": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "daysFrom": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "daysTo": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "domain": {
+                                    "type": "string",
+                                    "maxLength": 100,
+                                    "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "kind",
+                                  "name"
                                 ]
                               },
                               {
@@ -65770,6 +66560,85 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "generateValue"
+                                  ]
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "username",
+                                    "email",
+                                    "password",
+                                    "firstName",
+                                    "lastName",
+                                    "fullName",
+                                    "phone",
+                                    "address",
+                                    "company",
+                                    "uuid",
+                                    "number",
+                                    "date",
+                                    "timestamp",
+                                    "text"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                },
+                                "length": {
+                                  "type": "integer",
+                                  "minimum": 4,
+                                  "maximum": 128
+                                },
+                                "min": {
+                                  "type": "integer",
+                                  "minimum": -1000000000,
+                                  "maximum": 1000000000
+                                },
+                                "max": {
+                                  "type": "integer",
+                                  "minimum": -1000000000,
+                                  "maximum": 1000000000
+                                },
+                                "daysFrom": {
+                                  "type": "integer",
+                                  "minimum": -36500,
+                                  "maximum": 36500
+                                },
+                                "daysTo": {
+                                  "type": "integer",
+                                  "minimum": -36500,
+                                  "maximum": 36500
+                                },
+                                "domain": {
+                                  "type": "string",
+                                  "maxLength": 100,
+                                  "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "kind",
+                                "name"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "addNote"
                                   ]
                                 },
@@ -68266,6 +69135,85 @@
                                   "type",
                                   "name",
                                   "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "generateValue"
+                                    ]
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "username",
+                                      "email",
+                                      "password",
+                                      "firstName",
+                                      "lastName",
+                                      "fullName",
+                                      "phone",
+                                      "address",
+                                      "company",
+                                      "uuid",
+                                      "number",
+                                      "date",
+                                      "timestamp",
+                                      "text"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                  },
+                                  "length": {
+                                    "type": "integer",
+                                    "minimum": 4,
+                                    "maximum": 128
+                                  },
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "max": {
+                                    "type": "integer",
+                                    "minimum": -1000000000,
+                                    "maximum": 1000000000
+                                  },
+                                  "daysFrom": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "daysTo": {
+                                    "type": "integer",
+                                    "minimum": -36500,
+                                    "maximum": 36500
+                                  },
+                                  "domain": {
+                                    "type": "string",
+                                    "maxLength": 100,
+                                    "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "kind",
+                                  "name"
                                 ]
                               },
                               {
@@ -76397,6 +77345,85 @@
                           "type",
                           "name",
                           "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "generateValue"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "username",
+                              "email",
+                              "password",
+                              "firstName",
+                              "lastName",
+                              "fullName",
+                              "phone",
+                              "address",
+                              "company",
+                              "uuid",
+                              "number",
+                              "date",
+                              "timestamp",
+                              "text"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                          },
+                          "length": {
+                            "type": "integer",
+                            "minimum": 4,
+                            "maximum": 128
+                          },
+                          "min": {
+                            "type": "integer",
+                            "minimum": -1000000000,
+                            "maximum": 1000000000
+                          },
+                          "max": {
+                            "type": "integer",
+                            "minimum": -1000000000,
+                            "maximum": 1000000000
+                          },
+                          "daysFrom": {
+                            "type": "integer",
+                            "minimum": -36500,
+                            "maximum": 36500
+                          },
+                          "daysTo": {
+                            "type": "integer",
+                            "minimum": -36500,
+                            "maximum": 36500
+                          },
+                          "domain": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "kind",
+                          "name"
                         ]
                       },
                       {

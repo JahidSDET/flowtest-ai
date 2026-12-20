@@ -8,7 +8,7 @@ import {
   type Step,
   type Target,
 } from '@flowtest/test-format';
-import { comment, expr, lit } from './text.js';
+import { comment, expr, lit, randomCall } from './text.js';
 
 /** The exporter picks the most stable locator; the recorder already ranks them, this keeps hand-edited tests in order too. */
 const RANK = ['testId', 'role', 'label', 'placeholder', 'altText', 'title', 'text', 'css'] as const;
@@ -164,6 +164,11 @@ function body(s: Step, ctx: StepContext): string[] {
     }
     case 'setVariable':
       return [`vars.${s.name} = ${expr(s.value)};`];
+    case 'generateValue': {
+      const { kind, name, type: _t, id: _i, note: _n, ...options } = s;
+      void [_t, _i, _n];
+      return [`vars.${name} = ${randomCall(kind, options)};`];
+    }
     case 'addNote':
       return [`test.info().annotations.push({ type: 'note', description: ${expr(s.text)} });`];
     case 'saveValue':

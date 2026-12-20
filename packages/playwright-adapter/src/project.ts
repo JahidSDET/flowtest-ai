@@ -1,6 +1,11 @@
-import { DEFAULT_TEST_ID_ATTRIBUTE, stepGroupsUsed, type Step } from '@flowtest/test-format';
+import {
+  DEFAULT_TEST_ID_ATTRIBUTE,
+  hasRandomToken,
+  stepGroupsUsed,
+  type Step,
+} from '@flowtest/test-format';
 import { locatorExpr, stepCode, type StepContext } from './steps.js';
-import { comment, identifier, lit, slugify, unique } from './text.js';
+import { comment, expr, identifier, lit, slugify, unique } from './text.js';
 import type { Target } from '@flowtest/test-format';
 import {
   ExportError,
@@ -13,6 +18,7 @@ import {
 
 /** The one Playwright version every FlowTest release exports. Upgrading Playwright means changing this and the golden files. */
 export const PLAYWRIGHT_VERSION = '1.63.0';
+const FAKER_VERSION = '^10.6.0';
 
 const indent = (lines: string[], n: number) => lines.map((l) => (l ? ' '.repeat(n) + l : l));
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -63,6 +69,57 @@ function checkTable(t: ExportTest) {
     throw new ExportError(
       `The data table "${t.dataTable.name}" has no rows, so "${t.name}" would not run at all. Add a row and export again.`,
     );
+}
+
+const RANDOM_HELPERS = [
+  '/** Random test data. Names and addresses are realistic; emails end in example.test and never reach a real inbox. */',
+  'export interface RandomOptions {',
+  '  length?: number;',
+  '  min?: number;',
+  '  max?: number;',
+  '  daysFrom?: number;',
+  '  daysTo?: number;',
+  '  domain?: string;',
+  '}',
+  "const ascii = (s: string) => s.normalize('NFKD').replace(/[^A-Za-z0-9]/g, '').toLowerCase();",
+  'export const random = {',
+  '  firstName: (_o: RandomOptions = {}) => faker.person.firstName(),',
+  '  lastName: (_o: RandomOptions = {}) => faker.person.lastName(),',
+  '  fullName: (_o: RandomOptions = {}) => `${faker.person.firstName()} ${faker.person.lastName()}`,',
+  '  username: (_o: RandomOptions = {}) =>',
+  "    `${ascii(faker.person.firstName())}${faker.helpers.arrayElement(['_', '.', ''])}${ascii(faker.person.lastName())}${faker.string.numeric(3)}`,",
+  '  email: (o: RandomOptions = {}) =>',
+  "    `${ascii(faker.person.firstName())}.${ascii(faker.person.lastName())}.${faker.string.alphanumeric({ length: 5, casing: 'lower' })}@${o.domain ?? 'example.test'}`,",
+  '  password: (o: RandomOptions = {}) => {',
+  '    const pick = (set: string) => faker.helpers.arrayElement([...set]);',
+  "    const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%^&*-_=+?'];",
+  '    const chars = sets.map(pick);',
+  "    while (chars.length < (o.length ?? 12)) chars.push(pick(sets.join('')));",
+  "    return faker.helpers.shuffle(chars).join('');",
+  '  },',
+  '  // 555-01xx numbers are reserved for fiction, so they never ring a real phone.',
+  '  phone: (_o: RandomOptions = {}) => `202-555-01${faker.string.numeric(2)}`,',
+  '  address: (_o: RandomOptions = {}) =>',
+  '    `${faker.location.streetAddress()}, ${faker.location.city()}, ${faker.location.state({ abbreviated: true })} ${faker.location.zipCode()}`,',
+  '  company: (_o: RandomOptions = {}) => faker.company.name(),',
+  '  uuid: (_o: RandomOptions = {}) => faker.string.uuid(),',
+  '  number: (o: RandomOptions = {}) => String(faker.number.int({ min: o.min ?? 1, max: o.max ?? 100000 })),',
+  '  date: (o: RandomOptions = {}) =>',
+  '    new Date(Date.now() + faker.number.int({ min: o.daysFrom ?? -365, max: o.daysTo ?? 365 }) * 86400000).toISOString().slice(0, 10),',
+  '  timestamp: (_o: RandomOptions = {}) => String(Date.now()),',
+  "  text: (o: RandomOptions = {}) => faker.string.alphanumeric({ length: o.length ?? 10, casing: 'lower' }),",
+  '};',
+];
+
+/** True when any test, step group or data table uses random values. */
+function usesRandom(input: ExportInput): boolean {
+  const all = JSON.stringify([
+    input.tests.map((t) => [t.definition, t.dataTable?.rows]),
+    input.stepGroups.map((g) => g.steps),
+  ]);
+  return (
+    all.includes('"generateValue"') || all.includes('{{random.') || all.includes('{{timestamp')
+  );
 }
 
 const API_HELPERS = [
@@ -232,6 +289,7 @@ function usesApi(input: ExportInput): boolean {
 
 function supportFile(input: ExportInput): ExportedFile {
   const api = usesApi(input);
+  const rand = usesRandom(input);
   const plain = input.variables.filter((v) => !v.isSecret);
   const secrets = input.variables.filter((v) => v.isSecret);
   const lines = [
@@ -239,6 +297,7 @@ function supportFile(input: ExportInput): ExportedFile {
     api
       ? "import { expect, type Page } from '@playwright/test';\nimport { Ajv2020 } from 'ajv/dist/2020.js';"
       : "import type { Page } from '@playwright/test';",
+    ...(rand ? ["import { faker } from '@faker-js/faker';"] : []),
     '',
     "export type Role = Parameters<Page['getByRole']>[0];",
     'export type Vars = Record<string, string>;',
@@ -273,6 +332,7 @@ function supportFile(input: ExportInput): ExportedFile {
   }
   lines.push('  };', '}', '');
   if (api) lines.push(...API_HELPERS, '');
+  if (rand) lines.push(...RANDOM_HELPERS, '');
   return { path: 'support/flowtest.ts', content: lines.join('\n') };
 }
 
@@ -357,7 +417,7 @@ function groupsFile(
       customNames,
       './',
     ),
-    `import { ${apiImports(input.stepGroups.flatMap((g) => g.steps.flatMap((s) => stepCode(s, ctx))).join('\n'))}containing, type Role, type Vars } from './flowtest';`,
+    `import { ${apiImports(allCode)}${allCode.includes('random.') ? 'random, ' : ''}containing, type Role, type Vars } from './flowtest';`,
     '',
   ];
   for (const g of input.stepGroups) {
@@ -462,6 +522,9 @@ function specFile(
   const pagesUsed = pageSetup(model, code, up);
   const flowtestImports = [
     ...apiNames(code),
+    ...(code.includes('random.') || (table && JSON.stringify(table.rows).includes('{{random.'))
+      ? ['random']
+      : []),
     'baseVars',
     ...(code.includes('containing(') ? ['containing'] : []),
     ...(code.includes(' as Role') ? ['type Role'] : []),
@@ -490,7 +553,8 @@ function specFile(
   }
   const cols = table.columns;
   const rows = table.rows.map(
-    (r) => `  { ${cols.map((c) => `${key(c)}: ${lit(r[c] ?? '')}`).join(', ')} },`,
+    (r) =>
+      `  { ${cols.map((c) => `${key(c)}: ${hasRandomToken(r[c] ?? '') ? expr(r[c]!, false) : lit(r[c] ?? '')}`).join(', ')} },`,
   );
   return [
     ...header,
@@ -585,6 +649,7 @@ function packageJson(input: ExportInput): string {
           '@playwright/test': PLAYWRIGHT_VERSION,
           '@types/node': '^22.0.0',
           ...(usesApi(input) ? { ajv: '^8.17.0' } : {}),
+          ...(usesRandom(input) ? { '@faker-js/faker': FAKER_VERSION } : {}),
           dotenv: '^16.4.0',
           typescript: '^5.9.0',
         },
