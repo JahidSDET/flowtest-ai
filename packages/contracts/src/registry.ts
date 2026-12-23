@@ -1455,9 +1455,9 @@ export function buildRegistry(): OpenAPIRegistry {
     'delete',
     '/api/v1/data-tables/{dataTableId}',
     'deleteDataTable',
-    'Delete a data table (tests that use it cannot be exported until you pick another)',
+    'Delete a data table. A table that tests use is refused (409) unless force is true',
     'data-tables',
-    { params: 'dataTableId', status: 204 },
+    { params: 'dataTableId', query: L.DeleteDataTableQuerySchema, status: 204 },
   );
 
   // ---- export ----

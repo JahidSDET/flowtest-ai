@@ -608,15 +608,20 @@ function specFile(
     (r) =>
       `  { ${cols.map((c) => `${key(c)}: ${hasRandomToken(r[c] ?? '') ? expr(r[c]!, false) : lit(r[c] ?? '')}`).join(', ')} },`,
   );
+  // Only some rows chosen: keep their numbers from the table in the test titles.
+  const numbers = table.rowNumbers;
   return [
     ...header,
-    `// Data table "${comment(table.name)}": the test runs once for each row.`,
+    numbers
+      ? `// Data table "${comment(table.name)}": the test runs once for each chosen row.`
+      : `// Data table "${comment(table.name)}": the test runs once for each row.`,
     'const rows: Vars[] = [',
     ...rows,
     '];',
+    ...(numbers ? [`const rowNumbers = [${numbers.join(', ')}];`] : []),
     '',
     'for (const [index, row] of rows.entries()) {',
-    `  test(\`${t.name.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')} (row \${index + 1})\`, async ({ page }) => {`,
+    `  test(\`${t.name.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')} (row \${${numbers ? 'rowNumbers[index]' : 'index + 1'}})\`, async ({ page }) => {`,
     '    const vars: Vars = { ...baseVars(), ...row };',
     ...indent(pagesUsed.declarations, 4),
     ...indent(steps, 4),

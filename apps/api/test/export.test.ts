@@ -372,7 +372,7 @@ describe.skipIf(!hasDb)('step groups, data tables and export (needs DATABASE_URL
 
     it('explains what to fix when a group, table or row is gone', async () => {
       const { qa, t2, table, projectId } = await seed();
-      await qa.delete(`/api/v1/data-tables/${table.id}`).expect(204);
+      await qa.delete(`/api/v1/data-tables/${table.id}?force=true`).expect(204);
       const r = await qa.post(`/api/v1/tests/${t2.id}/export/preview`).send({});
       expect(r.status).toBe(422);
       expect(JSON.stringify(r.body)).toMatch(/data table that no longer exists/);
@@ -392,6 +392,74 @@ describe.skipIf(!hasDb)('step groups, data tables and export (needs DATABASE_URL
       const res = (await owner.post(`/api/v1/tests/${t.id}/export/preview`).send({}).expect(200))
         .body;
       expect(res.warnings.join(' ')).toMatch(/no environment/);
+    });
+
+    it('shows which tests use a table and protects it from being deleted', async () => {
+      const { qa, projectId, table, t2 } = await seed();
+      const list = (await qa.get(`/api/v1/projects/${projectId}/data-tables`).expect(200)).body;
+      expect(list.items[0].usedBy).toEqual([{ id: t2.id, name: 'Greets people', archived: false }]);
+      const refused = await qa.delete(`/api/v1/data-tables/${table.id}`).expect(409);
+      expect(JSON.stringify(refused.body)).toContain('Greets people');
+      await qa.get(`/api/v1/data-tables/${table.id}`).expect(200);
+      // Only the newest version counts: once the test lets go of the table, it can be deleted.
+      const cur = (await qa.get(`/api/v1/tests/${t2.id}`).expect(200)).body;
+      const { dataTableId: _gone, ...free } = cur.definition;
+      void _gone;
+      await qa
+        .post(`/api/v1/tests/${t2.id}/versions`)
+        .send({ definition: free, baseVersion: cur.currentVersion })
+        .expect((r) => expect(r.status).toBeLessThan(300));
+      const one = (await qa.get(`/api/v1/data-tables/${table.id}`).expect(200)).body;
+      expect(one.usedBy).toEqual([]);
+      await qa.delete(`/api/v1/data-tables/${table.id}`).expect(204);
+    });
+
+    it('deletes a table in use when forced, and keeps the table when only the test goes', async () => {
+      const { qa, projectId, table, t2 } = await seed();
+      await qa.delete(`/api/v1/tests/${t2.id}`).expect(204);
+      await qa.get(`/api/v1/data-tables/${table.id}`).expect(200);
+      const again = await makeTest(qa, projectId, 'Again', def([], { dataTableId: table.id }));
+      await qa.delete(`/api/v1/data-tables/${table.id}?force=true`).expect(204);
+      const kept = (await qa.get(`/api/v1/tests/${again.id}`).expect(200)).body;
+      expect(kept.definition.dataTableId).toBe(table.id);
+    });
+
+    it('exports only the chosen rows, with their numbers from the table', async () => {
+      const { qa, projectId, t1 } = await seed();
+      const table = (
+        await qa
+          .post(`/api/v1/projects/${projectId}/data-tables`)
+          .send({
+            name: 'Cases',
+            columns: ['Case', 'Email'],
+            rows: [
+              { Case: 'TC-1', Email: 'one@x.test' },
+              { Case: 'TC-2', Email: 'two@x.test' },
+            ],
+          })
+          .expect(201)
+      ).body;
+      const cur = (await qa.get(`/api/v1/tests/${t1.id}`).expect(200)).body;
+      const save = (dataRows: object, baseVersion: number) =>
+        qa.post(`/api/v1/tests/${t1.id}/versions`).send({
+          definition: { ...cur.definition, dataTableId: table.id, dataRows },
+          baseVersion,
+        });
+      const wrong = await save({ kind: 'match', column: 'Nope', value: 'x' }, cur.currentVersion);
+      expect(wrong.status).toBe(422);
+      expect(JSON.stringify(wrong.body)).toContain('Nope');
+      const ok = await save({ kind: 'match', column: 'Case', value: 'TC-2' }, cur.currentVersion);
+      expect(ok.status).toBeLessThan(300);
+      const files = (await qa.post(`/api/v1/tests/${t1.id}/export/preview`).send({}).expect(200))
+        .body.files as { path: string; content: string }[];
+      const spec = files.find((f) => f.path.endsWith('.spec.ts'))!.content;
+      expect(spec).toContain('two@x.test');
+      expect(spec).not.toContain('one@x.test');
+      expect(spec).toContain('const rowNumbers = [2];');
+      const none = await save({ kind: 'number', number: 9 }, cur.currentVersion + 1);
+      expect(none.status).toBeLessThan(300);
+      const res = await qa.post(`/api/v1/tests/${t1.id}/export/preview`).send({}).expect(422);
+      expect(JSON.stringify(res.body)).toContain('row 9');
     });
 
     it("does not export another organization's tests", async () => {

@@ -444,6 +444,17 @@ export const StepGroupDefinitionSchema = z.object({
 });
 export type StepGroupDefinition = z.output<typeof StepGroupDefinitionSchema>;
 
+/** Part of a data table: one row by its number, or every row that has a value in a column. */
+export const DataRowsSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('number'), number: z.number().int().min(1).max(1000) }),
+  z.object({
+    kind: z.literal('match'),
+    column: z.string().min(1, 'Choose a column.').max(80),
+    value: z.string().max(1000),
+  }),
+]);
+export type DataRows = z.output<typeof DataRowsSchema>;
+
 /** Header names the browser or the network layer sets itself; changing them breaks requests. */
 export const BLOCKED_HEADER_NAMES = [
   'host',
@@ -494,6 +505,8 @@ export const TestDefinitionSchema = StepGroupDefinitionSchema.extend({
   headers: z.array(TestHeaderSchema).max(MAX_HEADER_RULES).optional(),
   /** When set, the test runs once for every row of this data table; columns become {{variables}}. */
   dataTableId: z.string().min(1).max(64).optional(),
+  /** Only these rows of the data table; left out, every row runs. */
+  dataRows: DataRowsSchema.optional(),
 });
 export type TestDefinition = z.output<typeof TestDefinitionSchema>;
 

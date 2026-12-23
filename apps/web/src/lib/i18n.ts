@@ -432,6 +432,7 @@ const en = {
   'lib.deleteWarning':
     'This permanently deletes the tests together with their saved versions, run history, results and schedules. It cannot be undone.',
   'lib.deleteConfirm': 'Yes, delete',
+  'lib.deleteKeepsTables': 'Data tables are kept.',
   'lib.deleted': 'Deleted {n} tests.',
   'lib.unarchiveSelected': 'Unarchive',
   'lib.selectAll': 'Select all tests on this page',
@@ -905,6 +906,9 @@ const en = {
   'test.duplicate': 'Duplicate',
   'test.dragHandle': 'Drag to reorder',
   'test.dataTable': 'Data table',
+  'test.deleteTableToo': 'Also delete the data table "{name}". No other test uses it.',
+  'test.deleteTableStays': 'The data table "{name}" stays, because other tests use it.',
+  'test.deletedTableKept': 'The test was deleted, but its data table was kept. {reason}',
   'test.noDataTable': 'No data table (run the test one time)',
   'test.dataTableHint':
     'With a data table the test runs once for every row. Its columns become variables like {{email}}.',
@@ -1067,6 +1071,39 @@ const en = {
   'tables.deleteTitle': 'Delete the data table "{name}"?',
   'tables.deleteConfirm': 'Yes, delete table',
   'tables.empty': 'No data tables yet.',
+  'tables.usedBy': 'Tests that use this table',
+  'tables.usedByOne': 'Used by 1 test',
+  'tables.usedByCount': 'Used by {n} tests',
+  'tables.unused': 'Not used by any test',
+  'tables.unusedHint': 'No test uses this table yet. Open a test and choose it under Data table.',
+  'tables.archivedTest': 'archived',
+  'tables.deleteAnyway': 'Delete anyway',
+  'tables.deleteBreaksOne':
+    'One test uses this table. It will fail until you choose another table for it:',
+  'tables.deleteBreaks':
+    '{n} tests use this table. They will fail until you choose another table for them:',
+  'tables.deleteBreaksFix':
+    'To keep them working, press Cancel and choose another table in each test first. Deleting cannot be undone.',
+  'link.newTest': 'Data table (optional)',
+  'link.none': 'No data table',
+  'link.rows': 'Rows to use',
+  'link.rowsAll': 'All rows',
+  'link.rowsMatch': 'Only rows with a value',
+  'link.rowsNumber': 'One row by its number',
+  'link.rowNumber': 'Row number',
+  'link.column': 'Column',
+  'link.value': 'Has the value',
+  'link.valuePlaceholder': 'for example: TC-105',
+  'link.runsOnce': 'The test runs once, with row {row}.',
+  'link.runsMany': 'The test runs {n} times, once for each row.',
+  'link.noMatch': 'No row matches, so the test cannot run. Choose other rows.',
+  'link.empty': 'This table has no rows, so the test cannot run. Add a row first.',
+  'link.open': 'Open table',
+  'link.deletedOption': 'Deleted table',
+  'link.deleted':
+    'The data table this test used was deleted, so the test fails. Choose another table, or none, and save.',
+  'link.columnGone':
+    'The column "{name}" is not in this table any more. Choose another column and save.',
   'tables.importTitle': 'Import from a file',
   'tables.importHint':
     'Choose a CSV, Excel (.xlsx) or JSON file. The first row holds the column names. The file is read once and its rows are stored in a new table; later runs use the table, not the file.',
@@ -1086,7 +1123,7 @@ const en = {
   'tables.valuesLabel': 'Values for {key}',
   'tables.valuesPlaceholder': 'Type one value per line',
   'tables.valuesHint':
-    'Put one value on each line. A test linked to this table runs once for every line, using the key as its variable, for example {{email}}. A line can also hold a random value such as {{random.email}}; each row then gets its own.',
+    'Put one value on each line. Line 1 of every key makes row 1, line 2 makes row 2, and so on; leave a line empty when that row has no value. A test linked to this table runs once for every line, using the key as its variable, for example {{email}}. A line can also hold a random value such as {{random.email}}; each row then gets its own.',
   'tables.previewTitle': 'Variables this table gives your tests',
   'tables.previewValues': '({n} values)',
   'tables.addKey': 'Add key',
@@ -1096,7 +1133,7 @@ const en = {
   'tables.saved': 'Saved.',
   'tables.delete': 'Delete table',
   'tables.confirmDelete':
-    'Delete "{name}"? Tests that use it cannot be exported until you pick another table.',
+    'No test uses this table. Deleting it removes its keys and values. It cannot be undone.',
   'tables.nameEdit': 'Edit table name',
   'tables.nameSave': 'Save name',
   'tables.nameSaved': 'Table name saved.',
@@ -1942,7 +1979,6 @@ const en = {
   'apiw.noEnvironment': 'No environment yet. Add one under Environments so {{baseUrl}} works.',
   'apiw.deleted': 'Request deleted.',
   'apiw.archive': 'Delete request',
-  'apiw.deleteConfirm': 'Delete "{name}"? Its run history is deleted too.',
   'resp.body': 'Body',
   'resp.headers': 'Headers ({n})',
   'resp.time': 'Time',

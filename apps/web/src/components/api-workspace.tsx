@@ -1,8 +1,16 @@
 'use client';
+import {
+  DataTablePicker,
+  DataTableSelect,
+  linkFields,
+  linkOf,
+  type TableLink,
+} from '@/components/data-table-picker';
+import { DeleteTestDialog } from '@/components/delete-test';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CURRENT_SCHEMA_VERSION, type Step } from '@flowtest/test-format';
+import { canonicalJson, CURRENT_SCHEMA_VERSION, type Step } from '@flowtest/test-format';
 import { isFinishedRun } from '@flowtest/contracts';
 import { FolderPlus, Plus } from 'lucide-react';
 import { Button, ErrorNote } from '@/components/form';
@@ -15,7 +23,7 @@ import { TestHeaders, type TestHeaderRow } from '@/components/test-headers';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
-import { suiteOptions, useDataTables, useEnvironments, useSuites } from '@/lib/library';
+import { suiteOptions, useEnvironments, useSuites } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 import type { SendResult } from '@/components/api-step-fields';
 
@@ -68,13 +76,13 @@ export function ApiWorkspace({ projectId }: { projectId: string }) {
   const suites = useSuites(projectId).data ?? [];
   const tests = useAllTests(projectId);
   const envs = useEnvironments(projectId).data ?? [];
-  const tables = useDataTables(projectId).data ?? [];
   const [selected, setSelected] = useState<string>();
   const [filter, setFilter] = useState('');
   const [error, setError] = useState<string>();
   const [adding, setAdding] = useState<'request' | 'folder' | null>(null);
   const [newName, setNewName] = useState('');
   const [newParent, setNewParent] = useState('');
+  const [newTableId, setNewTableId] = useState('');
 
   const refreshTree = async () => {
     await Promise.all([
@@ -109,14 +117,20 @@ export function ApiWorkspace({ projectId }: { projectId: string }) {
         body: {
           name: newName,
           suiteId: newParent || null,
-          definition: { schemaVersion: CURRENT_SCHEMA_VERSION, steps: starterSteps() },
+          definition: {
+            schemaVersion: CURRENT_SCHEMA_VERSION,
+            steps: starterSteps(),
+            ...linkFields({ dataTableId: newTableId }),
+          },
         },
       });
       if (!res.data) return setError(errorMessage(res.error));
       setSelected(res.data.id);
     }
     setNewName('');
+    setNewTableId('');
     setAdding(null);
+    await qc.invalidateQueries({ queryKey: ['data-tables', projectId] });
     await refreshTree();
   }
 
@@ -232,6 +246,15 @@ export function ApiWorkspace({ projectId }: { projectId: string }) {
                   </option>
                 ))}
               </select>
+              {adding === 'request' && (
+                <DataTableSelect
+                  projectId={projectId}
+                  label={t('apiw.dataTable')}
+                  noneLabel={t('apiw.noDataTable')}
+                  value={newTableId}
+                  onChange={setNewTableId}
+                />
+              )}
               <div className="flex gap-1">
                 <Button type="submit" className="!min-h-8 !px-3 !py-1">
                   {t('projects.create')}
@@ -267,7 +290,6 @@ export function ApiWorkspace({ projectId }: { projectId: string }) {
             projectId={projectId}
             testId={selected}
             envs={envs}
-            tables={tables}
             canWrite={canWrite}
             canRun={canRun}
             onChanged={refreshTree}
@@ -292,23 +314,13 @@ type EditorProps = {
   projectId: string;
   testId: string;
   envs: { id: string; name: string; isDefault?: boolean }[];
-  tables: { id: string; name: string; rowCount: number }[];
   canWrite: boolean;
   canRun: boolean;
   onChanged: () => Promise<void>;
   onDeleted: () => Promise<void>;
 };
 
-function Editor({
-  projectId,
-  testId,
-  envs,
-  tables,
-  canWrite,
-  canRun,
-  onChanged,
-  onDeleted,
-}: EditorProps) {
+function Editor({ projectId, testId, envs, canWrite, canRun, onChanged, onDeleted }: EditorProps) {
   const qc = useQueryClient();
   const detail = useQuery({
     queryKey: ['test', testId],
@@ -320,7 +332,8 @@ function Editor({
   });
   const runs = useTestRuns(testId);
   const [steps, setSteps] = useState<Step[]>([]);
-  const [dataTableId, setDataTableId] = useState('');
+  const [link, setLink] = useState<TableLink>({ dataTableId: '' });
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [headers, setHeaders] = useState<TestHeaderRow[]>([]);
   const [loadedKey, setLoadedKey] = useState('');
   const [environmentId, setEnvironmentId] = useState('');
@@ -335,7 +348,7 @@ function Editor({
     const key = `${detail.data.id}:${detail.data.currentVersion}`;
     if (key === loadedKey) return;
     setSteps(detail.data.definition.steps);
-    setDataTableId(detail.data.definition.dataTableId ?? '');
+    setLink(linkOf(detail.data.definition));
     setHeaders(detail.data.definition.headers ?? []);
     setLoadedKey(key);
   }, [detail.data, loadedKey]);
@@ -344,10 +357,10 @@ function Editor({
     if (!detail.data) return false;
     return (
       JSON.stringify(steps) !== JSON.stringify(detail.data.definition.steps) ||
-      dataTableId !== (detail.data.definition.dataTableId ?? '') ||
+      canonicalJson(link) !== canonicalJson(linkOf(detail.data.definition)) ||
       JSON.stringify(headers) !== JSON.stringify(detail.data.definition.headers ?? [])
     );
-  }, [steps, dataTableId, headers, detail.data]);
+  }, [steps, link, headers, detail.data]);
 
   async function save(): Promise<boolean> {
     if (!detail.data) return false;
@@ -359,7 +372,7 @@ function Editor({
         definition: {
           schemaVersion: detail.data.definition.schemaVersion,
           steps,
-          ...(dataTableId && { dataTableId }),
+          ...linkFields(link),
           ...(headers.length > 0 && { headers }),
         },
         baseVersion: detail.data.currentVersion,
@@ -371,6 +384,8 @@ function Editor({
     }
     setMsg(t('apiw.saved'));
     await qc.invalidateQueries({ queryKey: ['test', testId] });
+    await qc.invalidateQueries({ queryKey: ['data-tables', projectId] });
+    await qc.invalidateQueries({ queryKey: ['data-table'] });
     await onChanged();
     return true;
   }
@@ -386,14 +401,6 @@ function Editor({
     setBusy(false);
     if (!res.data) return setError(errorMessage(res.error));
     await qc.invalidateQueries({ queryKey: ['runs', testId] });
-  }
-
-  async function remove() {
-    if (!detail.data || !window.confirm(t('apiw.deleteConfirm', { name: detail.data.name })))
-      return;
-    const res = await api.DELETE('/api/v1/tests/{testId}', { params: { path: { testId } } });
-    if (res.error) return setError(errorMessage(res.error));
-    await onDeleted();
   }
 
   /** Click-to-check: a clicked value in the response becomes a check at the end of the test. */
@@ -460,23 +467,15 @@ function Editor({
             {msg}
           </p>
         )}
-        <label className="block text-xs font-medium">
-          {t('apiw.dataTable')}
-          <select
-            className={`${selectClass} ml-2`}
-            value={dataTableId}
-            disabled={!editable}
-            onChange={(e) => setDataTableId(e.target.value)}
-          >
-            <option value="">{t('apiw.noDataTable')}</option>
-            {tables.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name} ({t('tables.rowCount', { n: String(x.rowCount) })})
-              </option>
-            ))}
-          </select>
-          <span className="mt-1 block font-normal text-muted">{t('apiw.dataTableHint')}</span>
-        </label>
+        <DataTablePicker
+          projectId={projectId}
+          label={t('apiw.dataTable')}
+          noneLabel={t('apiw.noDataTable')}
+          hint={t('apiw.dataTableHint')}
+          link={link}
+          onChange={setLink}
+          disabled={!editable}
+        />
         <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
         <StepEditor
           key={loadedKey}
@@ -499,9 +498,17 @@ function Editor({
         />
         {editable && (
           <div className="text-right">
-            <Button variant="ghostDanger" onClick={remove}>
+            <Button variant="ghostDanger" onClick={() => setConfirmDelete(true)}>
               {t('apiw.archive')}
             </Button>
+            <div className="text-left">
+              <DeleteTestDialog
+                projectId={projectId}
+                target={confirmDelete ? { id: testId, name: detail.data.name } : undefined}
+                onClose={() => setConfirmDelete(false)}
+                onDeleted={onDeleted}
+              />
+            </div>
           </div>
         )}
         <p className="text-xs text-muted">

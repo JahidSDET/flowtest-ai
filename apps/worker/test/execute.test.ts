@@ -182,6 +182,44 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(run.results[0]!.videoId).toBeTruthy();
   });
 
+  it('runs only the rows the test chose, with their numbers from the table', async () => {
+    const steps = [
+      {
+        id: 'n',
+        type: 'navigate',
+        url: '{{baseUrl}}/login?case={{Case}}',
+      },
+      { id: 'c', type: 'assertUrl', url: 'case=TC-2', match: 'contains' },
+    ];
+    const id = await queueRun('demo-pass', steps);
+    const { projectId, testVersionId } = await prisma.run.findUniqueOrThrow({ where: { id } });
+    const table = await prisma.dataTable.create({
+      data: {
+        projectId,
+        name: 'Cases',
+        columns: ['Case'],
+        rows: [{ Case: 'TC-1' }, { Case: 'TC-2' }, { Case: 'TC-2' }],
+      },
+    });
+    const choose = (dataRows: object) =>
+      prisma.testVersion.update({
+        where: { id: testVersionId },
+        data: { definition: { schemaVersion: 1, steps, dataTableId: table.id, dataRows } },
+      });
+    await choose({ kind: 'match', column: 'Case', value: 'TC-2' });
+    await executeRun(deps, id);
+    const run = await load(id);
+    expect(run.status).toBe('PASSED');
+    expect(run.results.map((r) => r.rowLabel).sort()).toEqual(['Row 2', 'Row 3']);
+
+    await choose({ kind: 'match', column: 'Case', value: 'TC-9' });
+    await prisma.run.update({ where: { id }, data: { status: 'QUEUED' } });
+    await executeRun(deps, id);
+    const none = await load(id);
+    expect(none.status).toBe('ERROR');
+    expect(none.error).toContain('has "TC-9" in the column "Case"');
+  });
+
   /** Adds a page with one element to the run's project and points the sign-in click at it. */
   async function linkSignInElement(runId: string, archived: boolean) {
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } });

@@ -46,6 +46,11 @@ describe('data import', () => {
     ]);
     await expect(parseTable('xlsx', b64, 'Nope')).rejects.toThrow(/no sheet named/);
   });
+  it('puts a value with line breaks on one line and says so', async () => {
+    const r = await parseTable('csv', 'a,b\n"one\ntwo",x\n');
+    expect(r.rows).toEqual([{ a: 'one two', b: 'x' }]);
+    expect(r.notes).toEqual(['1 value had line breaks; they are now spaces.']);
+  });
   it('explains problems', async () => {
     await expect(parseTable('csv', '\n\n')).rejects.toThrow(/empty/);
     await expect(parseTable('json', '{oops')).rejects.toThrow(/not valid JSON/);

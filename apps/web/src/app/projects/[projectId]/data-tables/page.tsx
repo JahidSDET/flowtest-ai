@@ -197,6 +197,13 @@ export default function Page() {
                 {t('tables.keyCount', { n: String(x.columns.length) })} ·{' '}
                 {t('tables.rowCount', { n: String(x.rowCount) })}
               </span>
+              <span className="text-sm text-muted">
+                {x.usedBy.length === 0
+                  ? t('tables.unused')
+                  : x.usedBy.length === 1
+                    ? t('tables.usedByOne')
+                    : t('tables.usedByCount', { n: String(x.usedBy.length) })}
+              </span>
             </Link>
           </li>
         ))}

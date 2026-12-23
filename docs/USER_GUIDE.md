@@ -32,6 +32,9 @@ Open the test. Steps are sentences: "Click the Sign in button", "Type {{username
 - add a **wait** only when the page really needs one;
 - reuse steps with a **step group** (for example "Sign in") so a change is made once;
 - repeat a test with different values using a **data table**: each row runs once, columns are `{{variables}}`. Build the table by hand, or import a CSV, Excel (.xlsx) or JSON file on the Data tables page (the first row holds the column names; the file is read once and its rows are stored in the table, so runs never depend on the file; up to 1000 rows and 50 columns; column names with spaces are renamed, for example `First name` becomes `First_name`).
+  - **Link a test to a table.** Every table of the project is in the **Data table** list when you create a test and in the test's editor. **Rows to use** decides how much of it runs: all rows, only the rows that have a value in a column (for example `Case` is `TC-105`), or one row by its number. The line below it says how many times the test will run.
+  - **See who uses a table.** The table's card and page show the tests that use it. If you delete a table that tests use, FlowTest lists them first; they fail until you choose another table for them.
+  - **Deleting a test keeps its table.** If no other test uses that table, the delete box offers to remove it too.
 
 Every save makes a new **version**. Open **Version history** to compare two versions step by step and restore an old one (restoring adds a new version; nothing is lost).
 

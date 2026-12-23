@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { Check, Pencil, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -25,27 +26,47 @@ const valueTint = 'bg-[color-mix(in_srgb,var(--color-primary)_10%,var(--color-su
 /** Turns the stored columns and rows into Key / Values lines. Nothing is lost for existing tables. */
 export function toPairs(columns: string[], rows: Record<string, string>[]): Pair[] {
   return columns.map((key) => {
-    const list = rows.map((r) => r[key] ?? '');
+    const list = rows.map((r) => (r[key] ?? '').replace(/\s*[\r\n]+\s*/g, ' '));
     while (list.length > 0 && list[list.length - 1] === '') list.pop();
     return { key, values: list.join('\n') };
   });
 }
 
-/** The other way: key i becomes column i, and the nth value of every key makes row n. */
+/**
+ * The other way: key i becomes column i, and line n of every key makes row n. An empty line is an
+ * empty value, so the other values stay in their rows; a row with nothing in it is left out.
+ */
 export function fromPairs(pairs: Pair[]): { columns: string[]; rows: Record<string, string>[] } {
   const used = pairs.filter((p) => p.key.trim() !== '');
   const columns = used.map((p) => p.key.trim());
-  const lists = used.map((p) =>
-    p.values
-      .split('\n')
-      .map((v) => v.trim())
-      .filter((v) => v !== ''),
-  );
+  const lists = used.map((p) => p.values.split('\n').map((v) => v.trim()));
   const count = Math.max(0, ...lists.map((l) => l.length));
   const rows = Array.from({ length: count }, (_, i) =>
     Object.fromEntries(columns.map((c, ci) => [c, lists[ci]![i] ?? ''])),
-  );
+  ).filter((r) => Object.values(r).some((v) => v !== ''));
   return { columns, rows };
+}
+
+/** The tests that use a table, each a link to its editor. */
+function TestLinks({
+  projectId,
+  tests,
+}: {
+  projectId: string;
+  tests: { id: string; name: string; archived: boolean }[];
+}) {
+  return (
+    <ul className="max-h-48 list-disc space-y-1 overflow-auto pl-5">
+      {tests.map((x) => (
+        <li key={x.id}>
+          <Link href={`/projects/${projectId}/tests/${x.id}`} className="underline">
+            {x.name}
+          </Link>
+          {x.archived && ` (${t('tables.archivedTest')})`}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** A simple grid: Key on the left, its values on the right. One Save button. */
@@ -85,6 +106,7 @@ export function TableEditor({
   const loadedKey = useRef('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const data = table.data;
+  const usedBy = data?.usedBy ?? [];
   useEffect(() => {
     if (!data) return;
     setName(data.name);
@@ -199,7 +221,8 @@ export function TableEditor({
   async function remove() {
     setConfirmDelete(false);
     const res = await api.DELETE('/api/v1/data-tables/{dataTableId}', {
-      params: { path: { dataTableId: id } },
+      // The dialog named the tests that break, so this is the person's own decision.
+      params: { path: { dataTableId: id }, query: usedBy.length > 0 ? { force: 'true' } : {} },
     });
     if (res.error) return onError(errorMessage(res.error));
     await onChanged();
@@ -350,6 +373,14 @@ export function TableEditor({
           {t('tables.addKey')}
         </Button>
       )}
+      <section aria-label={t('tables.usedBy')} className="space-y-1 text-sm">
+        <h3 className="font-medium">{t('tables.usedBy')}</h3>
+        {usedBy.length === 0 ? (
+          <p className="text-muted">{t('tables.unusedHint')}</p>
+        ) : (
+          <TestLinks projectId={data.projectId} tests={usedBy} />
+        )}
+      </section>
       {canWrite && (
         <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
           <Button onClick={() => void save()} disabled={!dirty}>
@@ -363,11 +394,23 @@ export function TableEditor({
             open={confirmDelete}
             danger
             title={t('tables.deleteTitle', { name })}
-            confirmLabel={t('tables.deleteConfirm')}
+            confirmLabel={t(usedBy.length > 0 ? 'tables.deleteAnyway' : 'tables.deleteConfirm')}
             onCancel={() => setConfirmDelete(false)}
             onConfirm={remove}
           >
-            {t('tables.confirmDelete', { name })}
+            {usedBy.length > 0 ? (
+              <div className="space-y-2">
+                <p>
+                  {usedBy.length === 1
+                    ? t('tables.deleteBreaksOne')
+                    : t('tables.deleteBreaks', { n: String(usedBy.length) })}
+                </p>
+                <TestLinks projectId={data.projectId} tests={usedBy} />
+                <p>{t('tables.deleteBreaksFix')}</p>
+              </div>
+            ) : (
+              t('tables.confirmDelete')
+            )}
           </ConfirmationDialog>
         </div>
       )}

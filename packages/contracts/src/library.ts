@@ -368,7 +368,13 @@ export const DataTableSummarySchema = z.object({
   name: z.string(),
   columns: z.array(z.string()),
   rowCount: z.number().int(),
+  /** The tests whose newest version uses this table, archived ones included. */
+  usedBy: z.array(z.object({ id: z.string(), name: z.string(), archived: z.boolean() })),
   updatedAt: Iso,
+});
+/** A table that tests use is only deleted with force=true, after the person saw which tests break. */
+export const DeleteDataTableQuerySchema = z.object({
+  force: z.enum(['true', 'false']).optional(),
 });
 export const DataTableDetailSchema = DataTableSummarySchema.extend({
   rows: z.array(DataRow),
