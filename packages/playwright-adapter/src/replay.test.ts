@@ -138,7 +138,8 @@ describe.skipIf(noBrowser).each(testBrowsers)('replay of a pass (real browser): 
           },
         ],
         browser,
-        stepTimeoutMs: 1000,
+        // Only the check for "Done" runs into this. Longer than a slow machine needs for one Firefox step.
+        stepTimeoutMs: wanted === 'Done' ? 3000 : 10_000,
         deadline: Date.now() + 60_000,
         executablePath,
         ...over,
@@ -187,7 +188,9 @@ describe.skipIf(noBrowser).each(testBrowsers)('replay of a pass (real browser): 
   });
 
   it('is kept only when the trace is', async () => {
-    expect((await run('Saved')).replay).toBeUndefined();
+    const passed = await run('Saved');
+    expect(passed).toMatchObject({ status: 'PASSED' });
+    expect(passed.replay).toBeUndefined();
     expect((await run('Saved', { trace: 'always' })).replay).toBeDefined();
     expect((await run('Done', { trace: 'off' })).replay).toBeUndefined();
   }, 30_000);
