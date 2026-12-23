@@ -12,6 +12,8 @@ export interface ExportDataTable {
   name: string;
   columns: string[];
   rows: Record<string, string>[];
+  /** The rows' numbers in the whole table, when the test uses only some of them. */
+  rowNumbers?: number[];
 }
 
 export interface ExportTest {

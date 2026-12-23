@@ -921,7 +921,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
 
   const rows: { label: string | null; vars: Record<string, string> }[] = input.test.dataTable
     ? input.test.dataTable.rows.map((r, i) => ({
-        label: `Row ${i + 1}`,
+        label: `Row ${input.test.dataTable?.rowNumbers?.[i] ?? i + 1}`,
         vars: r,
       }))
     : [{ label: null, vars: {} }];

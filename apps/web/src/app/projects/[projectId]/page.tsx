@@ -10,6 +10,8 @@ import { IconButton, IconLink } from '@/components/ui/icon-button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
+import { CURRENT_SCHEMA_VERSION } from '@flowtest/test-format';
+import { DataTableSelect } from '@/components/data-table-picker';
 import { DeleteTestDialog } from '@/components/delete-test';
 import { HealedLocators } from '@/components/healed-locators';
 import { api } from '@/lib/api';
@@ -26,6 +28,7 @@ export default function Page() {
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string }>();
+  const [newTableId, setNewTableId] = useState('');
   const [newSuiteId, setNewSuiteId] = useState(
     initialSuite !== 'all' && initialSuite !== 'none' ? initialSuite : '',
   );
@@ -78,6 +81,7 @@ export default function Page() {
       qc.invalidateQueries({ queryKey: ['tests', projectId] }),
       qc.invalidateQueries({ queryKey: ['suites', projectId] }),
       qc.invalidateQueries({ queryKey: ['tags', projectId] }),
+      qc.invalidateQueries({ queryKey: ['data-tables', projectId] }),
       qc.invalidateQueries({ queryKey: ['projects'] }),
       qc.invalidateQueries({ queryKey: ['project', projectId] }),
     ]);
@@ -94,7 +98,17 @@ export default function Page() {
     setError(undefined);
     const res = await api.POST('/api/v1/projects/{projectId}/tests', {
       params: { path: { projectId } },
-      body: { name: newName, suiteId: newSuiteId || null },
+      body: {
+        name: newName,
+        suiteId: newSuiteId || null,
+        ...(newTableId && {
+          definition: {
+            schemaVersion: CURRENT_SCHEMA_VERSION,
+            steps: [],
+            dataTableId: newTableId,
+          },
+        }),
+      },
     });
     if (res.error || !res.data) return setError(errorMessage(res.error));
     await refresh();
@@ -176,7 +190,7 @@ export default function Page() {
           await bulk({ action: 'delete' });
         }}
       >
-        {t('lib.deleteWarning')}
+        {t('lib.deleteWarning')} {t('lib.deleteKeepsTables')}
       </ConfirmationDialog>
       <aside className="space-y-4">
         <Card className="space-y-2 !p-3">
@@ -259,6 +273,14 @@ export default function Page() {
                   ))}
                 </select>
               </label>
+              <DataTableSelect
+                projectId={projectId}
+                label={t('link.newTest')}
+                noneLabel={t('link.none')}
+                value={newTableId}
+                onChange={setNewTableId}
+                className="sm:w-56"
+              />
               <Button type="submit">{t('lib.createTest')}</Button>
             </form>
           </Card>

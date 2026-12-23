@@ -35955,6 +35955,55 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 64
+                      },
+                      "dataRows": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "number"
+                                ]
+                              },
+                              "number": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "number"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "match"
+                                ]
+                              },
+                              "column": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "value": {
+                                "type": "string",
+                                "maxLength": 1000
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "column",
+                              "value"
+                            ]
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -38629,6 +38678,55 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64
+                        },
+                        "dataRows": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "number"
+                                  ]
+                                },
+                                "number": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "number"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "match"
+                                  ]
+                                },
+                                "column": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "column",
+                                "value"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -42017,6 +42115,55 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64
+                        },
+                        "dataRows": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "number"
+                                  ]
+                                },
+                                "number": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "number"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "match"
+                                  ]
+                                },
+                                "column": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "column",
+                                "value"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -46831,6 +46978,55 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 64
+                      },
+                      "dataRows": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "number"
+                                ]
+                              },
+                              "number": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "number"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "match"
+                                ]
+                              },
+                              "column": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "value": {
+                                "type": "string",
+                                "maxLength": 1000
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "column",
+                              "value"
+                            ]
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -49735,6 +49931,55 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64
+                        },
+                        "dataRows": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "number"
+                                  ]
+                                },
+                                "number": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "number"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "match"
+                                  ]
+                                },
+                                "column": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "column",
+                                "value"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -74544,6 +74789,28 @@
                           "rowCount": {
                             "type": "integer"
                           },
+                          "usedBy": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "archived": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "archived"
+                              ]
+                            }
+                          },
                           "updatedAt": {
                             "type": "string"
                           }
@@ -74554,6 +74821,7 @@
                           "name",
                           "columns",
                           "rowCount",
+                          "usedBy",
                           "updatedAt"
                         ]
                       }
@@ -74834,6 +75102,28 @@
                     "rowCount": {
                       "type": "integer"
                     },
+                    "usedBy": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "archived": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "archived"
+                        ]
+                      }
+                    },
                     "updatedAt": {
                       "type": "string"
                     },
@@ -74854,6 +75144,7 @@
                     "name",
                     "columns",
                     "rowCount",
+                    "usedBy",
                     "updatedAt",
                     "rows"
                   ]
@@ -75126,6 +75417,28 @@
                     "rowCount": {
                       "type": "integer"
                     },
+                    "usedBy": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "archived": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "archived"
+                        ]
+                      }
+                    },
                     "updatedAt": {
                       "type": "string"
                     },
@@ -75152,6 +75465,7 @@
                     "name",
                     "columns",
                     "rowCount",
+                    "usedBy",
                     "updatedAt",
                     "rows",
                     "notes"
@@ -75386,6 +75700,28 @@
                     "rowCount": {
                       "type": "integer"
                     },
+                    "usedBy": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "archived": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "archived"
+                        ]
+                      }
+                    },
                     "updatedAt": {
                       "type": "string"
                     },
@@ -75406,6 +75742,7 @@
                     "name",
                     "columns",
                     "rowCount",
+                    "usedBy",
                     "updatedAt",
                     "rows"
                   ]
@@ -75676,6 +76013,28 @@
                     "rowCount": {
                       "type": "integer"
                     },
+                    "usedBy": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "archived": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "archived"
+                        ]
+                      }
+                    },
                     "updatedAt": {
                       "type": "string"
                     },
@@ -75696,6 +76055,7 @@
                     "name",
                     "columns",
                     "rowCount",
+                    "usedBy",
                     "updatedAt",
                     "rows"
                   ]
@@ -75887,7 +76247,7 @@
       },
       "delete": {
         "operationId": "deleteDataTable",
-        "summary": "Delete a data table (tests that use it cannot be exported until you pick another)",
+        "summary": "Delete a data table. A table that tests use is refused (409) unless force is true",
         "tags": [
           "data-tables"
         ],
@@ -75899,6 +76259,18 @@
             "required": true,
             "name": "dataTableId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "force",
+            "in": "query"
           }
         ],
         "responses": {

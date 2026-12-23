@@ -615,8 +615,12 @@ export class LibraryController {
   }
   @Delete('data-tables/:dataTableId')
   @HttpCode(204)
-  async deleteDataTable(@CurrentUser() u: AuthUser, @Param('dataTableId') id: string) {
-    await this.tables.delete(u.id, id);
+  async deleteDataTable(
+    @CurrentUser() u: AuthUser,
+    @Param('dataTableId') id: string,
+    @Query(new ZodPipe(C.DeleteDataTableQuerySchema)) q: Out<typeof C.DeleteDataTableQuerySchema>,
+  ) {
+    await this.tables.delete(u.id, id, q.force === 'true');
   }
 
   // ---- export ----

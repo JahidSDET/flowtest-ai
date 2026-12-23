@@ -329,7 +329,13 @@ export const DataTableSummarySchema = z.object({
   name: z.string(),
   columns: z.array(z.string()),
   rowCount: z.number().int(),
+  /** The tests whose newest version uses this table, archived ones included. */
+  usedBy: z.array(z.object({ id: z.string(), name: z.string(), archived: z.boolean() })),
   updatedAt: Iso,
+});
+/** A table that tests use is only deleted with force=true, after the person saw which tests break. */
+export const DeleteDataTableQuerySchema = z.object({
+  force: z.enum(['true', 'false']).optional(),
 });
 export const DataTableDetailSchema = DataTableSummarySchema.extend({
   rows: z.array(DataRow),
@@ -346,7 +352,10 @@ export const ImportDataTableSchema = z.object({
   name: TableBody.name,
   /** csv and json are sent as text; xlsx as base64. */
   format: z.enum(['csv', 'xlsx', 'json']),
-  content: z.string().min(1, 'The file is empty.').max(8_000_000, 'Keep the file under about 5 MB.'),
+  content: z
+    .string()
+    .min(1, 'The file is empty.')
+    .max(8_000_000, 'Keep the file under about 5 MB.'),
   /** Excel only: which sheet to read. Defaults to the first one. */
   sheet: z.string().max(100).optional(),
 });

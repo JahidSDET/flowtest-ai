@@ -21,6 +21,8 @@ import {
   elementProblem,
   elementsUsed,
   migrateDefinition,
+  noRowsMessage,
+  pickRows,
   resolveElements,
   TargetSchema,
   stepGroupsUsed,
@@ -151,13 +153,18 @@ async function prepare(deps: Deps, runId: string) {
     throw new Error(
       'This test uses a data table that no longer exists. Open the test, choose another table or none, and run again.',
     );
+  const allRows = (dt?.rows ?? []) as Record<string, string>[];
+  const picked = pickRows(allRows, definition.dataRows);
   const dataTable: ExportDataTable | null = dt
-    ? { name: dt.name, columns: dt.columns as string[], rows: dt.rows as Record<string, string>[] }
+    ? {
+        name: dt.name,
+        columns: dt.columns as string[],
+        rows: picked.map((p) => p.row),
+        ...(definition.dataRows && { rowNumbers: picked.map((p) => p.number) }),
+      }
     : null;
   if (dataTable && dataTable.rows.length === 0)
-    throw new Error(
-      `The data table "${dataTable.name}" has no rows, so the test would not run at all. Add a row and run again.`,
-    );
+    throw new Error(noRowsMessage(dataTable.name, allRows.length, definition.dataRows));
 
   // Step groups can use other groups: keep pulling until nothing new turns up.
   const stepGroups: ExportStepGroup[] = [];
@@ -279,7 +286,9 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
             runId,
             rowIndex,
             attempt,
-            rowLabel: p.dataTable ? `Row ${rowIndex + 1}` : null,
+            rowLabel: p.dataTable
+              ? `Row ${p.dataTable.rowNumbers?.[rowIndex] ?? rowIndex + 1}`
+              : null,
             status: 'RUNNING',
           },
         });

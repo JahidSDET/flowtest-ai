@@ -19,7 +19,13 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
-import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
+import {
+  DataTablePicker,
+  linkFields,
+  linkOf,
+  type TableLink,
+} from '@/components/data-table-picker';
+import { DeleteTestDialog } from '@/components/delete-test';
 import { LiveRecorder } from '@/components/live-recorder';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
@@ -95,7 +101,8 @@ export default function Page() {
 
   // Local, unsaved edits. They reset whenever a different version is loaded.
   const [steps, setSteps] = useState<Step[]>([]);
-  const [dataTableId, setDataTableId] = useState('');
+  const [link, setLink] = useState<TableLink>({ dataTableId: '' });
+  const { dataTableId } = link;
   const [versionNote, setVersionNote] = useState('');
   const [details, setDetails] = useState<{
     name: string;
@@ -105,7 +112,7 @@ export default function Page() {
   useEffect(() => {
     if (!data) return;
     setSteps(data.definition.steps as Step[]);
-    setDataTableId(data.definition.dataTableId ?? '');
+    setLink(linkOf(data.definition));
     setDetails({
       name: data.name,
       description: data.description ?? '',
@@ -118,8 +125,8 @@ export default function Page() {
     () =>
       !!data &&
       (canonicalJson(steps) !== canonicalJson(data.definition.steps) ||
-        dataTableId !== (data.definition.dataTableId ?? '')),
-    [steps, dataTableId, data],
+        canonicalJson(link) !== canonicalJson(linkOf(data.definition))),
+    [steps, link, data],
   );
   const used = useMemo(() => variablesUsed(steps), [steps]);
   // Variables the steps use that nothing defines. Step groups can bring their own, so they are not flagged.
@@ -156,6 +163,8 @@ export default function Page() {
       qc.invalidateQueries({ queryKey: ['tests', projectId] }),
       qc.invalidateQueries({ queryKey: ['suites', projectId] }),
       qc.invalidateQueries({ queryKey: ['suite-tests', projectId] }),
+      qc.invalidateQueries({ queryKey: ['data-tables', projectId] }),
+      qc.invalidateQueries({ queryKey: ['data-table'] }),
     ]);
 
   /** Puts this test case in a suite (or takes it out) right away; no need to press Save details. */
@@ -205,6 +214,7 @@ export default function Page() {
     });
     if (res.error) return errorMessage(res.error);
     await qc.invalidateQueries({ queryKey: ['data-tables', projectId] });
+    await qc.invalidateQueries({ queryKey: ['data-table', dataTableId] });
     return undefined;
   }
 
@@ -215,7 +225,7 @@ export default function Page() {
     const definition: TestDefinition = {
       schemaVersion: data.definition.schemaVersion,
       steps,
-      ...(dataTableId && { dataTableId }),
+      ...linkFields(link),
     };
     const res = await api.POST('/api/v1/tests/{testId}/versions', {
       params: { path: { testId } },
@@ -238,16 +248,6 @@ export default function Page() {
     });
     if (res.error) return setError(errorMessage(res.error));
     await refresh();
-  }
-
-  async function deleteTest() {
-    setConfirmDelete(false);
-    setError(undefined);
-    const res = await api.DELETE('/api/v1/tests/{testId}', { params: { path: { testId } } });
-    if (res.error) return setError(errorMessage(res.error));
-    toast.success(t('test.deleted'));
-    await qc.invalidateQueries({ queryKey: ['tests', projectId] });
-    router.push(`/projects/${projectId}`);
   }
 
   if (test.isError) return <ErrorNote>{(test.error as Error).message}</ErrorNote>;
@@ -348,25 +348,17 @@ export default function Page() {
                   </Link>
                 </p>
               )}
-              <label className="mb-4 block max-w-md text-sm font-medium">
-                {t('test.dataTable')}
-                <select
-                  className={selectClass}
-                  value={dataTableId}
+              <div className="mb-4">
+                <DataTablePicker
+                  projectId={projectId}
+                  label={t('test.dataTable')}
+                  noneLabel={t('test.noDataTable')}
+                  hint={t('test.dataTableHint')}
+                  link={link}
+                  onChange={setLink}
                   disabled={!editable}
-                  onChange={(e) => setDataTableId(e.target.value)}
-                >
-                  <option value="">{t('test.noDataTable')}</option>
-                  {tables.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name} ({t('tables.rowCount', { n: String(x.rowCount) })})
-                    </option>
-                  ))}
-                </select>
-                <span className="mt-1 block text-xs font-normal text-muted">
-                  {t('test.dataTableHint')}
-                </span>
-              </label>
+                />
+              </div>
               {hasNoChecks(steps) && (
                 <p
                   role="status"
@@ -504,16 +496,12 @@ export default function Page() {
               <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
                 {t('test.delete')}
               </Button>{' '}
-              <ConfirmationDialog
-                open={confirmDelete}
-                danger
-                title={t('test.deleteTitle', { name: data.name })}
-                confirmLabel={t('lib.deleteConfirm')}
-                onCancel={() => setConfirmDelete(false)}
-                onConfirm={deleteTest}
-              >
-                {t('lib.deleteWarning')}
-              </ConfirmationDialog>
+              <DeleteTestDialog
+                projectId={projectId}
+                target={confirmDelete ? { id: testId, name: data.name } : undefined}
+                onClose={() => setConfirmDelete(false)}
+                onDeleted={() => router.push(`/projects/${projectId}`)}
+              />
               <Link href={`/projects/${projectId}`} className="text-sm underline">
                 {t('tab.tests')}
               </Link>

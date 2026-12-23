@@ -61,7 +61,9 @@ export const TOOLS: ToolDef[] = [
       'Checks a test definition against the FlowTest format and returns plain-language lines for each step, or the problems to fix. Nothing is saved.',
     needs: 'none',
     hints: READ,
-    input: { definition: z.unknown().describe('{ schemaVersion, steps: [...] }') },
+    input: {
+      definition: z.unknown().describe('{ schemaVersion, steps: [...], dataTableId?, dataRows? }'),
+    },
     run: async (_c, a) => {
       const parsed = TestDefinitionSchema.safeParse(a.definition);
       if (!parsed.success) {
@@ -418,6 +420,17 @@ export const TOOLS: ToolDef[] = [
     },
   }),
   def({
+    name: 'list_data_tables',
+    title: 'List data tables',
+    description:
+      'The data tables of a project: id, column names, number of rows and the tests that use each one. Put the id in a test definition as dataTableId to run the test once per row.',
+    needs: 'read',
+    hints: READ,
+    input: { projectId: id('the project') },
+    run: async (c, a) =>
+      c.get(`/projects/${a.projectId}/data-tables`, undefined, 'list_data_tables'),
+  }),
+  def({
     name: 'create_data_table',
     title: 'Create a data table',
     description:
@@ -464,7 +477,7 @@ export const TOOLS: ToolDef[] = [
       projectId: id('the project'),
       name: z.string().min(1).max(120),
       description: z.string().max(2000).optional(),
-      definition: z.unknown().describe('{ schemaVersion, steps: [...] }'),
+      definition: z.unknown().describe('{ schemaVersion, steps: [...], dataTableId?, dataRows? }'),
     },
     run: async (c, a) => {
       const { projectId, ...body } = a;
@@ -488,7 +501,10 @@ export const TOOLS: ToolDef[] = [
         .max(50)
         .optional()
         .describe("Tag ids from list_tags. For update_test_details this replaces the test's tags."),
-      definition: z.unknown().optional().describe('{ schemaVersion, steps: [...] }'),
+      definition: z
+        .unknown()
+        .optional()
+        .describe('{ schemaVersion, steps: [...], dataTableId?, dataRows? }'),
       note: z
         .string()
         .max(300)
@@ -540,7 +556,7 @@ export const TOOLS: ToolDef[] = [
     hints: WRITE,
     input: {
       testId: id('the test'),
-      definition: z.unknown().describe('{ schemaVersion, steps: [...] }'),
+      definition: z.unknown().describe('{ schemaVersion, steps: [...], dataTableId?, dataRows? }'),
       baseVersion: z.number().int().min(1).describe('The version you were editing.'),
       note: z.string().max(300).optional().describe('Shown in the history.'),
     },

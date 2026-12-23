@@ -153,9 +153,17 @@ export class TestsService {
     if (definition.dataTableId) {
       const t = await this.prisma.dataTable.findFirst({
         where: { id: definition.dataTableId, projectId },
-        select: { id: true },
+        select: { name: true, columns: true },
       });
-      if (!t) throw new NotFoundException('That data table was not found in this project.');
+      if (!t)
+        throw new NotFoundException(
+          'The data table this test uses was not found in this project. Choose another table, or none, and save again.',
+        );
+      const rows = definition.dataRows;
+      if (rows?.kind === 'match' && !(t.columns as string[]).includes(rows.column))
+        throw new UnprocessableEntityException(
+          `The data table "${t.name}" has no column "${rows.column}". Choose one of its columns for the rows to use.`,
+        );
     }
   }
 

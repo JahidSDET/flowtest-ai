@@ -14,6 +14,8 @@ import {
 import {
   elementsUsed,
   inlineElements,
+  noRowsMessage,
+  pickRows,
   stepGroupsUsed,
   variablesUsed,
   type Step,
@@ -93,6 +95,12 @@ export class ExportService {
             where: { id: detail.definition.dataTableId, projectId },
           })
         : null;
+      const allRows = (dataTable?.rows ?? []) as Record<string, string>[];
+      const picked = pickRows(allRows, detail.definition.dataRows);
+      if (dataTable && allRows.length > 0 && picked.length === 0)
+        throw new UnprocessableEntityException(
+          noRowsMessage(dataTable.name, allRows.length, detail.definition.dataRows),
+        );
       tests.push({
         id,
         name: detail.name,
@@ -104,7 +112,8 @@ export class ExportService {
           ? {
               name: dataTable.name,
               columns: dataTable.columns as string[],
-              rows: dataTable.rows as Record<string, string>[],
+              rows: picked.map((p) => p.row),
+              ...(detail.definition.dataRows && { rowNumbers: picked.map((p) => p.number) }),
             }
           : null,
       });

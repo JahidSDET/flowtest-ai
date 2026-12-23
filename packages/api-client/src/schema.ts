@@ -2025,7 +2025,7 @@ export interface paths {
         get: operations["getDataTable"];
         put?: never;
         post?: never;
-        /** Delete a data table (tests that use it cannot be exported until you pick another) */
+        /** Delete a data table. A table that tests use is refused (409) unless force is true */
         delete: operations["deleteDataTable"];
         options?: never;
         head?: never;
@@ -16798,6 +16798,16 @@ export interface operations {
                             type: "end";
                         })[];
                         dataTableId?: string;
+                        dataRows?: {
+                            /** @enum {string} */
+                            kind: "number";
+                            number: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "match";
+                            column: string;
+                            value: string;
+                        };
                     };
                     note?: string;
                 };
@@ -17420,6 +17430,16 @@ export interface operations {
                                 type: "end";
                             })[];
                             dataTableId?: string;
+                            dataRows?: {
+                                /** @enum {string} */
+                                kind: "number";
+                                number: number;
+                            } | {
+                                /** @enum {string} */
+                                kind: "match";
+                                column: string;
+                                value: string;
+                            };
                         };
                     };
                 };
@@ -18386,6 +18406,16 @@ export interface operations {
                                 type: "end";
                             })[];
                             dataTableId?: string;
+                            dataRows?: {
+                                /** @enum {string} */
+                                kind: "number";
+                                number: number;
+                            } | {
+                                /** @enum {string} */
+                                kind: "match";
+                                column: string;
+                                value: string;
+                            };
                         };
                     };
                 };
@@ -19985,6 +20015,16 @@ export interface operations {
                             type: "end";
                         })[];
                         dataTableId?: string;
+                        dataRows?: {
+                            /** @enum {string} */
+                            kind: "number";
+                            number: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "match";
+                            column: string;
+                            value: string;
+                        };
                     };
                     note?: string;
                     baseVersion?: number;
@@ -20719,6 +20759,16 @@ export interface operations {
                                 type: "end";
                             })[];
                             dataTableId?: string;
+                            dataRows?: {
+                                /** @enum {string} */
+                                kind: "number";
+                                number: number;
+                            } | {
+                                /** @enum {string} */
+                                kind: "match";
+                                column: string;
+                                value: string;
+                            };
                         };
                     };
                 };
@@ -28904,6 +28954,11 @@ export interface operations {
                             name: string;
                             columns: string[];
                             rowCount: number;
+                            usedBy: {
+                                id: string;
+                                name: string;
+                                archived: boolean;
+                            }[];
                             updatedAt: string;
                         }[];
                     };
@@ -29034,6 +29089,11 @@ export interface operations {
                         name: string;
                         columns: string[];
                         rowCount: number;
+                        usedBy: {
+                            id: string;
+                            name: string;
+                            archived: boolean;
+                        }[];
                         updatedAt: string;
                         rows: {
                             [key: string]: string;
@@ -29166,6 +29226,11 @@ export interface operations {
                         name: string;
                         columns: string[];
                         rowCount: number;
+                        usedBy: {
+                            id: string;
+                            name: string;
+                            archived: boolean;
+                        }[];
                         updatedAt: string;
                         rows: {
                             [key: string]: string;
@@ -29289,6 +29354,11 @@ export interface operations {
                         name: string;
                         columns: string[];
                         rowCount: number;
+                        usedBy: {
+                            id: string;
+                            name: string;
+                            archived: boolean;
+                        }[];
                         updatedAt: string;
                         rows: {
                             [key: string]: string;
@@ -29390,7 +29460,9 @@ export interface operations {
     };
     deleteDataTable: {
         parameters: {
-            query?: never;
+            query?: {
+                force?: "true" | "false";
+            };
             header?: never;
             path: {
                 dataTableId: string;
@@ -29531,6 +29603,11 @@ export interface operations {
                         name: string;
                         columns: string[];
                         rowCount: number;
+                        usedBy: {
+                            id: string;
+                            name: string;
+                            archived: boolean;
+                        }[];
                         updatedAt: string;
                         rows: {
                             [key: string]: string;

@@ -10,6 +10,7 @@ import { parseTable } from './data-import.js';
 import { LibraryAccess } from './library-access.service.js';
 
 type Row = Record<string, string>;
+type UsedBy = { id: string; name: string; archived: boolean };
 type TableRow = {
   id: string;
   projectId: string;
@@ -32,7 +33,24 @@ export class DataTablesService {
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
-  private summary(t: TableRow) {
+  /**
+   * The tests that use each table. The link lives in the test's newest version, so it is read from
+   * there and can never be out of step with what the test really does.
+   */
+  private async usedBy(projectId: string): Promise<Map<string, UsedBy[]>> {
+    const rows = await this.prisma.$queryRaw<(UsedBy & { tableId: string })[]>`
+      SELECT t."id", t."name", t."archivedAt" IS NOT NULL AS "archived",
+             v."definition"->>'dataTableId' AS "tableId"
+      FROM "TestCase" t
+      JOIN "TestVersion" v ON v."testCaseId" = t."id" AND v."version" = t."currentVersion"
+      WHERE t."projectId" = ${projectId} AND v."definition"->>'dataTableId' IS NOT NULL
+      ORDER BY t."name"`;
+    const map = new Map<string, UsedBy[]>();
+    for (const { tableId, ...test } of rows) map.set(tableId, [...(map.get(tableId) ?? []), test]);
+    return map;
+  }
+
+  private summary(t: TableRow, usedBy: UsedBy[]) {
     const rows = t.rows as Row[];
     return {
       id: t.id,
@@ -40,11 +58,13 @@ export class DataTablesService {
       name: t.name,
       columns: t.columns as string[],
       rowCount: rows.length,
+      usedBy,
       updatedAt: t.updatedAt.toISOString(),
     };
   }
-  private detail(t: TableRow) {
-    return { ...this.summary(t), rows: t.rows as Row[] };
+  private async detail(t: TableRow) {
+    const usedBy = (await this.usedBy(t.projectId)).get(t.id) ?? [];
+    return { ...this.summary(t, usedBy), rows: t.rows as Row[] };
   }
   private nameTaken(): never {
     throw new ConflictException('This project already has a data table with that name.');
@@ -56,7 +76,8 @@ export class DataTablesService {
       where: { projectId },
       orderBy: { name: 'asc' },
     });
-    return { items: rows.map((r) => this.summary(r)) };
+    const usedBy = await this.usedBy(projectId);
+    return { items: rows.map((r) => this.summary(r, usedBy.get(r.id) ?? [])) };
   }
 
   async get(userId: string, id: string) {
@@ -133,8 +154,16 @@ export class DataTablesService {
     }
   }
 
-  async delete(userId: string, id: string) {
+  async delete(userId: string, id: string, force = false) {
     const { table, project } = await this.lib.dataTable(userId, id, 'tests.write', true);
+    const usedBy = (await this.usedBy(table.projectId)).get(id) ?? [];
+    if (usedBy.length > 0 && !force) {
+      const names = usedBy.slice(0, 5).map((x) => `"${x.name}"`);
+      if (usedBy.length > 5) names.push(`${usedBy.length - 5} more`);
+      throw new ConflictException(
+        `This data table is used by ${usedBy.length === 1 ? '1 test' : `${usedBy.length} tests`}: ${names.join(', ')}. Choose another table in those tests first, or confirm that you want to delete it anyway.`,
+      );
+    }
     await this.prisma.dataTable.delete({ where: { id } });
     await this.audit.record({
       action: 'data_table.deleted',
@@ -142,7 +171,7 @@ export class DataTablesService {
       actorUserId: userId,
       resourceType: 'data_table',
       resourceId: id,
-      metadata: { name: table.name },
+      metadata: { name: table.name, testsUsingIt: usedBy.length },
     });
   }
 }

@@ -45,8 +45,9 @@ export class StepGroupsService {
   /** Stored definitions are upgraded to the current format when read; groups never carry a data table. */
   read(definition: unknown): StepGroupDefinition {
     try {
-      const { dataTableId: _ignored, ...rest } = migrateDefinition(definition);
-      void _ignored;
+      const { dataTableId: _table, dataRows: _rows, ...rest } = migrateDefinition(definition);
+      void _table;
+      void _rows;
       return rest;
     } catch (e) {
       throw new UnprocessableEntityException(

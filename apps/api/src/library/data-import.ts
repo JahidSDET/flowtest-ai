@@ -203,10 +203,14 @@ export async function parseTable(
     bad(
       `The file has ${body.length} rows; the limit is ${MAX_ROWS}. Split it into several files and import each as its own table.`,
     );
+  let joined = 0;
   const rows = body.map((r, ri) =>
     Object.fromEntries(
       columns.map((c, ci) => {
-        const v = r[ci] ?? '';
+        const raw = r[ci] ?? '';
+        // The table editor shows one value per line, so a value itself stays on one line.
+        const v = raw.replace(/\s*[\r\n]+\s*/g, ' ');
+        if (v !== raw) joined++;
         if (v.length > MAX_CELL)
           bad(
             `Row ${ri + 2}, column "${c}" is longer than ${MAX_CELL} characters. Shorten that value and try again.`,
@@ -215,5 +219,9 @@ export async function parseTable(
       }),
     ),
   );
+  if (joined > 0)
+    notes.push(
+      `${joined === 1 ? '1 value' : `${joined} values`} had line breaks; they are now spaces.`,
+    );
   return { columns, rows, notes };
 }

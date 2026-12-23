@@ -38,6 +38,27 @@ describe('data table Key / Value lines', () => {
     });
   });
 
+  it('keeps values in their rows when a cell is empty', () => {
+    const columns = ['user', 'code'];
+    const rows = [
+      { user: 'ann', code: '' },
+      { user: 'bo', code: 'X1' },
+      { user: '', code: 'X2' },
+    ];
+    expect(fromPairs(toPairs(columns, rows))).toEqual({ columns, rows });
+  });
+
+  it('keeps a value with line breaks on one line', () => {
+    const rows = [
+      { a: 'one\ntwo', b: '1' },
+      { a: 'three', b: '2' },
+    ];
+    expect(fromPairs(toPairs(['a', 'b'], rows)).rows).toEqual([
+      { a: 'one two', b: '1' },
+      { a: 'three', b: '2' },
+    ]);
+  });
+
   it('gives no rows when nothing is typed', () => {
     expect(fromPairs([{ key: 'email', values: '' }])).toEqual({ columns: ['email'], rows: [] });
   });
