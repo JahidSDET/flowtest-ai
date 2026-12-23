@@ -25256,6 +25256,236 @@
                                     "type": {
                                       "type": "string",
                                       "enum": [
+                                        "uploadFile"
+                                      ]
+                                    },
+                                    "target": {
+                                      "type": "object",
+                                      "properties": {
+                                        "description": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "elementId": {
+                                          "type": "string",
+                                          "maxLength": 64
+                                        },
+                                        "locators": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "testId",
+                                                  "role",
+                                                  "label",
+                                                  "placeholder",
+                                                  "altText",
+                                                  "title",
+                                                  "text",
+                                                  "css"
+                                                ]
+                                              },
+                                              "value": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 500
+                                              },
+                                              "name": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                              },
+                                              "exact": {
+                                                "type": "boolean"
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
+                                              }
+                                            },
+                                            "required": [
+                                              "kind",
+                                              "value"
+                                            ]
+                                          },
+                                          "minItems": 1,
+                                          "maxItems": 10
+                                        }
+                                      },
+                                      "required": [
+                                        "locators"
+                                      ]
+                                    },
+                                    "file": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "mimeType": {
+                                          "type": "string",
+                                          "maxLength": 100
+                                        },
+                                        "content": {
+                                          "type": "string",
+                                          "maxLength": 1333338
+                                        },
+                                        "encoding": {
+                                          "type": "string",
+                                          "enum": [
+                                            "text",
+                                            "base64"
+                                          ],
+                                          "default": "text"
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "content"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "target",
+                                    "file"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "downloadFile"
+                                      ]
+                                    },
+                                    "target": {
+                                      "type": "object",
+                                      "properties": {
+                                        "description": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "elementId": {
+                                          "type": "string",
+                                          "maxLength": 64
+                                        },
+                                        "locators": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "testId",
+                                                  "role",
+                                                  "label",
+                                                  "placeholder",
+                                                  "altText",
+                                                  "title",
+                                                  "text",
+                                                  "css"
+                                                ]
+                                              },
+                                              "value": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 500
+                                              },
+                                              "name": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                              },
+                                              "exact": {
+                                                "type": "boolean"
+                                              },
+                                              "pinned": {
+                                                "type": "boolean"
+                                              }
+                                            },
+                                            "required": [
+                                              "kind",
+                                              "value"
+                                            ]
+                                          },
+                                          "minItems": 1,
+                                          "maxItems": 10
+                                        }
+                                      },
+                                      "required": [
+                                        "locators"
+                                      ]
+                                    },
+                                    "fileName": {
+                                      "type": "string",
+                                      "maxLength": 200,
+                                      "default": ""
+                                    },
+                                    "fileNameMatch": {
+                                      "type": "string",
+                                      "enum": [
+                                        "contains",
+                                        "equals"
+                                      ],
+                                      "default": "contains"
+                                    },
+                                    "extension": {
+                                      "type": "string",
+                                      "maxLength": 20,
+                                      "pattern": "^[A-Za-z0-9]*$",
+                                      "default": ""
+                                    },
+                                    "minBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 2000000000
+                                    },
+                                    "maxBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 2000000000
+                                    },
+                                    "saveName": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "target"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
                                         "pressKey"
                                       ]
                                     },
@@ -28287,6 +28517,236 @@
                                 "required": [
                                   "locators"
                                 ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "target"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "uploadFile"
+                                ]
+                              },
+                              "target": {
+                                "type": "object",
+                                "properties": {
+                                  "description": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "elementId": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "locators": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "enum": [
+                                            "testId",
+                                            "role",
+                                            "label",
+                                            "placeholder",
+                                            "altText",
+                                            "title",
+                                            "text",
+                                            "css"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 500
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "exact": {
+                                          "type": "boolean"
+                                        },
+                                        "pinned": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "value"
+                                      ]
+                                    },
+                                    "minItems": 1,
+                                    "maxItems": 10
+                                  }
+                                },
+                                "required": [
+                                  "locators"
+                                ]
+                              },
+                              "file": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "mimeType": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  },
+                                  "content": {
+                                    "type": "string",
+                                    "maxLength": 1333338
+                                  },
+                                  "encoding": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text",
+                                      "base64"
+                                    ],
+                                    "default": "text"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "content"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "target",
+                              "file"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "downloadFile"
+                                ]
+                              },
+                              "target": {
+                                "type": "object",
+                                "properties": {
+                                  "description": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "elementId": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "locators": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "enum": [
+                                            "testId",
+                                            "role",
+                                            "label",
+                                            "placeholder",
+                                            "altText",
+                                            "title",
+                                            "text",
+                                            "css"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 500
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "exact": {
+                                          "type": "boolean"
+                                        },
+                                        "pinned": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "value"
+                                      ]
+                                    },
+                                    "minItems": 1,
+                                    "maxItems": 10
+                                  }
+                                },
+                                "required": [
+                                  "locators"
+                                ]
+                              },
+                              "fileName": {
+                                "type": "string",
+                                "maxLength": 200,
+                                "default": ""
+                              },
+                              "fileNameMatch": {
+                                "type": "string",
+                                "enum": [
+                                  "contains",
+                                  "equals"
+                                ],
+                                "default": "contains"
+                              },
+                              "extension": {
+                                "type": "string",
+                                "maxLength": 20,
+                                "pattern": "^[A-Za-z0-9]*$",
+                                "default": ""
+                              },
+                              "minBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 2000000000
+                              },
+                              "maxBytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 2000000000
+                              },
+                              "saveName": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                               }
                             },
                             "required": [
@@ -33198,6 +33658,236 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "uploadFile"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "file": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "mimeType": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    },
+                                    "content": {
+                                      "type": "string",
+                                      "maxLength": 1333338
+                                    },
+                                    "encoding": {
+                                      "type": "string",
+                                      "enum": [
+                                        "text",
+                                        "base64"
+                                      ],
+                                      "default": "text"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "content"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target",
+                                "file"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "downloadFile"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "fileName": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "default": ""
+                                },
+                                "fileNameMatch": {
+                                  "type": "string",
+                                  "enum": [
+                                    "contains",
+                                    "equals"
+                                  ],
+                                  "default": "contains"
+                                },
+                                "extension": {
+                                  "type": "string",
+                                  "maxLength": 20,
+                                  "pattern": "^[A-Za-z0-9]*$",
+                                  "default": ""
+                                },
+                                "minBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2000000000
+                                },
+                                "maxBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2000000000
+                                },
+                                "saveName": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "pressKey"
                                   ]
                                 },
@@ -35542,6 +36232,236 @@
                                     "required": [
                                       "locators"
                                     ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "uploadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "file": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "mimeType": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                      },
+                                      "content": {
+                                        "type": "string",
+                                        "maxLength": 1333338
+                                      },
+                                      "encoding": {
+                                        "type": "string",
+                                        "enum": [
+                                          "text",
+                                          "base64"
+                                        ],
+                                        "default": "text"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "content"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "file"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "downloadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "fileName": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "default": ""
+                                  },
+                                  "fileNameMatch": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  },
+                                  "extension": {
+                                    "type": "string",
+                                    "maxLength": 20,
+                                    "pattern": "^[A-Za-z0-9]*$",
+                                    "default": ""
+                                  },
+                                  "minBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "maxBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "saveName": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                                   }
                                 },
                                 "required": [
@@ -38623,6 +39543,236 @@
                                     "required": [
                                       "locators"
                                     ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "uploadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "file": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "mimeType": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                      },
+                                      "content": {
+                                        "type": "string",
+                                        "maxLength": 1333338
+                                      },
+                                      "encoding": {
+                                        "type": "string",
+                                        "enum": [
+                                          "text",
+                                          "base64"
+                                        ],
+                                        "default": "text"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "content"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "file"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "downloadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "fileName": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "default": ""
+                                  },
+                                  "fileNameMatch": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  },
+                                  "extension": {
+                                    "type": "string",
+                                    "maxLength": 20,
+                                    "pattern": "^[A-Za-z0-9]*$",
+                                    "default": ""
+                                  },
+                                  "minBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "maxBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "saveName": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                                   }
                                 },
                                 "required": [
@@ -43149,6 +44299,236 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "uploadFile"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "file": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "mimeType": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    },
+                                    "content": {
+                                      "type": "string",
+                                      "maxLength": 1333338
+                                    },
+                                    "encoding": {
+                                      "type": "string",
+                                      "enum": [
+                                        "text",
+                                        "base64"
+                                      ],
+                                      "default": "text"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "content"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target",
+                                "file"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "downloadFile"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "fileName": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "default": ""
+                                },
+                                "fileNameMatch": {
+                                  "type": "string",
+                                  "enum": [
+                                    "contains",
+                                    "equals"
+                                  ],
+                                  "default": "contains"
+                                },
+                                "extension": {
+                                  "type": "string",
+                                  "maxLength": 20,
+                                  "pattern": "^[A-Za-z0-9]*$",
+                                  "default": ""
+                                },
+                                "minBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2000000000
+                                },
+                                "maxBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2000000000
+                                },
+                                "saveName": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "pressKey"
                                   ]
                                 },
@@ -45723,6 +47103,236 @@
                                     "required": [
                                       "locators"
                                     ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "uploadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "file": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "mimeType": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                      },
+                                      "content": {
+                                        "type": "string",
+                                        "maxLength": 1333338
+                                      },
+                                      "encoding": {
+                                        "type": "string",
+                                        "enum": [
+                                          "text",
+                                          "base64"
+                                        ],
+                                        "default": "text"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "content"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "file"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "downloadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "fileName": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "default": ""
+                                  },
+                                  "fileNameMatch": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  },
+                                  "extension": {
+                                    "type": "string",
+                                    "maxLength": 20,
+                                    "pattern": "^[A-Za-z0-9]*$",
+                                    "default": ""
+                                  },
+                                  "minBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "maxBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "saveName": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                                   }
                                 },
                                 "required": [
@@ -57346,6 +58956,236 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "uploadFile"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "file": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "mimeType": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    },
+                                    "content": {
+                                      "type": "string",
+                                      "maxLength": 1333338
+                                    },
+                                    "encoding": {
+                                      "type": "string",
+                                      "enum": [
+                                        "text",
+                                        "base64"
+                                      ],
+                                      "default": "text"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "content"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target",
+                                "file"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "downloadFile"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "fileName": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "default": ""
+                                },
+                                "fileNameMatch": {
+                                  "type": "string",
+                                  "enum": [
+                                    "contains",
+                                    "equals"
+                                  ],
+                                  "default": "contains"
+                                },
+                                "extension": {
+                                  "type": "string",
+                                  "maxLength": 20,
+                                  "pattern": "^[A-Za-z0-9]*$",
+                                  "default": ""
+                                },
+                                "minBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2000000000
+                                },
+                                "maxBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2000000000
+                                },
+                                "saveName": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "pressKey"
                                   ]
                                 },
@@ -59639,6 +61479,236 @@
                                     "required": [
                                       "locators"
                                     ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "uploadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "file": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "mimeType": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                      },
+                                      "content": {
+                                        "type": "string",
+                                        "maxLength": 1333338
+                                      },
+                                      "encoding": {
+                                        "type": "string",
+                                        "enum": [
+                                          "text",
+                                          "base64"
+                                        ],
+                                        "default": "text"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "content"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "file"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "downloadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "fileName": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "default": ""
+                                  },
+                                  "fileNameMatch": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  },
+                                  "extension": {
+                                    "type": "string",
+                                    "maxLength": 20,
+                                    "pattern": "^[A-Za-z0-9]*$",
+                                    "default": ""
+                                  },
+                                  "minBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "maxBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "saveName": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                                   }
                                 },
                                 "required": [
@@ -62163,6 +64233,236 @@
                                     "required": [
                                       "locators"
                                     ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "uploadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "file": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "mimeType": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                      },
+                                      "content": {
+                                        "type": "string",
+                                        "maxLength": 1333338
+                                      },
+                                      "encoding": {
+                                        "type": "string",
+                                        "enum": [
+                                          "text",
+                                          "base64"
+                                        ],
+                                        "default": "text"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "content"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "file"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "downloadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "fileName": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "default": ""
+                                  },
+                                  "fileNameMatch": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  },
+                                  "extension": {
+                                    "type": "string",
+                                    "maxLength": 20,
+                                    "pattern": "^[A-Za-z0-9]*$",
+                                    "default": ""
+                                  },
+                                  "minBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "maxBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "saveName": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                                   }
                                 },
                                 "required": [
@@ -65913,6 +68213,236 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "uploadFile"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "file": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "mimeType": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    },
+                                    "content": {
+                                      "type": "string",
+                                      "maxLength": 1333338
+                                    },
+                                    "encoding": {
+                                      "type": "string",
+                                      "enum": [
+                                        "text",
+                                        "base64"
+                                      ],
+                                      "default": "text"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "content"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target",
+                                "file"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "downloadFile"
+                                  ]
+                                },
+                                "target": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "elementId": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "locators": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "testId",
+                                              "role",
+                                              "label",
+                                              "placeholder",
+                                              "altText",
+                                              "title",
+                                              "text",
+                                              "css"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "exact": {
+                                            "type": "boolean"
+                                          },
+                                          "pinned": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 10
+                                    }
+                                  },
+                                  "required": [
+                                    "locators"
+                                  ]
+                                },
+                                "fileName": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "default": ""
+                                },
+                                "fileNameMatch": {
+                                  "type": "string",
+                                  "enum": [
+                                    "contains",
+                                    "equals"
+                                  ],
+                                  "default": "contains"
+                                },
+                                "extension": {
+                                  "type": "string",
+                                  "maxLength": 20,
+                                  "pattern": "^[A-Za-z0-9]*$",
+                                  "default": ""
+                                },
+                                "minBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2000000000
+                                },
+                                "maxBytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2000000000
+                                },
+                                "saveName": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "target"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "pressKey"
                                   ]
                                 },
@@ -68482,6 +71012,236 @@
                                     "required": [
                                       "locators"
                                     ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "uploadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "file": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      },
+                                      "mimeType": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                      },
+                                      "content": {
+                                        "type": "string",
+                                        "maxLength": 1333338
+                                      },
+                                      "encoding": {
+                                        "type": "string",
+                                        "enum": [
+                                          "text",
+                                          "base64"
+                                        ],
+                                        "default": "text"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "content"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "target",
+                                  "file"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "downloadFile"
+                                    ]
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "description": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "elementId": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "locators": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "testId",
+                                                "role",
+                                                "label",
+                                                "placeholder",
+                                                "altText",
+                                                "title",
+                                                "text",
+                                                "css"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 500
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "exact": {
+                                              "type": "boolean"
+                                            },
+                                            "pinned": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 10
+                                      }
+                                    },
+                                    "required": [
+                                      "locators"
+                                    ]
+                                  },
+                                  "fileName": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "default": ""
+                                  },
+                                  "fileNameMatch": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  },
+                                  "extension": {
+                                    "type": "string",
+                                    "maxLength": 20,
+                                    "pattern": "^[A-Za-z0-9]*$",
+                                    "default": ""
+                                  },
+                                  "minBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "maxBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 2000000000
+                                  },
+                                  "saveName": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                                   }
                                 },
                                 "required": [
@@ -76692,6 +79452,236 @@
                             "required": [
                               "locators"
                             ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "target"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "uploadFile"
+                            ]
+                          },
+                          "target": {
+                            "type": "object",
+                            "properties": {
+                              "description": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "elementId": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "locators": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "testId",
+                                        "role",
+                                        "label",
+                                        "placeholder",
+                                        "altText",
+                                        "title",
+                                        "text",
+                                        "css"
+                                      ]
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "exact": {
+                                      "type": "boolean"
+                                    },
+                                    "pinned": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "value"
+                                  ]
+                                },
+                                "minItems": 1,
+                                "maxItems": 10
+                              }
+                            },
+                            "required": [
+                              "locators"
+                            ]
+                          },
+                          "file": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "mimeType": {
+                                "type": "string",
+                                "maxLength": 100
+                              },
+                              "content": {
+                                "type": "string",
+                                "maxLength": 1333338
+                              },
+                              "encoding": {
+                                "type": "string",
+                                "enum": [
+                                  "text",
+                                  "base64"
+                                ],
+                                "default": "text"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "content"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "target",
+                          "file"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "downloadFile"
+                            ]
+                          },
+                          "target": {
+                            "type": "object",
+                            "properties": {
+                              "description": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "elementId": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "locators": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "testId",
+                                        "role",
+                                        "label",
+                                        "placeholder",
+                                        "altText",
+                                        "title",
+                                        "text",
+                                        "css"
+                                      ]
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "exact": {
+                                      "type": "boolean"
+                                    },
+                                    "pinned": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "value"
+                                  ]
+                                },
+                                "minItems": 1,
+                                "maxItems": 10
+                              }
+                            },
+                            "required": [
+                              "locators"
+                            ]
+                          },
+                          "fileName": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "default": ""
+                          },
+                          "fileNameMatch": {
+                            "type": "string",
+                            "enum": [
+                              "contains",
+                              "equals"
+                            ],
+                            "default": "contains"
+                          },
+                          "extension": {
+                            "type": "string",
+                            "maxLength": 20,
+                            "pattern": "^[A-Za-z0-9]*$",
+                            "default": ""
+                          },
+                          "minBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2000000000
+                          },
+                          "maxBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2000000000
+                          },
+                          "saveName": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                           }
                         },
                         "required": [

@@ -44,6 +44,12 @@ There is no tool to delete anything, reveal secrets, or change members and setti
 
 Using OpenAI Codex? See `docs/CODEX_CONNECTOR.md`: the same connector works there.
 
+## Files: upload and download steps
+
+- `uploadFile` attaches a file to a file field. The file (name, content as text or base64, up to 1 MB) is stored inside the test, so Claude can write small text or CSV files itself.
+- `downloadFile` clicks a button or link, waits for the download and checks the file name, ending (for example `pdf`), and size. It can keep the file name as a variable. Reading the contents of a downloaded file is not supported yet.
+- Both are exported as plain Playwright code (`setInputFiles`, `waitForEvent('download')`). They need a UI test.
+
 ## Limits and safety
 
 - A token can be limited to some projects (Integrations, Claude and Codex integration, API tokens).
