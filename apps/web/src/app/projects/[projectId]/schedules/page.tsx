@@ -1,7 +1,8 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BROWSER_NAMES, VIEWPORTS } from '@flowtest/contracts';
+import { VIEWPORTS, type BrowserName } from '@flowtest/contracts';
+import { BrowserSelect } from '@/components/browser-select';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -52,7 +53,7 @@ export default function Page() {
   const [preset, setPreset] = useState<keyof typeof PRESETS | 'custom'>('weekdays');
   const [cron, setCron] = useState('0 7 * * 1-5');
   const [environmentId, setEnvironmentId] = useState('');
-  const [browser, setBrowser] = useState('');
+  const [browser, setBrowser] = useState<BrowserName | ''>('');
   const [viewport, setViewport] = useState('');
   const [error, setError] = useState<string>();
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -73,7 +74,7 @@ export default function Page() {
         cron: preset === 'custom' ? cron : PRESETS[preset],
         timezone,
         ...(environmentId && { environmentId }),
-        ...(browser && { browser: browser as (typeof BROWSER_NAMES)[number] }),
+        ...(browser && { browser }),
         ...(viewport && { viewport: viewport as (typeof VIEWPORTS)[number] }),
       },
     });
@@ -238,18 +239,12 @@ export default function Page() {
             <div className="flex gap-2">
               <label className="block flex-1 text-sm font-medium">
                 {t('runs.browser')}
-                <select
+                <BrowserSelect<''>
                   className={`${selectClass} mt-1`}
                   value={browser}
-                  onChange={(e) => setBrowser(e.target.value)}
-                >
-                  <option value="">{t('runs.defaults')}</option>
-                  {BROWSER_NAMES.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setBrowser}
+                  emptyLabel={t('runs.defaults')}
+                />
               </label>
               <label className="block flex-1 text-sm font-medium">
                 {t('runs.viewport')}

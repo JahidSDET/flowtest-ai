@@ -6,7 +6,8 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
-import { BROWSER_NAMES, VIEWPORTS } from '@flowtest/contracts';
+import { VIEWPORTS } from '@flowtest/contracts';
+import { BrowserSelect } from '@/components/browser-select';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
@@ -175,25 +176,19 @@ export default function Page() {
         <div className="flex flex-wrap gap-3">
           <label className="block text-sm">
             {t('runs.browser')}
-            <select
+            <BrowserSelect
               className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
               value={project.defaultBrowser}
               disabled={!canWrite || project.archived}
-              onChange={async (e) => {
+              onChange={async (defaultBrowser) => {
                 const res = await api.PATCH('/api/v1/projects/{projectId}', {
                   params: { path: { projectId } },
-                  body: { defaultBrowser: e.target.value as (typeof BROWSER_NAMES)[number] },
+                  body: { defaultBrowser },
                 });
                 if (res.error) return setError(errorMessage(res.error));
                 await refresh();
               }}
-            >
-              {BROWSER_NAMES.map((b) => (
-                <option key={b} value={b}>
-                  {b.charAt(0).toUpperCase() + b.slice(1)}
-                </option>
-              ))}
-            </select>
+            />
           </label>
           <label className="block text-sm">
             {t('runs.viewport')}

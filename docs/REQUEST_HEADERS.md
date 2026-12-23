@@ -32,7 +32,7 @@ The exported Playwright project sends the environment's "Set" headers through `e
 
 ## Good to know
 
-- Runs with headers need Chromium (the default browser). With another browser the run stops and says so.
+- Headers work in every browser. Firefox and WebKit cannot change headers on a redirect themselves, so while a run has headers FlowTest follows redirects for them. Two small differences follow: a script that asks for `response.url` or `response.redirected` after a redirect sees the first address, and a form post that a site redirects with status 307 or 308 keeps the first address in the address bar.
 - The **Send** button in the API editor uses the same headers. Look at page, the live recorder and trying custom code do not yet.
 - **Remove** works on headers a page or step adds itself (for example a custom `X-Page`). Headers the browser's network layer always adds (such as `Accept-Language`) come back and cannot be removed.
 

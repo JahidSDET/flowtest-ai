@@ -60,7 +60,7 @@ services:
       traefik.http.services.flowtest-api.loadbalancer.server.port: '4000'
 
   worker:
-    image: ghcr.io/jahidsdet/flowtest-worker:${IMAGE_TAG:-latest}
+    image: ghcr.io/jahidsdet/${WORKER_IMAGE:-flowtest-worker}:${IMAGE_TAG:-latest}
     restart: unless-stopped
     logging: *logging
     init: true

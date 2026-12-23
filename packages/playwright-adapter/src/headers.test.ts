@@ -1,12 +1,11 @@
-import { createServer } from 'node:http';
-import { existsSync } from 'node:fs';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { chromium } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Step } from '@flowtest/test-format';
 import { sendApiRequest } from './api.js';
 import { patchHeaders, rulesFor, type HeaderRule } from './headers.js';
 import { runTest } from './run.js';
+import { executablePath, noBrowser, testBrowsers } from './test-browsers.js';
 
 const rule = (over: Partial<HeaderRule>): HeaderRule => ({
   name: 'X-Env',
@@ -91,10 +90,9 @@ describe('request headers on a real server', () => {
     expect(JSON.stringify(ex.record.request.headers)).not.toContain('tok');
   });
 
-  const executablePath = process.env.FLOWTEST_BROWSER_PATH ?? chromium.executablePath();
-  it.skipIf(!existsSync(executablePath))(
-    'adds, replaces and removes headers on browser requests',
-    async () => {
+  it.skipIf(noBrowser).each(testBrowsers)(
+    'adds, replaces and removes headers on browser requests: %s',
+    async (browser) => {
       seen.length = 0;
       const out = await runTest(
         {
@@ -109,7 +107,7 @@ describe('request headers on a real server', () => {
           variables: {},
           secretValues: [],
           stepGroups: [],
-          browser: 'chromium',
+          browser,
           deadline: Date.now() + 60_000,
           executablePath,
           requestHeaders: [
@@ -134,9 +132,9 @@ describe('request headers on a real server', () => {
     60_000,
   );
 
-  it.skipIf(!existsSync(executablePath))(
-    'keeps site headers through redirects inside the site and never sends them to another host, popups included',
-    async () => {
+  it.skipIf(noBrowser).each(testBrowsers)(
+    'keeps site headers through redirects inside the site and never sends them to another host, popups included: %s',
+    async (browser) => {
       const got: string[] = [];
       const note = (who: string, url: string | undefined, h: unknown) =>
         got.push(`${who}${url ?? ''}=${typeof h === 'string' ? h : '-'}`);
@@ -194,7 +192,7 @@ describe('request headers on a real server', () => {
           variables: {},
           secretValues: [],
           stepGroups: [],
-          browser: 'chromium',
+          browser,
           deadline: Date.now() + 60_000,
           executablePath,
           requestHeaders: [rule({})],
@@ -217,5 +215,143 @@ describe('request headers on a real server', () => {
       );
     },
     60_000,
+  );
+
+  it.skipIf(noBrowser).each(testBrowsers)(
+    'follows sign-in round trips, posted forms and script requests hop by hop: %s',
+    async (browser) => {
+      const got: string[] = [];
+      const body = async (req: IncomingMessage) => {
+        let b = '';
+        for await (const d of req) b += String(d);
+        return b;
+      };
+      const serve = (who: string, answer: (path: string, res: ServerResponse) => void) =>
+        createServer((req, res) => {
+          void body(req).then((b) => {
+            const path = req.url ?? '';
+            if (path !== '/favicon.ico')
+              got.push(
+                [who, req.method, path, b, req.headers['x-env'] ?? '-', req.headers.cookie ?? '-']
+                  .join(' ')
+                  .replace(/ +/g, ' '),
+              );
+            answer(path, res);
+          });
+        });
+      let away = '';
+      let home = '';
+      const go = (res: ServerResponse, status: number, location: string, cookie?: string) =>
+        res.writeHead(status, { location, ...(cookie ? { 'set-cookie': cookie } : {}) }).end();
+      const other = serve('other', (path, res) => {
+        if (path === '/login') go(res, 302, `${home}/back`);
+        else if (path === '/shared')
+          res.writeHead(200, { 'access-control-allow-origin': '*' }).end('shared');
+        else res.end('closed');
+      });
+      const site = serve('site', (path, res) => {
+        if (path === '/start') go(res, 302, '/middle', 'step=1');
+        else if (path === '/middle') go(res, 302, `${away}/login`);
+        else if (path === '/api') go(res, 302, '/api/');
+        else if (path === '/api/') res.end('data');
+        else if (path === '/to-shared') go(res, 302, `${away}/shared`);
+        else if (path === '/to-closed') go(res, 302, `${away}/closed`);
+        else if (path === '/form') go(res, 303, '/thanks');
+        else if (path === '/keep') go(res, 307, '/kept');
+        else if (path === '/kept') res.end('kept');
+        else {
+          res.setHeader('content-type', 'text/html');
+          res.end(`<title>${path}</title><h1>Page ${path}</h1>
+            <form method="post" action="/form"><input name="a" value="1"><button>Send</button></form>
+            <p id="out"></p><script>
+            if (location.pathname === '/back') (async () => {
+              const get = (u, o) => fetch(u, o).then((r) => r.text(), () => 'refused');
+              const all = [await get('/api'), await get('/to-shared'), await get('/to-closed'),
+                await get('/keep', { method: 'POST', body: 'b' })];
+              document.getElementById('out').textContent = all.join(',');
+            })();
+            </script>`);
+        }
+      });
+      for (const s of [other, site])
+        await new Promise<void>((r) => s.listen(0, '127.0.0.1', () => r()));
+      away = `http://localhost:${(other.address() as AddressInfo).port}`;
+      home = `http://127.0.0.1:${(site.address() as AddressInfo).port}`;
+      const errors: string[] = [];
+      const run = (steps: object[], checkUrl?: (u: string) => Promise<string | null>) =>
+        runTest(
+          {
+            test: { name: 't', definition: { schemaVersion: 5, steps: steps as Step[] } },
+            baseUrl: home,
+            variables: {},
+            secretValues: [],
+            stepGroups: [],
+            browser,
+            stepTimeoutMs: 8000,
+            deadline: Date.now() + 60_000,
+            executablePath,
+            requestHeaders: [rule({})],
+            ...(checkUrl ? { checkUrl } : {}),
+          },
+          {
+            stepFinished: async (e) => void (e.error && errors.push(e.error)),
+            rowFinished: async () => undefined,
+            isCancelled: async () => false,
+          },
+        );
+      const css = (value: string) => ({ locators: [{ kind: 'css', value }] });
+      const out = await run([
+        { id: 'a', type: 'navigate', url: '{{baseUrl}}/start' },
+        { id: 'b', type: 'assertUrl', match: 'equals', url: '{{baseUrl}}/back' },
+        {
+          id: 'c',
+          type: 'assertText',
+          target: css('#out'),
+          match: 'equals',
+          text: 'data,shared,refused,kept',
+        },
+        {
+          id: 'd',
+          type: 'click',
+          target: { locators: [{ kind: 'role', value: 'button', name: 'Send' }] },
+        },
+        { id: 'e', type: 'assertVisible', target: css('h1:text("Page /thanks")') },
+      ]);
+      expect(errors).toEqual([]);
+      expect(out.status).toBe('PASSED');
+      const plain = got.map((g) => g.replace(/ (-|step=1)$/, ''));
+      expect(plain).toEqual([
+        'site GET /start staging',
+        'site GET /middle staging',
+        'other GET /login -',
+        'site GET /back staging',
+        'site GET /api staging',
+        'site GET /api/ staging',
+        'site GET /to-shared staging',
+        'other GET /shared -',
+        'site GET /to-closed staging',
+        'other GET /closed -',
+        'site POST /keep b staging',
+        'site POST /kept b staging',
+        'site POST /form a=1 staging',
+        'site GET /thanks staging',
+      ]);
+      // Cookies set on the way arrive, and never at the other site.
+      expect(got[1]).toMatch(/step=1$/);
+      expect(got.filter((g) => g.startsWith('other') && g.includes('step='))).toEqual([]);
+
+      // The address policy is asked for every hop as well.
+      got.length = 0;
+      const blocked = await run(
+        [{ id: 'a', type: 'navigate', url: '{{baseUrl}}/start' }],
+        async (u) => (new URL(u).hostname === 'localhost' ? 'That address is private.' : null),
+      );
+      expect(blocked.status).toBe('FAILED');
+      expect(errors.at(-1)).toContain('which is not allowed. That address is private.');
+      expect(got.filter((g) => g.startsWith('other'))).toEqual([]);
+      other.close();
+      site.close();
+    },
+    90_000,
   );
 });

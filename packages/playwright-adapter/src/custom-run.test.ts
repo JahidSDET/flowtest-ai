@@ -1,13 +1,10 @@
-import { existsSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
-import { chromium } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDemoServer } from '../demo/server.mjs';
 import { playwrightAdapter } from './project.js';
 import { runTest, type RunHooks, type StepEvent } from './run.js';
 import type { ExportCustomItem } from './types.js';
-
-const executablePath = process.env.FLOWTEST_BROWSER_PATH ?? chromium.executablePath();
+import { executablePath, noBrowser, testBrowsers } from './test-browsers.js';
 
 const fillEmail: ExportCustomItem = {
   id: 'c1',
@@ -46,7 +43,7 @@ function recorder() {
   return { steps, hooks };
 }
 
-describe.skipIf(!existsSync(executablePath))('custom steps in a real run', () => {
+describe.skipIf(noBrowser).each(testBrowsers)('custom steps in a real run: %s', (browser) => {
   const server = createDemoServer();
   let baseUrl = '';
   beforeAll(async () => {
@@ -69,7 +66,7 @@ describe.skipIf(!existsSync(executablePath))('custom steps in a real run', () =>
         secretValues: [],
         stepGroups: [],
         customItems: items,
-        browser: 'chromium',
+        browser,
         stepTimeoutMs: 3000,
         deadline: Date.now() + 60_000,
         executablePath,

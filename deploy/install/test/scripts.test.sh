@@ -48,6 +48,10 @@ D2="$(new_install)"
 run "$D2" ./install.sh --yes --host flowtest.example.com --version 2.1.0 >/dev/null 2>&1
 check "a domain gets automatic HTTPS" test "$(val "$D2" SITE_ADDRESS)" = flowtest.example.com -a "$(val "$D2" APP_URL)" = https://flowtest.example.com
 check "an explicit version wins" test "$(val "$D2" FLOWTEST_VERSION)" = 2.1.0
+check "the worker has Chromium only by default" test "$(val "$D2" WORKER_IMAGE)" = flowtest-worker
+D8="$(new_install)"
+run "$D8" ./install.sh --yes --host localhost --all-browsers >/dev/null 2>&1
+check "--all-browsers picks the bigger worker image" test "$(val "$D8" WORKER_IMAGE)" = flowtest-worker-browsers
 D3="$(new_install)"
 refuses "rejects a bad host name" run "$D3" ./install.sh --yes --host 'bad host;rm'
 check "a bad host leaves no .env" test ! -f "$D3/.env"
