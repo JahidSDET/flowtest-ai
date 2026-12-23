@@ -4569,6 +4569,9 @@
                             "maxLength": 60,
                             "pattern": "^data-[a-z][a-z0-9-]*$"
                           },
+                          "storeApiBodies": {
+                            "type": "boolean"
+                          },
                           "createdAt": {
                             "type": "string"
                           },
@@ -4592,6 +4595,7 @@
                           "recordPassedVideo",
                           "selfHealing",
                           "testIdAttribute",
+                          "storeApiBodies",
                           "createdAt",
                           "updatedAt"
                         ]
@@ -4915,6 +4919,9 @@
                       "maxLength": 60,
                       "pattern": "^data-[a-z][a-z0-9-]*$"
                     },
+                    "storeApiBodies": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -4938,6 +4945,7 @@
                     "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
+                    "storeApiBodies",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5232,6 +5240,9 @@
                       "maxLength": 60,
                       "pattern": "^data-[a-z][a-z0-9-]*$"
                     },
+                    "storeApiBodies": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5255,6 +5266,7 @@
                     "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
+                    "storeApiBodies",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5486,6 +5498,9 @@
                     "maxLength": 60,
                     "pattern": "^data-[a-z][a-z0-9-]*$"
                   },
+                  "storeApiBodies": {
+                    "type": "boolean"
+                  },
                   "defaultBrowser": {
                     "type": "string",
                     "enum": [
@@ -5607,6 +5622,9 @@
                       "maxLength": 60,
                       "pattern": "^data-[a-z][a-z0-9-]*$"
                     },
+                    "storeApiBodies": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5630,6 +5648,7 @@
                     "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
+                    "storeApiBodies",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -6126,6 +6145,9 @@
                       "maxLength": 60,
                       "pattern": "^data-[a-z][a-z0-9-]*$"
                     },
+                    "storeApiBodies": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -6149,6 +6171,7 @@
                     "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
+                    "storeApiBodies",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -6443,6 +6466,9 @@
                       "maxLength": 60,
                       "pattern": "^data-[a-z][a-z0-9-]*$"
                     },
+                    "storeApiBodies": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -6466,6 +6492,7 @@
                     "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
+                    "storeApiBodies",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -11947,6 +11974,12 @@
                                         },
                                         "truncated": {
                                           "type": "boolean"
+                                        },
+                                        "sizeBytes": {
+                                          "type": "integer"
+                                        },
+                                        "bodyOmitted": {
+                                          "type": "boolean"
                                         }
                                       },
                                       "required": [
@@ -11959,6 +11992,24 @@
                                     },
                                     "durationMs": {
                                       "type": "number"
+                                    },
+                                    "saved": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "variable": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "variable",
+                                          "value"
+                                        ]
+                                      }
                                     }
                                   },
                                   "required": [
@@ -26667,7 +26718,8 @@
                                         "PUT",
                                         "PATCH",
                                         "DELETE",
-                                        "HEAD"
+                                        "HEAD",
+                                        "OPTIONS"
                                       ],
                                       "default": "GET"
                                     },
@@ -26853,12 +26905,88 @@
                                       },
                                       "maxItems": 20,
                                       "default": []
+                                    },
+                                    "timeoutSeconds": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 120
+                                    },
+                                    "followRedirects": {
+                                      "type": "boolean"
                                     }
                                   },
                                   "required": [
                                     "id",
                                     "type",
                                     "url"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "apiToken"
+                                      ]
+                                    },
+                                    "grant": {
+                                      "type": "string",
+                                      "enum": [
+                                        "clientCredentials",
+                                        "password"
+                                      ],
+                                      "default": "clientCredentials"
+                                    },
+                                    "tokenUrl": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 2000
+                                    },
+                                    "clientId": {
+                                      "type": "string",
+                                      "maxLength": 500,
+                                      "default": ""
+                                    },
+                                    "clientSecret": {
+                                      "type": "string",
+                                      "maxLength": 2000,
+                                      "default": ""
+                                    },
+                                    "username": {
+                                      "type": "string",
+                                      "maxLength": 500,
+                                      "default": ""
+                                    },
+                                    "password": {
+                                      "type": "string",
+                                      "maxLength": 2000,
+                                      "default": ""
+                                    },
+                                    "scope": {
+                                      "type": "string",
+                                      "maxLength": 500,
+                                      "default": ""
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                      "default": "token"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "tokenUrl"
                                   ]
                                 },
                                 {
@@ -29951,7 +30079,8 @@
                                   "PUT",
                                   "PATCH",
                                   "DELETE",
-                                  "HEAD"
+                                  "HEAD",
+                                  "OPTIONS"
                                 ],
                                 "default": "GET"
                               },
@@ -30137,12 +30266,88 @@
                                 },
                                 "maxItems": 20,
                                 "default": []
+                              },
+                              "timeoutSeconds": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 120
+                              },
+                              "followRedirects": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
                               "id",
                               "type",
                               "url"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "apiToken"
+                                ]
+                              },
+                              "grant": {
+                                "type": "string",
+                                "enum": [
+                                  "clientCredentials",
+                                  "password"
+                                ],
+                                "default": "clientCredentials"
+                              },
+                              "tokenUrl": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000
+                              },
+                              "clientId": {
+                                "type": "string",
+                                "maxLength": 500,
+                                "default": ""
+                              },
+                              "clientSecret": {
+                                "type": "string",
+                                "maxLength": 2000,
+                                "default": ""
+                              },
+                              "username": {
+                                "type": "string",
+                                "maxLength": 500,
+                                "default": ""
+                              },
+                              "password": {
+                                "type": "string",
+                                "maxLength": 2000,
+                                "default": ""
+                              },
+                              "scope": {
+                                "type": "string",
+                                "maxLength": 500,
+                                "default": ""
+                              },
+                              "name": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                "default": "token"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "tokenUrl"
                             ]
                           },
                           {
@@ -35069,7 +35274,8 @@
                                     "PUT",
                                     "PATCH",
                                     "DELETE",
-                                    "HEAD"
+                                    "HEAD",
+                                    "OPTIONS"
                                   ],
                                   "default": "GET"
                                 },
@@ -35255,12 +35461,88 @@
                                   },
                                   "maxItems": 20,
                                   "default": []
+                                },
+                                "timeoutSeconds": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 120
+                                },
+                                "followRedirects": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
                                 "id",
                                 "type",
                                 "url"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "apiToken"
+                                  ]
+                                },
+                                "grant": {
+                                  "type": "string",
+                                  "enum": [
+                                    "clientCredentials",
+                                    "password"
+                                  ],
+                                  "default": "clientCredentials"
+                                },
+                                "tokenUrl": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "clientId": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "clientSecret": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "default": ""
+                                },
+                                "username": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "password": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "default": ""
+                                },
+                                "scope": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                  "default": "token"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "tokenUrl"
                               ]
                             },
                             {
@@ -37666,7 +37948,8 @@
                                       "PUT",
                                       "PATCH",
                                       "DELETE",
-                                      "HEAD"
+                                      "HEAD",
+                                      "OPTIONS"
                                     ],
                                     "default": "GET"
                                   },
@@ -37852,12 +38135,88 @@
                                     },
                                     "maxItems": 20,
                                     "default": []
+                                  },
+                                  "timeoutSeconds": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 120
+                                  },
+                                  "followRedirects": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "apiToken"
+                                    ]
+                                  },
+                                  "grant": {
+                                    "type": "string",
+                                    "enum": [
+                                      "clientCredentials",
+                                      "password"
+                                    ],
+                                    "default": "clientCredentials"
+                                  },
+                                  "tokenUrl": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "clientId": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "clientSecret": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "username": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "password": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "scope": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                    "default": "token"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "tokenUrl"
                                 ]
                               },
                               {
@@ -40977,7 +41336,8 @@
                                       "PUT",
                                       "PATCH",
                                       "DELETE",
-                                      "HEAD"
+                                      "HEAD",
+                                      "OPTIONS"
                                     ],
                                     "default": "GET"
                                   },
@@ -41163,12 +41523,88 @@
                                     },
                                     "maxItems": 20,
                                     "default": []
+                                  },
+                                  "timeoutSeconds": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 120
+                                  },
+                                  "followRedirects": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "apiToken"
+                                    ]
+                                  },
+                                  "grant": {
+                                    "type": "string",
+                                    "enum": [
+                                      "clientCredentials",
+                                      "password"
+                                    ],
+                                    "default": "clientCredentials"
+                                  },
+                                  "tokenUrl": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "clientId": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "clientSecret": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "username": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "password": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "scope": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                    "default": "token"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "tokenUrl"
                                 ]
                               },
                               {
@@ -42428,6 +42864,9 @@
                       "maxLength": 60,
                       "pattern": "^data-[a-z][a-z0-9-]*$"
                     },
+                    "storeApiBodies": {
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -42451,6 +42890,7 @@
                     "recordPassedVideo",
                     "selfHealing",
                     "testIdAttribute",
+                    "storeApiBodies",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -45710,7 +46150,8 @@
                                     "PUT",
                                     "PATCH",
                                     "DELETE",
-                                    "HEAD"
+                                    "HEAD",
+                                    "OPTIONS"
                                   ],
                                   "default": "GET"
                                 },
@@ -45896,12 +46337,88 @@
                                   },
                                   "maxItems": 20,
                                   "default": []
+                                },
+                                "timeoutSeconds": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 120
+                                },
+                                "followRedirects": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
                                 "id",
                                 "type",
                                 "url"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "apiToken"
+                                  ]
+                                },
+                                "grant": {
+                                  "type": "string",
+                                  "enum": [
+                                    "clientCredentials",
+                                    "password"
+                                  ],
+                                  "default": "clientCredentials"
+                                },
+                                "tokenUrl": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "clientId": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "clientSecret": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "default": ""
+                                },
+                                "username": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "password": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "default": ""
+                                },
+                                "scope": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                  "default": "token"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "tokenUrl"
                               ]
                             },
                             {
@@ -48537,7 +49054,8 @@
                                       "PUT",
                                       "PATCH",
                                       "DELETE",
-                                      "HEAD"
+                                      "HEAD",
+                                      "OPTIONS"
                                     ],
                                     "default": "GET"
                                   },
@@ -48723,12 +49241,88 @@
                                     },
                                     "maxItems": 20,
                                     "default": []
+                                  },
+                                  "timeoutSeconds": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 120
+                                  },
+                                  "followRedirects": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "apiToken"
+                                    ]
+                                  },
+                                  "grant": {
+                                    "type": "string",
+                                    "enum": [
+                                      "clientCredentials",
+                                      "password"
+                                    ],
+                                    "default": "clientCredentials"
+                                  },
+                                  "tokenUrl": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "clientId": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "clientSecret": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "username": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "password": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "scope": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                    "default": "token"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "tokenUrl"
                                 ]
                               },
                               {
@@ -60367,7 +60961,8 @@
                                     "PUT",
                                     "PATCH",
                                     "DELETE",
-                                    "HEAD"
+                                    "HEAD",
+                                    "OPTIONS"
                                   ],
                                   "default": "GET"
                                 },
@@ -60553,12 +61148,88 @@
                                   },
                                   "maxItems": 20,
                                   "default": []
+                                },
+                                "timeoutSeconds": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 120
+                                },
+                                "followRedirects": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
                                 "id",
                                 "type",
                                 "url"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "apiToken"
+                                  ]
+                                },
+                                "grant": {
+                                  "type": "string",
+                                  "enum": [
+                                    "clientCredentials",
+                                    "password"
+                                  ],
+                                  "default": "clientCredentials"
+                                },
+                                "tokenUrl": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "clientId": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "clientSecret": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "default": ""
+                                },
+                                "username": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "password": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "default": ""
+                                },
+                                "scope": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                  "default": "token"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "tokenUrl"
                               ]
                             },
                             {
@@ -62913,7 +63584,8 @@
                                       "PUT",
                                       "PATCH",
                                       "DELETE",
-                                      "HEAD"
+                                      "HEAD",
+                                      "OPTIONS"
                                     ],
                                     "default": "GET"
                                   },
@@ -63099,12 +63771,88 @@
                                     },
                                     "maxItems": 20,
                                     "default": []
+                                  },
+                                  "timeoutSeconds": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 120
+                                  },
+                                  "followRedirects": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "apiToken"
+                                    ]
+                                  },
+                                  "grant": {
+                                    "type": "string",
+                                    "enum": [
+                                      "clientCredentials",
+                                      "password"
+                                    ],
+                                    "default": "clientCredentials"
+                                  },
+                                  "tokenUrl": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "clientId": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "clientSecret": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "username": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "password": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "scope": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                    "default": "token"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "tokenUrl"
                                 ]
                               },
                               {
@@ -65667,7 +66415,8 @@
                                       "PUT",
                                       "PATCH",
                                       "DELETE",
-                                      "HEAD"
+                                      "HEAD",
+                                      "OPTIONS"
                                     ],
                                     "default": "GET"
                                   },
@@ -65853,12 +66602,88 @@
                                     },
                                     "maxItems": 20,
                                     "default": []
+                                  },
+                                  "timeoutSeconds": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 120
+                                  },
+                                  "followRedirects": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "apiToken"
+                                    ]
+                                  },
+                                  "grant": {
+                                    "type": "string",
+                                    "enum": [
+                                      "clientCredentials",
+                                      "password"
+                                    ],
+                                    "default": "clientCredentials"
+                                  },
+                                  "tokenUrl": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "clientId": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "clientSecret": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "username": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "password": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "scope": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                    "default": "token"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "tokenUrl"
                                 ]
                               },
                               {
@@ -69624,7 +70449,8 @@
                                     "PUT",
                                     "PATCH",
                                     "DELETE",
-                                    "HEAD"
+                                    "HEAD",
+                                    "OPTIONS"
                                   ],
                                   "default": "GET"
                                 },
@@ -69810,12 +70636,88 @@
                                   },
                                   "maxItems": 20,
                                   "default": []
+                                },
+                                "timeoutSeconds": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 120
+                                },
+                                "followRedirects": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
                                 "id",
                                 "type",
                                 "url"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "apiToken"
+                                  ]
+                                },
+                                "grant": {
+                                  "type": "string",
+                                  "enum": [
+                                    "clientCredentials",
+                                    "password"
+                                  ],
+                                  "default": "clientCredentials"
+                                },
+                                "tokenUrl": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "clientId": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "clientSecret": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "default": ""
+                                },
+                                "username": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "password": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "default": ""
+                                },
+                                "scope": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "default": ""
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                  "default": "token"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "tokenUrl"
                               ]
                             },
                             {
@@ -72446,7 +73348,8 @@
                                       "PUT",
                                       "PATCH",
                                       "DELETE",
-                                      "HEAD"
+                                      "HEAD",
+                                      "OPTIONS"
                                     ],
                                     "default": "GET"
                                   },
@@ -72632,12 +73535,88 @@
                                     },
                                     "maxItems": 20,
                                     "default": []
+                                  },
+                                  "timeoutSeconds": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 120
+                                  },
+                                  "followRedirects": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "apiToken"
+                                    ]
+                                  },
+                                  "grant": {
+                                    "type": "string",
+                                    "enum": [
+                                      "clientCredentials",
+                                      "password"
+                                    ],
+                                    "default": "clientCredentials"
+                                  },
+                                  "tokenUrl": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "clientId": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "clientSecret": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "username": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "password": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "default": ""
+                                  },
+                                  "scope": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "default": ""
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                    "default": "token"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "tokenUrl"
                                 ]
                               },
                               {
@@ -81185,7 +82164,8 @@
                               "PUT",
                               "PATCH",
                               "DELETE",
-                              "HEAD"
+                              "HEAD",
+                              "OPTIONS"
                             ],
                             "default": "GET"
                           },
@@ -81371,12 +82351,88 @@
                             },
                             "maxItems": 20,
                             "default": []
+                          },
+                          "timeoutSeconds": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "followRedirects": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
                           "id",
                           "type",
                           "url"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "apiToken"
+                            ]
+                          },
+                          "grant": {
+                            "type": "string",
+                            "enum": [
+                              "clientCredentials",
+                              "password"
+                            ],
+                            "default": "clientCredentials"
+                          },
+                          "tokenUrl": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          "clientId": {
+                            "type": "string",
+                            "maxLength": 500,
+                            "default": ""
+                          },
+                          "clientSecret": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "default": ""
+                          },
+                          "username": {
+                            "type": "string",
+                            "maxLength": 500,
+                            "default": ""
+                          },
+                          "password": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "default": ""
+                          },
+                          "scope": {
+                            "type": "string",
+                            "maxLength": 500,
+                            "default": ""
+                          },
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                            "default": "token"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "tokenUrl"
                         ]
                       },
                       {
@@ -81859,6 +82915,12 @@
                             },
                             "truncated": {
                               "type": "boolean"
+                            },
+                            "sizeBytes": {
+                              "type": "integer"
+                            },
+                            "bodyOmitted": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -81871,6 +82933,24 @@
                         },
                         "durationMs": {
                           "type": "number"
+                        },
+                        "saved": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "variable": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "variable",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [

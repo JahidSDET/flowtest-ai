@@ -1,8 +1,10 @@
 import {
   ApiSendError,
   assertApi,
+  fetchApiToken,
   saveFromResponse,
   sendApiRequest,
+  type TokenCache,
   type ApiExchange,
   type ApiRecord,
 } from './api.js';
@@ -44,6 +46,7 @@ import { createPageHost, runInSandbox } from './sandbox.js';
 import type { ExportCustomItem, ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
 
 const API_ONLY: string[] = [
+  'apiToken',
   'apiRequest',
   'apiAssert',
   'setVariable',
@@ -72,6 +75,8 @@ export interface RunTestInput {
   variables: Record<string, string>;
   /** Secret values, replaced by *** in every error message. */
   secretValues: string[];
+  /** False keeps no API response bodies on the run page (the project setting). Default true. */
+  storeApiBodies?: boolean;
   stepGroups: ExportStepGroup[];
   /** The published versions of the custom steps and checks the test uses. */
   customItems?: ExportCustomItem[];
@@ -544,11 +549,42 @@ async function perform(
         variables: vars,
         secrets: ctx.secrets,
         timeoutMs: timeout,
+        storeBody: ctx.storeApiBodies,
         ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
       });
       ctx.lastApi = ex;
       ctx.apiRecord = ex.record;
       saveFromResponse(step, ex, vars);
+      if (step.save.length)
+        ex.record.saved = step.save.map((s) => ({
+          variable: s.variable,
+          value: mask(vars[s.variable] ?? '', ctx.secrets).slice(0, 200),
+        }));
+    } catch (e) {
+      if (e instanceof ApiSendError)
+        ctx.apiRecord = { request: e.partial.record, durationMs: e.partial.durationMs };
+      throw e;
+    }
+    return;
+  }
+  if (step.type === 'apiToken') {
+    ctx.apiRecord = undefined;
+    try {
+      const r = await fetchApiToken(step, {
+        baseUrl: ctx.baseUrl,
+        variables: vars,
+        secrets: ctx.secrets,
+        timeoutMs: timeout,
+        cache: ctx.tokens,
+        ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
+      });
+      vars[step.name] = r.token;
+      // From now on the token is hidden in every message and report.
+      if (!ctx.secrets.includes(r.token)) ctx.secrets.push(r.token);
+      ctx.apiRecord = r.record;
+      ctx.captured = r.cached
+        ? `Token saved as {{${step.name}}} (reused from earlier in this run)`
+        : `Token saved as {{${step.name}}}`;
     } catch (e) {
       if (e instanceof ApiSendError)
         ctx.apiRecord = { request: e.partial.record, durationMs: e.partial.durationMs };
@@ -808,6 +844,10 @@ interface Ctx {
   baseUrl: string;
   checkUrl?: ((url: string) => Promise<string | null>) | undefined;
   secrets: string[];
+  /** Tokens already fetched in this run, so later "Get a token" steps with the same settings reuse them. */
+  tokens: TokenCache;
+  /** False when the project keeps no API response bodies. */
+  storeApiBodies: boolean;
   /** The response of the latest API request, for checks that follow it. */
   lastApi?: ApiExchange | undefined;
   /** What to show on the run page for the step that just ran. */
@@ -837,6 +877,8 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     baseUrl: input.baseUrl,
     checkUrl: input.checkUrl,
     secrets: input.secretValues,
+    tokens: new Map(),
+    storeApiBodies: input.storeApiBodies ?? true,
     healing: input.healing ?? 'heal',
     healAfterMs: input.healAfterMs ?? 4000,
     testIdAttribute: input.testIdAttribute ?? DEFAULT_TEST_ID_ATTRIBUTE,

@@ -17,8 +17,15 @@ export type {
 } from './run.js';
 export { startLive, hostAllowed } from './live.js';
 export type { LiveHandle, LiveInput, LiveOptions } from './live.js';
-export { sendApiRequest, saveFromResponse, assertApi, readJsonPath, ApiSendError } from './api.js';
-export type { ApiRecord, ApiExchange } from './api.js';
+export {
+  sendApiRequest,
+  fetchApiToken,
+  saveFromResponse,
+  assertApi,
+  readJsonPath,
+  ApiSendError,
+} from './api.js';
+export type { ApiRecord, ApiExchange, TokenCache } from './api.js';
 export { lookAtPage, LookError } from './look.js';
 export type { LookElement, LookOptions, LookResult } from './look.js';
 export { checkCustomCode, runInSandbox, createPageHost } from './sandbox.js';

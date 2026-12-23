@@ -1,0 +1,1 @@
+ALTER TABLE "Project" ADD COLUMN "storeApiBodies" BOOLEAN NOT NULL DEFAULT true;

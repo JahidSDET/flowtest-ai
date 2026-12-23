@@ -268,6 +268,30 @@ export function ApiRequestFields({
           )}
         </div>
       )}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Field
+          label={t('api.timeout')}
+          hint={t('api.timeoutHint')}
+          type="number"
+          min={1}
+          max={120}
+          value={step.timeoutSeconds ?? ''}
+          disabled={disabled}
+          onChange={(e) => {
+            const n = Math.round(Number(e.target.value));
+            set({ timeoutSeconds: e.target.value && n >= 1 ? Math.min(120, n) : undefined });
+          }}
+        />
+        <label className="flex items-center gap-2 text-sm font-medium sm:mt-6">
+          <input
+            type="checkbox"
+            checked={step.followRedirects !== false}
+            disabled={disabled}
+            onChange={(e) => set({ followRedirects: e.target.checked ? undefined : false })}
+          />
+          {t('api.followRedirects')}
+        </label>
+      </div>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('api.save')}</legend>
         <p className="text-xs text-muted">{t('api.saveHint')}</p>
@@ -498,6 +522,92 @@ export function ApiAssertFields({
           />
         )
       )}
+    </div>
+  );
+}
+
+type Tok = Extract<Step, { type: 'apiToken' }>;
+
+/** Edit a "Get a token" step: OAuth 2 client credentials or password grant. */
+export function ApiTokenFields({
+  step,
+  set,
+  disabled,
+}: {
+  step: Tok;
+  set: (patch: object) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{t('apiToken.help')}</p>
+      <label className="block text-sm font-medium">
+        {t('apiToken.grant')}
+        <select
+          className={selectClass}
+          value={step.grant}
+          disabled={disabled}
+          onChange={(e) => set({ grant: e.target.value })}
+        >
+          <option value="clientCredentials">{t('apiToken.grant.clientCredentials')}</option>
+          <option value="password">{t('apiToken.grant.password')}</option>
+        </select>
+      </label>
+      <Field
+        label={t('apiToken.url')}
+        hint={t('apiToken.urlHint')}
+        value={step.tokenUrl}
+        disabled={disabled}
+        onChange={(e) => set({ tokenUrl: e.target.value })}
+      />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Field
+          label={t('apiToken.clientId')}
+          value={step.clientId}
+          disabled={disabled}
+          onChange={(e) => set({ clientId: e.target.value })}
+        />
+        <Field
+          label={t('apiToken.clientSecret')}
+          hint={t('api.secretHint')}
+          value={step.clientSecret}
+          disabled={disabled}
+          onChange={(e) => set({ clientSecret: e.target.value })}
+        />
+      </div>
+      {step.grant === 'password' && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Field
+            label={t('api.username')}
+            value={step.username}
+            disabled={disabled}
+            onChange={(e) => set({ username: e.target.value })}
+          />
+          <Field
+            label={t('api.password')}
+            hint={t('api.secretHint')}
+            value={step.password}
+            disabled={disabled}
+            onChange={(e) => set({ password: e.target.value })}
+          />
+        </div>
+      )}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Field
+          label={t('apiToken.scope')}
+          hint={t('apiToken.scopeHint')}
+          value={step.scope}
+          disabled={disabled}
+          onChange={(e) => set({ scope: e.target.value })}
+        />
+        <Field
+          label={t('apiToken.name')}
+          hint={t('apiToken.nameHint')}
+          value={step.name}
+          disabled={disabled}
+          onChange={(e) => set({ name: e.target.value })}
+        />
+      </div>
     </div>
   );
 }

@@ -26,6 +26,7 @@ type ProjectRow = {
   recordPassedVideo: boolean;
   selfHealing: string;
   testIdAttribute: string;
+  storeApiBodies: boolean;
   updatedAt: Date;
 };
 
@@ -86,6 +87,7 @@ export class ProjectsService {
       recordPassedVideo: p.recordPassedVideo,
       selfHealing: p.selfHealing as 'off' | 'suggest' | 'heal',
       testIdAttribute: p.testIdAttribute,
+      storeApiBodies: p.storeApiBodies,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
     };
@@ -206,6 +208,7 @@ export class ProjectsService {
           ...(input.defaultViewport && { defaultViewport: input.defaultViewport }),
           ...(input.selfHealing && { selfHealing: input.selfHealing }),
           ...(input.testIdAttribute && { testIdAttribute: input.testIdAttribute }),
+          ...(input.storeApiBodies !== undefined && { storeApiBodies: input.storeApiBodies }),
           ...(input.recordPassedVideo !== undefined && {
             recordPassedVideo: input.recordPassedVideo,
           }),
