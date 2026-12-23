@@ -1,11 +1,10 @@
 'use client';
-import Link from 'next/link';
 import { Building2, ChevronsUpDown } from 'lucide-react';
 import { Popover } from '@/components/ui/popover';
 import { t } from '@/lib/i18n';
 import { useMe } from '@/lib/session';
 
-/** Shows the workspace (organization) you are in. An account belongs to one workspace today, so this lists its details and where to manage it. */
+/** Shows which organization you are in and your role. Settings, branding and members are managed from the Settings and Admin pages. */
 export function WorkspaceSwitcher({ collapsed }: { collapsed: boolean }) {
   const me = useMe().data;
   const org = me?.organization;
@@ -31,23 +30,14 @@ export function WorkspaceSwitcher({ collapsed }: { collapsed: boolean }) {
         }
       >
         <div className="p-2 text-text">
-          <p className="text-xs text-muted">{t('ws.current')}</p>
+          <p className="text-xs text-muted">{t('ws.organization')}</p>
           <p className="break-words font-medium">{org.name}</p>
-          {me?.role && <p className="text-sm text-muted">{t(`role.${me.role}`)}</p>}
-          <p className="mt-2 text-xs text-muted">{t('ws.one')}</p>
+          {me?.role && (
+            <p className="mt-1 text-sm text-muted">
+              {t('ws.role', { role: t(`role.${me.role}`) })}
+            </p>
+          )}
         </div>
-        <Link
-          href="/settings"
-          className="block rounded-control px-3 py-2 text-sm text-text hover:bg-soft"
-        >
-          {t('ws.settings')}
-        </Link>
-        <Link
-          href="/admin#members"
-          className="block rounded-control px-3 py-2 text-sm text-text hover:bg-soft"
-        >
-          {t('nav.members')}
-        </Link>
       </Popover>
     </div>
   );
