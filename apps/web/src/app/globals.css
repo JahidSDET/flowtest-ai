@@ -192,3 +192,15 @@ select {
   background-color: var(--ft-card-api);
   border-color: var(--ft-card-api-border);
 }
+
+/* The path at the top of a page: tinted with its section's color, or the main color outside a project. */
+.ft-crumbs {
+  --tint: var(--ft-section, var(--ft-primary));
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--tint) 35%, var(--ft-surface));
+  border-radius: var(--ft-radius-control);
+  background-color: color-mix(in srgb, var(--tint) 14%, var(--ft-surface));
+  box-shadow: var(--ft-shadow-raised-soft);
+}
