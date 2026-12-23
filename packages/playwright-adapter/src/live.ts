@@ -180,19 +180,25 @@ export async function startLive(opts: LiveOptions): Promise<LiveHandle> {
 
   const keyName = (k: string) =>
     k.length === 1 || /^(F\d+|[A-Z][a-z]+(?:[A-Z][a-z]+)*)$/.test(k) ? k : null;
+  /** A phone shows a page that is not made for phones zoomed out, so a spot in the picture is further away on the page. */
+  const onPage = async (at: { x: number; y: number }): Promise<[number, number]> => {
+    const wide = opts.phone ? await page.evaluate(() => innerWidth).catch(() => 0) : 0;
+    const zoom = wide ? wide / opts.viewport.width : 1;
+    return [at.x * zoom, at.y * zoom];
+  };
   return {
     async input(i) {
       if (closed) return;
       switch (i.kind) {
         case 'click':
-          if (i.double) await page.mouse.dblclick(i.x, i.y);
-          else await page.mouse.click(i.x, i.y);
+          if (i.double) await page.mouse.dblclick(...(await onPage(i)));
+          else await page.mouse.click(...(await onPage(i)));
           break;
         case 'move':
-          await page.mouse.move(i.x, i.y);
+          await page.mouse.move(...(await onPage(i)));
           break;
         case 'scroll':
-          await page.mouse.move(i.x, i.y);
+          await page.mouse.move(...(await onPage(i)));
           await page.mouse.wheel(i.dx, i.dy);
           break;
         case 'type':

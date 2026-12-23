@@ -17,7 +17,7 @@ import {
   type KindFilter,
 } from '@/components/run-status';
 import { BrowserSelect, browserLabel } from '@/components/browser-select';
-import { DeviceSelect, runsOnLabel } from '@/components/device-select';
+import { DeviceSelect, runsOnLabel, usePhoneBrowser } from '@/components/device-select';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useProject, useProjectId, useSuites, useTags } from '@/lib/library';
@@ -35,6 +35,9 @@ function StartRun({ projectId }: { projectId: string }) {
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [browser, setBrowser] = useState<BrowserName | ''>('');
   const [viewport, setViewport] = useState<Viewport | ''>('');
+  const phoneBrowser = usePhoneBrowser();
+  // The server picks this one when a phone is chosen and a browser is not.
+  const phoneEngine = viewport === project?.defaultViewport ? undefined : phoneBrowser(viewport);
   const [testId, setTestId] = useState('');
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
@@ -82,9 +85,11 @@ function StartRun({ projectId }: { projectId: string }) {
                 className={selectClass}
                 value={browser}
                 onChange={setBrowser}
-                emptyLabel={t('exec.browserDefault', {
-                  browser: browserLabel(project.defaultBrowser),
-                })}
+                emptyLabel={
+                  phoneEngine
+                    ? t('exec.browserPhone', { browser: browserLabel(phoneEngine) })
+                    : t('exec.browserDefault', { browser: browserLabel(project.defaultBrowser) })
+                }
                 device={viewport}
               />
             </label>

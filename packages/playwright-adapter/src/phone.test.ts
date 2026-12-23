@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { StepSchema, type Step } from '@flowtest/test-format';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sampleExport } from './fixtures.js';
-import { playwrightAdapter } from './index.js';
+import { phoneOptions, playwrightAdapter, startLive } from './index.js';
 import { runTest, type RunHooks, type RunTestInput, type StepEvent } from './run.js';
 import { stepCode } from './steps.js';
 import { executablePath, noBrowser, testBrowsers } from './test-browsers.js';
@@ -89,6 +89,46 @@ describe('touch steps', () => {
     expect(spec).not.toContain('test.use');
     expect(spec).toContain("rotate(page, 'landscape', 'iPhone 17')");
   });
+
+  describe.skipIf(noBrowser || !testBrowsers.includes('chromium'))(
+    'the recorder on a phone',
+    () => {
+      it.each([
+        ['a page made for phones', '<meta name="viewport" content="width=device-width">'],
+        ['a page shown zoomed out', ''],
+      ])('clicks where the person points: %s', async (_name, meta) => {
+        let hit = () => undefined as void;
+        const clicked = new Promise<void>((r) => (hit = r));
+        const server = createServer((req, res) => {
+          if (req.url === '/hit') hit();
+          res.writeHead(200, { 'content-type': 'text/html' });
+          res.end(
+            `${meta}<body style="margin:0"><button style="position:absolute;left:50%;top:0;width:50%;height:100px" onclick="fetch('/hit')">Here</button>`,
+          );
+        });
+        await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+        const { viewport } = phoneOptions('Pixel 10');
+        const live = await startLive({
+          startUrl: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}/`,
+          viewport,
+          phone: 'Pixel 10',
+          executablePath,
+          injectScript: '',
+          onStep: () => undefined,
+          onFrame: () => undefined,
+          onInfo: () => undefined,
+          onClose: () => undefined,
+        });
+        try {
+          await live.input({ kind: 'click', x: viewport.width * 0.75, y: 20 });
+          await clicked;
+        } finally {
+          await live.close();
+          server.close();
+        }
+      });
+    },
+  );
 
   // Firefox cannot act as a phone.
   const browsers = testBrowsers.filter((b) => b !== 'firefox');

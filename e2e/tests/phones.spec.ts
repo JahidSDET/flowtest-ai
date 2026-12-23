@@ -31,7 +31,8 @@ test('a test gets a swipe step and runs on an iPhone', async ({ page }) => {
 
   // A swipe: which way, how far and, if wanted, on what.
   await page.goto(`/projects/${project.id}/tests/${made.id}`);
-  await page.getByLabel('Add an action').selectOption({ label: 'Swipe (phone)' });
+  await page.getByLabel('Add a step').selectOption({ label: 'Swipe (phone)' });
+  await page.getByRole('button', { name: 'Add step' }).click();
   await expect(page.getByText('Works only in a run on a phone')).toBeVisible();
   await page.getByLabel('Which way the finger moves').selectOption('left');
   await page.getByLabel('How far').selectOption('long');
@@ -40,11 +41,11 @@ test('a test gets a swipe step and runs on an iPhone', async ({ page }) => {
 
   // The device sits next to the browser; Firefox cannot act as a phone.
   await page.goto(`/projects/${project.id}/runs`);
-  await page.getByLabel('Choose a test').selectOption({ label: 'Browse on a phone' });
+  await page.getByLabel('Choose a test case').selectOption({ label: 'Browse on a phone' });
   const device = page.getByLabel('Device').last();
   await device.selectOption({ label: 'iPhone 17' });
   const firefox = page.getByLabel('Browser').last().locator('option', { hasText: 'Firefox' });
-  await expect(firefox).toBeDisabled();
+  await expect(firefox).toHaveAttribute('disabled');
   if (shots) await page.screenshot({ path: `${shots}/device-choice.png`, fullPage: true });
   await page.getByRole('button', { name: 'Run test' }).click();
   await expect(page.getByText('· iPhone 17')).toBeVisible();

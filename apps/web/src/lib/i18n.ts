@@ -1934,6 +1934,7 @@ const en = {
   'suites.missing': 'That suite was not found.',
   'exec.intro': 'Pick what to run. Results appear below and in Reports.',
   'exec.browser': 'Browser for suites and tags',
+  'exec.browserPhone': 'Fits this phone ({browser})',
   'exec.deviceDefault': 'Project default',
   'exec.browserDefault': 'Project default ({browser})',
   'exec.suitesTitle': 'Run a suite',
