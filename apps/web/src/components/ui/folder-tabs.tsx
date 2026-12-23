@@ -23,14 +23,15 @@ export function FolderTabs({ tabs, label }: { tabs: FolderTab[]; label: string }
       className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 pt-1 sm:mx-0 sm:px-0"
     >
       {tabs.map((x) => {
-        const cls = `-mb-px flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-t-lg border border-b-0 border-t-[3px] px-4 text-sm transition-colors motion-reduce:transition-none ${
+        const cls = `ft-tab -mb-px flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-t-lg border border-b-0 border-t-[3px] px-4 text-sm transition-colors motion-reduce:transition-none ${
           x.active
-            ? 'border-x-border border-b-surface bg-surface font-semibold text-text shadow-card'
+            ? 'border-x-border border-b-surface bg-surface font-semibold text-text'
             : 'border-x-transparent bg-[color-mix(in_srgb,var(--tab)_14%,transparent)] text-text/80 hover:bg-[color-mix(in_srgb,var(--tab)_26%,transparent)] hover:text-text'
         }`;
+        const dataActive = x.active ? { 'data-active': '' } : {};
         const style = { '--tab': x.color, borderTopColor: x.color } as CSSProperties;
         return x.href.startsWith('#') ? (
-          <a key={x.href} href={x.href} className={cls} style={style}>
+          <a key={x.href} href={x.href} className={cls} style={style} {...dataActive}>
             {x.label}
           </a>
         ) : (
@@ -40,6 +41,7 @@ export function FolderTabs({ tabs, label }: { tabs: FolderTab[]; label: string }
             aria-current={x.active ? 'page' : undefined}
             className={cls}
             style={style}
+            {...dataActive}
           >
             {x.label}
           </Link>

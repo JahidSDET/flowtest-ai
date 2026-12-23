@@ -82,3 +82,102 @@ body {
 select {
   min-height: 2.5rem;
 }
+
+/* Soft 3D, one place. Colors and layout are untouched; only depth is added. */
+:is(a, button).bg-primary:not(:disabled) {
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0));
+  box-shadow: var(--ft-shadow-raised);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.12s ease;
+}
+:is(a, button).bg-primary:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+:is(a, button).bg-primary:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.25),
+    0 1px 1px rgb(15 27 26 / 0.15);
+}
+.ft-btn-soft:not(:disabled) {
+  background-image: linear-gradient(to bottom, var(--ft-surface), var(--ft-surface-soft));
+  box-shadow: var(--ft-shadow-raised-soft);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+.ft-btn-soft:not(:disabled):hover {
+  background-image: none;
+  transform: translateY(-1px);
+}
+.ft-btn-soft:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: inset 0 2px 3px rgb(15 27 26 / 0.15);
+}
+/* Cards that are links or buttons rise a little on hover. */
+:is(a, button).shadow-card {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+:is(a, button).shadow-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ft-shadow-lift);
+}
+/* Tabs: raised pills; the open one is pressed forward. */
+.ft-tab {
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+.ft-tab:not([data-active]) {
+  box-shadow: var(--ft-shadow-raised-soft);
+}
+.ft-tab:not([data-active]):hover {
+  transform: translateY(-1px);
+}
+.ft-tab[data-active] {
+  background-image: linear-gradient(to bottom, var(--ft-surface-soft), var(--ft-surface) 40%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 -3px 8px rgb(15 27 26 / 0.1);
+}
+.dark .ft-tab[data-active] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 -3px 8px rgb(0 0 0 / 0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button).bg-primary:hover,
+  .ft-btn-soft:hover,
+  .ft-tab:hover,
+  :is(a, button).shadow-card:hover {
+    transform: none !important;
+  }
+}
+
+/* In-page tab bars: the selected tab sits forward, the others are raised pills on hover. */
+[role='tab']:not(.bg-primary) {
+  border-radius: 8px 8px 0 0;
+  transition:
+    background-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+[role='tab'][aria-selected='true']:not(.bg-primary) {
+  background-image: linear-gradient(to bottom, var(--ft-surface-soft), var(--ft-surface));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 -2px 6px rgb(15 27 26 / 0.08);
+}
+.dark [role='tab'][aria-selected='true']:not(.bg-primary) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 -2px 6px rgb(0 0 0 / 0.35);
+}
+[role='tab'][aria-selected='false']:not(.bg-primary):hover {
+  background-color: var(--ft-surface-soft);
+}

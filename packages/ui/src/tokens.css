@@ -36,7 +36,19 @@
   --ft-radius-control: 8px;
   --ft-radius-card: 16px;
   --ft-radius-panel: 22px;
-  --ft-shadow-card: 0 1px 2px rgb(15 27 26 / 0.05), 0 4px 14px rgb(15 27 26 / 0.05);
+  /* Soft 3D: a light top highlight plus layered shadows. Raised = buttons and tabs, lift = hover. */
+  --ft-shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 1px rgb(15 27 26 / 0.05),
+    0 2px 4px rgb(15 27 26 / 0.05), 0 8px 18px rgb(15 27 26 / 0.06);
+  --ft-shadow-raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -2px 0 rgb(0 0 0 / 0.14),
+    0 1px 2px rgb(15 27 26 / 0.25), 0 4px 8px rgb(15 27 26 / 0.12);
+  --ft-shadow-raised-soft:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(15 27 26 / 0.06),
+    0 1px 2px rgb(15 27 26 / 0.1), 0 3px 6px rgb(15 27 26 / 0.06);
+  --ft-shadow-lift:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(15 27 26 / 0.08),
+    0 12px 24px rgb(15 27 26 / 0.12);
   --ft-shadow-pop: 0 10px 30px rgb(15 27 26 / 0.18);
 }
 .dark {
@@ -64,7 +76,16 @@
   --ft-info: #8ccbdb;
   --ft-info-soft: #14323a;
   --ft-neutral-soft: #1a2b29;
-  --ft-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --ft-shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px rgb(0 0 0 / 0.3);
+  --ft-shadow-raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.2),
+    0 1px 2px rgb(0 0 0 / 0.5), 0 4px 10px rgb(0 0 0 / 0.35);
+  --ft-shadow-raised-soft:
+    inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 1px 2px rgb(0 0 0 / 0.5), 0 3px 8px rgb(0 0 0 / 0.3);
+  --ft-shadow-lift:
+    inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 4px rgb(0 0 0 / 0.5), 0 14px 28px rgb(0 0 0 / 0.45);
   --ft-shadow-pop: 0 10px 30px rgb(0 0 0 / 0.5);
 }
 @media (prefers-reduced-motion: reduce) {
