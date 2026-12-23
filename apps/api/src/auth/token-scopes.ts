@@ -41,7 +41,10 @@ export function scopesFor(method: string, path: string): TokenScope[] {
   // Page objects, data tables and step groups: tokens may add new ones (the path names the project,
   // or for an element the page, so project-limited tokens stay inside their projects). Changing or
   // deleting existing ones still needs a signed-in person.
-  if (m === 'POST' && /^\/projects\/[^/]+\/(pages|step-groups|data-tables)$/.test(path))
+  if (
+    m === 'POST' &&
+    /^\/projects\/[^/]+\/(pages|step-groups|data-tables|data-tables\/import)$/.test(path)
+  )
     return ['write'];
   if (m === 'POST' && /^\/pages\/[^/]+\/elements$/.test(path)) return ['write'];
   if (m === 'PATCH' && /^\/(suites|tests|environments)\/[^/]+$/.test(path)) return ['write'];

@@ -593,6 +593,14 @@ export class LibraryController {
   ) {
     return this.tables.create(u.id, id, b);
   }
+  @Post('projects/:projectId/data-tables/import')
+  importDataTable(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Body(new ZodPipe(C.ImportDataTableSchema)) b: Out<typeof C.ImportDataTableSchema>,
+  ) {
+    return this.tables.importFile(u.id, id, b);
+  }
   @Get('data-tables/:dataTableId')
   getDataTable(@CurrentUser() u: AuthUser, @Param('dataTableId') id: string) {
     return this.tables.get(u.id, id);

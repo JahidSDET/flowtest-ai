@@ -37,6 +37,8 @@ export async function configureApp(app: INestApplication): Promise<void> {
   app.use('/api/v1/admin/bundle', expressLib.json({ limit: '25mb' }));
   // OAuth token, registration and revocation requests are form-encoded (RFC 6749); small on purpose.
   app.use('/api/v1/oauth', expressLib.urlencoded({ extended: false, limit: '16kb' }));
+  // Data files (CSV, Excel as base64, JSON) are read once into a table.
+  app.use(/^\/api\/v1\/projects\/[^/]+\/data-tables\/import$/, expressLib.json({ limit: '8mb' }));
   app.use(expressLib.json({ limit: '1mb' }));
   // Step screenshots arrive as raw image bytes; the service checks the real file type.
   app.use(
