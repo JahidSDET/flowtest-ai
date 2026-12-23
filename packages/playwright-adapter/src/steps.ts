@@ -2,6 +2,7 @@ import {
   describeExtract,
   describeStep,
   extractRegex,
+  SWIPE_DISTANCES,
   type Condition,
   type ExtractChoice,
   type Locator,
@@ -62,10 +63,15 @@ function locatorCode(t: Target): string {
   }
 }
 
+/** What an exported test with touch steps acts as when the project does not use a phone by default. */
+export const DEFAULT_PHONE = 'Pixel 10';
+
 export interface StepContext {
   /** Function name for each step group id. */
   groupFn: (id: string) => string | undefined;
   groupName: (id: string) => string | undefined;
+  /** The phone the exported tests act as (a Playwright device name). */
+  phone?: string | undefined;
   /** Page-object style: the expression for a step target that uses a page element, e.g. loginPage.signInButton. */
   elementExpr?: (t: Target) => string | undefined;
   /** Name of the exported function for a custom step or check (`id@version`). */
@@ -119,6 +125,21 @@ function body(s: Step, ctx: StepContext): string[] {
       return [`await ${loc(s.target, ctx)}.setChecked(${String(s.checked)});`];
     case 'hover':
       return [`await ${loc(s.target, ctx)}.hover();`];
+    case 'doubleTap':
+      return [`await doubleTap(${loc(s.target, ctx)});`];
+    case 'longPress':
+      return [`await longPress(${loc(s.target, ctx)}, ${String(s.milliseconds)});`];
+    case 'swipe': {
+      const options = [
+        ...(s.target ? [`on: ${loc(s.target, ctx)}`] : []),
+        ...(s.distance === 'normal' ? [] : [`percent: ${String(SWIPE_DISTANCES[s.distance])}`]),
+      ];
+      return [
+        `await swipe(page, ${lit(s.direction)}${options.length ? `, { ${options.join(', ')} }` : ''});`,
+      ];
+    }
+    case 'rotate':
+      return [`await rotate(page, ${lit(s.orientation)}, ${lit(ctx.phone ?? DEFAULT_PHONE)});`];
     case 'uploadFile': {
       const f = s.file;
       const data =

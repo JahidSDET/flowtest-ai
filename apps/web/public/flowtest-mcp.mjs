@@ -61993,6 +61993,10 @@ var STEP_TYPES = [
   "select",
   "check",
   "hover",
+  "doubleTap",
+  "longPress",
+  "swipe",
+  "rotate",
   "uploadFile",
   "downloadFile",
   "pressKey",
@@ -62020,6 +62024,7 @@ var STEP_TYPES = [
   "repeat",
   "end"
 ];
+var SWIPE_DIRECTIONS = ["up", "down", "left", "right"];
 var API_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 var NameValue = external_exports.object({
   name: external_exports.string().trim().min(1, "Enter a name.").max(200),
@@ -62099,6 +62104,28 @@ var StepSchema = external_exports.discriminatedUnion("type", [
   external_exports.object({ ...base, type: external_exports.literal("select"), target: TargetSchema, option: text.min(1) }),
   external_exports.object({ ...base, type: external_exports.literal("check"), target: TargetSchema, checked: external_exports.boolean() }),
   external_exports.object({ ...base, type: external_exports.literal("hover"), target: TargetSchema }),
+  external_exports.object({ ...base, type: external_exports.literal("doubleTap"), target: TargetSchema }),
+  external_exports.object({
+    ...base,
+    type: external_exports.literal("longPress"),
+    target: TargetSchema,
+    /** How long the finger stays down. */
+    milliseconds: external_exports.number().int().min(300).max(1e4).default(800)
+  }),
+  external_exports.object({
+    ...base,
+    type: external_exports.literal("swipe"),
+    /** The way the finger moves. "up" scrolls the page down; "left" shows the next card of a carousel. */
+    direction: external_exports.enum(SWIPE_DIRECTIONS),
+    /** Swipe on this element, for example a carousel. The middle of the screen when left out. */
+    target: TargetSchema.optional(),
+    distance: external_exports.enum(["short", "normal", "long"]).default("normal")
+  }),
+  external_exports.object({
+    ...base,
+    type: external_exports.literal("rotate"),
+    orientation: external_exports.enum(["portrait", "landscape"])
+  }),
   external_exports.object({
     ...base,
     type: external_exports.literal("uploadFile"),
@@ -62437,6 +62464,14 @@ function describeStep(s, names) {
       return `${s.checked ? "Tick" : "Untick"} ${describeTarget(s.target)}`;
     case "hover":
       return `Hover over ${describeTarget(s.target)}`;
+    case "doubleTap":
+      return `Double tap ${describeTarget(s.target)}`;
+    case "longPress":
+      return `Press and hold ${describeTarget(s.target)} for ${String(s.milliseconds / 1e3)} seconds`;
+    case "swipe":
+      return `Swipe ${s.direction} on ${s.target ? describeTarget(s.target) : "the page"}${s.distance === "normal" ? "" : ` (${s.distance})`}`;
+    case "rotate":
+      return `Turn the phone to ${s.orientation}`;
     case "uploadFile":
       return `Attach the file ${s.file.name} to ${describeTarget(s.target)}`;
     case "downloadFile": {
@@ -62566,12 +62601,19 @@ var BROWSER_NAMES = ["chromium", "firefox", "webkit", "edge"];
 var RunBrowsersSchema = external_exports.object({
   items: external_exports.array(external_exports.object({ name: external_exports.enum(BROWSER_NAMES), available: external_exports.boolean() }))
 });
-var VIEWPORTS = ["desktop", "laptop", "tablet", "mobile"];
+var VIEWPORTS = [
+  "desktop",
+  "laptop",
+  "tablet",
+  "mobile",
+  "iphone-17",
+  "pixel-10"
+];
 var StartRunSchema = external_exports.object({
   /** Defaults to the project's default environment. */
   environmentId: external_exports.string().nullable().optional(),
   browser: external_exports.enum(BROWSER_NAMES).optional(),
-  /** Screen size. Defaults to the project's setting. */
+  /** The device: a window size, or a phone (iphone-17, pixel-10). Defaults to the project's setting. */
   viewport: external_exports.enum(VIEWPORTS).optional(),
   /** Extra attempts after a failed one, 0 to 3. Defaults to the install's setting. */
   retries: external_exports.number().int().min(0).max(3).optional(),
@@ -62875,7 +62917,7 @@ var ProjectSchema = external_exports.object({
   passRate: external_exports.number().int().nullable(),
   /** Used by runs that do not choose a browser or screen size. */
   defaultBrowser: external_exports.enum(BROWSER_NAMES),
-  defaultViewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]),
+  defaultViewport: external_exports.enum(VIEWPORTS),
   /** False means recorders save the steps only, with no screenshot for each one. */
   captureScreenshots: external_exports.boolean(),
   /** True keeps a video of passing tests too. Failed tests always keep one. */
@@ -62907,7 +62949,7 @@ var UpdateProjectSchema = external_exports.object({
   testIdAttribute: TestIdAttribute.optional(),
   storeApiBodies: external_exports.boolean().optional(),
   defaultBrowser: external_exports.enum(BROWSER_NAMES).optional(),
-  defaultViewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]).optional(),
+  defaultViewport: external_exports.enum(VIEWPORTS).optional(),
   name: Name2("project").optional(),
   description: Description.optional()
 });
@@ -64150,6 +64192,10 @@ Examples:
 { "id": "s5d", "type": "assertDisabled", "target": <target>, "state": "disabled" }
 { "id": "s5e", "type": "uploadFile", "target": { "locators": [ { "kind": "label", "value": "Upload your CV" } ] }, "file": { "name": "cv.txt", "content": "Sample CV text", "encoding": "text" } }
 { "id": "s5f", "type": "downloadFile", "target": <target>, "fileName": "report", "fileNameMatch": "contains", "extension": "pdf", "minBytes": 1000, "saveName": "reportFile" }
+{ "id": "s5g", "type": "swipe", "direction": "left", "target": <target>, "distance": "normal" }
+{ "id": "s5h", "type": "longPress", "target": <target>, "milliseconds": 800 }
+{ "id": "s5i", "type": "doubleTap", "target": <target> }
+{ "id": "s5j", "type": "rotate", "orientation": "landscape" }
 { "id": "s6", "type": "apiRequest", "method": "GET", "url": "/api/health", "save": [ { "variable": "status", "from": "status" } ] }
 { "id": "s6a", "type": "apiToken", "grant": "clientCredentials", "tokenUrl": "https://auth.example.com/oauth/token", "clientId": "{{CLIENT_ID}}", "clientSecret": "{{CLIENT_SECRET}}", "scope": "read write", "name": "token" }
 { "id": "s6b", "type": "apiRequest", "method": "GET", "url": "/api/me", "auth": { "kind": "bearer", "token": "{{token}}" }, "timeoutSeconds": 60, "followRedirects": false }
@@ -64166,6 +64212,8 @@ API checks (apiAssert): check is status, header, jsonPath or responseTime; compa
 Custom steps and checks: an Owner or Admin writes small pieces of code under Runs > Create steps and checks. Call list_custom_items to see the published ones (id, kind "step" or "check", currentVersion, and the inputs each one asks for). Use one with a "custom" step: itemId, version (use currentVersion), name and kind copied from the list, and "inputs" with a value (or {{variable}}) for each input name. A "custom" step with kind "check" counts as a check. You cannot write or change their code from here, and a test can only point at a published version; saving a test that points at anything else is refused.
 
 Files: an uploadFile step attaches a file to a file field (target the input of type file, usually by label or css input[type=file]; a hidden input works). "file" holds name (no folder), content, encoding "text" (content is the file's text, {{variables}} allowed) or "base64" (binary files), and optional mimeType; the file is stored inside the test and may be at most 1 MB. A downloadFile step clicks its target (the button or link that starts the download), waits for the download and checks it: fileName (empty accepts any; fileNameMatch contains or equals), extension (such as pdf, without the dot), minBytes and maxBytes; saveName keeps the downloaded file's name as {{saveName}}. It counts as a check. It fails with a plain message when nothing is downloaded. Reading the contents of a downloaded file is not supported yet. Both steps need a UI test.
+
+Phones: give run_test, run_suite, run_by_tag or look_at_page "viewport": "iphone-17" or "pixel-10" to act as that phone (its screen, touch and mobile site, in a desktop browser engine, not a real phone or a native app). The same steps run on a phone and on a desktop: a click becomes a tap. Look at the page with the same viewport first, because mobile sites often show a menu button instead of links. Touch steps are swipe (direction up, down, left or right is the way the finger moves, so up scrolls down and left shows the next slide; distance short, normal or long; without a target it swipes the page), longPress (milliseconds 300 to 10000), doubleTap and rotate (portrait or landscape). They fail with a clear message in a run that is not on a phone, so keep them in tests meant for phones. To reach an element further down no swipe is needed: every step scrolls to its element by itself. Firefox cannot act as a phone.
 
 Blocks: the list of steps stays flat. An "if" step (with "condition": { "kind": "visible" | "notVisible" | "textContains" | "urlContains" | "variableEquals", "target", "name", "text" }) runs the steps after it until the matching "end" only when the condition holds; one "else" step may split the block. A "repeat" step ("times" up to 50, optional "until": <target>, stops early once that element is visible) repeats the steps up to its "end". Blocks can nest 3 deep and every if/repeat needs its own "end". Example: if, click, else, click, end. Use them sparingly: most tests need none.
 
@@ -64189,12 +64237,15 @@ function def(t) {
   return t;
 }
 var id = (what) => external_exports.string().min(1).describe(`The id of ${what}, from the list tools.`);
+var DEVICE = external_exports.enum(VIEWPORTS).optional().describe(
+  "The device. iphone-17 and pixel-10 act as that phone (screen, touch, mobile site), and the touch steps need one of them. The others only set the window size. Default is the project setting."
+);
 var runOptions = {
   environmentId: external_exports.string().optional().describe("Environment id; default is the project default."),
   browser: external_exports.enum(["chromium", "firefox", "webkit", "edge"]).optional().describe(
     "Default is the project's browser. webkit is Safari's engine. Some installs have Chromium only."
   ),
-  viewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]).optional(),
+  viewport: DEVICE,
   retries: external_exports.number().int().min(0).max(3).optional()
 };
 var FINISHED = (s) => s !== "QUEUED" && s !== "RUNNING";
@@ -64249,7 +64300,7 @@ var TOOLS = [
       projectId: id("the project"),
       url: external_exports.string().min(1).describe("https://example.com/login, or /login for the project address."),
       environmentId: external_exports.string().optional().describe("Environment id; default is the project default."),
-      viewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]).optional()
+      viewport: DEVICE
     },
     run: async (c, a) => {
       const { projectId, ...body } = a;

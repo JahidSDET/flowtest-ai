@@ -504,6 +504,31 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     ).body;
     expect(chosen).toMatchObject({ browser: 'webkit', viewport: 'mobile' });
 
+    // A phone brings its own engine along where the worker has it, and Firefox cannot act as one.
+    const start = (body: object) => owner.post(`/api/v1/tests/${test.id}/runs`).send(body);
+    const onWorkerWith = (workerBrowsers: string[]) =>
+      prisma.installSettings.upsert({
+        where: { id: 'install' },
+        update: { workerBrowsers },
+        create: { id: 'install', workerBrowsers },
+      });
+    await onWorkerWith(['chromium']);
+    const small = (await start({ viewport: 'iphone-17' }).expect(201)).body;
+    expect(small).toMatchObject({ browser: 'chromium', viewport: 'iphone-17' });
+    await onWorkerWith(['chromium', 'firefox', 'webkit', 'edge']);
+    const iphone = (await start({ viewport: 'iphone-17' }).expect(201)).body;
+    expect(iphone).toMatchObject({ browser: 'webkit', viewport: 'iphone-17' });
+    const android = (await start({ viewport: 'pixel-10' }).expect(201)).body;
+    expect(android).toMatchObject({ browser: 'chromium', viewport: 'pixel-10' });
+    const refused = await start({ viewport: 'iphone-17', browser: 'firefox' }).expect(422);
+    expect(refused.body.error.message).toContain('Firefox cannot act as an iPhone');
+    // The project's defaults are checked as a pair.
+    await owner
+      .patch(`/api/v1/projects/${projectId}`)
+      .send({ defaultViewport: 'pixel-10' })
+      .expect(422);
+    await onWorkerWith([]);
+
     const url = `/api/v1/projects/${projectId}/schedules`;
     const bad = await owner
       .post(url)

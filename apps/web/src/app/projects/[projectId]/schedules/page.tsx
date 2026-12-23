@@ -1,8 +1,9 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { VIEWPORTS, type BrowserName } from '@flowtest/contracts';
+import type { BrowserName, Viewport } from '@flowtest/contracts';
 import { BrowserSelect } from '@/components/browser-select';
+import { DeviceSelect } from '@/components/device-select';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -54,7 +55,7 @@ export default function Page() {
   const [cron, setCron] = useState('0 7 * * 1-5');
   const [environmentId, setEnvironmentId] = useState('');
   const [browser, setBrowser] = useState<BrowserName | ''>('');
-  const [viewport, setViewport] = useState('');
+  const [viewport, setViewport] = useState<Viewport | ''>('');
   const [error, setError] = useState<string>();
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const refresh = () => qc.invalidateQueries({ queryKey: ['schedules', projectId] });
@@ -75,7 +76,7 @@ export default function Page() {
         timezone,
         ...(environmentId && { environmentId }),
         ...(browser && { browser }),
-        ...(viewport && { viewport: viewport as (typeof VIEWPORTS)[number] }),
+        ...(viewport && { viewport }),
       },
     });
     if (res.error) return setError(errorMessage(res.error));
@@ -244,22 +245,20 @@ export default function Page() {
                   value={browser}
                   onChange={setBrowser}
                   emptyLabel={t('runs.defaults')}
+                  device={viewport}
                 />
               </label>
               <label className="block flex-1 text-sm font-medium">
                 {t('runs.viewport')}
-                <select
+                <DeviceSelect<''>
                   className={`${selectClass} mt-1`}
                   value={viewport}
-                  onChange={(e) => setViewport(e.target.value)}
-                >
-                  <option value="">{t('runs.defaults')}</option>
-                  {VIEWPORTS.map((v) => (
-                    <option key={v} value={v}>
-                      {t(`runs.viewport.${v}` as MessageKey)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => {
+                    setViewport(v);
+                    if (browser === 'firefox') setBrowser('');
+                  }}
+                  emptyLabel={t('runs.defaults')}
+                />
               </label>
             </div>
             <div className="sm:col-span-2">

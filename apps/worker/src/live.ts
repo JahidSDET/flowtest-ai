@@ -5,7 +5,7 @@ import {
   type LiveInput,
   type LiveOptions,
 } from '@flowtest/playwright-adapter';
-import { VIEWPORT_SIZES, type VIEWPORTS } from '@flowtest/contracts';
+import { VIEWPORT_SIZES, phoneOf, type VIEWPORTS } from '@flowtest/contracts';
 import { targetGuard } from '@flowtest/server-kit';
 import type { Deps } from './execute.js';
 
@@ -119,6 +119,7 @@ export class LiveRecorder {
         startUrl: rec.startUrl,
         checkUrl: guard,
         viewport,
+        ...(phoneOf(size) ? { phone: phoneOf(size)!.name } : {}),
         injectScript: this.injectScript,
         allowedHosts: env.LIVE_ALLOWED_HOSTS,
         headless: env.HEADLESS,

@@ -4,7 +4,7 @@ export { bestLocator, rankLocators } from './steps.js';
 export { ciFiles, CI_TARGETS } from './ci.js';
 export type { CiTarget, CiOptions } from './ci.js';
 export { runTest, explainError, describeLocatorUsed } from './run.js';
-export { BROWSERS, findBrowsers, type BrowserName } from './browsers.js';
+export { BROWSERS, findBrowsers, phoneOptions, type BrowserName } from './browsers.js';
 export type {
   LogEntry,
   RowEvent,

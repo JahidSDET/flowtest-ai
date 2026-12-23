@@ -35,20 +35,43 @@ export const RunBrowsersSchema = z.object({
   items: z.array(z.object({ name: z.enum(BROWSER_NAMES), available: z.boolean() })),
 });
 
-export const VIEWPORTS = ['desktop', 'laptop', 'tablet', 'mobile'] as const;
+/**
+ * Phones a run can act as: screen, touch and the way the phone introduces itself to the site. `name` is the
+ * Playwright device; `browser` is the engine the real phone uses. To add one, add it here and to VIEWPORTS,
+ * VIEWPORT_SIZES and the names in the web app.
+ */
+export const PHONES = {
+  'iphone-17': { name: 'iPhone 17', browser: 'webkit' },
+  'pixel-10': { name: 'Pixel 10', browser: 'chromium' },
+} as const satisfies Record<string, { name: string; browser: BrowserName }>;
+export const phoneOf = (viewport: string) =>
+  (PHONES as Record<string, { name: string; browser: BrowserName } | undefined>)[viewport];
+
+/** What a run acts as. The first four only set the size of the window. */
+export const VIEWPORTS = [
+  'desktop',
+  'laptop',
+  'tablet',
+  'mobile',
+  'iphone-17',
+  'pixel-10',
+] as const;
+export type Viewport = (typeof VIEWPORTS)[number];
 export const VIEWPORT_SIZES: Record<(typeof VIEWPORTS)[number], { width: number; height: number }> =
   {
     desktop: { width: 1280, height: 720 },
     laptop: { width: 1440, height: 900 },
     tablet: { width: 768, height: 1024 },
     mobile: { width: 390, height: 844 },
+    'iphone-17': { width: 402, height: 681 },
+    'pixel-10': { width: 360, height: 732 },
   };
 
 export const StartRunSchema = z.object({
   /** Defaults to the project's default environment. */
   environmentId: z.string().nullable().optional(),
   browser: z.enum(BROWSER_NAMES).optional(),
-  /** Screen size. Defaults to the project's setting. */
+  /** The device: a window size, or a phone (iphone-17, pixel-10). Defaults to the project's setting. */
   viewport: z.enum(VIEWPORTS).optional(),
   /** Extra attempts after a failed one, 0 to 3. Defaults to the install's setting. */
   retries: z.number().int().min(0).max(3).optional(),

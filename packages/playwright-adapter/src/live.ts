@@ -5,6 +5,7 @@ import {
   type CDPSession,
   type Page,
 } from '@playwright/test';
+import { phoneOptions } from './browsers.js';
 import { launchGuarded } from './guarded-browser.js';
 
 /** What the person does in the streamed browser. Coordinates are in page pixels. */
@@ -23,6 +24,8 @@ export type LiveInput =
 export type LiveOptions = {
   startUrl: string;
   viewport: { width: number; height: number };
+  /** Act as this phone (a Playwright device name). `viewport` must then be the phone's own. */
+  phone?: string;
   executablePath?: string;
   headless?: boolean;
   /** The page script from @flowtest/recorder-core that reports clicks and typing as steps. */
@@ -89,7 +92,11 @@ export async function startLive(opts: LiveOptions): Promise<LiveHandle> {
   let page: Page;
   let cdp: CDPSession;
   try {
-    context = await browser.newContext({ viewport: opts.viewport, acceptDownloads: false });
+    context = await browser.newContext({
+      viewport: opts.viewport,
+      ...(opts.phone ? phoneOptions(opts.phone) : {}),
+      acceptDownloads: false,
+    });
     await context.addInitScript(opts.injectScript);
     if (opts.allowedHosts && opts.allowedHosts.length > 0) {
       const allowed = opts.allowedHosts;

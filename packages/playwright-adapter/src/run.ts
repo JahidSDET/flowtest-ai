@@ -20,6 +20,8 @@ import {
   describeStep,
   GENERATE_KIND_LABELS,
   isSecretGenerated,
+  isTouchStep,
+  SWIPE_DISTANCES,
   extractPart,
   extractProblem,
   withInputDefaults,
@@ -31,7 +33,14 @@ import {
   uploadMimeType,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
-import { browserLaunch, installName, isChromiumBased, type BrowserName } from './browsers.js';
+import {
+  browserLaunch,
+  installName,
+  isChromiumBased,
+  phoneOptions,
+  type BrowserName,
+} from './browsers.js';
+import { doubleTap, longPress, rotate, swipe } from './touch.js';
 import { launchGuarded, type Refusal } from './guarded-browser.js';
 import { BrowserHeaders } from './browser-headers.js';
 import { rulesFor, type HeaderRule } from './headers.js';
@@ -80,6 +89,11 @@ export interface RunTestInput {
   browser: BrowserName;
   /** Screen size of the page. Default 1280 x 720. */
   viewport?: { width: number; height: number };
+  /**
+   * Act as this phone (a Playwright device name such as "iPhone 17"): its screen, touch and user agent.
+   * Replaces `viewport`. Clicks become taps, and the touch steps work.
+   */
+  phone?: string;
   /** How long one step may wait for its element. Default 15 seconds. */
   stepTimeoutMs?: number;
   /**
@@ -494,6 +508,9 @@ function mask(text: string, secrets: string[]): string {
 const NEEDS_BROWSER =
   'This step needs a browser, but the test only has API steps before it. Add a "Go to" step first, or move browser steps into a test of their own.';
 
+const NEEDS_PHONE =
+  'This step needs a phone. Choose iPhone or Android as the device of this run, or remove the step.';
+
 const isVisibleNow = (loc: Locator) =>
   loc
     .first()
@@ -620,15 +637,19 @@ async function perform(
     throw new Error(NEEDS_BROWSER);
   // A page exists for every browser step: the guard above throws otherwise.
   const page = maybePage as Page;
+  if (isTouchStep(step.type) && !ctx.phone) throw new Error(NEEDS_PHONE);
   const loc = (t: Target) => resolve(page, step, t, vars, ctx, timeout, groupId);
   const url = (u: string) => new URL(v(u), ctx.baseUrl).toString();
   switch (step.type) {
     case 'navigate':
       await page.goto(url(step.url), { timeout });
       return;
-    case 'click':
-      await (await loc(step.target)).click({ timeout });
+    case 'click': {
+      const el = await loc(step.target);
+      if (ctx.phone) await el.tap({ timeout });
+      else await el.click({ timeout });
       return;
+    }
     case 'fill':
       await (await loc(step.target)).fill(v(step.value), { timeout });
       return;
@@ -640,6 +661,22 @@ async function perform(
       return;
     case 'hover':
       await (await loc(step.target)).hover({ timeout });
+      return;
+    case 'doubleTap':
+      await doubleTap(await loc(step.target), { timeout });
+      return;
+    case 'longPress':
+      await longPress(await loc(step.target), step.milliseconds, { timeout });
+      return;
+    case 'swipe':
+      await swipe(page, step.direction, {
+        ...(step.target ? { on: await loc(step.target) } : {}),
+        percent: SWIPE_DISTANCES[step.distance],
+        timeout,
+      });
+      return;
+    case 'rotate':
+      await rotate(page, step.orientation, ctx.phone!);
       return;
     case 'uploadFile': {
       const f = step.file;
@@ -853,6 +890,8 @@ async function perform(
 
 interface Ctx {
   baseUrl: string;
+  /** The Playwright device this run acts as, if any. */
+  phone?: string | undefined;
   checkUrl?: ((url: string) => Promise<string | null>) | undefined;
   secrets: string[];
   requestHeaders?: HeaderRule[] | undefined;
@@ -886,6 +925,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   const stepGroupName = (id: string) => groups.get(id)?.name;
   const ctx: Ctx = {
     baseUrl: input.baseUrl,
+    phone: input.phone,
     checkUrl: input.checkUrl,
     secrets: input.secretValues,
     requestHeaders: input.requestHeaders,
@@ -942,6 +982,8 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     };
   }
 
+  const phone = input.phone ? phoneOptions(input.phone) : undefined;
+  const viewport = phone?.viewport ?? input.viewport;
   const rows: { label: string | null; vars: Record<string, string> }[] = input.test.dataTable
     ? input.test.dataTable.rows.map((r, i) => ({
         label: `Row ${input.test.dataTable?.rowNumbers?.[i] ?? i + 1}`,
@@ -961,10 +1003,9 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       const context = browser
         ? await browser.newContext({
             baseURL: input.baseUrl,
-            ...(input.viewport ? { viewport: input.viewport } : {}),
-            ...(videoDir
-              ? { recordVideo: { dir: videoDir, size: videoSize(input.viewport) } }
-              : {}),
+            ...(viewport ? { viewport } : {}),
+            ...phone,
+            ...(videoDir ? { recordVideo: { dir: videoDir, size: videoSize(viewport) } } : {}),
           })
         : undefined;
       const guard = input.checkUrl;

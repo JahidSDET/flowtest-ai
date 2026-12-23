@@ -1,5 +1,5 @@
 'use client';
-import { browserLabel } from '@/components/browser-select';
+import { runsOnLabel } from '@/components/device-select';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -89,7 +89,7 @@ export default function Page() {
               {d.kind === 'API' ? t('reports.whereApi') : t('reports.where')}
             </dt>
             <dd className="font-medium">
-              {d.kind === 'API' ? '' : `${browserLabel(d.browser)} · `}
+              {d.kind === 'API' ? '' : `${runsOnLabel(d.browser, d.viewport)} · `}
               {d.environmentName ?? '-'}
             </dd>
           </div>
