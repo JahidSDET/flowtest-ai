@@ -5,6 +5,7 @@ import {
   type CDPSession,
   type Page,
 } from '@playwright/test';
+import { phoneOptions } from './browsers.js';
 import { launchGuarded } from './guarded-browser.js';
 
 /** What the person does in the streamed browser. Coordinates are in page pixels. */
@@ -23,6 +24,8 @@ export type LiveInput =
 export type LiveOptions = {
   startUrl: string;
   viewport: { width: number; height: number };
+  /** Act as this phone (a Playwright device name). `viewport` must then be the phone's own. */
+  phone?: string;
   executablePath?: string;
   headless?: boolean;
   /** The page script from @flowtest/recorder-core that reports clicks and typing as steps. */
@@ -89,7 +92,11 @@ export async function startLive(opts: LiveOptions): Promise<LiveHandle> {
   let page: Page;
   let cdp: CDPSession;
   try {
-    context = await browser.newContext({ viewport: opts.viewport, acceptDownloads: false });
+    context = await browser.newContext({
+      viewport: opts.viewport,
+      ...(opts.phone ? phoneOptions(opts.phone) : {}),
+      acceptDownloads: false,
+    });
     await context.addInitScript(opts.injectScript);
     if (opts.allowedHosts && opts.allowedHosts.length > 0) {
       const allowed = opts.allowedHosts;
@@ -173,19 +180,25 @@ export async function startLive(opts: LiveOptions): Promise<LiveHandle> {
 
   const keyName = (k: string) =>
     k.length === 1 || /^(F\d+|[A-Z][a-z]+(?:[A-Z][a-z]+)*)$/.test(k) ? k : null;
+  /** A phone shows a page that is not made for phones zoomed out, so a spot in the picture is further away on the page. */
+  const onPage = async (at: { x: number; y: number }): Promise<[number, number]> => {
+    const wide = opts.phone ? await page.evaluate(() => innerWidth).catch(() => 0) : 0;
+    const zoom = wide ? wide / opts.viewport.width : 1;
+    return [at.x * zoom, at.y * zoom];
+  };
   return {
     async input(i) {
       if (closed) return;
       switch (i.kind) {
         case 'click':
-          if (i.double) await page.mouse.dblclick(i.x, i.y);
-          else await page.mouse.click(i.x, i.y);
+          if (i.double) await page.mouse.dblclick(...(await onPage(i)));
+          else await page.mouse.click(...(await onPage(i)));
           break;
         case 'move':
-          await page.mouse.move(i.x, i.y);
+          await page.mouse.move(...(await onPage(i)));
           break;
         case 'scroll':
-          await page.mouse.move(i.x, i.y);
+          await page.mouse.move(...(await onPage(i)));
           await page.mouse.wheel(i.dx, i.dy);
           break;
         case 'type':

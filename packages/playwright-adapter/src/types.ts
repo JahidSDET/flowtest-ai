@@ -69,6 +69,8 @@ export interface ExportInput {
   customItems?: ExportCustomItem[];
   /** The attribute `getByTestId` reads. Defaults to data-testid. */
   testIdAttribute?: string;
+  /** The project's default phone (a Playwright device name): every exported test then acts as it. */
+  phone?: string;
   /**
    * "flat" (default): every step carries its own locator. "pageObjects": one class per page in pages/, and steps
    * that use an element call it (`loginPage.signInButton`). Steps without an element stay inline.

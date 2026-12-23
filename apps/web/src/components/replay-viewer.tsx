@@ -51,6 +51,8 @@ export function ReplayViewer({
   const { frames, pictures } = replay;
   const [index, setIndex] = useState(() => firstFrame(frames));
   const [side, setSide] = useState<Side>(() => startSide(frames[firstFrame(frames)]));
+  // A step can turn the phone, so each picture brings its own shape.
+  const [shape, setShape] = useState({ width: replay.width, height: replay.height });
   const [playing, setPlaying] = useState(false);
   const frame = frames[index];
 
@@ -199,8 +201,8 @@ export function ReplayViewer({
           <div
             className="relative mx-auto overflow-hidden rounded border border-border bg-soft"
             style={{
-              aspectRatio: `${String(replay.width)} / ${String(replay.height)}`,
-              maxWidth: `min(100%, calc(70vh * ${String(replay.width / replay.height)}))`,
+              aspectRatio: `${String(shape.width)} / ${String(shape.height)}`,
+              maxWidth: `min(100%, calc(70vh * ${String(shape.width / shape.height)}))`,
             }}
           >
             {picture ? (
@@ -209,6 +211,10 @@ export function ReplayViewer({
                 alt={t(side === 'before' ? 'replay.altBefore' : 'replay.altAfter', {
                   step: frame.description,
                 })}
+                onLoad={(e) => {
+                  const { naturalWidth: width, naturalHeight: height } = e.currentTarget;
+                  if (width && height) setShape({ width, height });
+                }}
                 className="absolute inset-0 h-full w-full"
               />
             ) : (

@@ -106,6 +106,29 @@ export const sampleExport: ExportInput = {
         ],
       },
     },
+    {
+      id: 't4',
+      name: 'Plans on a phone',
+      version: 1,
+      definition: {
+        schemaVersion: 2,
+        steps: [
+          { id: 'd1', type: 'navigate', url: '{{baseUrl}}/plans' },
+          { id: 'd2', type: 'swipe', direction: 'up', distance: 'normal' },
+          {
+            id: 'd3',
+            type: 'swipe',
+            direction: 'left',
+            distance: 'short',
+            target: role('button', 'Choose plan'),
+          },
+          { id: 'd4', type: 'longPress', target: label('Plan'), milliseconds: 500 },
+          { id: 'd5', type: 'doubleTap', target: role('button', 'Choose plan') },
+          { id: 'd6', type: 'rotate', orientation: 'landscape' },
+          { id: 'd7', type: 'assertVisible', target: role('button', 'Choose plan') },
+        ],
+      },
+    },
   ],
 };
 

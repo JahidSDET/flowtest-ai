@@ -8,7 +8,7 @@ import {
   type RunHooks,
   type RunOutcome,
 } from '@flowtest/playwright-adapter';
-import { VIEWPORT_SIZES } from '@flowtest/contracts';
+import { VIEWPORT_SIZES, phoneOf } from '@flowtest/contracts';
 import {
   environmentLogin,
   requestHeaderRules,
@@ -497,6 +497,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           browser: p.run.browser as BrowserName,
           viewport:
             VIEWPORT_SIZES[p.run.viewport as keyof typeof VIEWPORT_SIZES] ?? VIEWPORT_SIZES.desktop,
+          ...(phoneOf(p.run.viewport) ? { phone: phoneOf(p.run.viewport)!.name } : {}),
           stepTimeoutMs: p.run.stepTimeoutMs ?? deps.env.STEP_TIMEOUT_MS,
           healing: p.healing,
           testIdAttribute: p.testIdAttribute,

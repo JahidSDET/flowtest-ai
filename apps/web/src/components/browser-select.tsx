@@ -1,5 +1,5 @@
 'use client';
-import { BROWSER_NAMES, type BrowserName } from '@flowtest/contracts';
+import { BROWSER_NAMES, phoneOf, type BrowserName } from '@flowtest/contracts';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useRunBrowsers } from '@/lib/library';
 
@@ -17,12 +17,15 @@ export function BrowserSelect<Empty extends string = never>({
   emptyLabel,
   className = '',
   disabled,
+  device = '',
 }: {
   value: BrowserName | Empty;
   onChange: (value: BrowserName | Empty) => void;
   emptyLabel?: string;
   className?: string;
   disabled?: boolean;
+  /** The device chosen next to it: Firefox cannot act as a phone. */
+  device?: string;
 }) {
   const known = useRunBrowsers().data ?? [];
   const missing = new Set(known.filter((b) => !b.available).map((b) => b.name));
@@ -36,8 +39,16 @@ export function BrowserSelect<Empty extends string = never>({
     >
       {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
       {BROWSER_NAMES.map((b) => (
-        <option key={b} value={b} disabled={missing.has(b)}>
-          {missing.has(b) ? t('browser.missing', { browser: browserLabel(b) }) : browserLabel(b)}
+        <option
+          key={b}
+          value={b}
+          disabled={missing.has(b) || (b === 'firefox' && !!phoneOf(device))}
+        >
+          {missing.has(b)
+            ? t('browser.missing', { browser: browserLabel(b) })
+            : b === 'firefox' && phoneOf(device)
+              ? t('browser.noPhone', { browser: browserLabel(b) })
+              : browserLabel(b)}
         </option>
       ))}
     </select>
