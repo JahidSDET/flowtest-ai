@@ -15,6 +15,15 @@ const req = (url: string, extra: object = {}): Step =>
   }) as Step;
 
 describe('bindApiTest', () => {
+  it("starts a token path from the API project's own address", () => {
+    const [s] = bindApiTest(
+      [{ id: 't', type: 'apiToken', tokenUrl: '/oauth/token' } as Step],
+      {},
+      'https://api.example.com/',
+    );
+    expect(s).toMatchObject({ tokenUrl: 'https://api.example.com/oauth/token' });
+  });
+
   it('fills the API project variables, including in headers and bodies', () => {
     const [s] = bindApiTest(
       [

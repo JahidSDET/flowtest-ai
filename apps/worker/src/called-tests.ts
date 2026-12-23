@@ -37,6 +37,16 @@ export function bindApiTest(
       !bound.url.startsWith('{{')
     )
       return { ...bound, url: `${base}${bound.url.startsWith('/') ? '' : '/'}${bound.url}` };
+    if (
+      bound.type === 'apiToken' &&
+      base &&
+      !SCHEME.test(bound.tokenUrl) &&
+      !bound.tokenUrl.startsWith('{{')
+    )
+      return {
+        ...bound,
+        tokenUrl: `${base}${bound.tokenUrl.startsWith('/') ? '' : '/'}${bound.tokenUrl}`,
+      };
     return bound;
   });
 }

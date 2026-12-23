@@ -549,6 +549,8 @@ async function perform(
         variables: vars,
         secrets: ctx.secrets,
         timeoutMs: timeout,
+        // A step may wait longer than the usual step timeout, but never past the end of the run.
+        maxTimeoutMs: ctx.remaining(120_000),
         storeBody: ctx.storeApiBodies,
         ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
       });
@@ -558,7 +560,11 @@ async function perform(
       if (step.save.length)
         ex.record.saved = step.save.map((s) => ({
           variable: s.variable,
-          value: mask(vars[s.variable] ?? '', ctx.secrets).slice(0, 200),
+          // A value read from the body is part of the body the project asked not to keep.
+          value:
+            !ctx.storeApiBodies && s.from === 'jsonPath'
+              ? '***'
+              : mask(vars[s.variable] ?? '', ctx.secrets).slice(0, 200),
         }));
     } catch (e) {
       if (e instanceof ApiSendError)
