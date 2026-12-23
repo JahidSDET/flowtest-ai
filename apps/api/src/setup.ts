@@ -39,6 +39,11 @@ export async function configureApp(app: INestApplication): Promise<void> {
   app.use('/api/v1/oauth', expressLib.urlencoded({ extended: false, limit: '16kb' }));
   // Data files (CSV, Excel as base64, JSON) are read once into a table.
   app.use(/^\/api\/v1\/projects\/[^/]+\/data-tables\/import$/, expressLib.json({ limit: '8mb' }));
+  // Playwright test files arrive as text, several at a time.
+  app.use(
+    /^\/api\/v1\/projects\/[^/]+\/playwright\/(preview|import)$/,
+    expressLib.json({ limit: '5mb' }),
+  );
   app.use(expressLib.json({ limit: '1mb' }));
   // Step screenshots arrive as raw image bytes; the service checks the real file type.
   app.use(

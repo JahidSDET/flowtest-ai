@@ -506,6 +506,48 @@ export const TOOLS: ToolDef[] = [
     },
   }),
   def({
+    name: 'import_playwright_tests',
+    title: 'Import existing Playwright tests',
+    description:
+      'Turns plain Playwright test files (.spec.ts or .js, with the page objects, fixtures, data and playwright.config they use) into FlowTest tests in a UI project. The files are read as text and never run. Use preview true first to see the steps and what cannot be imported; then import. Lines without a matching step stay in the test as a note that starts with "Not imported", and the test gets the tag "finish import": replace those notes with real steps using save_test_steps where you can, and tell the user which are left. Then run the tests. BDD (Given, When, Then) is not supported.',
+    needs: 'write',
+    hints: WRITE,
+    input: {
+      projectId: id('the UI project'),
+      files: z
+        .array(
+          z.object({
+            path: z.string().min(1).max(300).describe('For example tests/login.spec.ts'),
+            content: z.string().max(1_000_000),
+          }),
+        )
+        .min(1)
+        .max(200),
+      preview: z.boolean().optional().describe('True only shows the result; nothing is saved.'),
+      keys: z
+        .array(z.string())
+        .max(200)
+        .optional()
+        .describe(
+          'Only these tests, by the key in the preview. Default: all that are not skipped.',
+        ),
+      suiteId: z
+        .string()
+        .optional()
+        .describe('Put all tests in this suite. Default: one suite for each file.'),
+    },
+    run: async (c, a) => {
+      const { projectId, preview, files, ...rest } = a;
+      return preview
+        ? c.post(`/projects/${projectId}/playwright/preview`, { files }, 'import_playwright_tests')
+        : c.post(
+            `/projects/${projectId}/playwright/import`,
+            { files, ...rest },
+            'import_playwright_tests',
+          );
+    },
+  }),
+  def({
     name: 'create_step_group',
     title: 'Create a test step group',
     description:

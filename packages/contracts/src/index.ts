@@ -11,3 +11,4 @@ export * from './integrations.js';
 export * from './openapi.js';
 export * from './dashboards.js';
 export * from './git.js';
+export * from './playwright-import.js';

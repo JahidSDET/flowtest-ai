@@ -4,6 +4,7 @@ import { CurrentUser, type AuthUser } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { OpenApiImportService } from './openapi-import.service.js';
 import { CollectionImportService } from './collection-import.service.js';
+import { PlaywrightImportService } from './playwright-import.service.js';
 import { ApiTryService } from './api-try.service.js';
 import { RateLimit, RateLimitGuard } from '../common/rate-limit.guard.js';
 
@@ -14,6 +15,7 @@ export class ApiToolsController {
     @Inject(ApiTryService) private readonly apiTry: ApiTryService,
     @Inject(OpenApiImportService) private readonly openapi: OpenApiImportService,
     @Inject(CollectionImportService) private readonly collections: CollectionImportService,
+    @Inject(PlaywrightImportService) private readonly playwright: PlaywrightImportService,
   ) {}
 
   @Get('api-tests')
@@ -74,5 +76,27 @@ export class ApiToolsController {
     @Body(new ZodPipe(C.ImportCurlSchema)) b: C.ImportCurlInput,
   ) {
     return this.collections.curl(u.id, projectId, b);
+  }
+
+  @Post('projects/:projectId/playwright/preview')
+  @RateLimit(20)
+  @HttpCode(200)
+  previewPlaywright(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.PreviewPlaywrightSchema)) b: C.PreviewPlaywrightInput,
+  ) {
+    return this.playwright.preview(u.id, projectId, b);
+  }
+
+  @Post('projects/:projectId/playwright/import')
+  @RateLimit(10)
+  @HttpCode(200)
+  importPlaywright(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body(new ZodPipe(C.ImportPlaywrightSchema)) b: C.ImportPlaywrightInput,
+  ) {
+    return this.playwright.import(u.id, projectId, b, u.viaClaude === true);
   }
 }

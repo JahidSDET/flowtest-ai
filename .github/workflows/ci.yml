@@ -58,6 +58,7 @@ jobs:
             engine:
               - 'apps/worker/**'
               - 'packages/playwright-adapter/**'
+              - 'packages/playwright-import/**'
               - 'packages/test-format/**'
               - 'packages/db/**'
               - 'packages/contracts/**'
@@ -167,6 +168,8 @@ jobs:
             pnpm --filter @flowtest/playwright-adapter exec playwright install --with-deps chromium
           fi
       - run: pnpm --filter @flowtest/playwright-adapter exec vitest run src/run.test.ts
+      - name: Imported Playwright tests run
+        run: pnpm --filter @flowtest/playwright-import exec vitest run src/run.test.ts
       - run: pnpm --filter @flowtest/worker test
       - name: Export the sample project and run it
         run: pnpm --filter @flowtest/playwright-adapter export-run

@@ -14,10 +14,11 @@
   "dependencies": {
     "@flowtest/contracts": "workspace:*",
     "@flowtest/db": "workspace:*",
+    "@flowtest/mcp": "workspace:*",
     "@flowtest/playwright-adapter": "workspace:*",
+    "@flowtest/playwright-import": "workspace:*",
     "@flowtest/server-kit": "workspace:*",
     "@flowtest/test-format": "workspace:*",
-    "@flowtest/mcp": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.0",
     "@nestjs/common": "^12.0.0",
     "@nestjs/core": "^12.0.0",

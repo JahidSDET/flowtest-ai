@@ -44,7 +44,9 @@ export function scopesFor(method: string, path: string): TokenScope[] {
   // deleting existing ones still needs a signed-in person.
   if (
     m === 'POST' &&
-    /^\/projects\/[^/]+\/(pages|step-groups|data-tables|data-tables\/import)$/.test(path)
+    /^\/projects\/[^/]+\/(pages|step-groups|data-tables|data-tables\/import|playwright\/import|playwright\/preview)$/.test(
+      path,
+    )
   )
     return ['write'];
   if (m === 'POST' && /^\/pages\/[^/]+\/elements$/.test(path)) return ['write'];
