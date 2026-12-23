@@ -130,7 +130,10 @@ export default function Page() {
   const undefinedVars = useMemo(() => {
     const columns = tables.find((x) => x.id === dataTableId)?.columns ?? [];
     const set = steps.flatMap((s) =>
-      s.type === 'setVariable' || s.type === 'saveValue' || s.type === 'extractText'
+      s.type === 'setVariable' ||
+      s.type === 'saveValue' ||
+      s.type === 'extractText' ||
+      s.type === 'apiToken'
         ? [s.name]
         : s.type === 'apiRequest'
           ? s.save.map((v) => v.variable)
@@ -393,7 +396,8 @@ export default function Page() {
                       ...steps.flatMap((s) =>
                         s.type === 'setVariable' ||
                         s.type === 'saveValue' ||
-                        s.type === 'extractText'
+                        s.type === 'extractText' ||
+                        s.type === 'apiToken'
                           ? [s.name]
                           : s.type === 'apiRequest'
                             ? s.save.map((x) => x.variable)

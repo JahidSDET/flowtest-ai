@@ -310,6 +310,47 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     }
   });
 
+  it('keeps no response body when the project turns that off, and checks still work', async () => {
+    const api = createServer((_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ id: 'private-patient-id' }));
+    });
+    await new Promise<void>((r) => api.listen(0, '127.0.0.1', r));
+    const apiUrl = `http://127.0.0.1:${(api.address() as AddressInfo).port}`;
+    try {
+      const id = await queueRun('unused', [
+        {
+          id: 'b1',
+          type: 'apiRequest',
+          method: 'GET',
+          url: `${apiUrl}/patients`,
+          headers: [],
+          query: [],
+          save: [{ variable: 'patient', from: 'jsonPath', path: '$.id' }],
+        },
+        {
+          id: 'b2',
+          type: 'apiAssert',
+          check: 'jsonPath',
+          path: '$.id',
+          compare: 'exists',
+          expected: '',
+        },
+      ]);
+      const { projectId } = await prisma.run.findUniqueOrThrow({ where: { id } });
+      await prisma.project.update({ where: { id: projectId }, data: { storeApiBodies: false } });
+      await executeRun(deps, id);
+      const run = await load(id);
+      expect(run.status).toBe('PASSED');
+      const stored = JSON.stringify(run.results[0]!.steps);
+      expect(stored).not.toContain('private-patient-id');
+      expect(stored).toContain('"bodyOmitted":true');
+      expect(stored).toContain('"sizeBytes"');
+    } finally {
+      api.close();
+    }
+  });
+
   it("runs an API test from another project first, with that project's own address and secrets", async () => {
     const api = createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'application/json' });

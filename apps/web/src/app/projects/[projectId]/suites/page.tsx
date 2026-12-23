@@ -57,11 +57,11 @@ export default function Page() {
           return (
             <li
               key={o.id}
-              className="flex min-w-0 flex-col rounded-card border border-border bg-surface shadow-card"
+              className={`flex min-w-0 flex-col rounded-card border shadow-card ${project?.kind === 'API' ? 'ft-card-api' : 'ft-card-ui'}`}
             >
               <Link
                 href={`/projects/${projectId}/suites/${o.id}`}
-                className="flex min-w-0 flex-1 flex-col gap-2 rounded-card p-4 hover:bg-soft"
+                className="flex min-w-0 flex-1 flex-col gap-2 rounded-card p-4 hover:bg-black/5 dark:hover:bg-white/5"
               >
                 <span className="inline-flex items-center gap-2 break-words font-medium">
                   <Layers aria-hidden className="size-4 shrink-0 text-muted" />

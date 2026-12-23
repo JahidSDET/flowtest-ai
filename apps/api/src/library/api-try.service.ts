@@ -64,6 +64,7 @@ export class ApiTryService {
       : [];
     const headers = requestHeaderRules(headerRows, input.headers ?? [], this.secrets);
     secretValues.push(...headers.secretValues);
+    const waitMs = (input.step.type === 'apiRequest' ? (input.step.timeoutSeconds ?? 0) : 0) * 1000;
     let res: globalThis.Response;
     try {
       res = await fetch(`${this.env.WORKER_URL.replace(/\/$/, '')}/api-send`, {
@@ -79,7 +80,8 @@ export class ApiTryService {
           secrets: secretValues,
           headerRules: headers.rules,
         }),
-        signal: AbortSignal.timeout(40_000),
+        // Leaves the worker time to answer after the step's own timeout (up to 120 seconds).
+        signal: AbortSignal.timeout(Math.max(40_000, waitMs + 10_000)),
       });
     } catch {
       throw new BadGatewayException(

@@ -68,6 +68,11 @@ describe('API step options', () => {
       sendApiRequest(req({ url: '/slow', timeoutSeconds: 1 }), { ...opts(), timeoutMs: 30_000 }),
     ).rejects.toThrow(/within 1 seconds/);
   });
+  it('never waits past the time left in the run', async () => {
+    await expect(
+      sendApiRequest(req({ url: '/slow', timeoutSeconds: 120 }), { ...opts(), maxTimeoutMs: 200 }),
+    ).rejects.toThrow(/failed: no answer/);
+  });
   it('keeps no body when asked, but size and checks still work', async () => {
     const ex = await sendApiRequest(req({}), { ...opts(), storeBody: false });
     expect(ex.bodyText).toBe('hello');
@@ -115,6 +120,16 @@ describe('Get a token step', () => {
     });
     expect(grants.at(-1)).toContain('grant_type=password');
     expect(grants.at(-1)).toContain('username=sam');
+  });
+  it('does not reuse a token for a different password', async () => {
+    const cache: TokenCache = new Map();
+    const before = tokenCalls;
+    for (const password of ['right', 'wrong'])
+      await fetchApiToken(step({ grant: 'password', username: 'sam', password }), {
+        ...opts(vars),
+        cache,
+      });
+    expect(tokenCalls - before).toBe(2);
   });
   it('explains a refused sign-in', async () => {
     await expect(
