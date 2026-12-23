@@ -1,5 +1,6 @@
 import { Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { zipSync, strToU8 } from 'fflate';
+import { phoneOf } from '@flowtest/contracts';
 import type * as C from '@flowtest/contracts';
 import type { z } from 'zod';
 import type { PrismaClient } from '@flowtest/db';
@@ -63,7 +64,7 @@ export class ExportService {
       );
     const proj = await this.prisma.project.findUnique({
       where: { id: projectId },
-      select: { testIdAttribute: true },
+      select: { testIdAttribute: true, defaultViewport: true },
     });
     const rows = await this.prisma.variable.findMany({
       where: { projectId, OR: [{ environmentId: null }, { environmentId: env?.id ?? '-' }] },
@@ -203,6 +204,7 @@ export class ExportService {
         'In the exported project, request headers are added to every address, and "Remove" headers are not exported. Playwright has no setting for either.',
       );
 
+    const phone = phoneOf(proj?.defaultViewport ?? '');
     const input: ExportInput = {
       projectName,
       baseUrl: env?.baseUrl ?? PLACEHOLDER_URL,
@@ -210,6 +212,7 @@ export class ExportService {
       tests,
       stepGroups,
       ...(proj ? { testIdAttribute: proj.testIdAttribute } : {}),
+      ...(phone ? { phone: phone.name } : {}),
       ...(requestHeaders.length ? { requestHeaders } : {}),
       environments: envs.map((e) => ({ name: e.name, baseUrl: e.baseUrl })),
       ...(pageStyle && { style: 'pageObjects' as const, pages }),

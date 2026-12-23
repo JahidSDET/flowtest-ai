@@ -6,8 +6,8 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
-import { VIEWPORTS } from '@flowtest/contracts';
 import { BrowserSelect } from '@/components/browser-select';
+import { DeviceSelect, usePhoneBrowser } from '@/components/device-select';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
@@ -16,6 +16,7 @@ export default function Page() {
   const projectId = useProjectId();
   const project = useProject(projectId).data;
   const qc = useQueryClient();
+  const phoneBrowser = usePhoneBrowser();
   const router = useRouter();
   const toast = useToast();
   const canDelete = useCan('projects.delete');
@@ -179,6 +180,7 @@ export default function Page() {
             <BrowserSelect
               className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
               value={project.defaultBrowser}
+              device={project.defaultViewport}
               disabled={!canWrite || project.archived}
               onChange={async (defaultBrowser) => {
                 const res = await api.PATCH('/api/v1/projects/{projectId}', {
@@ -192,25 +194,20 @@ export default function Page() {
           </label>
           <label className="block text-sm">
             {t('runs.viewport')}
-            <select
+            <DeviceSelect<never>
               className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
               value={project.defaultViewport}
               disabled={!canWrite || project.archived}
-              onChange={async (e) => {
+              onChange={async (defaultViewport) => {
+                const defaultBrowser = phoneBrowser(defaultViewport);
                 const res = await api.PATCH('/api/v1/projects/{projectId}', {
                   params: { path: { projectId } },
-                  body: { defaultViewport: e.target.value as (typeof VIEWPORTS)[number] },
+                  body: { defaultViewport, ...(defaultBrowser && { defaultBrowser }) },
                 });
                 if (res.error) return setError(errorMessage(res.error));
                 await refresh();
               }}
-            >
-              {VIEWPORTS.map((v) => (
-                <option key={v} value={v}>
-                  {t(`runs.viewport.${v}` as MessageKey)}
-                </option>
-              ))}
-            </select>
+            />
           </label>
         </div>
       </Card>

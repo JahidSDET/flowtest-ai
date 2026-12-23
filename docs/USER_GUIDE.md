@@ -49,6 +49,10 @@ Press **Run** on a test or suite. The run page shows each step live with its scr
 
 **Choose a browser.** Tests run in Chromium unless you pick another: Firefox, WebKit (the engine inside Safari) or Edge. Choose it next to **Run test**, above the suites and tags on the Runs page, on a schedule, or as the project's default in Settings. A browser marked "not installed" needs an admin to add it (Admin guide, "More browsers"). Steps are recorded in Chromium and work in every browser.
 
+**Run on a phone.** Next to the browser, choose **iPhone 17** or **Android (Pixel 10)** as the device. The site then gets that phone's screen, touch and mobile pages, and every click becomes a tap, so the tests you already have work on a phone too. You can choose it for one run, for suites and tags, on a schedule, in the recorder, or as the project's default. FlowTest acts as the phone inside a desktop browser engine: WebKit for the iPhone when this server has it, otherwise Chromium. It is not a real phone, and it does not test native apps. Firefox cannot act as a phone. The window sizes in the same list only change the size.
+
+**Touch steps.** "Swipe", "Press and hold", "Double tap" and "Turn the phone" are steps for tests that run on a phone; in any other run they stop with a message that says so. The direction of a swipe is the way the finger moves: up scrolls down, left shows the next picture of a carousel. You do not need a swipe to reach something further down the page, because every step scrolls to its element by itself. In an exported project these steps come with a small helper file, `support/touch.ts`, and the test runs as the phone in Chromium.
+
 ## 6. Export
 
 On a test or suite choose **Export**. You see the generated code (read-only, highlighted) and can copy one file or download a ZIP Playwright project. In the ZIP:

@@ -18,6 +18,7 @@
   },
   "scripts": {
     "gen": "tsc -p tsconfig.json",
+    "gen:touch": "node scripts/gen-touch.mjs",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src scripts",

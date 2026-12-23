@@ -1,5 +1,5 @@
 'use client';
-import { browserLabel } from '@/components/browser-select';
+import { runsOnLabel } from '@/components/device-select';
 import { RunVideo, failedMoments } from '@/components/run-video';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -65,7 +65,7 @@ export default function Page() {
       <p className="text-sm text-muted">
         {t(data.kind === 'API' ? 'runs.metaApi' : 'runs.meta', {
           version: String(data.testVersion),
-          browser: browserLabel(data.browser),
+          browser: runsOnLabel(data.browser, data.viewport),
           environment: data.environmentName ?? '-',
         })}
         {data.startedByName && ` · ${t('runs.startedBy', { name: data.startedByName })}`}
