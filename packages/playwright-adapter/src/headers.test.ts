@@ -45,7 +45,9 @@ describe('request headers on a real server', () => {
     seen.push({ path: req.url ?? '', headers: req.headers });
     if (req.url === '/page') {
       res.setHeader('content-type', 'text/html');
-      res.end('<h1>Hi</h1><script>fetch("/data",{headers:{"X-Page":"1"}})</script>');
+      res.end(
+        '<h1>Hi</h1><script>fetch("/data",{headers:{"X-Page":"1"}}).then(()=>document.body.append("sent"))</script>',
+      );
     } else res.end('{}');
   });
   let base = '';
@@ -100,7 +102,15 @@ describe('request headers on a real server', () => {
             name: 't',
             definition: {
               schemaVersion: 5,
-              steps: [{ id: 'n', type: 'navigate', url: '{{baseUrl}}/page' }],
+              steps: [
+                { id: 'n', type: 'navigate', url: '{{baseUrl}}/page' },
+                // The page's own request goes out after the load: do not close the browser before it.
+                {
+                  id: 's',
+                  type: 'assertVisible',
+                  target: { locators: [{ kind: 'text', value: 'sent' }] },
+                },
+              ],
             },
           },
           baseUrl: base,

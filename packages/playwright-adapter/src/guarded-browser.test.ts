@@ -120,6 +120,15 @@ describe.skipIf(noBrowser).each(testBrowsers)(
       expect(reached).toEqual([]);
     }, 60_000);
 
+    it('refuses a blocked address that a test opens itself, and says why', async () => {
+      const out = await run([{ id: 'n', type: 'navigate', url: `${priv}/secret` }]);
+      expect(out.status).toBe('FAILED');
+      expect(out.row.error).toContain(
+        'which is not allowed. That address is on a private network.',
+      );
+      expect(reached).toEqual([]);
+    }, 60_000);
+
     it('refuses popups, frames, images, fetches, workers and web sockets, and leaves the page working', async () => {
       const heading = { locators: [{ kind: 'role', value: 'heading', name: 'Hello' }] };
       const steps = [

@@ -455,11 +455,11 @@ function keepPart(raw: string, keep: ExtractChoice, vars: Record<string, string>
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Turns a Playwright error into one plain sentence that says how to fix it. */
-/** How Chromium and Edge, Firefox, Node and WebKit say that a site did not answer. */
+/** How Chromium and Edge, Firefox, Node and WebKit say that a page did not open. */
 const NOT_REACHED =
-  /net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND|Connection terminated unexpectedly|Could not connect|Error resolving|Connection refused/;
+  /net::ERR|NS_ERROR|Blocked by Web Inspector|ECONNREFUSED|ENOTFOUND|Connection terminated unexpectedly|Could not connect|Error resolving|Connection refused/;
 
+/** Turns a Playwright error into one plain sentence that says how to fix it. */
 export function explainError(e: unknown, step: Step, timeoutMs: number, refusal?: Refusal): string {
   const raw = e instanceof Error ? e.message : String(e);
   // eslint-disable-next-line no-control-regex -- strips terminal colour codes from Playwright messages
