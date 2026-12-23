@@ -140,7 +140,7 @@ export default function ImportPage() {
               className={`min-h-10 rounded-control border px-4 text-sm font-medium ${
                 mode === id
                   ? 'border-primary bg-primary text-primary-contrast'
-                  : 'border-border bg-surface hover:bg-soft'
+                  : 'ft-btn-soft border-border bg-surface hover:bg-soft'
               }`}
             >
               {label}
