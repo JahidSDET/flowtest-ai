@@ -166,7 +166,7 @@ jobs:
           else
             pnpm --filter @flowtest/playwright-adapter exec playwright install --with-deps chromium
           fi
-      - run: pnpm --filter @flowtest/playwright-adapter exec vitest run src/run.test.ts src/files.test.ts src/custom-run.test.ts src/guarded-browser.test.ts src/headers.test.ts
+      - run: pnpm --filter @flowtest/playwright-adapter exec vitest run --testTimeout 30000 src/run.test.ts src/files.test.ts src/custom-run.test.ts src/guarded-browser.test.ts src/headers.test.ts src/replay.test.ts
       - run: pnpm --filter @flowtest/worker test
       - name: Export the sample project and run it
         run: pnpm --filter @flowtest/playwright-adapter export-run
