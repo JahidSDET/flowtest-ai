@@ -12629,6 +12629,12 @@
                               "null"
                             ]
                           },
+                          "replayId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "steps": {
                             "type": "array",
                             "items": {
@@ -12913,6 +12919,7 @@
                           "logs",
                           "traceId",
                           "videoId",
+                          "replayId",
                           "steps"
                         ]
                       }

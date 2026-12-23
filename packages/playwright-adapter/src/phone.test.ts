@@ -5,6 +5,7 @@ import { StepSchema, type Step } from '@flowtest/test-format';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sampleExport } from './fixtures.js';
 import { phoneOptions, playwrightAdapter, startLive } from './index.js';
+import type { Replay } from './replay.js';
 import { runTest, type RunHooks, type RunTestInput, type StepEvent } from './run.js';
 import { stepCode } from './steps.js';
 import { executablePath, noBrowser, testBrowsers } from './test-browsers.js';
@@ -146,9 +147,10 @@ describe('touch steps', () => {
 
     async function run(steps: Step[], more: Partial<RunTestInput> = { phone: 'Pixel 10' }) {
       const events: StepEvent[] = [];
+      let replay: Buffer | undefined;
       const hooks: RunHooks = {
         stepFinished: async (e) => void events.push(e),
-        rowFinished: async () => undefined,
+        rowFinished: async (e) => void (replay = e.replay),
         isCancelled: async () => false,
       };
       const outcome = await runTest(
@@ -168,10 +170,13 @@ describe('touch steps', () => {
         },
         hooks,
       );
-      return { status: outcome.status, error: events.find((e) => e.error)?.error };
+      return { status: outcome.status, error: events.find((e) => e.error)?.error, replay };
     }
     const passes = async (steps: Step[], more?: Partial<RunTestInput>) =>
-      expect(await run([open(), ...steps], more)).toEqual({ status: 'PASSED', error: undefined });
+      expect(await run([open(), ...steps], more)).toMatchObject({
+        status: 'PASSED',
+        error: undefined,
+      });
 
     it.each([
       ['iPhone 17', 'iPhone'],
@@ -233,6 +238,26 @@ describe('touch steps', () => {
         says(css('#size'), 'on its side'),
         step({ type: 'rotate', orientation: 'portrait' }),
         says(css('#size'), 'upright'),
+      ]);
+    });
+
+    it('pictures every touch step for the replay', async () => {
+      const r = await run(
+        [
+          open(),
+          step({ type: 'swipe', direction: 'left', target: css('#cards') }),
+          step({ type: 'longPress', target: role('button', 'Hold me') }),
+          step({ type: 'rotate', orientation: 'landscape' }),
+        ],
+        { phone: 'iPhone 17', trace: 'always' },
+      );
+      expect(r.status).toBe('PASSED');
+      const replay = JSON.parse(String(r.replay)) as Replay;
+      expect(replay.frames.map((f) => [f.description, f.after !== undefined, !!f.box])).toEqual([
+        [`Go to ${baseUrl}/`, true, false],
+        ['Swipe left on the element #cards', true, true],
+        ['Press and hold the "Hold me" button for 0.8 seconds', true, true],
+        ['Turn the phone to landscape', true, false],
       ]);
     });
 
