@@ -9,6 +9,7 @@ import { isFinishedRun } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { useTestRuns } from '@/components/run-panel';
+import { ReplayLink } from '@/components/replay-link';
 import { ReportLinks } from '@/components/report-links';
 import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
@@ -122,6 +123,7 @@ export default function Page() {
             {r.status !== 'RUNNING' && (
               <span className="text-xs text-muted">{seconds(r.durationMs)}</span>
             )}
+            <ReplayLink projectId={projectId} runId={runId} result={r} primary />
           </div>
           {r.videoId && <RunVideo videoId={r.videoId} moments={failedMoments(r.steps)} />}
           <ol className="space-y-2">

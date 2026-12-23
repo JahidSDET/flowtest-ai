@@ -200,7 +200,7 @@ jobs:
       - run: pnpm turbo run build --filter=@flowtest/playwright-adapter...
       # Chromium as well: the recorder and "Look at page" always use it.
       - run: pnpm --filter @flowtest/playwright-adapter exec playwright install --with-deps chromium ${{ matrix.install }}
-      - run: pnpm --filter @flowtest/playwright-adapter exec vitest run --testTimeout 30000 src/run.test.ts src/files.test.ts src/custom-run.test.ts src/guarded-browser.test.ts src/headers.test.ts
+      - run: pnpm --filter @flowtest/playwright-adapter exec vitest run --testTimeout 30000 src/run.test.ts src/files.test.ts src/custom-run.test.ts src/guarded-browser.test.ts src/headers.test.ts src/replay.test.ts
         env:
           TEST_BROWSERS: ${{ matrix.browser }}
 

@@ -577,6 +577,8 @@ model RunResult {
   traceId    String?
   /// Artifact id of the screen video (webm) for this pass, when one was kept.
   videoId    String?
+  /// Artifact id of the step-by-step replay (JSON) for this pass, kept when the trace is.
+  replayId   String?
   steps      StepResult[]
 
   @@unique([runId, rowIndex, attempt])
