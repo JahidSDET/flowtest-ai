@@ -8170,6 +8170,7 @@ export interface operations {
                             }[];
                             traceId: string | null;
                             videoId: string | null;
+                            replayId: string | null;
                             steps: {
                                 position: number;
                                 stepId: string | null;

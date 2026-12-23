@@ -43,7 +43,9 @@ Status: **Draft** (still being built), **Ready** (trusted), **Deprecated** (kept
 
 ## 5. Run it
 
-Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Alerts tell your team in Slack or email when a test starts failing and when it passes again (Integrations in the left menu, see [ALERTS.md](ALERTS.md)).
+Press **Run** on a test or suite. The run page shows each step live with its screenshot and logs. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Alerts tell your team in Slack or email when a test starts failing and when it passes again (Integrations in the left menu, see [ALERTS.md](ALERTS.md)).
+
+**Why did it fail?** When a browser test fails, open its run or report and press **Replay step by step**. The replay opens on the step that failed. For every step you see the page before and after it, a red frame around the element it used, the error, the requests the page made and what the browser reported. Use **Play**, **Previous** and **Next**, the slider, or the left and right arrow keys. Steps inside a step group are listed under it. If you know Playwright, **Download trace** on the same run gives you a file for Playwright's own trace viewer.
 
 ## 6. Export
 

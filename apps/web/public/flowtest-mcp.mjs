@@ -63264,7 +63264,46 @@ var RunResultSchema = external_exports.object({
   traceId: external_exports.string().nullable(),
   /** Play with GET /artifacts/{id}/content (video/webm, supports seeking). */
   videoId: external_exports.string().nullable(),
+  /** The pass step by step, with pictures: GET /artifacts/{id}/content (JSON, see ReplaySchema). */
+  replayId: external_exports.string().nullable(),
   steps: external_exports.array(StepResultSchema)
+});
+var ReplaySchema = external_exports.object({
+  version: external_exports.literal(1),
+  width: external_exports.number(),
+  height: external_exports.number(),
+  frames: external_exports.array(external_exports.object({
+    position: external_exports.number().int(),
+    /** Above 0 for a step inside a step group. */
+    depth: external_exports.number().int(),
+    description: external_exports.string(),
+    status: external_exports.enum(["PASSED", "FAILED"]),
+    startMs: external_exports.number(),
+    endMs: external_exports.number(),
+    pageUrl: external_exports.string().optional(),
+    /** Indexes into pictures. */
+    before: external_exports.number().int().optional(),
+    after: external_exports.number().int().optional(),
+    box: external_exports.object({
+      on: external_exports.enum(["before", "after"]),
+      x: external_exports.number(),
+      y: external_exports.number(),
+      width: external_exports.number(),
+      height: external_exports.number()
+    }).optional(),
+    error: external_exports.string().optional()
+  })),
+  /** JPEG pictures in base64; null when one was dropped to save space. */
+  pictures: external_exports.array(external_exports.string().regex(/^[A-Za-z0-9+/=]*$/).nullable()),
+  requests: external_exports.array(external_exports.object({
+    at: external_exports.number(),
+    method: external_exports.string(),
+    url: external_exports.string(),
+    type: external_exports.string(),
+    status: external_exports.number().optional(),
+    durationMs: external_exports.number().optional(),
+    failed: external_exports.string().optional()
+  }))
 });
 var GeneratedValueSchema = external_exports.object({
   /** The name later steps used ({{name}}), or the token such as random.email. */

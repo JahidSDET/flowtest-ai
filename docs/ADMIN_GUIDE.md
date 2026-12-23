@@ -86,9 +86,11 @@ A widget is data, not screen code: the dashboard draws any widget that answers a
 
 ## Run settings
 
-In `.env`: `RETENTION_DAYS` (screenshots, traces and videos are deleted after this many days; 0 keeps them), `WORKER_CONCURRENCY` (runs at the same time per worker). The worker needs about 1 GB of memory per concurrent browser.
+In `.env`: `RETENTION_DAYS` (screenshots, replays, traces and videos are deleted after this many days; 0 keeps them), `WORKER_CONCURRENCY` (runs at the same time per worker). The worker needs about 1 GB of memory per concurrent browser.
 
 **Videos.** Every run is recorded as a small video (at most 960 pixels wide). A failed test always keeps its video, shown in the run report with a button that jumps to the failed step. Passing tests keep theirs only when an Admin or Owner turns on _Keep a video of passing tests too_ in the project's settings (off by default, to save disk). Set `VIDEO_MODE=off` for the worker to record nothing at all. Videos are stored like the other run files and removed after `RETENTION_DAYS`.
+
+**Replays and traces.** A failed browser test also keeps a step-by-step replay (at most about 8 MB, usually around 1 MB) and a Playwright trace. Both are written with secret variables, sign-in headers and cookies replaced by `***`, and a field a secret was typed into is covered in every picture of the page. The replay never holds headers or bodies. With _Keep API response bodies_ off, the trace drops the bodies of the pages' responses too. Videos are not covered, and a secret the site prints back as text on the page stays visible in pictures too, so use test accounts. Taking the pictures adds about 0.04 seconds to each browser step. Set `TRACE_MODE=off` for the worker to keep neither, or `always` to keep them for passing tests too. They are removed after `RETENTION_DAYS`.
 
 ## Licensing
 
