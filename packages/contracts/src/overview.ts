@@ -215,3 +215,10 @@ export const UpdateRunSettingsSchema = z.object({
   parallelRuns: z.number().int().min(1).max(16).nullable(),
 });
 export type RunSettings = z.infer<typeof RunSettingsSchema>;
+
+export const DismissAttentionSchema = z.object({
+  /** Hide one test's failure. Leave out to hide every failure now on the list. */
+  testId: z.string().optional(),
+});
+export type DismissAttentionInput = z.infer<typeof DismissAttentionSchema>;
+export const DismissAttentionResultSchema = z.object({ dismissed: z.number().int() });

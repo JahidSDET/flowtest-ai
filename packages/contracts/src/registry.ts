@@ -1531,6 +1531,14 @@ export function buildRegistry(): OpenAPIRegistry {
     },
   );
   route(
+    'post',
+    '/api/v1/dashboard/attention/dismiss',
+    'dismissAttention',
+    'Hide a failed test, or all of them, from the dashboard list until it fails again',
+    'overview',
+    { body: O.DismissAttentionSchema, ok: O.DismissAttentionResultSchema },
+  );
+  route(
     'get',
     '/api/v1/search',
     'search',

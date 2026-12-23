@@ -209,7 +209,7 @@ export class OverviewService {
   }
 
   /** Tests whose newest finished run failed: what to look at first, with the step and the error. */
-  private async needsAttention(organizationId: string) {
+  private async needsAttention(organizationId: string, limit = 8) {
     const runs = await this.prisma.run.findMany({
       where: {
         project: { organizationId, archivedAt: null },
@@ -243,11 +243,21 @@ export class OverviewService {
       },
     });
     const seen = new Set<string>();
+    const dismissed = new Map(
+      (
+        await this.prisma.attentionDismissal.findMany({
+          where: { organizationId },
+          select: { testCaseId: true, runId: true },
+        })
+      ).map((d) => [d.testCaseId, d.runId]),
+    );
     const out: z.output<typeof C.DashboardSchema>['needsAttention'] = [];
     for (const r of runs) {
       if (seen.has(r.testCase.id)) continue;
       seen.add(r.testCase.id);
       if (r.status === 'PASSED') continue;
+      // Hidden by the team; a newer failed run has a new id, so it shows again.
+      if (dismissed.get(r.testCase.id) === r.id) continue;
       const step = r.results[0]?.steps[0];
       out.push({
         testId: r.testCase.id,
@@ -259,9 +269,31 @@ export class OverviewService {
         failedStep: step ? `Step ${step.position + 1}: ${step.description}` : null,
         error: (step?.error ?? r.results[0]?.error ?? r.error ?? null)?.slice(0, 300) ?? null,
       });
-      if (out.length >= 8) break;
+      if (limit && out.length >= limit) break;
     }
     return out;
+  }
+
+  /** Hides one failure (or all on the list) from the dashboard. The runs stay in the history. */
+  async dismissAttention(userId: string, testId?: string) {
+    const m = await this.access.organizationOf(userId);
+    await this.access.requireRole(userId, m.organizationId, 'runs.start');
+    const items = (await this.needsAttention(m.organizationId, 0)).filter(
+      (i) => !testId || i.testId === testId,
+    );
+    for (const i of items) {
+      await this.prisma.attentionDismissal.upsert({
+        where: { testCaseId: i.testId },
+        create: {
+          testCaseId: i.testId,
+          organizationId: m.organizationId,
+          runId: i.runId,
+          dismissedById: userId,
+        },
+        update: { runId: i.runId, dismissedById: userId, createdAt: new Date() },
+      });
+    }
+    return { dismissed: items.length };
   }
 
   // ---- search ----

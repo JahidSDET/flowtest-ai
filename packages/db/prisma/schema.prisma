@@ -307,6 +307,19 @@ model TestSuite {
   @@index([projectId, parentId, position])
 }
 
+/// A failure the team chose to hide from the dashboard's "Needs attention" list. It only hides that
+/// one run: a newer failed run of the same test brings the test back.
+model AttentionDismissal {
+  testCaseId     String   @id
+  testCase       TestCase @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  organizationId String
+  runId          String
+  dismissedById  String?
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId])
+}
+
 model TestCase {
   id             String        @id @default(uuid())
   projectId      String
@@ -340,6 +353,7 @@ model TestCase {
   @@index([projectId, archivedAt])
   @@index([suiteId, position])
   @@index([suiteId, sourceKey])
+  attentionDismissal AttentionDismissal?
 }
 
 /// Immutable snapshot. Every save adds a row; restoring an old version adds a new row too.

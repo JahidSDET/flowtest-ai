@@ -1,14 +1,32 @@
 'use client';
+import { useState } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { Dashboard } from '@flowtest/contracts';
 import { Card, buttonClass } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
+import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
+import { errorMessage, useCan } from '@/lib/session';
+import { useToast } from '@/components/ui/toast';
 import { timeAgo } from '@/lib/time';
 
 /** Tests whose newest run failed: what broke, and a Rerun and an Edit button right there. */
 export function NeedsAttention({ items }: { items: Dashboard['needsAttention'] }) {
+  const canRun = useCan('runs.start');
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  /** Hides one test (or all) until it fails again; the runs stay in the history. */
+  async function dismiss(testId?: string) {
+    setBusy(true);
+    const res = await api.POST('/api/v1/dashboard/attention/dismiss', { body: { testId } });
+    setBusy(false);
+    if (!res.data) return void toast.error(errorMessage(res.error));
+    await qc.invalidateQueries({ queryKey: ['dashboard'] });
+    toast.success(t(testId ? 'attn.dismissed' : 'attn.dismissedAll'));
+  }
   if (items.length === 0) {
     return (
       <p
@@ -21,9 +39,21 @@ export function NeedsAttention({ items }: { items: Dashboard['needsAttention'] }
   }
   return (
     <section aria-labelledby="attn" className="space-y-3">
-      <h2 id="attn" className="flex items-center gap-2 font-semibold">
-        <AlertTriangle aria-hidden className="size-4 text-bad" /> {t('attn.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="attn" className="flex items-center gap-2 font-semibold">
+          <AlertTriangle aria-hidden className="size-4 text-bad" /> {t('attn.title')}
+        </h2>
+        {canRun && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void dismiss()}
+            className={buttonClass('secondary')}
+          >
+            {t('attn.dismissAll')}
+          </button>
+        )}
+      </div>
       <Card className="!p-0">
         <ul className="divide-y divide-border">
           {items.map((i) => (
@@ -53,6 +83,17 @@ export function NeedsAttention({ items }: { items: Dashboard['needsAttention'] }
                 >
                   {t('attn.edit')}
                 </Link>
+                {canRun && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void dismiss(i.testId)}
+                    aria-label={`${t('attn.dismiss')}: ${i.testName}`}
+                    className={buttonClass('secondary')}
+                  >
+                    {t('attn.dismiss')}
+                  </button>
+                )}
               </div>
             </li>
           ))}
