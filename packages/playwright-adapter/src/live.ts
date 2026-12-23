@@ -5,6 +5,7 @@ import {
   type CDPSession,
   type Page,
 } from '@playwright/test';
+import { launchGuarded } from './guarded-browser.js';
 
 /** What the person does in the streamed browser. Coordinates are in page pixels. */
 export type LiveInput =
@@ -28,6 +29,8 @@ export type LiveOptions = {
   injectScript: string;
   /** Only these hosts may be opened. Empty or missing means any host. */
   allowedHosts?: string[];
+  /** Asked before every connection of the browser, redirects included. Null allows it. */
+  checkUrl?: (url: string) => Promise<string | null>;
   /** A step the person just recorded. `capture` takes a screenshot of the page as it is now. */
   onStep: (step: Record<string, unknown>, capture: () => Promise<Buffer | null>) => void;
   /** A new picture of the page (JPEG), at most about ten a second. */
@@ -67,10 +70,14 @@ export async function startLive(opts: LiveOptions): Promise<LiveHandle> {
       'This install only lets the recorder open its allowed sites. Ask an admin to add this one.',
     );
   }
-  const browser: Browser = await chromium.launch({
-    headless: opts.headless ?? true,
-    ...(opts.executablePath ? { executablePath: opts.executablePath } : {}),
-  });
+  const browser: Browser = await launchGuarded(
+    chromium,
+    {
+      headless: opts.headless ?? true,
+      ...(opts.executablePath ? { executablePath: opts.executablePath } : {}),
+    },
+    opts.checkUrl,
+  );
   let closed = false;
   const shut = () => {
     if (closed) return;
@@ -144,7 +151,11 @@ export async function startLive(opts: LiveOptions): Promise<LiveHandle> {
     const sendInfo = async () =>
       opts.onInfo({ url: page.url(), title: await page.title().catch(() => '') });
     page.on('framenavigated', (f) => {
-      if (f === page.mainFrame()) void sendInfo();
+      if (f !== page.mainFrame()) return;
+      // A redirect can leave the allowed sites without a new navigation request.
+      if (/^https?:/i.test(f.url()) && !hostAllowed(f.url(), opts.allowedHosts))
+        void page.goto('about:blank').catch(() => undefined);
+      void sendInfo();
     });
     page.on('load', () => void sendInfo());
     // The first step is opening the start page, like the extension does.

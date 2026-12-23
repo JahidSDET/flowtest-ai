@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 // The page-scanning function at the bottom runs inside the browser, so it needs the browser types.
 import { chromium } from '@playwright/test';
+import { launchGuarded } from './guarded-browser.js';
 import { hostAllowed } from './live.js';
 
 /** One thing on the page a test could click, fill or check, with the ways to find it, best first. */
@@ -62,16 +63,19 @@ export async function lookAtPage(opts: LookOptions): Promise<LookResult> {
   const maxElements = opts.maxElements ?? 80;
   const maxText = opts.maxTextChars ?? 4000;
   const timeout = opts.timeoutMs ?? 25_000;
-  const browser = await chromium
-    .launch({
+  const checkUrl = opts.checkUrl;
+  let refused = false;
+  const browser = await launchGuarded(
+    chromium,
+    {
       headless: opts.headless ?? true,
       ...(opts.executablePath ? { executablePath: opts.executablePath } : {}),
-    })
-    .catch(() => {
-      throw new LookError(
-        'The browser could not start on the worker. Check the system health page.',
-      );
-    });
+    },
+    checkUrl && (async (u) => ((await checkUrl(u)) ? null : 'That address is not allowed.')),
+    () => (refused = true),
+  ).catch(() => {
+    throw new LookError('The browser could not start on the worker. Check the system health page.');
+  });
   try {
     const context = await browser.newContext({
       viewport: opts.viewport,
@@ -95,7 +99,7 @@ export async function lookAtPage(opts: LookOptions): Promise<LookResult> {
     } catch (e) {
       const m = (e instanceof Error ? e.message : String(e)).split('\n')[0] ?? '';
       throw new LookError(
-        /blockedbyclient/i.test(m)
+        refused || /blockedbyclient/i.test(m)
           ? 'That address is not allowed from this install (private or blocked address).'
           : `The page could not be opened: ${m}`,
       );

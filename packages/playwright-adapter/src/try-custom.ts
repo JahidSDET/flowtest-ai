@@ -1,4 +1,5 @@
 import { chromium } from '@playwright/test';
+import { launchGuarded } from './guarded-browser.js';
 import { withInputDefaults, type CustomInput } from '@flowtest/test-format';
 import { hostAllowed } from './live.js';
 import { checkCustomCode, createPageHost, runInSandbox, type SandboxResult } from './sandbox.js';
@@ -37,16 +38,21 @@ export async function tryCustomCode(opts: TryCustomOptions): Promise<SandboxResu
       `Fix the code first: ${problems.map((p) => (p.line ? `line ${String(p.line)}: ` : '') + p.message).join(' ')}`,
     );
   const timeout = opts.timeoutMs ?? 15_000;
-  const browser = await chromium
-    .launch({
+  const checkUrl = opts.checkUrl;
+  let refused = false;
+  const browser = await launchGuarded(
+    chromium,
+    {
       headless: opts.headless ?? true,
       ...(opts.executablePath ? { executablePath: opts.executablePath } : {}),
-    })
-    .catch(() => {
-      throw new TryCustomError(
-        'The browser could not start on the worker. Check the system health page.',
-      );
-    });
+    },
+    checkUrl && (async (u) => ((await checkUrl(u)) ? null : 'That address is not allowed.')),
+    () => (refused = true),
+  ).catch(() => {
+    throw new TryCustomError(
+      'The browser could not start on the worker. Check the system health page.',
+    );
+  });
   try {
     const context = await browser.newContext({
       viewport: opts.viewport ?? { width: 1280, height: 720 },
@@ -68,7 +74,7 @@ export async function tryCustomCode(opts: TryCustomOptions): Promise<SandboxResu
     } catch (e) {
       const m = (e instanceof Error ? e.message : String(e)).split('\n')[0] ?? '';
       throw new TryCustomError(
-        /blockedbyclient/i.test(m)
+        refused || /blockedbyclient/i.test(m)
           ? 'That address is not allowed from this install (private or blocked address).'
           : `The sample page could not be opened: ${m}`,
       );
