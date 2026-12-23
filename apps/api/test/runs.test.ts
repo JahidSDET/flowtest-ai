@@ -559,11 +559,9 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     await request(http()).get('/api/v1/run-browsers').expect(401);
     // No worker has reported yet: nothing is ruled out.
     expect(await available()).toEqual(['chromium', 'firefox', 'webkit', 'edge']);
-    const edge = await owner
-      .post(`/api/v1/suites/${suite.id}/runs`)
-      .send({ browser: 'edge' })
-      .expect(201);
-    expect(edge.body.browser).toBe('edge');
+    await owner.post(`/api/v1/suites/${suite.id}/runs`).send({ browser: 'edge' }).expect(201);
+    const started = await owner.get(`/api/v1/tests/${test.id}/runs`).expect(200);
+    expect(started.body.items[0].browser).toBe('edge');
 
     await prisma.installSettings.update({
       where: { id: 'install' },
