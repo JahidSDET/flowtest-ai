@@ -1,5 +1,5 @@
 import { describeStep } from './describe.js';
-import type { Step, TestDefinition } from './schema.js';
+import type { Step, TestDefinition, TestHeader } from './schema.js';
 
 export type DiffLine =
   | { kind: 'same'; text: string }
@@ -45,6 +45,12 @@ export function diffDefinitions(a: TestDefinition, b: TestDefinition): DiffLine[
       j++;
     }
   }
+  const rule = (h: TestHeader) =>
+    `Request header ${h.name}: ${h.action === 'remove' ? 'removed from requests' : h.value}${h.enabled ? '' : ' (off)'}`;
+  const before = (a.headers ?? []).map(rule);
+  const after = (b.headers ?? []).map(rule);
+  for (const text of before) if (!after.includes(text)) out.push({ kind: 'removed', text });
+  for (const text of after) if (!before.includes(text)) out.push({ kind: 'added', text });
   return out;
 }
 

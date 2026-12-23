@@ -110,3 +110,55 @@ export function environmentLogin(
   }
   return { variables, secretValues };
 }
+
+interface HeaderRow {
+  name: string;
+  action: string;
+  value: string;
+  isSecret: boolean;
+  appliesTo: string;
+}
+interface HeaderRule {
+  name: string;
+  action: 'set' | 'remove';
+  value: string;
+  appliesTo: 'site' | 'all';
+}
+
+/**
+ * The request headers of a run: the environment's rows, then the test's own. A test header replaces the
+ * environment header with the same name and keeps its reach. Secret values are decrypted and listed for hiding.
+ */
+export function requestHeaderRules(
+  environment: readonly HeaderRow[],
+  test: readonly { name: string; action: 'set' | 'remove'; value: string; enabled: boolean }[],
+  box: Pick<SecretBox, 'decrypt'>,
+): { rules: HeaderRule[]; secretValues: string[] } {
+  const secretValues: string[] = [];
+  const own = test.filter((h) => h.enabled);
+  const same = (a: { name: string }, b: { name: string }) =>
+    a.name.toLowerCase() === b.name.toLowerCase();
+  const rules = environment
+    .filter((row) => !own.some((h) => same(h, row)))
+    .map((row): HeaderRule => {
+      const remove = row.action === 'remove';
+      const value = remove ? '' : row.isSecret && row.value ? box.decrypt(row.value) : row.value;
+      if (row.isSecret && value) secretValues.push(value);
+      return {
+        name: row.name,
+        action: remove ? 'remove' : 'set',
+        value,
+        appliesTo: row.appliesTo === 'all' ? 'all' : 'site',
+      };
+    });
+  for (const h of own) {
+    const replaced = environment.find((row) => same(row, h));
+    rules.push({
+      name: h.name,
+      action: h.action,
+      value: h.value,
+      appliesTo: replaced?.appliesTo === 'all' ? 'all' : 'site',
+    });
+  }
+  return { rules, secretValues };
+}

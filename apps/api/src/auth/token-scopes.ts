@@ -28,6 +28,7 @@ export function scopesFor(method: string, path: string): TokenScope[] {
     if (/^\/projects\/[^/]+$/.test(path)) return ['read'];
     if (/^\/projects\/[^/]+\/(suites|tests|environments|tags|step-groups|data-tables)$/.test(path))
       return ['read'];
+    if (/^\/environments\/[^/]+\/headers$/.test(path)) return ['read'];
     if (/^\/tests\/[^/]+(\/versions(\/\d+)?)?$/.test(path)) return ['read'];
     // Page objects (Phase 4): tokens read them and may add new ones (see below).
     if (/^\/projects\/[^/]+\/(pages|elements)$/.test(path)) return ['read'];
@@ -48,6 +49,7 @@ export function scopesFor(method: string, path: string): TokenScope[] {
     return ['write'];
   if (m === 'POST' && /^\/pages\/[^/]+\/elements$/.test(path)) return ['write'];
   if (m === 'PATCH' && /^\/(suites|tests|environments)\/[^/]+$/.test(path)) return ['write'];
+  if (m === 'PUT' && /^\/environments\/[^/]+\/headers$/.test(path)) return ['write'];
   if (m === 'POST' && /^\/tests\/[^/]+\/versions$/.test(path)) return ['write'];
   return [];
 }

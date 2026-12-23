@@ -8,6 +8,16 @@ const Input = z.object({
   baseUrl: z.string(),
   variables: z.record(z.string(), z.string()),
   secrets: z.array(z.string()),
+  headerRules: z
+    .array(
+      z.object({
+        name: z.string(),
+        action: z.enum(['set', 'remove']),
+        value: z.string(),
+        appliesTo: z.enum(['site', 'all']),
+      }),
+    )
+    .default([]),
 });
 
 /** The quick "Send" in the editor: one request, from the worker's network, nothing stored. */
@@ -22,6 +32,7 @@ export async function trySendApi(raw: unknown, policy: TargetPolicy) {
       variables,
       secrets: input.secrets,
       timeoutMs: 20_000,
+      headerRules: input.headerRules,
       checkUrl: targetGuard(policy),
     });
     const saved: Record<string, string> = {};

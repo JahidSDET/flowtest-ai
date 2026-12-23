@@ -11,6 +11,7 @@ import {
 import { VIEWPORT_SIZES } from '@flowtest/contracts';
 import {
   environmentLogin,
+  requestHeaderRules,
   targetGuard,
   type SecretBox,
   type StorageDriver,
@@ -227,12 +228,21 @@ async function prepare(deps: Deps, runId: string) {
   const carried = await loadCarried(deps, run.suiteRunId);
   Object.assign(variables, carried.values);
   secretValues.push(...carried.secrets);
+  const headerRows = run.environmentId
+    ? await prisma.environmentHeader.findMany({
+        where: { environmentId: run.environmentId, enabled: true },
+        orderBy: { position: 'asc' },
+      })
+    : [];
+  const requestHeaders = requestHeaderRules(headerRows, definition.headers ?? [], secrets);
+  secretValues.push(...requestHeaders.secretValues);
   const healing = (['off', 'suggest', 'heal'] as const).find((h) => h === run.project.selfHealing);
   return {
     run,
     definition,
     variables,
     secretValues,
+    requestHeaders: requestHeaders.rules,
     dataTable,
     stepGroups,
     customItems,
@@ -454,6 +464,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           checkUrl: guard,
           variables: p.variables,
           secretValues: p.secretValues,
+          requestHeaders: p.requestHeaders,
           randomSeed: attempt === 1 ? seed : `${seed}:retry${String(attempt - 1)}`,
           stepGroups: p.stepGroups,
           customItems: p.customItems,

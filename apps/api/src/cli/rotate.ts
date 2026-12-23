@@ -17,11 +17,13 @@ type Db = Pick<
   | 'installSettings'
   | 'gitConnection'
   | 'environment'
+  | 'environmentHeader'
   | '$transaction'
 >;
 
 type Item = {
-  table: 'variable' | 'channel' | 'channelTarget' | 'smtp' | 'ai' | 'git' | 'envPassword';
+  table:
+    'variable' | 'channel' | 'channelTarget' | 'smtp' | 'ai' | 'git' | 'envPassword' | 'envHeader';
   id: string;
   value: string;
 };
@@ -32,15 +34,17 @@ const label = (i: Item) =>
       ? 'AI API key'
       : i.table === 'git'
         ? `Git sign-in ${i.id}`
-        : i.table === 'envPassword'
-          ? `environment password ${i.id}`
-          : i.table === 'channelTarget'
-            ? `notification address ${i.id}`
-            : `${i.table === 'variable' ? 'variable' : 'notification channel'} ${i.id}`;
+        : i.table === 'envHeader'
+          ? `environment header ${i.id}`
+          : i.table === 'envPassword'
+            ? `environment password ${i.id}`
+            : i.table === 'channelTarget'
+              ? `notification address ${i.id}`
+              : `${i.table === 'variable' ? 'variable' : 'notification channel'} ${i.id}`;
 
 /** Every place an encrypted value is stored. Add new encrypted columns here. */
 async function collect(db: Db): Promise<Item[]> {
-  const [variables, channels, targets, install, gits, envs] = await Promise.all([
+  const [variables, channels, targets, install, gits, envs, headers] = await Promise.all([
     db.variable.findMany({
       where: { isSecret: true, value: { not: '' } },
       select: { id: true, value: true },
@@ -65,6 +69,10 @@ async function collect(db: Db): Promise<Item[]> {
       where: { password: { not: null } },
       select: { id: true, password: true },
     }),
+    db.environmentHeader.findMany({
+      where: { isSecret: true, value: { not: '' } },
+      select: { id: true, value: true },
+    }),
   ]);
   return [
     ...variables.map((v): Item => ({ table: 'variable', id: v.id, value: v.value })),
@@ -75,6 +83,7 @@ async function collect(db: Db): Promise<Item[]> {
       value: c.targetSecret as string,
     })),
     ...envs.map((e): Item => ({ table: 'envPassword', id: e.id, value: e.password as string })),
+    ...headers.map((h): Item => ({ table: 'envHeader', id: h.id, value: h.value })),
     ...gits.map((g): Item => ({ table: 'git', id: g.id, value: g.secret as string })),
     ...(install?.smtpConfig
       ? [{ table: 'smtp', id: 'install', value: install.smtpConfig } satisfies Item]
@@ -121,6 +130,8 @@ export async function rotateKeys(db: Db, box: SecretBox, dryRun = false): Promis
         });
       } else if (item.table === 'envPassword') {
         await tx.environment.update({ where: { id: item.id }, data: { password: value } });
+      } else if (item.table === 'envHeader') {
+        await tx.environmentHeader.update({ where: { id: item.id }, data: { value } });
       } else if (item.table === 'git') {
         await tx.gitConnection.update({ where: { id: item.id }, data: { secret: value } });
       } else if (item.table === 'ai') {

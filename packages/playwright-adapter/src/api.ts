@@ -39,6 +39,7 @@ const MAX_READ_BYTES = 1_000_000;
 const SECRET_HEADERS = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$/i;
 
 import { expandRandom } from './random.js';
+import { patchHeaders, rulesFor, type HeaderRule } from './headers.js';
 
 const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 const fill = (s: string, vars: Record<string, string>) =>
@@ -62,6 +63,8 @@ interface SendOptions {
   maxTimeoutMs?: number;
   /** Returns null to allow an address or a reason to refuse it. Asked for the first address and every redirect. */
   checkUrl?: (url: string) => Promise<string | null>;
+  /** Headers the environment adds or removes on every request; the step's own headers win. */
+  headerRules?: readonly HeaderRule[];
   /** False keeps no response body in the record (the project setting). Checks still see it. */
   storeBody?: boolean;
 }
@@ -84,6 +87,12 @@ export async function sendApiRequest(
     throw new Error('API steps only use http:// and https:// addresses.');
   for (const q of step.query) url.searchParams.append(v(q.name), v(q.value));
   const headers: Record<string, string> = {};
+  // Environment and test header rules are the defaults; whatever the step sets itself wins.
+  const fromRules = (address: string) => {
+    const r = rulesFor(address, opts.baseUrl, opts.headerRules, opts.variables);
+    return r ? patchHeaders({}, r) : {};
+  };
+  const ruleHeaders = fromRules(url.toString());
   for (const h of step.headers) headers[v(h.name).toLowerCase()] = v(h.value);
   const auth = step.auth;
   if (auth?.kind === 'bearer') headers['authorization'] = `Bearer ${v(auth.token)}`;
@@ -131,7 +140,7 @@ export async function sendApiRequest(
   const request: ApiRecord['request'] = {
     method: step.method,
     url: maskText(url.toString(), opts.secrets),
-    headers: shownHeaders(headers),
+    headers: shownHeaders({ ...ruleHeaders, ...headers }),
     ...(body !== undefined
       ? { body: maskText(body, opts.secrets).slice(0, MAX_RECORDED_BODY) }
       : {}),
@@ -151,7 +160,7 @@ export async function sendApiRequest(
       if (refused) throw new Error(refused);
       res = await fetch(target, {
         method,
-        headers,
+        headers: { ...fromRules(target.toString()), ...headers },
         ...(payload !== undefined ? { body: payload } : {}),
         redirect: 'manual',
         signal: AbortSignal.timeout(Math.max(1, timeoutMs)),

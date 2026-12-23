@@ -126,6 +126,7 @@ export const AUDIT_ACTIONS = [
   'project.deleted',
   'environment.created',
   'environment.updated',
+  'environment.headers_updated',
   'environment.deleted',
   'variable.created',
   'variable.updated',

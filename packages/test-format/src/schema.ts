@@ -444,7 +444,54 @@ export const StepGroupDefinitionSchema = z.object({
 });
 export type StepGroupDefinition = z.output<typeof StepGroupDefinitionSchema>;
 
+/** Header names the browser or the network layer sets itself; changing them breaks requests. */
+export const BLOCKED_HEADER_NAMES = [
+  'host',
+  'content-length',
+  'connection',
+  'transfer-encoding',
+  'upgrade',
+  'te',
+  'keep-alive',
+  'expect',
+] as const;
+export const HEADER_NAME_PATTERN = /^[A-Za-z0-9!#$%&'*+.^_`|~-]+$/;
+export const MAX_HEADER_RULES = 30;
+
+/** One request header to set or remove, either on an environment or (as an override) on one test. */
+export const HeaderNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter the header name, for example X-Env.')
+  .max(100)
+  .regex(HEADER_NAME_PATTERN, 'A header name uses letters, numbers and dashes only.')
+  .refine(
+    (n) => !(BLOCKED_HEADER_NAMES as readonly string[]).includes(n.toLowerCase()),
+    'That header is set by the browser itself and cannot be changed. Choose another one.',
+  );
+export const HeaderValueSchema = z
+  .string()
+  .max(4000)
+  .refine(
+    (v) => ![...v].some((c) => (c < ' ' && c !== '\t') || c === '\u007f'),
+    'A header value must be on one line.',
+  );
+
+/**
+ * A header rule inside a test. The value may use {{variables}}, so secrets stay in the project's
+ * secret variables. A test rule replaces the environment rule with the same name.
+ */
+export const TestHeaderSchema = z.object({
+  name: HeaderNameSchema,
+  action: z.enum(['set', 'remove']).default('set'),
+  value: HeaderValueSchema.default(''),
+  enabled: z.boolean().default(true),
+});
+export type TestHeader = z.output<typeof TestHeaderSchema>;
+
 export const TestDefinitionSchema = StepGroupDefinitionSchema.extend({
+  /** Request headers added, changed or removed for this test only, on top of the environment's. */
+  headers: z.array(TestHeaderSchema).max(MAX_HEADER_RULES).optional(),
   /** When set, the test runs once for every row of this data table; columns become {{variables}}. */
   dataTableId: z.string().min(1).max(64).optional(),
 });

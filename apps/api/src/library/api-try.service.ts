@@ -4,7 +4,12 @@ import {
   UnprocessableEntityException,
   BadGatewayException,
 } from '@nestjs/common';
-import { environmentLogin, liveToken, type SecretBox } from '@flowtest/server-kit';
+import {
+  environmentLogin,
+  liveToken,
+  requestHeaderRules,
+  type SecretBox,
+} from '@flowtest/server-kit';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
 import type { z } from 'zod';
@@ -51,6 +56,14 @@ export class ApiTryService {
     Object.assign(variables, login.variables);
     secretValues.push(...login.secretValues);
     Object.assign(variables, input.variables ?? {});
+    const headerRows = environment
+      ? await this.prisma.environmentHeader.findMany({
+          where: { environmentId: environment.id, enabled: true },
+          orderBy: { position: 'asc' },
+        })
+      : [];
+    const headers = requestHeaderRules(headerRows, input.headers ?? [], this.secrets);
+    secretValues.push(...headers.secretValues);
     const waitMs = (input.step.type === 'apiRequest' ? (input.step.timeoutSeconds ?? 0) : 0) * 1000;
     let res: globalThis.Response;
     try {
@@ -65,6 +78,7 @@ export class ApiTryService {
           baseUrl: environment?.baseUrl ?? 'http://localhost',
           variables,
           secrets: secretValues,
+          headerRules: headers.rules,
         }),
         // Leaves the worker time to answer after the step's own timeout (up to 120 seconds).
         signal: AbortSignal.timeout(Math.max(40_000, waitMs + 10_000)),
