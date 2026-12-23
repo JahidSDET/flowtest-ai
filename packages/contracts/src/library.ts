@@ -50,6 +50,8 @@ export const ProjectSchema = z.object({
   selfHealing: z.enum(['off', 'suggest', 'heal']),
   /** The attribute that holds test ids in this project's app, such as data-testid, data-cy or data-qa. */
   testIdAttribute: TestIdAttribute,
+  /** False keeps no API response bodies in run results; status, headers, size and time are still kept. */
+  storeApiBodies: z.boolean(),
   createdAt: Iso,
   updatedAt: Iso,
 });
@@ -69,6 +71,7 @@ export const UpdateProjectSchema = z.object({
   recordPassedVideo: z.boolean().optional(),
   selfHealing: z.enum(['off', 'suggest', 'heal']).optional(),
   testIdAttribute: TestIdAttribute.optional(),
+  storeApiBodies: z.boolean().optional(),
   defaultBrowser: z.enum(['chromium', 'firefox', 'webkit']).optional(),
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
   name: Name('project').optional(),
@@ -337,6 +340,19 @@ export const UpdateDataTableSchema = z.object({
   name: TableBody.name.optional(),
   columns: TableBody.columns.optional(),
   rows: TableBody.rows.optional(),
+});
+
+export const ImportDataTableSchema = z.object({
+  name: TableBody.name,
+  /** csv and json are sent as text; xlsx as base64. */
+  format: z.enum(['csv', 'xlsx', 'json']),
+  content: z.string().min(1, 'The file is empty.').max(8_000_000, 'Keep the file under about 5 MB.'),
+  /** Excel only: which sheet to read. Defaults to the first one. */
+  sheet: z.string().max(100).optional(),
+});
+export const ImportDataTableResultSchema = DataTableDetailSchema.extend({
+  /** Plain-language remarks, for example columns that were renamed so tests can use them. */
+  notes: z.array(z.string()),
 });
 
 // ---- export ----

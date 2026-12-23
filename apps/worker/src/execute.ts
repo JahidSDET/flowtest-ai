@@ -239,6 +239,7 @@ async function prepare(deps: Deps, runId: string) {
     healing: healing ?? 'heal',
     testIdAttribute: run.project.testIdAttribute,
     recordPassedVideo: run.project.recordPassedVideo,
+    storeApiBodies: run.project.storeApiBodies,
     library,
   };
 }

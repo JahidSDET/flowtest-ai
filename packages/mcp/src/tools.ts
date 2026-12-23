@@ -436,6 +436,24 @@ export const TOOLS: ToolDef[] = [
     },
   }),
   def({
+    name: 'import_data_table',
+    title: 'Create a data table from CSV or JSON text',
+    description:
+      'Reads CSV text (first row = column names) or JSON text (a list of objects) once and stores its rows in a new data table. Column names with spaces are renamed (First name becomes First_name); the result lists the changes in notes. Up to 1000 rows and 50 columns. Excel (.xlsx) files are imported from the Data tables page in the app.',
+    needs: 'write',
+    hints: WRITE,
+    input: {
+      projectId: id('the project'),
+      name: z.string().min(1).max(120),
+      format: z.enum(['csv', 'json']),
+      content: z.string().min(1).max(1_000_000),
+    },
+    run: async (c, a) => {
+      const { projectId, ...body } = a;
+      return c.post(`/projects/${projectId}/data-tables/import`, body, 'import_data_table');
+    },
+  }),
+  def({
     name: 'create_step_group',
     title: 'Create a test step group',
     description:

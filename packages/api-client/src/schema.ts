@@ -1997,6 +1997,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/data-tables/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a data table from a CSV, Excel (.xlsx) or JSON file (read once, stored in the table) */
+        post: operations["importDataTable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/data-tables/{dataTableId}": {
         parameters: {
             query?: never;
@@ -4555,6 +4572,7 @@ export interface operations {
                             /** @enum {string} */
                             selfHealing: "off" | "suggest" | "heal";
                             testIdAttribute: string;
+                            storeApiBodies: boolean;
                             createdAt: string;
                             updatedAt: string;
                         }[];
@@ -4701,6 +4719,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -4836,6 +4855,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5060,6 +5080,7 @@ export interface operations {
                     /** @enum {string} */
                     selfHealing?: "off" | "suggest" | "heal";
                     testIdAttribute?: string;
+                    storeApiBodies?: boolean;
                     /** @enum {string} */
                     defaultBrowser?: "chromium" | "firefox" | "webkit";
                     /** @enum {string} */
@@ -5097,6 +5118,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5232,6 +5254,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5367,6 +5390,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -7903,8 +7927,14 @@ export interface operations {
                                         };
                                         body: string;
                                         truncated: boolean;
+                                        sizeBytes?: number;
+                                        bodyOmitted?: boolean;
                                     };
                                     durationMs: number;
+                                    saved?: {
+                                        variable: string;
+                                        value: string;
+                                    }[];
                                 } | null;
                                 elementId?: string | null;
                                 elementVersion?: number | null;
@@ -13555,6 +13585,62 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "uploadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            file: {
+                                name: string;
+                                mimeType?: string;
+                                content: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                encoding?: "text" | "base64";
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "downloadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default  */
+                            fileName?: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            fileNameMatch?: "contains" | "equals";
+                            /** @default  */
+                            extension?: string;
+                            minBytes?: number;
+                            maxBytes?: number;
+                            saveName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "pressKey";
                             key: string;
                             target?: {
@@ -13825,7 +13911,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -13870,6 +13956,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -14444,6 +14555,62 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "uploadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            file: {
+                                name: string;
+                                mimeType?: string;
+                                content: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                encoding: "text" | "base64";
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "downloadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default  */
+                            fileName: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            fileNameMatch: "contains" | "equals";
+                            /** @default  */
+                            extension: string;
+                            minBytes?: number;
+                            maxBytes?: number;
+                            saveName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "pressKey";
                             key: string;
                             target?: {
@@ -14714,7 +14881,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers: {
@@ -14759,6 +14926,31 @@ export interface operations {
                                 /** @default  */
                                 path: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId: string;
+                            /** @default  */
+                            clientSecret: string;
+                            /** @default  */
+                            username: string;
+                            /** @default  */
+                            password: string;
+                            /** @default  */
+                            scope: string;
+                            /** @default token */
+                            name: string;
                         } | {
                             id: string;
                             note?: string;
@@ -16115,6 +16307,62 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "uploadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            file: {
+                                name: string;
+                                mimeType?: string;
+                                content: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                encoding?: "text" | "base64";
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "downloadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default  */
+                            fileName?: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            fileNameMatch?: "contains" | "equals";
+                            /** @default  */
+                            extension?: string;
+                            minBytes?: number;
+                            maxBytes?: number;
+                            saveName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "pressKey";
                             key: string;
                             target?: {
@@ -16385,7 +16633,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -16430,6 +16678,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -16652,6 +16925,62 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "uploadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                file: {
+                                    name: string;
+                                    mimeType?: string;
+                                    content: string;
+                                    /**
+                                     * @default text
+                                     * @enum {string}
+                                     */
+                                    encoding: "text" | "base64";
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "downloadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default  */
+                                fileName: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                fileNameMatch: "contains" | "equals";
+                                /** @default  */
+                                extension: string;
+                                minBytes?: number;
+                                maxBytes?: number;
+                                saveName?: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -16926,7 +17255,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -16971,6 +17300,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -17541,6 +17895,62 @@ export interface operations {
                                 id: string;
                                 note?: string;
                                 /** @enum {string} */
+                                type: "uploadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                file: {
+                                    name: string;
+                                    mimeType?: string;
+                                    content: string;
+                                    /**
+                                     * @default text
+                                     * @enum {string}
+                                     */
+                                    encoding: "text" | "base64";
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "downloadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default  */
+                                fileName: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                fileNameMatch: "contains" | "equals";
+                                /** @default  */
+                                extension: string;
+                                minBytes?: number;
+                                maxBytes?: number;
+                                saveName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
                                 type: "pressKey";
                                 key: string;
                                 target?: {
@@ -17811,7 +18221,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -17856,6 +18266,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -18335,6 +18770,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -19058,6 +19494,62 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "uploadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            file: {
+                                name: string;
+                                mimeType?: string;
+                                content: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                encoding?: "text" | "base64";
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "downloadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default  */
+                            fileName?: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            fileNameMatch?: "contains" | "equals";
+                            /** @default  */
+                            extension?: string;
+                            minBytes?: number;
+                            maxBytes?: number;
+                            saveName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "pressKey";
                             key: string;
                             target?: {
@@ -19328,7 +19820,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -19373,6 +19865,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -19711,6 +20228,62 @@ export interface operations {
                                 id: string;
                                 note?: string;
                                 /** @enum {string} */
+                                type: "uploadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                file: {
+                                    name: string;
+                                    mimeType?: string;
+                                    content: string;
+                                    /**
+                                     * @default text
+                                     * @enum {string}
+                                     */
+                                    encoding: "text" | "base64";
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "downloadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default  */
+                                fileName: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                fileNameMatch: "contains" | "equals";
+                                /** @default  */
+                                extension: string;
+                                minBytes?: number;
+                                maxBytes?: number;
+                                saveName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
                                 type: "pressKey";
                                 key: string;
                                 target?: {
@@ -19981,7 +20554,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -20026,6 +20599,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -24219,6 +24817,62 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "uploadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            file: {
+                                name: string;
+                                mimeType?: string;
+                                content: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                encoding?: "text" | "base64";
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "downloadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default  */
+                            fileName?: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            fileNameMatch?: "contains" | "equals";
+                            /** @default  */
+                            extension?: string;
+                            minBytes?: number;
+                            maxBytes?: number;
+                            saveName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "pressKey";
                             key: string;
                             target?: {
@@ -24489,7 +25143,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -24534,6 +25188,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -24744,6 +25423,62 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "uploadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                file: {
+                                    name: string;
+                                    mimeType?: string;
+                                    content: string;
+                                    /**
+                                     * @default text
+                                     * @enum {string}
+                                     */
+                                    encoding: "text" | "base64";
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "downloadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default  */
+                                fileName: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                fileNameMatch: "contains" | "equals";
+                                /** @default  */
+                                extension: string;
+                                minBytes?: number;
+                                maxBytes?: number;
+                                saveName?: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -25018,7 +25753,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -25063,6 +25798,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -25379,6 +26139,62 @@ export interface operations {
                                 id: string;
                                 note?: string;
                                 /** @enum {string} */
+                                type: "uploadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                file: {
+                                    name: string;
+                                    mimeType?: string;
+                                    content: string;
+                                    /**
+                                     * @default text
+                                     * @enum {string}
+                                     */
+                                    encoding: "text" | "base64";
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "downloadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default  */
+                                fileName: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                fileNameMatch: "contains" | "equals";
+                                /** @default  */
+                                extension: string;
+                                minBytes?: number;
+                                maxBytes?: number;
+                                saveName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
                                 type: "pressKey";
                                 key: string;
                                 target?: {
@@ -25649,7 +26465,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -25694,6 +26510,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -26597,6 +27438,62 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "uploadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            file: {
+                                name: string;
+                                mimeType?: string;
+                                content: string;
+                                /**
+                                 * @default text
+                                 * @enum {string}
+                                 */
+                                encoding?: "text" | "base64";
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "downloadFile";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default  */
+                            fileName?: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            fileNameMatch?: "contains" | "equals";
+                            /** @default  */
+                            extension?: string;
+                            minBytes?: number;
+                            maxBytes?: number;
+                            saveName?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "pressKey";
                             key: string;
                             target?: {
@@ -26867,7 +27764,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -26912,6 +27809,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -27249,6 +28171,62 @@ export interface operations {
                                 id: string;
                                 note?: string;
                                 /** @enum {string} */
+                                type: "uploadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                file: {
+                                    name: string;
+                                    mimeType?: string;
+                                    content: string;
+                                    /**
+                                     * @default text
+                                     * @enum {string}
+                                     */
+                                    encoding: "text" | "base64";
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "downloadFile";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default  */
+                                fileName: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                fileNameMatch: "contains" | "equals";
+                                /** @default  */
+                                extension: string;
+                                minBytes?: number;
+                                maxBytes?: number;
+                                saveName?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
                                 type: "pressKey";
                                 key: string;
                                 target?: {
@@ -27519,7 +28497,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -27564,6 +28542,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -28035,6 +29038,139 @@ export interface operations {
                         rows: {
                             [key: string]: string;
                         }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    importDataTable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    format: "csv" | "xlsx" | "json";
+                    content: string;
+                    sheet?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        projectId: string;
+                        name: string;
+                        columns: string[];
+                        rowCount: number;
+                        updatedAt: string;
+                        rows: {
+                            [key: string]: string;
+                        }[];
+                        notes: string[];
                     };
                 };
             };
@@ -30381,6 +31517,62 @@ export interface operations {
                         id: string;
                         note?: string;
                         /** @enum {string} */
+                        type: "uploadFile";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        file: {
+                            name: string;
+                            mimeType?: string;
+                            content: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            encoding?: "text" | "base64";
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "downloadFile";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        /** @default  */
+                        fileName?: string;
+                        /**
+                         * @default contains
+                         * @enum {string}
+                         */
+                        fileNameMatch?: "contains" | "equals";
+                        /** @default  */
+                        extension?: string;
+                        minBytes?: number;
+                        maxBytes?: number;
+                        saveName?: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
                         type: "pressKey";
                         key: string;
                         target?: {
@@ -30651,7 +31843,7 @@ export interface operations {
                          * @default GET
                          * @enum {string}
                          */
-                        method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                        method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                         url: string;
                         /** @default [] */
                         headers?: {
@@ -30696,6 +31888,31 @@ export interface operations {
                             /** @default  */
                             path?: string;
                         }[];
+                        timeoutSeconds?: number;
+                        followRedirects?: boolean;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "apiToken";
+                        /**
+                         * @default clientCredentials
+                         * @enum {string}
+                         */
+                        grant?: "clientCredentials" | "password";
+                        tokenUrl: string;
+                        /** @default  */
+                        clientId?: string;
+                        /** @default  */
+                        clientSecret?: string;
+                        /** @default  */
+                        username?: string;
+                        /** @default  */
+                        password?: string;
+                        /** @default  */
+                        scope?: string;
+                        /** @default token */
+                        name?: string;
                     } | {
                         id: string;
                         note?: string;
@@ -30822,8 +32039,14 @@ export interface operations {
                                 };
                                 body: string;
                                 truncated: boolean;
+                                sizeBytes?: number;
+                                bodyOmitted?: boolean;
                             };
                             durationMs: number;
+                            saved?: {
+                                variable: string;
+                                value: string;
+                            }[];
                         } | null;
                         error: string | null;
                         saved: {

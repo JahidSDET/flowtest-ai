@@ -103,6 +103,19 @@ export function describeStep(
       return `${s.checked ? 'Tick' : 'Untick'} ${describeTarget(s.target)}`;
     case 'hover':
       return `Hover over ${describeTarget(s.target)}`;
+    case 'uploadFile':
+      return `Attach the file ${s.file.name} to ${describeTarget(s.target)}`;
+    case 'downloadFile': {
+      const rules = [
+        s.fileName
+          ? `a name that ${s.fileNameMatch === 'equals' ? 'is' : 'contains'} "${s.fileName}"`
+          : '',
+        s.extension ? `the type .${s.extension}` : '',
+        s.minBytes !== undefined ? `at least ${String(s.minBytes)} bytes` : '',
+        s.maxBytes !== undefined ? `at most ${String(s.maxBytes)} bytes` : '',
+      ].filter(Boolean);
+      return `Click ${describeTarget(s.target)} and check the downloaded file${rules.length ? ` has ${rules.join(', ')}` : ''}${s.saveName ? `; save its name as {{${s.saveName}}}` : ''}`;
+    }
     case 'pressKey':
       return s.target ? `Press ${s.key} in ${describeTarget(s.target)}` : `Press ${s.key}`;
     case 'waitFor':
@@ -137,6 +150,8 @@ export function describeStep(
       return `Take ${describeExtract(s.keep)} from ${s.source} and save it as {{${s.name}}}${s.saveGlobal ? ' for every test' : ''}`;
     case 'saveValue':
       return `Save ${s.keep ? `${describeExtract(s.keep)} of the ${s.source === 'value' ? 'value' : 'text'} of` : `the ${s.source === 'value' ? 'value' : 'text'} of`} ${describeTarget(s.target)} as {{${s.name}}}${s.saveGlobal ? ' for every test' : ''}`;
+    case 'apiToken':
+      return `Get a token from ${s.tokenUrl} (${s.grant === 'password' ? 'password' : 'client credentials'}) and save it as {{${s.name}}}`;
     case 'apiRequest':
       return `Send ${s.method} ${s.url}`;
     case 'apiAssert':
@@ -237,7 +252,13 @@ export function testKind(
   let ui = false;
   let api = false;
   for (const s of steps) {
-    if (s.type === 'apiRequest' || s.type === 'apiAssert' || s.type === 'callApiTest') api = true;
+    if (
+      s.type === 'apiToken' ||
+      s.type === 'apiRequest' ||
+      s.type === 'apiAssert' ||
+      s.type === 'callApiTest'
+    )
+      api = true;
     else if (s.type === 'useStepGroup') {
       if (seen.has(s.stepGroupId)) continue;
       seen.add(s.stepGroupId);

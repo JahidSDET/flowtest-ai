@@ -1403,6 +1403,19 @@ export function buildRegistry(): OpenAPIRegistry {
     },
   );
   route(
+    'post',
+    '/api/v1/projects/{projectId}/data-tables/import',
+    'importDataTable',
+    'Create a data table from a CSV, Excel (.xlsx) or JSON file (read once, stored in the table)',
+    'data-tables',
+    {
+      params: 'projectId',
+      body: L.ImportDataTableSchema,
+      ok: L.ImportDataTableResultSchema,
+      status: 201,
+    },
+  );
+  route(
     'get',
     '/api/v1/data-tables/{dataTableId}',
     'getDataTable',

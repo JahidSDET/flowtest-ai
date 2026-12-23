@@ -63,6 +63,8 @@ export const STEP_TYPES = [
   'select',
   'check',
   'hover',
+  'uploadFile',
+  'downloadFile',
   'pressKey',
   'waitFor',
   'assertVisible',
@@ -78,6 +80,7 @@ export const STEP_TYPES = [
   'saveValue',
   'extractText',
   'addNote',
+  'apiToken',
   'apiRequest',
   'apiAssert',
   'callApiTest',
@@ -89,7 +92,7 @@ export const STEP_TYPES = [
 ] as const;
 export type StepType = (typeof STEP_TYPES)[number];
 
-export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'] as const;
+export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
 const NameValue = z.object({
   name: z.string().trim().min(1, 'Enter a name.').max(200),
   value: z.string().max(2000),
@@ -137,6 +140,50 @@ export const API_COMPARES = [
   'everyHas',
 ] as const;
 
+/** The largest file an upload step can carry, in bytes (the file is stored inside the test). */
+export const MAX_UPLOAD_BYTES = 1_000_000;
+/** A file name with no folder part and none of the characters that systems refuse. */
+const fileName = z
+  .string()
+  .trim()
+  .min(1, 'Enter a file name, for example report.pdf.')
+  .max(200)
+  .refine((n) => !/[\\/:*?"<>|]/.test(n) && ![...n].some((c) => c.charCodeAt(0) < 32), {
+    message: 'A file name cannot hold / \\ : * ? " < > | or line breaks.',
+  });
+export const UploadFileSchema = z.object({
+  name: fileName,
+  /** The type the browser reports, for example text/csv. Worked out from the name when left out. */
+  mimeType: z.string().max(100).optional(),
+  /** The file itself: plain text, or base64 for binary files. */
+  content: z.string().max(Math.ceil((MAX_UPLOAD_BYTES * 4) / 3) + 4),
+  encoding: z.enum(['text', 'base64']).default('text'),
+});
+export type UploadFile = z.output<typeof UploadFileSchema>;
+
+const MIME: Record<string, string> = {
+  txt: 'text/plain',
+  csv: 'text/csv',
+  json: 'application/json',
+  pdf: 'application/pdf',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  svg: 'image/svg+xml',
+  xml: 'application/xml',
+  html: 'text/html',
+  zip: 'application/zip',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+/** The type to report for an uploaded file: the one set on the step, else worked out from the ending. */
+export function uploadMimeType(file: { name: string; mimeType?: string | undefined }): string {
+  if (file.mimeType) return file.mimeType;
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  return MIME[ext] ?? 'application/octet-stream';
+}
+
 /** What an "If" step looks at. `text` is the text, address part or value to compare with. */
 export const CONDITION_KINDS = [
   'visible',
@@ -164,6 +211,32 @@ export const StepSchema = z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('select'), target: TargetSchema, option: text.min(1) }),
   z.object({ ...base, type: z.literal('check'), target: TargetSchema, checked: z.boolean() }),
   z.object({ ...base, type: z.literal('hover'), target: TargetSchema }),
+  z.object({
+    ...base,
+    type: z.literal('uploadFile'),
+    /** The file field (an input of type file). */
+    target: TargetSchema,
+    file: UploadFileSchema,
+  }),
+  z.object({
+    ...base,
+    type: z.literal('downloadFile'),
+    /** The button or link that starts the download. The step clicks it and waits for the file. */
+    target: TargetSchema,
+    /** Check the file name; leave empty to accept any name. May hold {{variables}}. */
+    fileName: z.string().max(200).default(''),
+    fileNameMatch: z.enum(['contains', 'equals']).default('contains'),
+    /** Check the file type by its ending, for example pdf or csv (without the dot). */
+    extension: z
+      .string()
+      .max(20)
+      .regex(/^[A-Za-z0-9]*$/, 'Type only the ending, for example pdf.')
+      .default(''),
+    minBytes: z.number().int().min(0).max(2_000_000_000).optional(),
+    maxBytes: z.number().int().min(0).max(2_000_000_000).optional(),
+    /** Keep the downloaded file's name as {{name}} for later steps. */
+    saveName: varName.optional(),
+  }),
   z.object({
     ...base,
     type: z.literal('pressKey'),
@@ -276,6 +349,26 @@ export const StepSchema = z.discriminatedUnion('type', [
       .optional(),
     auth: ApiAuthSchema.optional(),
     save: z.array(ApiSaveSchema).max(20).default([]),
+    /** How long to wait for an answer, 1 to 120 seconds. Left out, the run's step timeout (15 seconds) applies. */
+    timeoutSeconds: z.number().int().min(1).max(120).optional(),
+    /** Off keeps a 301/302/307 answer as it is, so a test can check the redirect itself. */
+    followRedirects: z.boolean().optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('apiToken'),
+    /** client_credentials for a service; password for a user's own sign-in. */
+    grant: z.enum(['clientCredentials', 'password']).default('clientCredentials'),
+    tokenUrl: text.min(1, 'Enter the address that hands out tokens.'),
+    /** Keep the id and secret as environment secrets and write them here as {{CLIENT_SECRET}}. */
+    clientId: z.string().max(500).default(''),
+    clientSecret: z.string().max(2000).default(''),
+    username: z.string().max(500).default(''),
+    password: z.string().max(2000).default(''),
+    /** Space-separated scopes; empty asks for the default ones. */
+    scope: z.string().max(500).default(''),
+    /** The token is kept in this variable (hidden in reports) and used as {{name}} by later steps. */
+    name: varName.default('token'),
   }),
   z.object({
     ...base,

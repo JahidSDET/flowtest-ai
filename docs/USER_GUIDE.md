@@ -31,7 +31,7 @@ Open the test. Steps are sentences: "Click the Sign in button", "Type {{username
 - add a **check** ("the page shows Welcome", "the address contains /dashboard");
 - add a **wait** only when the page really needs one;
 - reuse steps with a **step group** (for example "Sign in") so a change is made once;
-- repeat a test with different values using a **data table**: each row runs once, columns are `{{variables}}`.
+- repeat a test with different values using a **data table**: each row runs once, columns are `{{variables}}`. Build the table by hand, or import a CSV, Excel (.xlsx) or JSON file on the Data tables page (the first row holds the column names; the file is read once and its rows are stored in the table, so runs never depend on the file; up to 1000 rows and 50 columns; column names with spaces are renamed, for example `First name` becomes `First_name`).
 
 Every save makes a new **version**. Open **Version history** to compare two versions step by step and restore an old one (restoring adds a new version; nothing is lost).
 

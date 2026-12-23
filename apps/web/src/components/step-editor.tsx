@@ -13,7 +13,7 @@ import {
   type StepType,
   type Target,
 } from '@flowtest/test-format';
-import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields';
+import { ApiAssertFields, ApiRequestFields, ApiTokenFields } from '@/components/api-step-fields';
 import { ApiTestPicker } from '@/components/api-test-picker';
 import { ExtractFields, blankExtract } from '@/components/extract-fields';
 import { GenerateFields } from '@/components/generate-fields';
@@ -37,7 +37,13 @@ type DataColumns = {
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 const isCheck = (s: string) => s.startsWith('assert') || s === 'apiAssert';
 const CHECKS = STEP_TYPES.filter(isCheck);
-const API_ACTIONS: StepType[] = ['apiRequest', 'setVariable', 'generateValue', 'callApiTest'];
+const API_ACTIONS: StepType[] = [
+  'apiToken',
+  'apiRequest',
+  'setVariable',
+  'generateValue',
+  'callApiTest',
+];
 const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup' && s !== 'custom');
 
 /** A published custom step or check, as the editor offers it. */
@@ -98,6 +104,22 @@ function newStep(type: StepType): Step {
       return { id, type, target: { locators: [{ kind: 'label', value: '' }] }, option: '' };
     case 'check':
       return { id, type, target: { locators: [{ kind: 'label', value: '' }] }, checked: true };
+    case 'uploadFile':
+      return {
+        id,
+        type,
+        target: { locators: [{ kind: 'label', value: '' }] },
+        file: { name: 'sample.txt', content: 'Sample file', encoding: 'text' },
+      };
+    case 'downloadFile':
+      return {
+        id,
+        type,
+        target: blankTarget(),
+        fileName: '',
+        fileNameMatch: 'contains',
+        extension: '',
+      };
     case 'pressKey':
       return { id, type, key: 'Enter' };
     case 'waitFor':
@@ -137,6 +159,19 @@ function newStep(type: StepType): Step {
       };
     case 'addNote':
       return { id, type, text: '' };
+    case 'apiToken':
+      return {
+        id,
+        type,
+        grant: 'clientCredentials',
+        tokenUrl: '',
+        clientId: '',
+        clientSecret: '',
+        username: '',
+        password: '',
+        scope: '',
+        name: 'token',
+      };
     case 'apiRequest':
       return { id, type, method: 'GET', url: '{{baseUrl}}/', headers: [], query: [], save: [] };
     case 'apiAssert':
@@ -421,6 +456,7 @@ function StepFields({
   const target = 'target' in step ? step.target : undefined;
   return (
     <div className="space-y-3">
+      {step.type === 'apiToken' && <ApiTokenFields step={step} set={set} disabled={disabled} />}
       {step.type === 'apiRequest' && (
         <ApiRequestFields
           step={step}
@@ -574,6 +610,80 @@ function StepFields({
             <option value="enabled">{t('step.state.enabled')}</option>
           </select>
         </label>
+      )}
+      {step.type === 'uploadFile' && (
+        <UploadFields file={step.file} onChange={(file) => set({ file })} disabled={!!disabled} />
+      )}
+      {step.type === 'downloadFile' && (
+        <div className="space-y-2">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Field
+              label={t('step.downloadName')}
+              hint={t('step.downloadNameHint')}
+              value={step.fileName}
+              onChange={(e) => set({ fileName: e.target.value })}
+              disabled={disabled}
+            />
+            <label className="block text-sm font-medium">
+              {t('step.downloadMatch')}
+              <select
+                className={selectClass}
+                value={step.fileNameMatch}
+                disabled={disabled}
+                onChange={(e) => set({ fileNameMatch: e.target.value })}
+              >
+                <option value="contains">{t('step.match.contains')}</option>
+                <option value="equals">{t('step.match.equals')}</option>
+              </select>
+            </label>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <Field
+              label={t('step.downloadExt')}
+              hint={t('step.downloadExtHint')}
+              value={step.extension}
+              onChange={(e) => set({ extension: e.target.value.replace(/^\./, '') })}
+              disabled={disabled}
+            />
+            <Field
+              label={t('step.downloadMin')}
+              type="number"
+              min={0}
+              value={step.minBytes === undefined ? '' : String(step.minBytes)}
+              onChange={(e) =>
+                set({
+                  minBytes:
+                    e.target.value === ''
+                      ? undefined
+                      : Math.max(0, Math.round(Number(e.target.value))),
+                })
+              }
+              disabled={disabled}
+            />
+            <Field
+              label={t('step.downloadMax')}
+              type="number"
+              min={0}
+              value={step.maxBytes === undefined ? '' : String(step.maxBytes)}
+              onChange={(e) =>
+                set({
+                  maxBytes:
+                    e.target.value === ''
+                      ? undefined
+                      : Math.max(0, Math.round(Number(e.target.value))),
+                })
+              }
+              disabled={disabled}
+            />
+          </div>
+          <Field
+            label={t('step.downloadSave')}
+            hint={t('step.downloadSaveHint')}
+            value={step.saveName ?? ''}
+            onChange={(e) => set({ saveName: e.target.value || undefined })}
+            disabled={disabled}
+          />
+        </div>
       )}
       {step.type === 'pressKey' && (
         <Field
@@ -1224,6 +1334,80 @@ export function StepEditor({
             </Button>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+const MAX_UPLOAD_BYTES = 1_000_000;
+
+/** Choose a file from the computer, or type a small text file. The file is stored inside the test. */
+function UploadFields({
+  file,
+  onChange,
+  disabled,
+}: {
+  file: Extract<Step, { type: 'uploadFile' }>['file'];
+  onChange: (f: Extract<Step, { type: 'uploadFile' }>['file']) => void;
+  disabled: boolean;
+}) {
+  const [problem, setProblem] = useState('');
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > MAX_UPLOAD_BYTES) {
+      setProblem(t('step.uploadTooBig'));
+      return;
+    }
+    setProblem('');
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    onChange({
+      name: f.name,
+      content: btoa(bin),
+      encoding: 'base64',
+      ...(f.type ? { mimeType: f.type } : {}),
+    });
+  };
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium">
+        {t('step.uploadPick')}
+        <input
+          type="file"
+          className="mt-1 block text-sm"
+          disabled={disabled}
+          onChange={(e) => void pick(e.target.files?.[0])}
+        />
+      </label>
+      {problem && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          {problem}
+        </p>
+      )}
+      <Field
+        label={t('step.uploadName')}
+        value={file.name}
+        onChange={(e) => onChange({ ...file, name: e.target.value })}
+        disabled={disabled}
+      />
+      {file.encoding === 'text' ? (
+        <label className="block text-sm font-medium">
+          {t('step.uploadContent')}
+          <textarea
+            className={`${selectClass} font-mono`}
+            rows={4}
+            value={file.content}
+            disabled={disabled}
+            onChange={(e) => onChange({ ...file, content: e.target.value })}
+          />
+        </label>
+      ) : (
+        <p className="text-sm text-muted">
+          {t('step.uploadBinary', {
+            size: String(Math.round((file.content.length * 3) / 4 / 1024)),
+          })}
+        </p>
       )}
     </div>
   );

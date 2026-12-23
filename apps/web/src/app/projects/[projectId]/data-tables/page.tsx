@@ -31,6 +31,53 @@ export default function Page() {
         ?.items ?? [],
   });
   const [error, setError] = useState<string>();
+  const [file, setFile] = useState<File>();
+  const [sheet, setSheet] = useState('');
+  const [importName, setImportName] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function importFile(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    if (!file) return setError(t('tables.importNeedFile'));
+    const ext = file.name.toLowerCase().split('.').pop();
+    const format = ext === 'csv' ? 'csv' : ext === 'xlsx' ? 'xlsx' : ext === 'json' ? 'json' : null;
+    if (!format) return setError(t('tables.importBadType'));
+    setBusy(true);
+    try {
+      let content: string;
+      if (format === 'xlsx') {
+        // Excel files are binary: send them as base64 text.
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000)
+          bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        content = btoa(bin);
+      } else content = await file.text();
+      const res = await api.POST('/api/v1/projects/{projectId}/data-tables/import', {
+        params: { path: { projectId: target } },
+        body: {
+          name: importName.trim() || file.name.replace(/\.[^.]+$/, ''),
+          format,
+          content,
+          ...(sheet.trim() && { sheet: sheet.trim() }),
+        },
+      });
+      if (!res.data) return setError(errorMessage(res.error));
+      const rows = String(res.data.rowCount);
+      toast.success(
+        res.data.notes.length > 0
+          ? t('tables.importedNote', { rows, note: res.data.notes.join(' ') })
+          : t('tables.imported', { rows }),
+      );
+      setFile(undefined);
+      setSheet('');
+      setImportName('');
+      await qc.invalidateQueries({ queryKey: ['data-tables', target] });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function create(e: FormEvent) {
     e.preventDefault();
@@ -86,6 +133,45 @@ export default function Page() {
               </select>
             </label>
             <Button type="submit">{t('tables.create')}</Button>
+          </form>
+        </Card>
+      )}
+      {canWrite && (
+        <Card>
+          <form onSubmit={importFile} className="space-y-3">
+            <h2 className="font-medium">{t('tables.importTitle')}</h2>
+            <p className="max-w-3xl text-sm text-muted">{t('tables.importHint')}</p>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="block min-w-64 flex-1 text-sm font-medium">
+                {t('tables.importFile')}
+                <input
+                  type="file"
+                  accept=".csv,.xlsx,.json"
+                  onChange={(e) => setFile(e.target.files?.[0])}
+                  className="mt-1 block w-full text-sm"
+                />
+              </label>
+              <div className="min-w-48">
+                <Field
+                  label={t('tables.name')}
+                  value={importName}
+                  onChange={(e) => setImportName(e.target.value)}
+                  maxLength={120}
+                />
+              </div>
+              <div className="min-w-48">
+                <Field
+                  label={t('tables.importSheet')}
+                  hint={t('tables.importSheetHint')}
+                  value={sheet}
+                  onChange={(e) => setSheet(e.target.value)}
+                  maxLength={100}
+                />
+              </div>
+              <Button type="submit" disabled={busy}>
+                {t('tables.importButton')}
+              </Button>
+            </div>
           </form>
         </Card>
       )}

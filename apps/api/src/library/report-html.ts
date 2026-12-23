@@ -11,6 +11,8 @@ interface HtmlStep {
   pageUrl: string | null;
   /** A data: address, or null when the step has no picture (or it was left out to keep the file small). */
   image: string | null;
+  /** For API steps: how long the call took and how big the answer was. */
+  api?: { ms: number; sizeBytes: number | null; status: number | null } | null;
 }
 interface HtmlAttempt {
   label: string;
@@ -25,6 +27,8 @@ export interface HtmlTest {
   facts: string[];
   error: string | null;
   attempts: HtmlAttempt[];
+  /** API calls in the final attempt: how many, and the average and slowest response time. */
+  apiStats?: { calls: number; avgMs: number; maxMs: number } | null;
 }
 export interface HtmlReport {
   title: string;
@@ -57,6 +61,12 @@ const label = (s: string) =>
     .replace(/_/g, ' ')
     .toLowerCase()
     .replace(/^./, (c) => c.toUpperCase());
+const bytes = (n: number) =>
+  n < 1024
+    ? `${String(n)} B`
+    : n < 1048576
+      ? `${(n / 1024).toFixed(1)} KB`
+      : `${(n / 1048576).toFixed(1)} MB`;
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const isBad = (s: string) => s === 'FAILED' || s === 'ERROR' || s === 'TIMED_OUT';
 
@@ -81,14 +91,14 @@ details.shot summary{cursor:pointer;color:var(--muted);font-size:13px}.url{color
 @media print{details.test:not([open])>.body{display:block}body{background:#fff}}
 `;
 
-function stepRows(steps: HtmlStep[]) {
+function stepRows(steps: HtmlStep[], withApi: boolean) {
   return steps
     .map((s) => {
       const bad = isBad(s.status) ? ' class="step-bad"' : '';
       const shot = s.image
         ? `<details class="shot"${isBad(s.status) ? ' open' : ''}><summary>Screenshot</summary><img class="shot" alt="Screenshot after step ${s.position + 1}" src="${esc(s.image)}"></details>`
         : '';
-      return `<tr${bad}><td>${s.position + 1}</td><td>${esc(s.description)}${s.pageUrl ? `<div class="url">${esc(s.pageUrl)}</div>` : ''}${s.error ? `<div class="err">${esc(s.error)}</div>` : ''}${shot}</td><td><span class="badge ${cls(s.status)}">${esc(label(s.status))}</span></td><td>${secs(s.durationMs)}</td></tr>`;
+      return `<tr${bad}><td>${s.position + 1}</td><td>${esc(s.description)}${s.pageUrl ? `<div class="url">${esc(s.pageUrl)}</div>` : ''}${s.error ? `<div class="err">${esc(s.error)}</div>` : ''}${shot}</td><td><span class="badge ${cls(s.status)}">${esc(label(s.status))}</span></td><td>${secs(s.durationMs)}</td>${withApi ? `<td>${s.api ? `${String(Math.round(s.api.ms))} ms${s.api.sizeBytes !== null ? ` · ${bytes(s.api.sizeBytes)}` : ''}` : ''}</td>` : ''}</tr>`;
     })
     .join('');
 }
@@ -99,7 +109,10 @@ function testBlock(t: HtmlTest, open: boolean) {
       (a) =>
         `<h3 style="font-size:14px;margin:14px 0 6px">${esc(a.label)} <span class="badge ${cls(a.status)}">${esc(label(a.status))}</span> <span class="muted">${secs(a.durationMs)}</span></h3>${a.error ? `<p class="err">${esc(a.error)}</p>` : ''}${
           a.steps.length
-            ? `<table><thead><tr><th>#</th><th>What it does</th><th>Result</th><th>Time</th></tr></thead><tbody>${stepRows(a.steps)}</tbody></table>`
+            ? `<table><thead><tr><th>#</th><th>What it does</th><th>Result</th><th>Time</th>${a.steps.some((s) => s.api) ? '<th>API response</th>' : ''}</tr></thead><tbody>${stepRows(
+                a.steps,
+                a.steps.some((s) => s.api),
+              )}</tbody></table>`
             : '<p class="muted">No steps were recorded.</p>'
         }`,
     )
@@ -113,12 +126,13 @@ export function renderHtmlReport(r: HtmlReport): string {
   const summary = r.summary
     ? `<div class="cards"><div class="num"><b>${r.summary.total}</b>Tests</div><div class="num good"><b>${r.summary.passed}</b>Passed</div><div class="num bad"><b>${r.summary.failed}</b>Failed</div><div class="num"><b>${r.summary.other}</b>Cancelled</div></div>`
     : '';
+  const anyApi = ordered.some((t) => t.apiStats);
   const overview =
     r.summary && ordered.length > 1
-      ? `<h2>Results</h2><table><thead><tr><th>Test</th><th>Result</th></tr></thead><tbody>${ordered
+      ? `<h2>Results</h2><table><thead><tr><th>Test</th><th>Result</th>${anyApi ? '<th>API calls</th><th>Average response</th><th>Slowest response</th>' : ''}</tr></thead><tbody>${ordered
           .map(
             (t) =>
-              `<tr><td>${esc(t.name)}${t.error ? `<div class="err">${esc(t.error.split('\n')[0]!.slice(0, 300))}</div>` : ''}</td><td><span class="badge ${cls(t.status)}">${esc(label(t.status))}</span></td></tr>`,
+              `<tr><td>${esc(t.name)}${t.error ? `<div class="err">${esc(t.error.split('\n')[0]!.slice(0, 300))}</div>` : ''}</td><td><span class="badge ${cls(t.status)}">${esc(label(t.status))}</span></td>${anyApi ? (t.apiStats ? `<td>${String(t.apiStats.calls)}</td><td>${String(t.apiStats.avgMs)} ms</td><td>${String(t.apiStats.maxMs)} ms</td>` : '<td></td><td></td><td></td>') : ''}</tr>`,
           )
           .join('')}</tbody></table><h2>Details</h2>`
       : '';

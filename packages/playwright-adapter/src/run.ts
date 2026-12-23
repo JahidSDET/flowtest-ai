@@ -1,13 +1,15 @@
 import {
   ApiSendError,
   assertApi,
+  fetchApiToken,
   saveFromResponse,
   sendApiRequest,
+  type TokenCache,
   type ApiExchange,
   type ApiRecord,
 } from './api.js';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -35,6 +37,7 @@ import {
   type Locator as FlowLocator,
   type Step,
   type Target,
+  uploadMimeType,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
 import { RandomSource, bindRandom, expandRandom, randomOf, type GeneratedValue } from './random.js';
@@ -43,6 +46,7 @@ import { createPageHost, runInSandbox } from './sandbox.js';
 import type { ExportCustomItem, ExportDataTable, ExportStepGroup, ExportTest } from './types.js';
 
 const API_ONLY: string[] = [
+  'apiToken',
   'apiRequest',
   'apiAssert',
   'setVariable',
@@ -71,6 +75,8 @@ export interface RunTestInput {
   variables: Record<string, string>;
   /** Secret values, replaced by *** in every error message. */
   secretValues: string[];
+  /** False keeps no API response bodies on the run page (the project setting). Default true. */
+  storeApiBodies?: boolean;
   stepGroups: ExportStepGroup[];
   /** The published versions of the custom steps and checks the test uses. */
   customItems?: ExportCustomItem[];
@@ -543,11 +549,42 @@ async function perform(
         variables: vars,
         secrets: ctx.secrets,
         timeoutMs: timeout,
+        storeBody: ctx.storeApiBodies,
         ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
       });
       ctx.lastApi = ex;
       ctx.apiRecord = ex.record;
       saveFromResponse(step, ex, vars);
+      if (step.save.length)
+        ex.record.saved = step.save.map((s) => ({
+          variable: s.variable,
+          value: mask(vars[s.variable] ?? '', ctx.secrets).slice(0, 200),
+        }));
+    } catch (e) {
+      if (e instanceof ApiSendError)
+        ctx.apiRecord = { request: e.partial.record, durationMs: e.partial.durationMs };
+      throw e;
+    }
+    return;
+  }
+  if (step.type === 'apiToken') {
+    ctx.apiRecord = undefined;
+    try {
+      const r = await fetchApiToken(step, {
+        baseUrl: ctx.baseUrl,
+        variables: vars,
+        secrets: ctx.secrets,
+        timeoutMs: timeout,
+        cache: ctx.tokens,
+        ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
+      });
+      vars[step.name] = r.token;
+      // From now on the token is hidden in every message and report.
+      if (!ctx.secrets.includes(r.token)) ctx.secrets.push(r.token);
+      ctx.apiRecord = r.record;
+      ctx.captured = r.cached
+        ? `Token saved as {{${step.name}}} (reused from earlier in this run)`
+        : `Token saved as {{${step.name}}}`;
     } catch (e) {
       if (e instanceof ApiSendError)
         ctx.apiRecord = { request: e.partial.record, durationMs: e.partial.durationMs };
@@ -593,6 +630,52 @@ async function perform(
     case 'hover':
       await (await loc(step.target)).hover({ timeout });
       return;
+    case 'uploadFile': {
+      const f = step.file;
+      const buffer = Buffer.from(
+        f.encoding === 'base64' ? f.content : v(f.content),
+        f.encoding === 'base64' ? 'base64' : 'utf8',
+      );
+      await (
+        await loc(step.target)
+      ).setInputFiles({ name: f.name, mimeType: uploadMimeType(f), buffer }, { timeout });
+      return;
+    }
+    case 'downloadFile': {
+      const el = await loc(step.target);
+      const started = page.waitForEvent('download', { timeout });
+      started.catch(() => undefined);
+      await el.click({ timeout });
+      const download = await started.catch(() => {
+        throw new Error(
+          'No file was downloaded after the click. Check that this is the button or link that starts the download.',
+        );
+      });
+      const name = download.suggestedFilename();
+      const failure = await download.failure();
+      if (failure) throw new Error(`The download of "${name}" did not finish (${failure}).`);
+      const size = (await stat(await download.path())).size;
+      const wantName = v(step.fileName);
+      if (wantName) {
+        const ok = step.fileNameMatch === 'equals' ? name === wantName : name.includes(wantName);
+        if (!ok)
+          throw new Error(
+            `The downloaded file is called "${name}", but the step expects a name that ${step.fileNameMatch === 'equals' ? 'is' : 'contains'} "${wantName}".`,
+          );
+      }
+      if (step.extension && !name.toLowerCase().endsWith(`.${step.extension.toLowerCase()}`))
+        throw new Error(`The downloaded file "${name}" is not a .${step.extension} file.`);
+      if (step.minBytes !== undefined && size < step.minBytes)
+        throw new Error(
+          `The downloaded file "${name}" is ${String(size)} bytes, smaller than the ${String(step.minBytes)} bytes the step expects.`,
+        );
+      if (step.maxBytes !== undefined && size > step.maxBytes)
+        throw new Error(
+          `The downloaded file "${name}" is ${String(size)} bytes, larger than the ${String(step.maxBytes)} bytes the step allows.`,
+        );
+      if (step.saveName) vars[step.saveName] = name;
+      return;
+    }
     case 'pressKey':
       if (step.target) await (await loc(step.target)).press(step.key, { timeout });
       else await page.keyboard.press(step.key);
@@ -761,6 +844,10 @@ interface Ctx {
   baseUrl: string;
   checkUrl?: ((url: string) => Promise<string | null>) | undefined;
   secrets: string[];
+  /** Tokens already fetched in this run, so later "Get a token" steps with the same settings reuse them. */
+  tokens: TokenCache;
+  /** False when the project keeps no API response bodies. */
+  storeApiBodies: boolean;
   /** The response of the latest API request, for checks that follow it. */
   lastApi?: ApiExchange | undefined;
   /** What to show on the run page for the step that just ran. */
@@ -790,6 +877,8 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     baseUrl: input.baseUrl,
     checkUrl: input.checkUrl,
     secrets: input.secretValues,
+    tokens: new Map(),
+    storeApiBodies: input.storeApiBodies ?? true,
     healing: input.healing ?? 'heal',
     healAfterMs: input.healAfterMs ?? 4000,
     testIdAttribute: input.testIdAttribute ?? DEFAULT_TEST_ID_ATTRIBUTE,

@@ -7,6 +7,7 @@ import {
   type Locator,
   type Step,
   type Target,
+  uploadMimeType,
 } from '@flowtest/test-format';
 import { comment, expr, lit, randomCall } from './text.js';
 
@@ -118,6 +119,43 @@ function body(s: Step, ctx: StepContext): string[] {
       return [`await ${loc(s.target, ctx)}.setChecked(${String(s.checked)});`];
     case 'hover':
       return [`await ${loc(s.target, ctx)}.hover();`];
+    case 'uploadFile': {
+      const f = s.file;
+      const data =
+        f.encoding === 'base64'
+          ? `Buffer.from(${lit(f.content)}, 'base64')`
+          : `Buffer.from(${expr(f.content)}, 'utf8')`;
+      return [
+        `await ${loc(s.target, ctx)}.setInputFiles({ name: ${lit(f.name)}, mimeType: ${lit(uploadMimeType(f))}, buffer: ${data} });`,
+      ];
+    }
+    case 'downloadFile': {
+      const lines = [
+        `const [download] = await Promise.all([page.waitForEvent('download'), ${loc(s.target, ctx)}.click()]);`,
+        'const downloadName = download.suggestedFilename();',
+      ];
+      if (s.fileName)
+        lines.push(
+          s.fileNameMatch === 'equals'
+            ? `expect(downloadName).toBe(${expr(s.fileName)});`
+            : `expect(downloadName).toContain(${expr(s.fileName)});`,
+        );
+      if (s.extension)
+        lines.push(
+          `expect(downloadName.toLowerCase()).toMatch(/\\.${s.extension.toLowerCase()}$/);`,
+        );
+      if (s.minBytes !== undefined || s.maxBytes !== undefined) {
+        lines.push(
+          "const downloadSize = (await (await import('node:fs/promises')).stat(await download.path())).size;",
+        );
+        if (s.minBytes !== undefined)
+          lines.push(`expect(downloadSize).toBeGreaterThanOrEqual(${String(s.minBytes)});`);
+        if (s.maxBytes !== undefined)
+          lines.push(`expect(downloadSize).toBeLessThanOrEqual(${String(s.maxBytes)});`);
+      }
+      if (s.saveName) lines.push(`vars.${s.saveName} = downloadName;`);
+      return ['{', ...lines, '}'];
+    }
     case 'pressKey':
       return [
         s.target
@@ -183,6 +221,8 @@ function body(s: Step, ctx: StepContext): string[] {
         ...keepCode(`vars.${s.name}`, s.keep, s.name, s.whenMissing === 'empty'),
         ...(s.saveGlobal ? [globalNote(s.name)] : []),
       ];
+    case 'apiToken':
+      return apiTokenCode(s);
     case 'apiRequest':
       return apiRequestCode(s);
     case 'callApiTest':
@@ -239,6 +279,8 @@ const pairs = (list: { name: string; value: string }[]) =>
 
 function apiRequestCode(s: Extract<Step, { type: 'apiRequest' }>): string[] {
   const fields = [`method: ${lit(s.method)}`, `url: ${expr(s.url)}`];
+  if (s.timeoutSeconds) fields.push(`timeoutMs: ${String(s.timeoutSeconds * 1000)}`);
+  if (s.followRedirects === false) fields.push('followRedirects: false');
   if (s.headers.length) fields.push(`headers: ${pairs(s.headers)}`);
   if (s.query.length) fields.push(`query: ${pairs(s.query)}`);
   if (s.body) fields.push(`body: { kind: ${lit(s.body.kind)}, content: ${expr(s.body.content)} }`);
@@ -257,5 +299,23 @@ function apiRequestCode(s: Extract<Step, { type: 'apiRequest' }>): string[] {
     ...s.save.map(
       (v) => `vars.${v.variable} = savedApiValue(page, ${lit(v.from)}, ${expr(v.path)});`,
     ),
+  ];
+}
+
+/** Ask the token address for a token (OAuth 2) and keep it in a variable. */
+function apiTokenCode(s: Extract<Step, { type: 'apiToken' }>): string[] {
+  const form = [
+    `grant_type=${s.grant === 'password' ? 'password' : 'client_credentials'}`,
+    ...(s.grant === 'password'
+      ? [`username=\${${expr(s.username)}}`, `password=\${${expr(s.password)}}`]
+      : []),
+    ...(s.scope.trim() ? [`scope=\${${expr(s.scope)}}`] : []),
+  ];
+  const body = `\`${form.join('\\n')}\``;
+  return [
+    `{`,
+    `  const tokenAnswer = await sendApi(page, { method: 'POST', url: ${expr(s.tokenUrl)}, ${s.clientId ? `auth: { kind: 'basic', username: ${expr(s.clientId)}, password: ${expr(s.clientSecret)} }, ` : ''}body: { kind: 'form', content: ${body} } });`,
+    `  vars.${s.name} = (JSON.parse(tokenAnswer.text) as { access_token: string }).access_token;`,
+    `}`,
   ];
 }
