@@ -651,7 +651,8 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     } finally {
       hook.close();
     }
-  });
+    // Three browser runs, one of them waiting for a failing step: more than the usual 5 seconds on CI.
+  }, 30_000);
   it('only tells a channel about the tests and suites it watches', async () => {
     const got: string[] = [];
     const hook = createServer((req, res) => {
