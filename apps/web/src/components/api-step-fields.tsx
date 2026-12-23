@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { SendApiResult } from '@flowtest/contracts';
+import type { TestHeaderRow } from '@/components/test-headers';
 import { API_CHECKS, API_COMPARES, API_METHODS, type Step } from '@flowtest/test-format';
 import { Button, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
@@ -80,6 +81,7 @@ export function ApiRequestFields({
   projectId,
   environmentId,
   variables,
+  headers,
   onResult,
 }: {
   step: Req;
@@ -90,6 +92,8 @@ export function ApiRequestFields({
   environmentId?: string | undefined;
   /** Values kept by earlier sends, for {{variables}}. */
   variables?: Record<string, string> | undefined;
+  /** The test's own request headers, sent along with the environment's. */
+  headers?: TestHeaderRow[] | undefined;
   /** When set, the answer goes to the caller (the workspace's response panel) instead of showing below the button. */
   onResult?: ((r: SendResult) => void) | undefined;
 }) {
@@ -109,6 +113,7 @@ export function ApiRequestFields({
         step,
         ...(environmentId ? { environmentId } : {}),
         ...(variables && Object.keys(variables).length ? { variables } : {}),
+        ...(headers?.length ? { headers } : {}),
       },
     });
     setBusy(false);

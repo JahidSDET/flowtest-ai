@@ -488,6 +488,7 @@ function Editor({
           readOnly={!editable}
           api={{
             environmentId: environmentId || undefined,
+            headers,
             variables: kept,
             lastBody: result?.record?.response?.body,
             onResult: (r) => {

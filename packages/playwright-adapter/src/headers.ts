@@ -52,7 +52,7 @@ export function rulesFor(
   return { set: Object.fromEntries(set), remove: [...remove] };
 }
 
-/** Applies the rules to a request's own headers (lower-case names) and returns the changed copy, or null when nothing applies. */
+/** Applies the rules to a request's own headers (lower-case names) and returns the changed copy. */
 export function patchHeaders(
   current: Record<string, string>,
   rules: { set: Record<string, string>; remove: string[] },
@@ -61,13 +61,4 @@ export function patchHeaders(
   for (const k of rules.remove) delete out[k];
   Object.assign(out, rules.set);
   return out;
-}
-
-/** Merges environment rules with a test's own: a test rule replaces the environment rule of the same name. */
-export function mergeHeaderRules(
-  environment: readonly HeaderRule[],
-  test: readonly HeaderRule[],
-): HeaderRule[] {
-  const overridden = new Set(test.map((r) => r.name.toLowerCase()));
-  return [...environment.filter((r) => !overridden.has(r.name.toLowerCase())), ...test];
 }

@@ -84,10 +84,9 @@ export function EnvironmentHeaders({
           ...(r.id ? { id: r.id } : {}),
           name: r.name,
           action: r.action,
-          // A saved secret that was not retyped is sent without a value, so the server keeps it.
-          ...(r.action === 'set' && !(r.isSecret && r.keepSecret && r.value === '')
-            ? { value: r.value }
-            : {}),
+          // A saved secret that was not retyped is sent without a value: the server keeps it, or asks for
+          // it again when Secret was unticked.
+          ...(r.action === 'set' && !(r.keepSecret && r.value === '') ? { value: r.value } : {}),
           isSecret: r.action === 'set' && r.isSecret,
           enabled: r.enabled,
           appliesTo: r.appliesTo,
@@ -155,7 +154,7 @@ export function EnvironmentHeaders({
                   type="checkbox"
                   checked={r.isSecret}
                   disabled={!canManage}
-                  onChange={(e) => change(i, { isSecret: e.target.checked, keepSecret: false })}
+                  onChange={(e) => change(i, { isSecret: e.target.checked })}
                 />
                 {t('hdr.secret')}
               </label>

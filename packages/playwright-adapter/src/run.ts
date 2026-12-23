@@ -38,7 +38,8 @@ import {
   uploadMimeType,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
-import { patchHeaders, rulesFor, type HeaderRule } from './headers.js';
+import { BrowserHeaders } from './browser-headers.js';
+import { rulesFor, type HeaderRule } from './headers.js';
 import { RandomSource, bindRandom, expandRandom, randomOf, type GeneratedValue } from './random.js';
 import { bestLocator, rankLocators } from './steps.js';
 import { createPageHost, runInSandbox } from './sandbox.js';
@@ -913,26 +914,33 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         : undefined;
       const guard = input.checkUrl;
       const headerRules = input.requestHeaders;
-      if (context && (guard || headerRules?.length)) {
-        // Block anything the policy refuses, including redirects and sub-requests to other hosts,
-        // and add, change or remove the request headers the environment asks for.
+      if (context && headerRules?.length && input.browser !== 'chromium')
+        throw new Error(
+          'Request headers only work in Chromium for now. Choose Chromium for this run, or switch the headers off for the environment and the test.',
+        );
+      const browserHeaders =
+        context && headerRules?.length
+          ? new BrowserHeaders(context, (url) => rulesFor(url, input.baseUrl, headerRules, vars))
+          : undefined;
+      if (context && (guard || browserHeaders)) {
+        // Block anything the policy refuses, including sub-requests to other hosts.
         await context.route('**/*', async (route) => {
           const url = route.request().url();
           if (!/^https?:/i.test(url)) return route.continue();
-          if (guard) {
-            const why = await guard(url).catch(() => 'The address could not be checked.');
-            if (why) return route.abort('blockedbyclient');
-          }
-          const rules = rulesFor(url, input.baseUrl, headerRules, vars);
-          if (!rules) return route.continue();
-          const own = await route.request().allHeaders();
-          return route.continue({ headers: patchHeaders(own, rules) });
+          const why = await guard?.(url).catch(() => 'The address could not be checked.');
+          if (why) return route.abort('blockedbyclient');
+          if (!browserHeaders) return route.continue();
+          // A request cut off by a closing page, or an illegal header value, must not end the worker.
+          return browserHeaders
+            .route(route)
+            .catch(() => route.abort('failed').catch(() => undefined));
         });
       }
       const traceMode = context ? (input.trace ?? 'failed') : 'off';
       if (context && traceMode !== 'off')
         await context.tracing.start({ screenshots: true, snapshots: true }).catch(() => undefined);
       const page = context ? await context.newPage() : undefined;
+      if (page) await browserHeaders?.start(page);
       const logs: LogEntry[] = [];
       const addLog = (kind: LogEntry['kind'], text: string) => {
         if (logs.length < MAX_LOG_ENTRIES)

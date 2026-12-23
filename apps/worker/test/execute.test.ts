@@ -124,6 +124,54 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(run.results[0]!.videoId).toBeNull(); // nor a video, unless the project asks
   });
 
+  it('sends environment and test request headers, and hides a secret one in the report', async () => {
+    const seen: Record<string, unknown>[] = [];
+    const target = createServer((req, res) => {
+      seen.push(req.headers);
+      res.end(JSON.stringify({ gate: req.headers['x-gate'] }));
+    });
+    await new Promise<void>((r) => target.listen(0, '127.0.0.1', r));
+    const site = `http://127.0.0.1:${(target.address() as AddressInfo).port}`;
+    const id = await queueRun('demo-pass', [
+      { id: 'n', type: 'navigate', url: '{{baseUrl}}/' },
+      { id: 'r', type: 'apiRequest', method: 'GET', url: '/api', headers: [], query: [], save: [] },
+    ]);
+    const run = await prisma.run.findUniqueOrThrow({
+      where: { id },
+      include: { testVersion: true },
+    });
+    await prisma.environment.update({ where: { id: run.environmentId! }, data: { baseUrl: site } });
+    await prisma.environmentHeader.createMany({
+      data: [
+        {
+          environmentId: run.environmentId!,
+          name: 'X-Gate',
+          value: secrets.encrypt('gate-98765'),
+          isSecret: true,
+        },
+        { environmentId: run.environmentId!, name: 'X-Env', value: 'env' },
+        { environmentId: run.environmentId!, name: 'X-Off', value: 'no', enabled: false },
+      ],
+    });
+    await prisma.testVersion.update({
+      where: { id: run.testVersionId },
+      data: {
+        definition: {
+          ...(run.testVersion.definition as object),
+          headers: [{ name: 'X-Env', action: 'set', value: 'test', enabled: true }],
+        },
+      },
+    });
+    await executeRun(deps, id);
+    target.close();
+    const done = await load(id);
+    expect(done.status).toBe('PASSED');
+    expect(seen.length).toBeGreaterThanOrEqual(2);
+    for (const h of seen) expect(h).toMatchObject({ 'x-gate': 'gate-98765', 'x-env': 'test' });
+    expect(seen.some((h) => 'x-off' in h)).toBe(false);
+    expect(JSON.stringify(done)).not.toContain('gate-98765');
+  });
+
   it('keeps a video of a passing test when the project asks for it', async () => {
     const id = await queueRun('demo-pass');
     const { projectId } = await prisma.run.findUniqueOrThrow({ where: { id } });

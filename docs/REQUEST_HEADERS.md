@@ -4,15 +4,15 @@ Add, change or remove HTTP headers on the requests your tests send, without touc
 
 ## Per environment
 
-Open **Integrations > Environments**, press **Request headers** on an environment and add rows:
+In the project's **Environments and variables** tab, press **Request headers** on an environment and add rows:
 
-| Setting                        | Meaning                                                                                                                                        |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Use this header                | Untick to keep the row but stop sending it.                                                                                                    |
-| Set / Remove                   | Set adds the header or replaces the one the page sends; Remove takes it off.                                                                   |
-| Name / Value                   | The value may use `{{variables}}` (for example `Bearer {{apiToken}}`).                                                                         |
-| Secret                         | The value is stored encrypted, shown as hidden and replaced by `***` in reports and errors. Leave the box empty later to keep the saved value. |
-| This site only / Every address | "This site only" (default) sends the header only to the environment's own address, so a token never goes to a third party.                     |
+| Setting                        | Meaning                                                                                                                                                        |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use this header                | Untick to keep the row but stop sending it.                                                                                                                    |
+| Set / Remove                   | Set adds the header or replaces the one the page sends; Remove takes it off.                                                                                   |
+| Name / Value                   | The value may use `{{variables}}` (for example `Bearer {{apiToken}}`).                                                                                         |
+| Secret                         | The value is stored encrypted, shown as hidden and replaced by `***` in reports and errors. Leave the box empty later to keep the saved value.                 |
+| This site only / Every address | "This site only" (default) sends the header only to the environment's own address, so a token never goes to a third party, even when the site redirects there. |
 
 Headers apply to **browser pages** (every request the page makes: documents, scripts, fetch calls) and to **API steps**. An API step's own header with the same name wins.
 
@@ -32,6 +32,8 @@ The exported Playwright project sends the environment's "Set" headers through `e
 
 ## Good to know
 
+- Runs with headers need Chromium (the default browser). With another browser the run stops and says so.
+- The **Send** button in the API editor uses the same headers. Look at page, the live recorder and trying custom code do not yet.
 - **Remove** works on headers a page or step adds itself (for example a custom `X-Page`). Headers the browser's network layer always adds (such as `Accept-Language`) come back and cannot be removed.
 
 - Headers on a different origin than the page can make the browser ask the server for permission first (a CORS preflight). Keep the default "This site only" unless you need more.

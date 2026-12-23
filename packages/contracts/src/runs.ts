@@ -1,4 +1,9 @@
-import { LOCATOR_KINDS, StepSchema } from '@flowtest/test-format';
+import {
+  LOCATOR_KINDS,
+  MAX_HEADER_RULES,
+  StepSchema,
+  TestHeaderSchema,
+} from '@flowtest/test-format';
 import { z } from './zod.js';
 
 export const RUN_STATUSES = [
@@ -350,6 +355,8 @@ export const SendApiRequestSchema = z.object({
   environmentId: z.string().optional(),
   /** Values for {{variables}} saved by earlier steps, for example an id from a previous request. */
   variables: z.record(z.string(), z.string()).optional(),
+  /** The test's own request headers, on top of the environment's. */
+  headers: z.array(TestHeaderSchema).max(MAX_HEADER_RULES).optional(),
 });
 export const SendApiResultSchema = z.object({
   /** What was sent and received; present unless the request could not be built. */

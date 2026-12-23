@@ -166,9 +166,15 @@ describe.skipIf(!hasDb)('API steps (needs DATABASE_URL)', () => {
       .post(`/api/v1/projects/${project.id}/variables`)
       .send({ key: 'API_TOKEN', value: 'tok-123456', isSecret: true })
       .expect(201);
+    const [env] = (await owner.get(`/api/v1/projects/${project.id}/environments`).expect(200)).body
+      .items;
+    await owner
+      .put(`/api/v1/environments/${env.id}/headers`)
+      .send({ headers: [{ name: 'X-Gate', value: 'gate-98765', isSecret: true }] })
+      .expect(200);
     const res = await owner
       .post(`/api/v1/projects/${project.id}/api-requests/send`)
-      .send({ step: requestStep })
+      .send({ step: requestStep, headers: [{ name: 'X-Feature', value: 'on' }] })
       .expect(200);
     expect(res.body.record.response.status).toBe(200);
     expect(res.body.saved).toEqual({ itemId: '7' });
@@ -176,10 +182,15 @@ describe.skipIf(!hasDb)('API steps (needs DATABASE_URL)', () => {
       baseUrl: string;
       variables: Record<string, string>;
       secrets: string[];
+      headerRules: { name: string; value: string }[];
     };
     expect(sent.baseUrl).toBe('https://api.test');
     expect(sent.variables.API_TOKEN).toBe('tok-123456');
-    expect(sent.secrets).toContain('tok-123456');
+    expect(sent.secrets).toEqual(expect.arrayContaining(['tok-123456', 'gate-98765']));
+    expect(sent.headerRules.map((h) => `${h.name}=${h.value}`)).toEqual([
+      'X-Gate=gate-98765',
+      'X-Feature=on',
+    ]);
     // The answer to the browser never carries the secret.
     expect(JSON.stringify(res.body)).not.toContain('tok-123456');
   });

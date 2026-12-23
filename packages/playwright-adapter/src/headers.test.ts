@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Step } from '@flowtest/test-format';
 import { sendApiRequest } from './api.js';
-import { mergeHeaderRules, patchHeaders, rulesFor, type HeaderRule } from './headers.js';
+import { patchHeaders, rulesFor, type HeaderRule } from './headers.js';
 import { runTest } from './run.js';
 
 const rule = (over: Partial<HeaderRule>): HeaderRule => ({
@@ -37,13 +37,6 @@ describe('rulesFor', () => {
     const r = rulesFor('https://app.test/', 'https://app.test', rules, {})!;
     expect(r.set).toEqual({});
     expect(patchHeaders({ 'x-env': 'page', keep: '1' }, r)).toEqual({ keep: '1' });
-  });
-  it('test rules replace environment rules with the same name', () => {
-    const merged = mergeHeaderRules(
-      [rule({ value: 'env' }), rule({ name: 'X-Other', value: 'o' })],
-      [rule({ name: 'x-env', value: 'test' })],
-    );
-    expect(merged.map((m) => `${m.name}=${m.value}`)).toEqual(['X-Other=o', 'x-env=test']);
   });
 });
 
@@ -137,6 +130,91 @@ describe('request headers on a real server', () => {
       expect(page?.headers['x-env']).toBe('staging');
       expect(data?.headers['x-env']).toBe('staging');
       expect(data?.headers['x-page']).toBeUndefined();
+    },
+    60_000,
+  );
+
+  it.skipIf(!existsSync(executablePath))(
+    'keeps site headers through redirects inside the site and never sends them to another host, popups included',
+    async () => {
+      const got: string[] = [];
+      const note = (who: string, url: string | undefined, h: unknown) =>
+        got.push(`${who}${url ?? ''}=${typeof h === 'string' ? h : '-'}`);
+      const other = createServer((req, res) => {
+        note('other', req.url, req.headers['x-env']);
+        res.end('other');
+      });
+      await new Promise<void>((r) => other.listen(0, '127.0.0.1', r));
+      const away = `http://localhost:${(other.address() as AddressInfo).port}`;
+      const site = createServer((req, res) => {
+        note('site', req.url, req.headers['x-env']);
+        const to = { '/in': '/home', '/out': `${away}/x`, '/pin': '/end', '/pout': `${away}/p` }[
+          req.url ?? ''
+        ];
+        if (to) res.writeHead(302, { location: to }).end();
+        else {
+          res.setHeader('content-type', 'text/html');
+          res.end(
+            '<a target="_blank" href="/pin">inside</a> <a target="_blank" href="/pout">outside</a>',
+          );
+        }
+      });
+      await new Promise<void>((r) => site.listen(0, '127.0.0.1', r));
+      const link = (id: string, name: string) => ({
+        id,
+        type: 'click' as const,
+        target: { locators: [{ kind: 'role' as const, value: 'link', name }] },
+      });
+      const wait = (id: string) => ({ id, type: 'navigate' as const, url: '{{baseUrl}}/in' });
+      const out = await runTest(
+        {
+          test: {
+            name: 't',
+            definition: {
+              schemaVersion: 5,
+              steps: [
+                { id: 'a', type: 'navigate', url: '{{baseUrl}}/out' },
+                wait('b'),
+                link('c', 'inside'),
+                link('d', 'outside'),
+                {
+                  id: 'e',
+                  type: 'apiRequest',
+                  method: 'GET',
+                  url: '/out',
+                  headers: [],
+                  query: [],
+                  save: [],
+                },
+                ...['f', 'g', 'h', 'i', 'j'].map(wait),
+              ],
+            },
+          },
+          baseUrl: `http://127.0.0.1:${(site.address() as AddressInfo).port}`,
+          variables: {},
+          secretValues: [],
+          stepGroups: [],
+          browser: 'chromium',
+          deadline: Date.now() + 60_000,
+          executablePath,
+          requestHeaders: [rule({})],
+        },
+        {
+          stepFinished: async () => void (await new Promise((r) => setTimeout(r, 150))),
+          rowFinished: async () => undefined,
+          isCancelled: async () => false,
+        },
+      );
+      other.close();
+      site.close();
+      expect(out.status).toBe('PASSED');
+      // Every request to the site carries the header; none to the other host does.
+      const pages = got.filter((g) => !g.includes('favicon'));
+      expect(pages.filter((g) => g.startsWith('site') && !g.endsWith('=staging'))).toEqual([]);
+      expect(pages.filter((g) => g.startsWith('other') && !g.endsWith('=-'))).toEqual([]);
+      expect(pages).toEqual(
+        expect.arrayContaining(['site/home=staging', 'site/end=staging', 'other/x=-', 'other/p=-']),
+      );
     },
     60_000,
   );
