@@ -170,6 +170,30 @@ export class ExportService {
         `Secret values are not included. Put ${secrets.join(', ')} in the exported project's .env file.`,
       );
 
+    // The environment's request headers. A secret value is left out; the project reads HEADER_<NAME> from .env.
+    const headerRows = env
+      ? await this.prisma.environmentHeader.findMany({
+          where: { environmentId: env.id, enabled: true },
+          orderBy: { position: 'asc' },
+        })
+      : [];
+    const requestHeaders = headerRows.map((h) => ({
+      name: h.name,
+      action: h.action === 'remove' ? ('remove' as const) : ('set' as const),
+      value: h.isSecret ? null : h.value,
+    }));
+    if (headerRows.some((h) => h.isSecret))
+      warnings.push(
+        `The secret request header values are not included. Put ${headerRows
+          .filter((h) => h.isSecret)
+          .map((h) => `HEADER_${h.name.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`)
+          .join(', ')} in the exported project's .env file.`,
+      );
+    if (headerRows.some((h) => h.action === 'remove' || h.appliesTo === 'site'))
+      warnings.push(
+        'In the exported project, request headers are added to every address, and "Remove" headers are not exported. Playwright has no setting for either.',
+      );
+
     const input: ExportInput = {
       projectName,
       baseUrl: env?.baseUrl ?? PLACEHOLDER_URL,
@@ -177,6 +201,7 @@ export class ExportService {
       tests,
       stepGroups,
       ...(proj ? { testIdAttribute: proj.testIdAttribute } : {}),
+      ...(requestHeaders.length ? { requestHeaders } : {}),
       environments: envs.map((e) => ({ name: e.name, baseUrl: e.baseUrl })),
       ...(pageStyle && { style: 'pageObjects' as const, pages }),
       flowtestVersion: process.env.APP_VERSION ?? '0.1.0',

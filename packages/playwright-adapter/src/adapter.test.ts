@@ -215,3 +215,43 @@ describe('If and Repeat blocks in the export', () => {
     expect(code.filter((l) => l === '}')).toHaveLength(2);
   });
 });
+
+describe('request headers export', () => {
+  const withHeaders: ExportInput = {
+    ...sampleExport,
+    requestHeaders: [
+      { name: 'X-Env', action: 'set', value: 'staging' },
+      { name: 'Authorization', action: 'set', value: null },
+      { name: 'X-Gone', action: 'remove', value: '' },
+    ],
+    tests: [
+      {
+        ...sampleExport.tests[0]!,
+        definition: {
+          ...sampleExport.tests[0]!.definition,
+          headers: [{ name: 'X-Feature', action: 'set', value: '{{flag}}', enabled: true }],
+        },
+      },
+    ],
+  };
+  const files = playwrightAdapter.generate(withHeaders);
+  const file = (p: string) => files.find((f) => f.path === p)!.content;
+
+  it('sends set headers from the config and keeps secrets in .env', () => {
+    expect(file('playwright.config.ts')).toContain('extraHTTPHeaders: requestHeaders');
+    expect(file('support/flowtest.ts')).toContain(`'X-Env': 'staging'`);
+    expect(file('support/flowtest.ts')).toContain(`process.env['HEADER_AUTHORIZATION']`);
+    expect(file('support/flowtest.ts')).not.toContain('X-Gone');
+    expect(file('.env.example')).toContain('HEADER_AUTHORIZATION=');
+  });
+  it('writes a test override as test.use', () => {
+    const spec = files.find((f) => f.path.endsWith('.spec.ts'))!.content;
+    expect(spec).toContain('headersWith');
+    expect(spec).toContain(`'X-Feature': '{{flag}}'`);
+  });
+  it('leaves the files alone when there are no headers', () => {
+    expect(
+      generate(sampleExport).find((f) => f.path === 'playwright.config.ts')!.content,
+    ).not.toContain('extraHTTPHeaders');
+  });
+});

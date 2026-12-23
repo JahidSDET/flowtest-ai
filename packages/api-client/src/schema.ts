@@ -386,6 +386,24 @@ export interface paths {
         patch: operations["updateEnvironment"];
         trace?: never;
     };
+    "/api/v1/environments/{environmentId}/headers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Request headers an environment adds, changes or removes (secret values are masked) */
+        get: operations["listEnvironmentHeaders"];
+        /** Save the request headers of an environment (replaces the whole list) */
+        put: operations["setEnvironmentHeaders"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/variables": {
         parameters: {
             query?: never;
@@ -5861,6 +5879,280 @@ export interface operations {
                         username: string | null;
                         hasPassword: boolean;
                         isDefault: boolean;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listEnvironmentHeaders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                environmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            action: "set" | "remove";
+                            value: string | null;
+                            hasValue: boolean;
+                            isSecret: boolean;
+                            enabled: boolean;
+                            /** @enum {string} */
+                            appliesTo: "site" | "all";
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    setEnvironmentHeaders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                environmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    headers: {
+                        id?: string;
+                        name: string;
+                        /**
+                         * @default set
+                         * @enum {string}
+                         */
+                        action?: "set" | "remove";
+                        value?: string;
+                        /** @default false */
+                        isSecret?: boolean;
+                        /** @default true */
+                        enabled?: boolean;
+                        /**
+                         * @default site
+                         * @enum {string}
+                         */
+                        appliesTo?: "site" | "all";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            action: "set" | "remove";
+                            value: string | null;
+                            hasValue: boolean;
+                            isSecret: boolean;
+                            enabled: boolean;
+                            /** @enum {string} */
+                            appliesTo: "site" | "all";
+                        }[];
                     };
                 };
             };
@@ -16524,6 +16816,18 @@ export interface operations {
                             /** @enum {string} */
                             type: "end";
                         })[];
+                        headers?: {
+                            name: string;
+                            /**
+                             * @default set
+                             * @enum {string}
+                             */
+                            action?: "set" | "remove";
+                            /** @default  */
+                            value?: string;
+                            /** @default true */
+                            enabled?: boolean;
+                        }[];
                         dataTableId?: string;
                     };
                     note?: string;
@@ -17065,6 +17369,18 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "end";
                             })[];
+                            headers?: {
+                                name: string;
+                                /**
+                                 * @default set
+                                 * @enum {string}
+                                 */
+                                action: "set" | "remove";
+                                /** @default  */
+                                value: string;
+                                /** @default true */
+                                enabled: boolean;
+                            }[];
                             dataTableId?: string;
                         };
                     };
@@ -17950,6 +18266,18 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "end";
                             })[];
+                            headers?: {
+                                name: string;
+                                /**
+                                 * @default set
+                                 * @enum {string}
+                                 */
+                                action: "set" | "remove";
+                                /** @default  */
+                                value: string;
+                                /** @default true */
+                                enabled: boolean;
+                            }[];
                             dataTableId?: string;
                         };
                     };
@@ -19467,6 +19795,18 @@ export interface operations {
                             /** @enum {string} */
                             type: "end";
                         })[];
+                        headers?: {
+                            name: string;
+                            /**
+                             * @default set
+                             * @enum {string}
+                             */
+                            action?: "set" | "remove";
+                            /** @default  */
+                            value?: string;
+                            /** @default true */
+                            enabled?: boolean;
+                        }[];
                         dataTableId?: string;
                     };
                     note?: string;
@@ -20120,6 +20460,18 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "end";
                             })[];
+                            headers?: {
+                                name: string;
+                                /**
+                                 * @default set
+                                 * @enum {string}
+                                 */
+                                action: "set" | "remove";
+                                /** @default  */
+                                value: string;
+                                /** @default true */
+                                enabled: boolean;
+                            }[];
                             dataTableId?: string;
                         };
                     };

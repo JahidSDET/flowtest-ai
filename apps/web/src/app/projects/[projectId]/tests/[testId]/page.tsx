@@ -18,6 +18,7 @@ import {
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
+import { TestHeaders, type TestHeaderRow } from '@/components/test-headers';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { LiveRecorder } from '@/components/live-recorder';
@@ -96,6 +97,7 @@ export default function Page() {
   // Local, unsaved edits. They reset whenever a different version is loaded.
   const [steps, setSteps] = useState<Step[]>([]);
   const [dataTableId, setDataTableId] = useState('');
+  const [headers, setHeaders] = useState<TestHeaderRow[]>([]);
   const [versionNote, setVersionNote] = useState('');
   const [details, setDetails] = useState<{
     name: string;
@@ -106,6 +108,7 @@ export default function Page() {
     if (!data) return;
     setSteps(data.definition.steps as Step[]);
     setDataTableId(data.definition.dataTableId ?? '');
+    setHeaders(data.definition.headers ?? []);
     setDetails({
       name: data.name,
       description: data.description ?? '',
@@ -118,8 +121,9 @@ export default function Page() {
     () =>
       !!data &&
       (canonicalJson(steps) !== canonicalJson(data.definition.steps) ||
-        dataTableId !== (data.definition.dataTableId ?? '')),
-    [steps, dataTableId, data],
+        dataTableId !== (data.definition.dataTableId ?? '') ||
+        canonicalJson(headers) !== canonicalJson(data.definition.headers ?? [])),
+    [steps, dataTableId, headers, data],
   );
   const used = useMemo(() => variablesUsed(steps), [steps]);
   // Variables the steps use that nothing defines. Step groups can bring their own, so they are not flagged.
@@ -216,6 +220,7 @@ export default function Page() {
       schemaVersion: data.definition.schemaVersion,
       steps,
       ...(dataTableId && { dataTableId }),
+      ...(headers.length > 0 && { headers }),
     };
     const res = await api.POST('/api/v1/tests/{testId}/versions', {
       params: { path: { testId } },
@@ -367,6 +372,7 @@ export default function Page() {
                   {t('test.dataTableHint')}
                 </span>
               </label>
+              <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
               {hasNoChecks(steps) && (
                 <p
                   role="status"

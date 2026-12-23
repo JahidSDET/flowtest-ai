@@ -10,6 +10,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   Res,
   UseGuards,
@@ -130,6 +131,19 @@ export class LibraryController {
   @HttpCode(204)
   async deleteEnvironment(@CurrentUser() u: AuthUser, @Param('environmentId') id: string) {
     await this.envs.deleteEnvironment(u.id, id);
+  }
+
+  @Get('environments/:environmentId/headers')
+  listEnvironmentHeaders(@CurrentUser() u: AuthUser, @Param('environmentId') id: string) {
+    return this.envs.listHeaders(u.id, id);
+  }
+  @Put('environments/:environmentId/headers')
+  setEnvironmentHeaders(
+    @CurrentUser() u: AuthUser,
+    @Param('environmentId') id: string,
+    @Body(new ZodPipe(C.SetEnvironmentHeadersSchema)) b: Out<typeof C.SetEnvironmentHeadersSchema>,
+  ) {
+    return this.envs.setHeaders(u.id, id, b);
   }
 
   // ---- variables ----

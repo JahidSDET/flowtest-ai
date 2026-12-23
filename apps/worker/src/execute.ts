@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@flowtest/db';
 import {
+  mergeHeaderRules,
   runTest,
   type BrowserName,
+  type HeaderRule,
   type ExportCustomItem,
   type ExportDataTable,
   type ExportStepGroup,
@@ -227,12 +229,41 @@ async function prepare(deps: Deps, runId: string) {
   const carried = await loadCarried(deps, run.suiteRunId);
   Object.assign(variables, carried.values);
   secretValues.push(...carried.secrets);
+  // Request headers: the environment's, then the test's own, which replace a rule with the same name.
+  // Secret values are decrypted here and added to the values hidden in every message.
+  const requestHeaders: HeaderRule[] = [];
+  if (run.environmentId) {
+    const rows = await prisma.environmentHeader.findMany({
+      where: { environmentId: run.environmentId, enabled: true },
+      orderBy: { position: 'asc' },
+    });
+    for (const h of rows) {
+      const value = h.action === 'remove' ? '' : h.isSecret ? secrets.decrypt(h.value) : h.value;
+      if (h.isSecret && value) secretValues.push(value);
+      requestHeaders.push({
+        name: h.name,
+        action: h.action === 'remove' ? 'remove' : 'set',
+        value,
+        appliesTo: h.appliesTo === 'all' ? 'all' : 'site',
+      });
+    }
+  }
+  const ownHeaders: HeaderRule[] = (definition.headers ?? [])
+    .filter((h) => h.enabled)
+    .map((h) => ({ name: h.name, action: h.action, value: h.value, appliesTo: 'site' as const }));
+  // A test rule keeps the reach of the environment rule it replaces.
+  for (const own of ownHeaders) {
+    const replaced = requestHeaders.find((r) => r.name.toLowerCase() === own.name.toLowerCase());
+    if (replaced) own.appliesTo = replaced.appliesTo;
+  }
+  const mergedHeaders = mergeHeaderRules(requestHeaders, ownHeaders);
   const healing = (['off', 'suggest', 'heal'] as const).find((h) => h === run.project.selfHealing);
   return {
     run,
     definition,
     variables,
     secretValues,
+    requestHeaders: mergedHeaders,
     dataTable,
     stepGroups,
     customItems,
@@ -453,6 +484,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           checkUrl: guard,
           variables: p.variables,
           secretValues: p.secretValues,
+          requestHeaders: p.requestHeaders,
           randomSeed: attempt === 1 ? seed : `${seed}:retry${String(attempt - 1)}`,
           stepGroups: p.stepGroups,
           customItems: p.customItems,

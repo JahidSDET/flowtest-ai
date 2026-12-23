@@ -11,6 +11,7 @@ import { ResponsePanel } from '@/components/response-panel';
 import { RunStatusBadge } from '@/components/run-status';
 import { useTestRuns } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
+import { TestHeaders, type TestHeaderRow } from '@/components/test-headers';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
@@ -320,6 +321,7 @@ function Editor({
   const runs = useTestRuns(testId);
   const [steps, setSteps] = useState<Step[]>([]);
   const [dataTableId, setDataTableId] = useState('');
+  const [headers, setHeaders] = useState<TestHeaderRow[]>([]);
   const [loadedKey, setLoadedKey] = useState('');
   const [environmentId, setEnvironmentId] = useState('');
   const [result, setResult] = useState<SendResult>();
@@ -334,6 +336,7 @@ function Editor({
     if (key === loadedKey) return;
     setSteps(detail.data.definition.steps);
     setDataTableId(detail.data.definition.dataTableId ?? '');
+    setHeaders(detail.data.definition.headers ?? []);
     setLoadedKey(key);
   }, [detail.data, loadedKey]);
 
@@ -341,9 +344,10 @@ function Editor({
     if (!detail.data) return false;
     return (
       JSON.stringify(steps) !== JSON.stringify(detail.data.definition.steps) ||
-      dataTableId !== (detail.data.definition.dataTableId ?? '')
+      dataTableId !== (detail.data.definition.dataTableId ?? '') ||
+      JSON.stringify(headers) !== JSON.stringify(detail.data.definition.headers ?? [])
     );
-  }, [steps, dataTableId, detail.data]);
+  }, [steps, dataTableId, headers, detail.data]);
 
   async function save(): Promise<boolean> {
     if (!detail.data) return false;
@@ -356,6 +360,7 @@ function Editor({
           schemaVersion: detail.data.definition.schemaVersion,
           steps,
           ...(dataTableId && { dataTableId }),
+          ...(headers.length > 0 && { headers }),
         },
         baseVersion: detail.data.currentVersion,
       },
@@ -472,6 +477,7 @@ function Editor({
           </select>
           <span className="mt-1 block font-normal text-muted">{t('apiw.dataTableHint')}</span>
         </label>
+        <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
         <StepEditor
           key={loadedKey}
           startOpen

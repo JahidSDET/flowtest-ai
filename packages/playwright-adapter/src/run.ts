@@ -37,6 +37,7 @@ import {
   type Target,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
+import { patchHeaders, rulesFor, type HeaderRule } from './headers.js';
 import { RandomSource, bindRandom, expandRandom, randomOf, type GeneratedValue } from './random.js';
 import { bestLocator, rankLocators } from './steps.js';
 import { createPageHost, runInSandbox } from './sandbox.js';
@@ -67,6 +68,11 @@ export interface RunTestInput {
    * Returns null to allow it, or a plain-language reason to refuse.
    */
   checkUrl?: (url: string) => Promise<string | null>;
+  /**
+   * Request headers added, changed or removed on every request (environment rules plus the test's own).
+   * Browser requests get them through the context; API steps send them unless the step sets the header itself.
+   */
+  requestHeaders?: HeaderRule[];
   /** Every variable the test can use, secrets included. They exist only inside the worker. */
   variables: Record<string, string>;
   /** Secret values, replaced by *** in every error message. */
@@ -544,6 +550,7 @@ async function perform(
         secrets: ctx.secrets,
         timeoutMs: timeout,
         ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
+        ...(ctx.requestHeaders?.length ? { headerRules: ctx.requestHeaders } : {}),
       });
       ctx.lastApi = ex;
       ctx.apiRecord = ex.record;
@@ -761,6 +768,7 @@ interface Ctx {
   baseUrl: string;
   checkUrl?: ((url: string) => Promise<string | null>) | undefined;
   secrets: string[];
+  requestHeaders?: HeaderRule[] | undefined;
   /** The response of the latest API request, for checks that follow it. */
   lastApi?: ApiExchange | undefined;
   /** What to show on the run page for the step that just ran. */
@@ -790,6 +798,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     baseUrl: input.baseUrl,
     checkUrl: input.checkUrl,
     secrets: input.secretValues,
+    requestHeaders: input.requestHeaders,
     healing: input.healing ?? 'heal',
     healAfterMs: input.healAfterMs ?? 4000,
     testIdAttribute: input.testIdAttribute ?? DEFAULT_TEST_ID_ATTRIBUTE,
@@ -856,13 +865,21 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           })
         : undefined;
       const guard = input.checkUrl;
-      if (context && guard) {
-        // Block anything the policy refuses, including redirects and sub-requests to other hosts.
+      const headerRules = input.requestHeaders;
+      if (context && (guard || headerRules?.length)) {
+        // Block anything the policy refuses, including redirects and sub-requests to other hosts,
+        // and add, change or remove the request headers the environment asks for.
         await context.route('**/*', async (route) => {
           const url = route.request().url();
           if (!/^https?:/i.test(url)) return route.continue();
-          const why = await guard(url).catch(() => 'The address could not be checked.');
-          return why ? route.abort('blockedbyclient') : route.continue();
+          if (guard) {
+            const why = await guard(url).catch(() => 'The address could not be checked.');
+            if (why) return route.abort('blockedbyclient');
+          }
+          const rules = rulesFor(url, input.baseUrl, headerRules, vars);
+          if (!rules) return route.continue();
+          const own = await route.request().allHeaders();
+          return route.continue({ headers: patchHeaders(own, rules) });
         });
       }
       const traceMode = context ? (input.trace ?? 'failed') : 'off';

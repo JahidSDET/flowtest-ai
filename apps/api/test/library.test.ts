@@ -201,6 +201,60 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       await viewer.delete(`/api/v1/environments/${a.id}`).expect(403);
     });
 
+    it('saves request headers, encrypts secret values, keeps them when left out and refuses browser-owned names', async () => {
+      const { qa, viewer, projectId } = await world();
+      const env = (
+        await qa
+          .post(`/api/v1/projects/${projectId}/environments`)
+          .send({ name: 'Staging', baseUrl: 'https://s.test' })
+          .expect(201)
+      ).body;
+      const url = `/api/v1/environments/${env.id}/headers`;
+      await qa
+        .put(url)
+        .send({ headers: [{ name: 'Host', value: 'x' }] })
+        .expect(422);
+      await qa
+        .put(url)
+        .send({ headers: [{ name: 'X-Env' }] })
+        .expect(422);
+      const saved = (
+        await qa
+          .put(url)
+          .send({
+            headers: [
+              { name: 'X-Env', value: 'staging' },
+              { name: 'Authorization', value: 'Bearer top-secret', isSecret: true },
+              { name: 'X-Gone', action: 'remove' },
+            ],
+          })
+          .expect(200)
+      ).body.items;
+      expect(saved.map((h: { name: string }) => h.name)).toEqual([
+        'X-Env',
+        'Authorization',
+        'X-Gone',
+      ]);
+      expect(saved[1]).toMatchObject({ value: null, hasValue: true, isSecret: true });
+      const row = await prisma.environmentHeader.findFirstOrThrow({
+        where: { name: 'Authorization' },
+      });
+      expect(row.value).not.toContain('top-secret');
+      // Sending the id without a value keeps the stored secret.
+      await qa
+        .put(url)
+        .send({ headers: [{ id: saved[1].id, name: 'Authorization', isSecret: true }] })
+        .expect(200);
+      const again = await prisma.environmentHeader.findFirstOrThrow({
+        where: { name: 'Authorization' },
+      });
+      expect(again.value).toBe(row.value);
+      const listed = (await viewer.get(url).expect(200)).body.items;
+      expect(listed).toHaveLength(1);
+      expect(JSON.stringify(listed)).not.toContain('top-secret');
+      await viewer.put(url).send({ headers: [] }).expect(403);
+    });
+
     it('encrypts secrets, masks them, and only Admins and Owners can reveal them (audited)', async () => {
       const { owner, admin, qa, viewer, projectId, orgId } = await world();
       const env = (

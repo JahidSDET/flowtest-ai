@@ -202,6 +202,98 @@ export class EnvironmentsService {
     });
   }
 
+  // ---- request headers ----
+  private headerShape(h: {
+    id: string;
+    name: string;
+    action: string;
+    value: string;
+    isSecret: boolean;
+    enabled: boolean;
+    appliesTo: string;
+  }) {
+    return {
+      id: h.id,
+      name: h.name,
+      action: h.action === 'remove' ? ('remove' as const) : ('set' as const),
+      value: h.isSecret ? null : h.value,
+      hasValue: h.value !== '',
+      isSecret: h.isSecret,
+      enabled: h.enabled,
+      appliesTo: h.appliesTo === 'all' ? ('all' as const) : ('site' as const),
+    };
+  }
+
+  async listHeaders(userId: string, environmentId: string) {
+    const { env } = await this.lib.environment(userId, environmentId, 'content.read');
+    const rows = await this.prisma.environmentHeader.findMany({
+      where: { environmentId: env.id },
+      orderBy: { position: 'asc' },
+    });
+    return { items: rows.map((h) => this.headerShape(h)) };
+  }
+
+  /** Saves the whole list in order. A secret header sent without a value keeps the value it has. */
+  async setHeaders(
+    userId: string,
+    environmentId: string,
+    input: z.output<typeof C.SetEnvironmentHeadersSchema>,
+  ) {
+    const { env, project } = await this.lib.environment(
+      userId,
+      environmentId,
+      'environments.manage',
+    );
+    const existing = await this.prisma.environmentHeader.findMany({
+      where: { environmentId: env.id },
+    });
+    const byId = new Map(existing.map((h) => [h.id, h]));
+    const rows = input.headers.map((h, position) => {
+      const old = h.id ? byId.get(h.id) : undefined;
+      if (h.action === 'set' && h.value === undefined && !(old && h.isSecret && old.isSecret))
+        throw new UnprocessableEntityException(
+          `Enter a value for the header ${h.name}, or choose "Remove" to take it off requests.`,
+        );
+      let value = '';
+      if (h.action === 'set') {
+        value =
+          h.value === undefined
+            ? (old?.value ?? '')
+            : h.isSecret && h.value !== ''
+              ? this.box.encrypt(h.value)
+              : h.value;
+      }
+      return {
+        environmentId: env.id,
+        position,
+        name: h.name,
+        action: h.action,
+        value,
+        isSecret: h.action === 'set' && h.isSecret,
+        enabled: h.enabled,
+        appliesTo: h.appliesTo,
+      };
+    });
+    const saved = await this.prisma.$transaction(async (tx) => {
+      await tx.environmentHeader.deleteMany({ where: { environmentId: env.id } });
+      await tx.environmentHeader.createMany({ data: rows });
+      return tx.environmentHeader.findMany({
+        where: { environmentId: env.id },
+        orderBy: { position: 'asc' },
+      });
+    });
+    await this.audit.record({
+      action: 'environment.headers_updated',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'environment',
+      resourceId: env.id,
+      // Header names only: values never reach the audit log.
+      metadata: { headers: input.headers.map((h) => h.name).join(',') },
+    });
+    return { items: saved.map((h) => this.headerShape(h)) };
+  }
+
   // ---- variables ----
   async listVariables(userId: string, projectId: string, environmentId?: string) {
     await this.lib.project(userId, projectId, 'content.read');
