@@ -378,6 +378,19 @@ export const UpdateDataTableSchema = z.object({
   rows: TableBody.rows.optional(),
 });
 
+export const ImportDataTableSchema = z.object({
+  name: TableBody.name,
+  /** csv and json are sent as text; xlsx as base64. */
+  format: z.enum(['csv', 'xlsx', 'json']),
+  content: z.string().min(1, 'The file is empty.').max(8_000_000, 'Keep the file under about 5 MB.'),
+  /** Excel only: which sheet to read. Defaults to the first one. */
+  sheet: z.string().max(100).optional(),
+});
+export const ImportDataTableResultSchema = DataTableDetailSchema.extend({
+  /** Plain-language remarks, for example columns that were renamed so tests can use them. */
+  notes: z.array(z.string()),
+});
+
 // ---- export ----
 export const ExportRequestSchema = z.object({
   /** Which environment's address and variables go into the export. Defaults to the project's default environment. */

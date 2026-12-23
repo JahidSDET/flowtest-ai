@@ -7,6 +7,7 @@ import {
   type Locator,
   type Step,
   type Target,
+  uploadMimeType,
 } from '@flowtest/test-format';
 import { comment, expr, lit, randomCall } from './text.js';
 
@@ -118,6 +119,43 @@ function body(s: Step, ctx: StepContext): string[] {
       return [`await ${loc(s.target, ctx)}.setChecked(${String(s.checked)});`];
     case 'hover':
       return [`await ${loc(s.target, ctx)}.hover();`];
+    case 'uploadFile': {
+      const f = s.file;
+      const data =
+        f.encoding === 'base64'
+          ? `Buffer.from(${lit(f.content)}, 'base64')`
+          : `Buffer.from(${expr(f.content)}, 'utf8')`;
+      return [
+        `await ${loc(s.target, ctx)}.setInputFiles({ name: ${lit(f.name)}, mimeType: ${lit(uploadMimeType(f))}, buffer: ${data} });`,
+      ];
+    }
+    case 'downloadFile': {
+      const lines = [
+        `const [download] = await Promise.all([page.waitForEvent('download'), ${loc(s.target, ctx)}.click()]);`,
+        'const downloadName = download.suggestedFilename();',
+      ];
+      if (s.fileName)
+        lines.push(
+          s.fileNameMatch === 'equals'
+            ? `expect(downloadName).toBe(${expr(s.fileName)});`
+            : `expect(downloadName).toContain(${expr(s.fileName)});`,
+        );
+      if (s.extension)
+        lines.push(
+          `expect(downloadName.toLowerCase()).toMatch(/\\.${s.extension.toLowerCase()}$/);`,
+        );
+      if (s.minBytes !== undefined || s.maxBytes !== undefined) {
+        lines.push(
+          "const downloadSize = (await (await import('node:fs/promises')).stat(await download.path())).size;",
+        );
+        if (s.minBytes !== undefined)
+          lines.push(`expect(downloadSize).toBeGreaterThanOrEqual(${String(s.minBytes)});`);
+        if (s.maxBytes !== undefined)
+          lines.push(`expect(downloadSize).toBeLessThanOrEqual(${String(s.maxBytes)});`);
+      }
+      if (s.saveName) lines.push(`vars.${s.saveName} = downloadName;`);
+      return ['{', ...lines, '}'];
+    }
     case 'pressKey':
       return [
         s.target

@@ -10,6 +10,7 @@ const CHECKS = new Set([
   'assertCount',
   'assertDisabled',
   'apiAssert',
+  'downloadFile',
 ]);
 /** A custom item counts as a check only when its kind says so. */
 /** Steps that run other steps. They may hold checks we cannot see here, so they never trigger the warning. */
