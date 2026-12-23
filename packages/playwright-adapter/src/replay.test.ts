@@ -138,7 +138,8 @@ describe.skipIf(noBrowser).each(testBrowsers)('replay of a pass (real browser): 
           },
         ],
         browser,
-        stepTimeoutMs: 1000,
+        // Room for a busy CI machine to open the first page.
+        stepTimeoutMs: 5000,
         deadline: Date.now() + 60_000,
         executablePath,
         ...over,
@@ -174,7 +175,7 @@ describe.skipIf(noBrowser).each(testBrowsers)('replay of a pass (real browser): 
       method: 'GET',
       status: 200,
     });
-  });
+  }, 30_000);
 
   it('holds no secret, cookie or response body, in the replay or in the trace', async () => {
     const row = await run('Done', { storeApiBodies: false });
@@ -184,7 +185,7 @@ describe.skipIf(noBrowser).each(testBrowsers)('replay of a pass (real browser): 
       expect(text).toContain('***');
       expect(text).not.toMatch(/S3cret|cookie-value|response-body-text/);
     }
-  });
+  }, 30_000);
 
   it('is kept only when the trace is', async () => {
     expect((await run('Saved')).replay).toBeUndefined();
