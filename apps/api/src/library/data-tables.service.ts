@@ -6,6 +6,7 @@ import { AuditService } from '../common/audit.service.js';
 import { isUniqueViolation } from '../common/db-errors.js';
 import { PRISMA } from '../common/tokens.js';
 import { ConflictException } from '@nestjs/common';
+import { parseTable } from './data-import.js';
 import { LibraryAccess } from './library-access.service.js';
 
 type Row = Record<string, string>;
@@ -87,6 +88,21 @@ export class DataTablesService {
       if (isUniqueViolation(e)) this.nameTaken();
       throw e;
     }
+  }
+
+  /** Reads the file once and stores its rows in a new table; runs use the table, never the file. */
+  async importFile(
+    userId: string,
+    projectId: string,
+    input: z.output<typeof C.ImportDataTableSchema>,
+  ) {
+    const parsed = await parseTable(input.format, input.content, input.sheet);
+    const t = await this.create(userId, projectId, {
+      name: input.name,
+      columns: parsed.columns,
+      rows: parsed.rows,
+    });
+    return { ...t, notes: parsed.notes };
   }
 
   async update(userId: string, id: string, input: z.output<typeof C.UpdateDataTableSchema>) {
