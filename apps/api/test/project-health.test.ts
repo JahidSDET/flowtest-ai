@@ -146,6 +146,44 @@ describe.skipIf(!hasDb)(
       ]);
     });
 
+    it('hides a failure on dismiss and shows it again after a newer failed run', async () => {
+      const w = await world();
+      const a = await failingRun(w, 'Sign in', 'FAILED');
+      const b = await failingRun(w, 'Search', 'FAILED');
+      const list = async () =>
+        (await w.owner.get('/api/v1/dashboard').expect(200)).body.needsAttention;
+      expect(await list()).toHaveLength(2);
+
+      await w.viewer
+        .post('/api/v1/dashboard/attention/dismiss')
+        .send({ testId: a.test.id })
+        .expect(403);
+      const one = await w.owner
+        .post('/api/v1/dashboard/attention/dismiss')
+        .send({ testId: a.test.id })
+        .expect(201);
+      expect(one.body).toEqual({ dismissed: 1 });
+      expect((await list()).map((i: { testId: string }) => i.testId)).toEqual([b.test.id]);
+
+      // The same test failing again brings it back.
+      await prisma.run.create({
+        data: {
+          projectId: a.run.projectId,
+          testCaseId: a.test.id,
+          testVersionId: a.run.testVersionId,
+          status: 'FAILED',
+          attempts: 1,
+          finishedAt: new Date(),
+          createdAt: new Date(Date.now() + 1000),
+        },
+      });
+      expect(await list()).toHaveLength(2);
+
+      const all = await w.owner.post('/api/v1/dashboard/attention/dismiss').send({}).expect(201);
+      expect(all.body).toEqual({ dismissed: 2 });
+      expect(await list()).toEqual([]);
+    });
+
     it('adds the demo project once, for people only', async () => {
       const w = await world();
       const made = await w.owner.post('/api/v1/projects/sample').expect(201);

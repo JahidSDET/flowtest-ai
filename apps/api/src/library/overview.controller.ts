@@ -61,6 +61,14 @@ export class OverviewController {
     return this.overview.dashboard(u.id);
   }
 
+  @Post('dashboard/attention/dismiss')
+  dismissAttention(
+    @CurrentUser() u: AuthUser,
+    @Body(new ZodPipe(C.DismissAttentionSchema)) b: C.DismissAttentionInput,
+  ) {
+    return this.overview.dismissAttention(u.id, b.testId);
+  }
+
   @Get('search')
   @RateLimit(120)
   search(
