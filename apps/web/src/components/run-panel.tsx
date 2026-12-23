@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { VIEWPORTS, isFinishedRun, type BrowserName } from '@flowtest/contracts';
-import { BrowserSelect, browserLabel } from '@/components/browser-select';
+import { isFinishedRun, type BrowserName, type Viewport } from '@flowtest/contracts';
+import { BrowserSelect } from '@/components/browser-select';
+import { DeviceSelect, runsOnLabel, usePhoneBrowser } from '@/components/device-select';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
-import { t, type MessageKey } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { useEnvironments, useProject } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
 
@@ -43,11 +44,17 @@ export function RunButton({
   const project = useProject(projectId).data;
   const environments = useEnvironments(projectId).data ?? [];
   const [browserChoice, setBrowser] = useState<BrowserName>();
-  const [viewportChoice, setViewport] = useState<(typeof VIEWPORTS)[number]>();
+  const [viewportChoice, setViewport] = useState<Viewport>();
   const [environmentId, setEnvironmentId] = useState('');
   const isApi = project?.kind === 'API';
-  const browser = browserChoice ?? project?.defaultBrowser ?? 'chromium';
+  const phoneBrowser = usePhoneBrowser();
   const viewport = viewportChoice ?? project?.defaultViewport ?? 'desktop';
+  // A phone brings its own browser along, until a person picks another one.
+  const browser =
+    browserChoice ??
+    (viewportChoice && phoneBrowser(viewportChoice)) ??
+    project?.defaultBrowser ??
+    'chromium';
   const [busy, setBusy] = useState(false);
   const [retries, setRetries] = useState(0);
   const [stepSeconds, setStepSeconds] = useState('');
@@ -81,7 +88,25 @@ export function RunButton({
         {!isApi && (
           <label className="text-sm">
             <span className="sr-only">{t('runs.browser')}</span>
-            <BrowserSelect<never> className={selectClass} value={browser} onChange={setBrowser} />
+            <BrowserSelect<never>
+              className={selectClass}
+              value={browser}
+              onChange={setBrowser}
+              device={viewport}
+            />
+          </label>
+        )}
+        {!isApi && (
+          <label className="text-sm">
+            <span className="sr-only">{t('runs.viewport')}</span>
+            <DeviceSelect<never>
+              className={selectClass}
+              value={viewport}
+              onChange={(v) => {
+                setViewport(v);
+                setBrowser(undefined);
+              }}
+            />
           </label>
         )}
         <Button onClick={start} disabled={busy || !testId}>
@@ -103,20 +128,6 @@ export function RunButton({
               {environments.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            {t('runs.viewport')}
-            <select
-              className={`${selectClass} mt-1 block`}
-              value={viewport}
-              onChange={(e) => setViewport(e.target.value as typeof viewport)}
-            >
-              {VIEWPORTS.map((v) => (
-                <option key={v} value={v}>
-                  {t(`runs.viewport.${v}` as MessageKey)}
                 </option>
               ))}
             </select>
@@ -178,7 +189,7 @@ export function RunHistory({ projectId, testId }: { projectId: string; testId: s
             <span className="text-muted">
               {t('runs.meta', {
                 version: String(r.testVersion),
-                browser: browserLabel(r.browser),
+                browser: runsOnLabel(r.browser, r.viewport),
                 environment: r.environmentName ?? '-',
               })}
             </span>

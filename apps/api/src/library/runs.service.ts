@@ -16,7 +16,7 @@ import { AuditService } from '../common/audit.service.js';
 import { ENV, PRISMA, STORAGE } from '../common/tokens.js';
 import type { Env } from '../config.js';
 import { AccessService } from '../accounts/access.service.js';
-import { assertBrowser, runBrowsers } from './run-browsers.js';
+import { assertBrowser, chooseBrowser, runBrowsers } from './run-browsers.js';
 import { LibraryAccess } from './library-access.service.js';
 
 type StartInput = z.output<typeof C.StartRunSchema>;
@@ -184,10 +184,8 @@ export class RunsService {
     return { items: await runBrowsers(this.prisma) };
   }
 
-  private options(input: StartInput, project: { defaultBrowser: string; defaultViewport: string }) {
+  private options(input: StartInput) {
     return {
-      browser: input.browser ?? project.defaultBrowser,
-      viewport: input.viewport ?? project.defaultViewport,
       timeoutMs:
         (input.timeoutMinutes ?? 0) > 0 ? input.timeoutMinutes! * 60_000 : this.env.RUN_TIMEOUT_MS,
       retries: input.retries ?? this.env.DEFAULT_RETRIES,
@@ -224,7 +222,8 @@ export class RunsService {
       if (existing) return this.view(existing.id);
     }
     const kind = await this.kindOf(project.id, version.definition);
-    if (kind !== 'API') await assertBrowser(this.prisma, input.browser ?? project.defaultBrowser);
+    const device = await chooseBrowser(this.prisma, input, project);
+    if (kind !== 'API') await assertBrowser(this.prisma, device.browser);
     let run;
     try {
       run = await this.prisma.run.create({
@@ -234,7 +233,8 @@ export class RunsService {
           testVersionId: version.id,
           kind,
           environmentId: environment?.id ?? null,
-          ...this.options(input, project),
+          ...device,
+          ...this.options(input),
           startedById: userId,
           idempotencyKey: input.idempotencyKey ?? null,
         },
@@ -344,16 +344,15 @@ export class RunsService {
       }
     }
     if (prepared.length === 0) throw new UnprocessableEntityException(emptyMessage);
-    if (prepared.some((p) => p.kind !== 'API'))
-      await assertBrowser(this.prisma, input.browser ?? project.defaultBrowser);
+    const device = await chooseBrowser(this.prisma, input, project);
+    if (prepared.some((p) => p.kind !== 'API')) await assertBrowser(this.prisma, device.browser);
     const suiteRun = await this.prisma.suiteRun.create({
       data: {
         projectId: project.id,
         suiteId: group.suiteId,
         name: group.name,
         environmentId: environment?.id ?? null,
-        browser: input.browser ?? project.defaultBrowser,
-        viewport: input.viewport ?? project.defaultViewport,
+        ...device,
         startedById: userId,
       },
     });
@@ -365,7 +364,8 @@ export class RunsService {
           testVersionId: p.versionId,
           kind: p.kind,
           environmentId: environment?.id ?? null,
-          ...this.options(input, project),
+          ...device,
+          ...this.options(input),
           startedById: userId,
           suiteRunId: suiteRun.id,
         },
@@ -555,6 +555,7 @@ export class RunsService {
         logs: r.logs as C.RunLog[],
         traceId: r.traceId,
         videoId: r.videoId,
+        replayId: r.replayId,
         steps: r.steps.map((s) => ({
           position: s.position,
           stepId: s.stepId,

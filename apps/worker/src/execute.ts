@@ -8,7 +8,7 @@ import {
   type RunHooks,
   type RunOutcome,
 } from '@flowtest/playwright-adapter';
-import { VIEWPORT_SIZES } from '@flowtest/contracts';
+import { VIEWPORT_SIZES, phoneOf } from '@flowtest/contracts';
 import {
   environmentLogin,
   requestHeaderRules,
@@ -437,6 +437,22 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           });
           videoId = a.id;
         }
+        let replayId: string | null = null;
+        if (e.replay) {
+          const key = await deps.storage.put(e.replay, 'json');
+          const a = await prisma.artifact.create({
+            data: {
+              projectId: p.run.projectId,
+              kind: 'run-replay',
+              runId,
+              testCaseId: p.run.testCaseId,
+              storageKey: key,
+              contentType: 'application/json',
+              bytes: e.replay.length,
+            },
+          });
+          replayId = a.id;
+        }
         await prisma.runResult.update({
           where: { id: await resultId(e.rowIndex) },
           data: {
@@ -446,6 +462,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
             logs: e.logs as unknown as object, // plain JSON objects
             traceId,
             videoId,
+            replayId,
           },
         });
       },
@@ -480,6 +497,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           browser: p.run.browser as BrowserName,
           viewport:
             VIEWPORT_SIZES[p.run.viewport as keyof typeof VIEWPORT_SIZES] ?? VIEWPORT_SIZES.desktop,
+          ...(phoneOf(p.run.viewport) ? { phone: phoneOf(p.run.viewport)!.name } : {}),
           stepTimeoutMs: p.run.stepTimeoutMs ?? deps.env.STEP_TIMEOUT_MS,
           healing: p.healing,
           testIdAttribute: p.testIdAttribute,
@@ -551,7 +569,7 @@ export async function failStuckRuns(deps: Deps): Promise<number> {
 }
 
 /**
- * Deletes screenshots and traces of runs older than `days` (and the files behind them).
+ * Deletes screenshots, traces, replays and videos of runs older than `days` (and the files behind them).
  * The run, its steps and its messages stay, so history keeps working.
  */
 export async function purgeOldArtifacts(deps: Deps, days: number): Promise<number> {
@@ -575,6 +593,10 @@ export async function purgeOldArtifacts(deps: Deps, days: number): Promise<numbe
   await deps.prisma.runResult.updateMany({
     where: { videoId: { in: ids } },
     data: { videoId: null },
+  });
+  await deps.prisma.runResult.updateMany({
+    where: { replayId: { in: ids } },
+    data: { replayId: null },
   });
   for (const a of old) await deps.storage.remove(a.storageKey).catch(() => undefined);
   await deps.prisma.artifact.deleteMany({ where: { id: { in: ids } } });

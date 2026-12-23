@@ -35,20 +35,43 @@ export const RunBrowsersSchema = z.object({
   items: z.array(z.object({ name: z.enum(BROWSER_NAMES), available: z.boolean() })),
 });
 
-export const VIEWPORTS = ['desktop', 'laptop', 'tablet', 'mobile'] as const;
+/**
+ * Phones a run can act as: screen, touch and the way the phone introduces itself to the site. `name` is the
+ * Playwright device; `browser` is the engine the real phone uses. To add one, add it here and to VIEWPORTS,
+ * VIEWPORT_SIZES and the names in the web app.
+ */
+export const PHONES = {
+  'iphone-17': { name: 'iPhone 17', browser: 'webkit' },
+  'pixel-10': { name: 'Pixel 10', browser: 'chromium' },
+} as const satisfies Record<string, { name: string; browser: BrowserName }>;
+export const phoneOf = (viewport: string) =>
+  (PHONES as Record<string, { name: string; browser: BrowserName } | undefined>)[viewport];
+
+/** What a run acts as. The first four only set the size of the window. */
+export const VIEWPORTS = [
+  'desktop',
+  'laptop',
+  'tablet',
+  'mobile',
+  'iphone-17',
+  'pixel-10',
+] as const;
+export type Viewport = (typeof VIEWPORTS)[number];
 export const VIEWPORT_SIZES: Record<(typeof VIEWPORTS)[number], { width: number; height: number }> =
   {
     desktop: { width: 1280, height: 720 },
     laptop: { width: 1440, height: 900 },
     tablet: { width: 768, height: 1024 },
     mobile: { width: 390, height: 844 },
+    'iphone-17': { width: 402, height: 681 },
+    'pixel-10': { width: 360, height: 732 },
   };
 
 export const StartRunSchema = z.object({
   /** Defaults to the project's default environment. */
   environmentId: z.string().nullable().optional(),
   browser: z.enum(BROWSER_NAMES).optional(),
-  /** Screen size. Defaults to the project's setting. */
+  /** The device: a window size, or a phone (iphone-17, pixel-10). Defaults to the project's setting. */
   viewport: z.enum(VIEWPORTS).optional(),
   /** Extra attempts after a failed one, 0 to 3. Defaults to the install's setting. */
   retries: z.number().int().min(0).max(3).optional(),
@@ -175,8 +198,61 @@ export const RunResultSchema = z.object({
   traceId: z.string().nullable(),
   /** Play with GET /artifacts/{id}/content (video/webm, supports seeking). */
   videoId: z.string().nullable(),
+  /** The pass step by step, with pictures: GET /artifacts/{id}/content (JSON, see ReplaySchema). */
+  replayId: z.string().nullable(),
   steps: z.array(StepResultSchema),
 });
+
+/** A stored replay. The worker writes it (packages/playwright-adapter, replay.ts); the replay page reads it. */
+export const ReplaySchema = z.object({
+  version: z.literal(1),
+  width: z.number(),
+  height: z.number(),
+  frames: z.array(
+    z.object({
+      position: z.number().int(),
+      /** Above 0 for a step inside a step group. */
+      depth: z.number().int(),
+      description: z.string(),
+      status: z.enum(['PASSED', 'FAILED']),
+      startMs: z.number(),
+      endMs: z.number(),
+      pageUrl: z.string().optional(),
+      /** Indexes into pictures. */
+      before: z.number().int().optional(),
+      after: z.number().int().optional(),
+      box: z
+        .object({
+          on: z.enum(['before', 'after']),
+          x: z.number(),
+          y: z.number(),
+          width: z.number(),
+          height: z.number(),
+        })
+        .optional(),
+      error: z.string().optional(),
+    }),
+  ),
+  /** JPEG pictures in base64; null when one was dropped to save space. */
+  pictures: z.array(
+    z
+      .string()
+      .regex(/^[A-Za-z0-9+/=]*$/)
+      .nullable(),
+  ),
+  requests: z.array(
+    z.object({
+      at: z.number(),
+      method: z.string(),
+      url: z.string(),
+      type: z.string(),
+      status: z.number().optional(),
+      durationMs: z.number().optional(),
+      failed: z.string().optional(),
+    }),
+  ),
+});
+export type Replay = z.output<typeof ReplaySchema>;
 
 /** A random value made during a run. A secret value (a password) comes back as null. */
 export const GeneratedValueSchema = z.object({

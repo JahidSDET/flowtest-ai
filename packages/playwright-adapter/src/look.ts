@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 // The page-scanning function at the bottom runs inside the browser, so it needs the browser types.
 import { chromium } from '@playwright/test';
+import { phoneOptions } from './browsers.js';
 import { launchGuarded } from './guarded-browser.js';
 import { hostAllowed } from './live.js';
 
@@ -33,6 +34,8 @@ export type LookResult = {
 export type LookOptions = {
   url: string;
   viewport: { width: number; height: number };
+  /** Act as this phone (a Playwright device name) instead of only using its size. */
+  phone?: string;
   /** The project's test id attribute (default data-testid). */
   testIdAttribute?: string;
   executablePath?: string;
@@ -79,6 +82,7 @@ export async function lookAtPage(opts: LookOptions): Promise<LookResult> {
   try {
     const context = await browser.newContext({
       viewport: opts.viewport,
+      ...(opts.phone ? phoneOptions(opts.phone) : {}),
       acceptDownloads: false,
       serviceWorkers: 'block',
     });

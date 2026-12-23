@@ -7,6 +7,8 @@ import {
   LOCATOR_KINDS,
   MAX_REPEAT,
   STEP_TYPES,
+  SWIPE_DIRECTIONS,
+  isTouchStep,
   matchBlocks,
   describeStep,
   type LocatorKind,
@@ -93,6 +95,7 @@ function newStep(type: StepType): Step {
       return { id, type, url: '{{baseUrl}}/' };
     case 'click':
     case 'hover':
+    case 'doubleTap':
     case 'assertVisible':
     case 'assertHidden':
       return { id, type, target: blankTarget() };
@@ -105,6 +108,12 @@ function newStep(type: StepType): Step {
       return { id, type, target: { locators: [{ kind: 'label', value: '' }] }, option: '' };
     case 'check':
       return { id, type, target: { locators: [{ kind: 'label', value: '' }] }, checked: true };
+    case 'longPress':
+      return { id, type, target: blankTarget(), milliseconds: 800 };
+    case 'swipe':
+      return { id, type, direction: 'up', distance: 'normal' };
+    case 'rotate':
+      return { id, type, orientation: 'landscape' };
     case 'uploadFile':
       return {
         id,
@@ -611,6 +620,77 @@ function StepFields({
           >
             <option value="disabled">{t('step.state.disabled')}</option>
             <option value="enabled">{t('step.state.enabled')}</option>
+          </select>
+        </label>
+      )}
+      {isTouchStep(step.type) && <p className="text-sm text-muted">{t('step.touchNote')}</p>}
+      {step.type === 'longPress' && (
+        <Field
+          label={t('step.holdFor')}
+          type="number"
+          min={300}
+          max={10000}
+          value={String(step.milliseconds)}
+          onChange={(e) => set({ milliseconds: Math.round(Number(e.target.value)) })}
+          disabled={disabled}
+        />
+      )}
+      {step.type === 'swipe' && (
+        <>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="block text-sm font-medium">
+              {t('step.swipeDirection')}
+              <select
+                className={selectClass}
+                value={step.direction}
+                disabled={disabled}
+                onChange={(e) => set({ direction: e.target.value })}
+              >
+                {SWIPE_DIRECTIONS.map((d) => (
+                  <option key={d} value={d}>
+                    {t(`step.swipe.${d}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm font-medium">
+              {t('step.swipeDistance')}
+              <select
+                className={selectClass}
+                value={step.distance}
+                disabled={disabled}
+                onChange={(e) => set({ distance: e.target.value })}
+              >
+                {(['short', 'normal', 'long'] as const).map((d) => (
+                  <option key={d} value={d}>
+                    {t(`step.swipe.${d}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={!!step.target}
+              disabled={disabled}
+              onChange={(e) => set({ target: e.target.checked ? blankTarget() : undefined })}
+            />
+            {t('step.swipeOnElement')}
+          </label>
+        </>
+      )}
+      {step.type === 'rotate' && (
+        <label className="block text-sm font-medium">
+          {t('step.orientation')}
+          <select
+            className={selectClass}
+            value={step.orientation}
+            disabled={disabled}
+            onChange={(e) => set({ orientation: e.target.value })}
+          >
+            <option value="landscape">{t('step.orientation.landscape')}</option>
+            <option value="portrait">{t('step.orientation.portrait')}</option>
           </select>
         </label>
       )}

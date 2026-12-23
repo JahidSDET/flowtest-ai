@@ -10,7 +10,7 @@ import {
   TEST_ID_ATTRIBUTE_PATTERN,
   TestDefinitionSchema,
 } from '@flowtest/test-format';
-import { BROWSER_NAMES } from './runs.js';
+import { BROWSER_NAMES, VIEWPORTS } from './runs.js';
 import { z } from './zod.js';
 
 const Name = (what: string) =>
@@ -45,7 +45,7 @@ export const ProjectSchema = z.object({
   passRate: z.number().int().nullable(),
   /** Used by runs that do not choose a browser or screen size. */
   defaultBrowser: z.enum(BROWSER_NAMES),
-  defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']),
+  defaultViewport: z.enum(VIEWPORTS),
   /** False means recorders save the steps only, with no screenshot for each one. */
   captureScreenshots: z.boolean(),
   /** True keeps a video of passing tests too. Failed tests always keep one. */
@@ -77,7 +77,7 @@ export const UpdateProjectSchema = z.object({
   testIdAttribute: TestIdAttribute.optional(),
   storeApiBodies: z.boolean().optional(),
   defaultBrowser: z.enum(BROWSER_NAMES).optional(),
-  defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
+  defaultViewport: z.enum(VIEWPORTS).optional(),
   name: Name('project').optional(),
   description: Description.optional(),
 });

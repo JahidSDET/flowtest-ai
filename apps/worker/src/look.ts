@@ -1,5 +1,5 @@
 import { lookAtPage, LookError } from '@flowtest/playwright-adapter';
-import { VIEWPORT_SIZES, LookAtPageSchema } from '@flowtest/contracts';
+import { VIEWPORT_SIZES, phoneOf, LookAtPageSchema } from '@flowtest/contracts';
 import { checkTarget } from '@flowtest/server-kit';
 import { z } from 'zod';
 import type { WorkerEnv as Env } from './config.js';
@@ -33,6 +33,7 @@ export async function look(raw: unknown, env: Env) {
     return await lookAtPage({
       url: parsed.data.url,
       viewport: VIEWPORT_SIZES[parsed.data.viewport],
+      ...(phoneOf(parsed.data.viewport) ? { phone: phoneOf(parsed.data.viewport)!.name } : {}),
       testIdAttribute: parsed.data.testIdAttribute,
       allowedHosts: env.LIVE_ALLOWED_HOSTS,
       headless: env.HEADLESS,

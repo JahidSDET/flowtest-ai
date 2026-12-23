@@ -43,9 +43,15 @@ Status: **Draft** (still being built), **Ready** (trusted), **Deprecated** (kept
 
 ## 5. Run it
 
-Press **Run** on a test or suite. The run page shows each step live with its screenshot, logs and, for failures, a trace you can open in Playwright's trace viewer. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Alerts tell your team in Slack or email when a test starts failing and when it passes again (Integrations in the left menu, see [ALERTS.md](ALERTS.md)).
+Press **Run** on a test or suite. The run page shows each step live with its screenshot and logs. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Alerts tell your team in Slack or email when a test starts failing and when it passes again (Integrations in the left menu, see [ALERTS.md](ALERTS.md)).
+
+**Why did it fail?** When a browser test fails, open its run or report and press **Replay step by step**. The replay opens on the step that failed. For every step you see the page before and after it, a red frame around the element it used, the error, the requests the page made and what the browser reported. Use **Play**, **Previous** and **Next**, the slider, or the left and right arrow keys. Steps inside a step group are listed under it. If you know Playwright, **Download trace** on the same run gives you a file for Playwright's own trace viewer.
 
 **Choose a browser.** Tests run in Chromium unless you pick another: Firefox, WebKit (the engine inside Safari) or Edge. Choose it next to **Run test**, above the suites and tags on the Runs page, on a schedule, or as the project's default in Settings. A browser marked "not installed" needs an admin to add it (Admin guide, "More browsers"). Steps are recorded in Chromium and work in every browser.
+
+**Run on a phone.** Next to the browser, choose **iPhone 17** or **Android (Pixel 10)** as the device. The site then gets that phone's screen, touch and mobile pages, and every click becomes a tap, so the tests you already have work on a phone too. You can choose it for one run, for suites and tags, on a schedule, in the recorder, or as the project's default. FlowTest acts as the phone inside a desktop browser engine: WebKit for the iPhone when this server has it, otherwise Chromium. It is not a real phone, and it does not test native apps. Firefox cannot act as a phone. The window sizes in the same list only change the size.
+
+**Touch steps.** "Swipe", "Press and hold", "Double tap" and "Turn the phone" are steps for tests that run on a phone; in any other run they stop with a message that says so. The direction of a swipe is the way the finger moves: up scrolls down, left shows the next picture of a carousel. You do not need a swipe to reach something further down the page, because every step scrolls to its element by itself. In an exported project these steps come with a small helper file, `support/touch.ts`, and the test runs as the phone in Chromium.
 
 ## 6. Export
 

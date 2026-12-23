@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
+import { phoneOf } from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
 import type { StorageDriver } from '@flowtest/server-kit';
 import { PRISMA, STORAGE } from '../common/tokens.js';
@@ -95,7 +96,7 @@ export class ReportsService {
         `Type: ${KIND_LABEL[d.kind]}`,
         d.kind === 'API'
           ? `Test version ${d.testVersion}, ${d.environmentName ?? 'no environment'}`
-          : `Test version ${d.testVersion}, ${d.browser}, ${d.viewport}, ${d.environmentName ?? 'no environment'}`,
+          : `Test version ${d.testVersion}, ${d.browser}, ${phoneOf(d.viewport)?.name ?? d.viewport}, ${d.environmentName ?? 'no environment'}`,
         `Started: ${when(d.startedAt ?? d.createdAt)}`,
         `Finished: ${when(d.finishedAt)}`,
         ...generatedFacts(d.generatedValues),
@@ -181,7 +182,7 @@ export class ReportsService {
         `Type: ${KIND_LABEL[r.kind]}`,
         r.kind === 'API'
           ? `Test version ${r.testVersion}, ${r.environmentName ?? 'no environment'}`
-          : `Test version ${r.testVersion}, ${r.browser}, ${r.viewport}, ${r.environmentName ?? 'no environment'}`,
+          : `Test version ${r.testVersion}, ${r.browser}, ${phoneOf(r.viewport)?.name ?? r.viewport}, ${r.environmentName ?? 'no environment'}`,
         `Started: ${when(r.startedAt ?? r.createdAt)}`,
         `Finished: ${when(r.finishedAt)}`,
         ...(r.error ? [`Note: ${r.error}`] : []),

@@ -52,6 +52,11 @@ Using OpenAI Codex? See `docs/CODEX_CONNECTOR.md`: the same connector works ther
 - `downloadFile` clicks a button or link, waits for the download and checks the file name, ending (for example `pdf`), and size. It can keep the file name as a variable. Reading the contents of a downloaded file is not supported yet.
 - Both are exported as plain Playwright code (`setInputFiles`, `waitForEvent('download')`). They need a UI test.
 
+## Phones and touch steps
+
+- `run_test`, `run_suite`, `run_by_tag` and `look_at_page` take `viewport`: `iphone-17` or `pixel-10` acts as that phone (screen, touch, mobile site). `desktop`, `laptop`, `tablet` and `mobile` only set the window size.
+- `swipe`, `longPress`, `doubleTap` and `rotate` are steps for runs on a phone. In any other run they fail with a message that says so.
+
 ## Limits and safety
 
 - A token can be limited to some projects (Integrations, Claude and Codex integration, API tokens).

@@ -12,7 +12,7 @@ import { AuditService } from '../common/audit.service.js';
 import { QueueService } from '../common/queue.service.js';
 import { PRISMA } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
-import { assertBrowser } from './run-browsers.js';
+import { assertBrowser, assertPhoneBrowser, chooseBrowser } from './run-browsers.js';
 
 type Row = Awaited<ReturnType<PrismaClient['schedule']['findUniqueOrThrow']>>;
 
@@ -113,6 +113,7 @@ export class SchedulesService {
     }
     await this.preview(input.cron, input.timezone);
     if (input.browser) await assertBrowser(this.prisma, input.browser);
+    const device = await chooseBrowser(this.prisma, input, project);
     const row = await this.prisma.schedule.create({
       data: {
         projectId,
@@ -121,8 +122,7 @@ export class SchedulesService {
         suiteId: input.suiteId ?? null,
         tagId: input.tagId ?? null,
         environmentId: input.environmentId ?? null,
-        browser: input.browser ?? project.defaultBrowser,
-        viewport: input.viewport ?? project.defaultViewport,
+        ...device,
         cron: input.cron,
         timezone: input.timezone,
         enabled: input.enabled,
@@ -151,6 +151,8 @@ export class SchedulesService {
     const { row, project } = await this.find(userId, id);
     await this.preview(input.cron ?? row.cron, input.timezone ?? row.timezone);
     if (input.browser) await assertBrowser(this.prisma, input.browser);
+    if (input.browser || input.viewport)
+      assertPhoneBrowser(input.browser ?? row.browser, input.viewport ?? row.viewport);
     const updated = await this.prisma.schedule.update({
       where: { id },
       data: {

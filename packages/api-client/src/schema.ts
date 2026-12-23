@@ -4635,7 +4635,7 @@ export interface operations {
                             /** @enum {string} */
                             defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                             /** @enum {string} */
-                            defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                            defaultViewport: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                             captureScreenshots: boolean;
                             recordPassedVideo: boolean;
                             /** @enum {string} */
@@ -4782,7 +4782,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
-                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                         captureScreenshots: boolean;
                         recordPassedVideo: boolean;
                         /** @enum {string} */
@@ -4918,7 +4918,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
-                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                         captureScreenshots: boolean;
                         recordPassedVideo: boolean;
                         /** @enum {string} */
@@ -5153,7 +5153,7 @@ export interface operations {
                     /** @enum {string} */
                     defaultBrowser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
-                    defaultViewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    defaultViewport?: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                     name?: string;
                     description?: string | null;
                 };
@@ -5181,7 +5181,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
-                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                         captureScreenshots: boolean;
                         recordPassedVideo: boolean;
                         /** @enum {string} */
@@ -5317,7 +5317,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
-                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                         captureScreenshots: boolean;
                         recordPassedVideo: boolean;
                         /** @enum {string} */
@@ -5453,7 +5453,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
-                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                         captureScreenshots: boolean;
                         recordPassedVideo: boolean;
                         /** @enum {string} */
@@ -8149,7 +8149,7 @@ export interface operations {
                     /** @enum {string} */
                     browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
-                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                     retries?: number;
                     stepTimeoutSeconds?: number;
                     timeoutMinutes?: number;
@@ -8337,6 +8337,7 @@ export interface operations {
                             }[];
                             traceId: string | null;
                             videoId: string | null;
+                            replayId: string | null;
                             steps: {
                                 position: number;
                                 stepId: string | null;
@@ -9151,7 +9152,7 @@ export interface operations {
                     /** @enum {string} */
                     browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
-                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                     cron: string;
                     /** @default UTC */
                     timezone?: string;
@@ -9405,7 +9406,7 @@ export interface operations {
                     /** @enum {string} */
                     browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
-                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                     cron?: string;
                     timezone?: string;
                     enabled?: boolean;
@@ -12798,7 +12799,7 @@ export interface operations {
                     /** @enum {string} */
                     browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
-                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                     retries?: number;
                     stepTimeoutSeconds?: number;
                     timeoutMinutes?: number;
@@ -12962,7 +12963,7 @@ export interface operations {
                     /** @enum {string} */
                     browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
-                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                     retries?: number;
                     stepTimeoutSeconds?: number;
                     timeoutMinutes?: number;
@@ -14044,6 +14045,73 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "doubleTap";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "longPress";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default 800 */
+                            milliseconds?: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "swipe";
+                            /** @enum {string} */
+                            direction: "up" | "down" | "left" | "right";
+                            target?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default normal
+                             * @enum {string}
+                             */
+                            distance?: "short" | "normal" | "long";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "rotate";
+                            /** @enum {string} */
+                            orientation: "portrait" | "landscape";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "uploadFile";
                             target: {
                                 description?: string;
@@ -15014,6 +15082,73 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "doubleTap";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "longPress";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default 800 */
+                            milliseconds: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "swipe";
+                            /** @enum {string} */
+                            direction: "up" | "down" | "left" | "right";
+                            target?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default normal
+                             * @enum {string}
+                             */
+                            distance: "short" | "normal" | "long";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "rotate";
+                            /** @enum {string} */
+                            orientation: "portrait" | "landscape";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "uploadFile";
                             target: {
                                 description?: string;
@@ -15742,7 +15877,7 @@ export interface operations {
                      * @default laptop
                      * @enum {string}
                      */
-                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                 };
             };
         };
@@ -15870,7 +16005,7 @@ export interface operations {
                      * @default laptop
                      * @enum {string}
                      */
-                    viewport?: "desktop" | "laptop" | "tablet" | "mobile";
+                    viewport?: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                 };
             };
         };
@@ -16766,6 +16901,73 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "doubleTap";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "longPress";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default 800 */
+                            milliseconds?: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "swipe";
+                            /** @enum {string} */
+                            direction: "up" | "down" | "left" | "right";
+                            target?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default normal
+                             * @enum {string}
+                             */
+                            distance?: "short" | "normal" | "long";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "rotate";
+                            /** @enum {string} */
+                            orientation: "portrait" | "landscape";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "uploadFile";
                             target: {
                                 description?: string;
@@ -17406,6 +17608,73 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "doubleTap";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "longPress";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default 800 */
+                                milliseconds: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "swipe";
+                                /** @enum {string} */
+                                direction: "up" | "down" | "left" | "right";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default normal
+                                 * @enum {string}
+                                 */
+                                distance: "short" | "normal" | "long";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "rotate";
+                                /** @enum {string} */
+                                orientation: "portrait" | "landscape";
                             } | {
                                 id: string;
                                 note?: string;
@@ -18398,6 +18667,73 @@ export interface operations {
                                 id: string;
                                 note?: string;
                                 /** @enum {string} */
+                                type: "doubleTap";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "longPress";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default 800 */
+                                milliseconds: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "swipe";
+                                /** @enum {string} */
+                                direction: "up" | "down" | "left" | "right";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default normal
+                                 * @enum {string}
+                                 */
+                                distance: "short" | "normal" | "long";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "rotate";
+                                /** @enum {string} */
+                                orientation: "portrait" | "landscape";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
                                 type: "uploadFile";
                                 target: {
                                     description?: string;
@@ -19289,7 +19625,7 @@ export interface operations {
                         /** @enum {string} */
                         defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
-                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
                         captureScreenshots: boolean;
                         recordPassedVideo: boolean;
                         /** @enum {string} */
@@ -20015,6 +20351,73 @@ export interface operations {
                                     pinned?: boolean;
                                 }[];
                             };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "doubleTap";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "longPress";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default 800 */
+                            milliseconds?: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "swipe";
+                            /** @enum {string} */
+                            direction: "up" | "down" | "left" | "right";
+                            target?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default normal
+                             * @enum {string}
+                             */
+                            distance?: "short" | "normal" | "long";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "rotate";
+                            /** @enum {string} */
+                            orientation: "portrait" | "landscape";
                         } | {
                             id: string;
                             note?: string;
@@ -20771,6 +21174,73 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "doubleTap";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "longPress";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default 800 */
+                                milliseconds: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "swipe";
+                                /** @enum {string} */
+                                direction: "up" | "down" | "left" | "right";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default normal
+                                 * @enum {string}
+                                 */
+                                distance: "short" | "normal" | "long";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "rotate";
+                                /** @enum {string} */
+                                orientation: "portrait" | "landscape";
                             } | {
                                 id: string;
                                 note?: string;
@@ -25386,6 +25856,73 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "doubleTap";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "longPress";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default 800 */
+                            milliseconds?: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "swipe";
+                            /** @enum {string} */
+                            direction: "up" | "down" | "left" | "right";
+                            target?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default normal
+                             * @enum {string}
+                             */
+                            distance?: "short" | "normal" | "long";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "rotate";
+                            /** @enum {string} */
+                            orientation: "portrait" | "landscape";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "uploadFile";
                             target: {
                                 description?: string;
@@ -25992,6 +26529,73 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "doubleTap";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "longPress";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default 800 */
+                                milliseconds: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "swipe";
+                                /** @enum {string} */
+                                direction: "up" | "down" | "left" | "right";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default normal
+                                 * @enum {string}
+                                 */
+                                distance: "short" | "normal" | "long";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "rotate";
+                                /** @enum {string} */
+                                orientation: "portrait" | "landscape";
                             } | {
                                 id: string;
                                 note?: string;
@@ -26704,6 +27308,73 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "doubleTap";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "longPress";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default 800 */
+                                milliseconds: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "swipe";
+                                /** @enum {string} */
+                                direction: "up" | "down" | "left" | "right";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default normal
+                                 * @enum {string}
+                                 */
+                                distance: "short" | "normal" | "long";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "rotate";
+                                /** @enum {string} */
+                                orientation: "portrait" | "landscape";
                             } | {
                                 id: string;
                                 note?: string;
@@ -28007,6 +28678,73 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "doubleTap";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "longPress";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /** @default 800 */
+                            milliseconds?: number;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "swipe";
+                            /** @enum {string} */
+                            direction: "up" | "down" | "left" | "right";
+                            target?: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            /**
+                             * @default normal
+                             * @enum {string}
+                             */
+                            distance?: "short" | "normal" | "long";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "rotate";
+                            /** @enum {string} */
+                            orientation: "portrait" | "landscape";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "uploadFile";
                             target: {
                                 description?: string;
@@ -28736,6 +29474,73 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "doubleTap";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "longPress";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /** @default 800 */
+                                milliseconds: number;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "swipe";
+                                /** @enum {string} */
+                                direction: "up" | "down" | "left" | "right";
+                                target?: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                /**
+                                 * @default normal
+                                 * @enum {string}
+                                 */
+                                distance: "short" | "normal" | "long";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "rotate";
+                                /** @enum {string} */
+                                orientation: "portrait" | "landscape";
                             } | {
                                 id: string;
                                 note?: string;
@@ -32109,6 +32914,73 @@ export interface operations {
                                 pinned?: boolean;
                             }[];
                         };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "doubleTap";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "longPress";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        /** @default 800 */
+                        milliseconds?: number;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "swipe";
+                        /** @enum {string} */
+                        direction: "up" | "down" | "left" | "right";
+                        target?: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        /**
+                         * @default normal
+                         * @enum {string}
+                         */
+                        distance?: "short" | "normal" | "long";
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "rotate";
+                        /** @enum {string} */
+                        orientation: "portrait" | "landscape";
                     } | {
                         id: string;
                         note?: string;

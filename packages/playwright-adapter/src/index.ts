@@ -4,7 +4,7 @@ export { bestLocator, rankLocators } from './steps.js';
 export { ciFiles, CI_TARGETS } from './ci.js';
 export type { CiTarget, CiOptions } from './ci.js';
 export { runTest, explainError, describeLocatorUsed } from './run.js';
-export { BROWSERS, findBrowsers, type BrowserName } from './browsers.js';
+export { BROWSERS, findBrowsers, phoneOptions, type BrowserName } from './browsers.js';
 export type {
   LogEntry,
   RowEvent,
@@ -15,6 +15,7 @@ export type {
   RunTestInput,
   StepEvent,
 } from './run.js';
+export type { Replay, ReplayFrame, ReplayRequest } from './replay.js';
 export { startLive, hostAllowed } from './live.js';
 export type { LiveHandle, LiveInput, LiveOptions } from './live.js';
 export {

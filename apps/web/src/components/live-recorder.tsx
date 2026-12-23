@@ -7,7 +7,8 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
-import { LiveInputSchema, VIEWPORTS } from '@flowtest/contracts';
+import { LiveInputSchema, type Viewport } from '@flowtest/contracts';
+import { DeviceSelect } from '@/components/device-select';
 import type { Step } from '@flowtest/test-format';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
@@ -54,7 +55,7 @@ export function LiveRecorder({
 
   const [live, setLive] = useState<Live | null>(null);
   const [startUrl, setStartUrl] = useState('');
-  const [viewport, setViewport] = useState<(typeof VIEWPORTS)[number]>('laptop');
+  const [viewport, setViewport] = useState<Viewport>('laptop');
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string>();
   const [steps, setSteps] = useState<{ id: string; text: string }[]>([]);
@@ -239,17 +240,7 @@ export function LiveRecorder({
           />
           <label className="block space-y-1 text-sm font-medium">
             {t('runs.viewport')}
-            <select
-              className={selectClass}
-              value={viewport}
-              onChange={(e) => setViewport(e.target.value as (typeof VIEWPORTS)[number])}
-            >
-              {VIEWPORTS.map((v) => (
-                <option key={v} value={v}>
-                  {t(`runs.viewport.${v}`)}
-                </option>
-              ))}
-            </select>
+            <DeviceSelect<never> className={selectClass} value={viewport} onChange={setViewport} />
           </label>
           <Button type="submit" disabled={starting}>
             {starting ? t('rec.starting') : t('rec.start')}

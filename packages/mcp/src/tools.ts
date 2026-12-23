@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CLAUDE_DRAFT_NOTE } from '@flowtest/contracts';
+import { CLAUDE_DRAFT_NOTE, VIEWPORTS } from '@flowtest/contracts';
 import { TestDefinitionSchema, describeStep, hasNoChecks, type Step } from '@flowtest/test-format';
 import type { FlowTestClient } from './client.js';
 import { formatGuide } from './guide.js';
@@ -33,6 +33,12 @@ function def<S extends z.ZodRawShape>(t: ToolDef<S>): ToolDef {
 }
 
 const id = (what: string) => z.string().min(1).describe(`The id of ${what}, from the list tools.`);
+const DEVICE = z
+  .enum(VIEWPORTS)
+  .optional()
+  .describe(
+    'The device. iphone-17 and pixel-10 act as that phone (screen, touch, mobile site), and the touch steps need one of them. The others only set the window size. Default is the project setting.',
+  );
 const runOptions = {
   environmentId: z.string().optional().describe('Environment id; default is the project default.'),
   browser: z
@@ -41,7 +47,7 @@ const runOptions = {
     .describe(
       "Default is the project's browser. webkit is Safari's engine. Some installs have Chromium only.",
     ),
-  viewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
+  viewport: DEVICE,
   retries: z.number().int().min(0).max(3).optional(),
 };
 
@@ -110,7 +116,7 @@ export const TOOLS: ToolDef[] = [
         .string()
         .optional()
         .describe('Environment id; default is the project default.'),
-      viewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
+      viewport: DEVICE,
     },
     run: async (c, a) => {
       const { projectId, ...body } = a;

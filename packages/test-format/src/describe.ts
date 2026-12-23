@@ -103,6 +103,14 @@ export function describeStep(
       return `${s.checked ? 'Tick' : 'Untick'} ${describeTarget(s.target)}`;
     case 'hover':
       return `Hover over ${describeTarget(s.target)}`;
+    case 'doubleTap':
+      return `Double tap ${describeTarget(s.target)}`;
+    case 'longPress':
+      return `Press and hold ${describeTarget(s.target)} for ${String(s.milliseconds / 1000)} seconds`;
+    case 'swipe':
+      return `Swipe ${s.direction} on ${s.target ? describeTarget(s.target) : 'the page'}${s.distance === 'normal' ? '' : ` (${s.distance})`}`;
+    case 'rotate':
+      return `Turn the phone to ${s.orientation}`;
     case 'uploadFile':
       return `Attach the file ${s.file.name} to ${describeTarget(s.target)}`;
     case 'downloadFile': {

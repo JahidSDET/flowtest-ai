@@ -464,6 +464,9 @@ importers:
       ajv-formats:
         specifier: ^3.0.1
         version: 3.0.1(ajv@8.20.0)
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
     devDependencies:
       '@flowtest/config':
         specifier: workspace:*

@@ -63,6 +63,10 @@ export const STEP_TYPES = [
   'select',
   'check',
   'hover',
+  'doubleTap',
+  'longPress',
+  'swipe',
+  'rotate',
   'uploadFile',
   'downloadFile',
   'pressKey',
@@ -91,6 +95,20 @@ export const STEP_TYPES = [
   'end',
 ] as const;
 export type StepType = (typeof STEP_TYPES)[number];
+
+/** Steps made with a finger. They need a run on a phone (iPhone or Android). */
+export const TOUCH_STEPS = [
+  'doubleTap',
+  'longPress',
+  'swipe',
+  'rotate',
+] as const satisfies StepType[];
+export const isTouchStep = (type: StepType): boolean =>
+  (TOUCH_STEPS as readonly StepType[]).includes(type);
+/** The way the finger moves: swiping up scrolls a page down. */
+export const SWIPE_DIRECTIONS = ['up', 'down', 'left', 'right'] as const;
+/** How far the finger moves, in percent of the element or the screen. */
+export const SWIPE_DISTANCES = { short: 30, normal: 60, long: 85 } as const;
 
 export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
 const NameValue = z.object({
@@ -211,6 +229,28 @@ export const StepSchema = z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('select'), target: TargetSchema, option: text.min(1) }),
   z.object({ ...base, type: z.literal('check'), target: TargetSchema, checked: z.boolean() }),
   z.object({ ...base, type: z.literal('hover'), target: TargetSchema }),
+  z.object({ ...base, type: z.literal('doubleTap'), target: TargetSchema }),
+  z.object({
+    ...base,
+    type: z.literal('longPress'),
+    target: TargetSchema,
+    /** How long the finger stays down. */
+    milliseconds: z.number().int().min(300).max(10_000).default(800),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('swipe'),
+    /** The way the finger moves. "up" scrolls the page down; "left" shows the next card of a carousel. */
+    direction: z.enum(SWIPE_DIRECTIONS),
+    /** Swipe on this element, for example a carousel. The middle of the screen when left out. */
+    target: TargetSchema.optional(),
+    distance: z.enum(['short', 'normal', 'long']).default('normal'),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('rotate'),
+    orientation: z.enum(['portrait', 'landscape']),
+  }),
   z.object({
     ...base,
     type: z.literal('uploadFile'),

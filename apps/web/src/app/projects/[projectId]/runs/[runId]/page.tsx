@@ -1,5 +1,5 @@
 'use client';
-import { browserLabel } from '@/components/browser-select';
+import { runsOnLabel } from '@/components/device-select';
 import { RunVideo, failedMoments } from '@/components/run-video';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -9,6 +9,7 @@ import { isFinishedRun } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { useTestRuns } from '@/components/run-panel';
+import { ReplayLink } from '@/components/replay-link';
 import { ReportLinks } from '@/components/report-links';
 import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
@@ -64,7 +65,7 @@ export default function Page() {
       <p className="text-sm text-muted">
         {t(data.kind === 'API' ? 'runs.metaApi' : 'runs.meta', {
           version: String(data.testVersion),
-          browser: browserLabel(data.browser),
+          browser: runsOnLabel(data.browser, data.viewport),
           environment: data.environmentName ?? '-',
         })}
         {data.startedByName && ` · ${t('runs.startedBy', { name: data.startedByName })}`}
@@ -122,6 +123,7 @@ export default function Page() {
             {r.status !== 'RUNNING' && (
               <span className="text-xs text-muted">{seconds(r.durationMs)}</span>
             )}
+            <ReplayLink projectId={projectId} runId={runId} result={r} primary />
           </div>
           {r.videoId && <RunVideo videoId={r.videoId} moments={failedMoments(r.steps)} />}
           <ol className="space-y-2">

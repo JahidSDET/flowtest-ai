@@ -1,5 +1,5 @@
 'use client';
-import { browserLabel } from '@/components/browser-select';
+import { runsOnLabel } from '@/components/device-select';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -10,6 +10,7 @@ import { ApiExchange, formatBytes } from '@/components/api-exchange';
 import { ErrorNote, buttonClass } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
 import { RunVideo, failedMoments } from '@/components/run-video';
+import { ReplayLink } from '@/components/replay-link';
 import { ReportLinks } from '@/components/report-links';
 import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -89,7 +90,7 @@ export default function Page() {
               {d.kind === 'API' ? t('reports.whereApi') : t('reports.where')}
             </dt>
             <dd className="font-medium">
-              {d.kind === 'API' ? '' : `${browserLabel(d.browser)} · `}
+              {d.kind === 'API' ? '' : `${runsOnLabel(d.browser, d.viewport)} · `}
               {d.environmentName ?? '-'}
             </dd>
           </div>
@@ -174,6 +175,7 @@ export default function Page() {
             />
           )}
           <div className="flex flex-wrap items-center gap-2">
+            <ReplayLink projectId={projectId} runId={d.id} result={lastPass} />
             <RunNowButton testId={d.testId} projectId={projectId} label={t('fail.rerun')} />
             <Link
               href={`/projects/${projectId}/tests/${d.testId}`}
@@ -273,6 +275,9 @@ export default function Page() {
                   </li>
                 ))}
               </ol>
+              {r.id !== lastPass?.id && (
+                <ReplayLink projectId={projectId} runId={d.id} result={r} />
+              )}
               {r.traceId && (
                 <p className="text-sm">
                   <a href={`/api/v1/artifacts/${r.traceId}/content`} className="underline" download>
