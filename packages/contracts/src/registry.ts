@@ -329,6 +329,26 @@ export function buildRegistry(): OpenAPIRegistry {
   );
   route(
     'get',
+    '/api/v1/environments/{environmentId}/headers',
+    'listEnvironmentHeaders',
+    'Request headers an environment adds, changes or removes (secret values are masked)',
+    'environments',
+    { params: 'environmentId', ok: L.EnvironmentHeaderListSchema },
+  );
+  route(
+    'put',
+    '/api/v1/environments/{environmentId}/headers',
+    'setEnvironmentHeaders',
+    'Save the request headers of an environment (replaces the whole list)',
+    'environments',
+    {
+      params: 'environmentId',
+      body: L.SetEnvironmentHeadersSchema,
+      ok: L.EnvironmentHeaderListSchema,
+    },
+  );
+  route(
+    'get',
     '/api/v1/projects/{projectId}/variables',
     'listVariables',
     'Variables of a project (secret values are masked)',

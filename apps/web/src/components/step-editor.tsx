@@ -1,4 +1,5 @@
 'use client';
+import type { TestHeaderRow } from '@/components/test-headers';
 import { useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Copy, ListPlus, Pencil, PencilOff, Trash2 } from 'lucide-react';
 import {
@@ -299,6 +300,7 @@ function TargetFields({
 /** What the API workspace listens to: answers of "Send now", for its response panel and checks. */
 export type ApiHooks = {
   environmentId?: string | undefined;
+  headers?: TestHeaderRow[] | undefined;
   variables?: Record<string, string> | undefined;
   onResult?: ((r: import('@/components/api-step-fields').SendResult) => void) | undefined;
   lastBody?: string | undefined;
@@ -464,6 +466,7 @@ function StepFields({
           disabled={disabled}
           projectId={projectId}
           environmentId={api?.environmentId}
+          headers={api?.headers}
           variables={api?.variables}
           onResult={api?.onResult}
         />

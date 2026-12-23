@@ -76,6 +76,12 @@ export interface ExportInput {
   style?: 'flat' | 'pageObjects';
   /** Pages and their elements; only read in the pageObjects style. */
   pages?: ExportPage[];
+  /**
+   * The environment's request headers. A "set" rule becomes `extraHTTPHeaders` in playwright.config.ts;
+   * a secret one (value null) reads HEADER_<NAME> from .env. "Remove" rules and the "own site only"
+   * limit have no Playwright setting and are left out.
+   */
+  requestHeaders?: { name: string; action: 'set' | 'remove'; value: string | null }[];
   /** The project's environments, each written as config/environments/<name>.env.example. */
   environments?: { name: string; baseUrl: string }[];
   flowtestVersion: string;

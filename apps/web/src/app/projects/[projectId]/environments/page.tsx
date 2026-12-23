@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { EnvironmentHeaders } from '@/components/environment-headers';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
@@ -43,6 +44,7 @@ export default function Page() {
   const [filter, setFilter] = useState('all'); // all | shared | <environment id>
   const [revealed, setRevealed] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<string>();
+  const [headersFor, setHeadersFor] = useState<string>();
   const [editForm, setEditForm] = useState({
     name: '',
     baseUrl: '',
@@ -281,6 +283,13 @@ export default function Page() {
                         )}
                         <Button
                           variant="secondary"
+                          aria-expanded={headersFor === e.id}
+                          onClick={() => setHeadersFor(headersFor === e.id ? undefined : e.id)}
+                        >
+                          {t('env.headers')}
+                        </Button>
+                        <Button
+                          variant="secondary"
                           onClick={() => {
                             setEditing(e.id);
                             setEditForm({
@@ -310,6 +319,9 @@ export default function Page() {
                       </span>
                     )}
                   </div>
+                )}
+                {headersFor === e.id && (
+                  <EnvironmentHeaders environmentId={e.id} canManage={canManage} />
                 )}
               </li>
             ))}

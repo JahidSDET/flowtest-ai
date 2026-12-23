@@ -18,6 +18,7 @@ import {
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
+import { TestHeaders, type TestHeaderRow } from '@/components/test-headers';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import {
   DataTablePicker,
@@ -103,6 +104,7 @@ export default function Page() {
   const [steps, setSteps] = useState<Step[]>([]);
   const [link, setLink] = useState<TableLink>({ dataTableId: '' });
   const { dataTableId } = link;
+  const [headers, setHeaders] = useState<TestHeaderRow[]>([]);
   const [versionNote, setVersionNote] = useState('');
   const [details, setDetails] = useState<{
     name: string;
@@ -113,6 +115,7 @@ export default function Page() {
     if (!data) return;
     setSteps(data.definition.steps as Step[]);
     setLink(linkOf(data.definition));
+    setHeaders(data.definition.headers ?? []);
     setDetails({
       name: data.name,
       description: data.description ?? '',
@@ -125,8 +128,9 @@ export default function Page() {
     () =>
       !!data &&
       (canonicalJson(steps) !== canonicalJson(data.definition.steps) ||
-        canonicalJson(link) !== canonicalJson(linkOf(data.definition))),
-    [steps, link, data],
+        canonicalJson(link) !== canonicalJson(linkOf(data.definition)) ||
+        canonicalJson(headers) !== canonicalJson(data.definition.headers ?? [])),
+    [steps, link, headers, data],
   );
   const used = useMemo(() => variablesUsed(steps), [steps]);
   // Variables the steps use that nothing defines. Step groups can bring their own, so they are not flagged.
@@ -229,6 +233,7 @@ export default function Page() {
       schemaVersion: data.definition.schemaVersion,
       steps,
       ...linkFields(link),
+      ...(headers.length > 0 && { headers }),
     };
     const res = await api.POST('/api/v1/tests/{testId}/versions', {
       params: { path: { testId } },
@@ -362,6 +367,7 @@ export default function Page() {
                   disabled={!editable}
                 />
               </div>
+              <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
               {hasNoChecks(steps) && (
                 <p
                   role="status"

@@ -246,8 +246,29 @@ model Environment {
   updatedAt DateTime   @updatedAt
   variables Variable[]
   runs      Run[]
+  headers   EnvironmentHeader[]
 
   @@unique([projectId, name])
+}
+
+/// A request header the worker adds, changes or removes on every request of a run in this environment (like ModHeader).
+model EnvironmentHeader {
+  id            String      @id @default(uuid())
+  environmentId String
+  environment   Environment @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  position      Int         @default(0)
+  name          String
+  /// "set" adds or replaces the header, "remove" takes it off.
+  action        String      @default("set")
+  /// Plain text, or "v<keyVersion>.<iv>.<tag>.<ciphertext>" (AES-256-GCM) when isSecret.
+  value         String      @default("")
+  isSecret      Boolean     @default(false)
+  enabled       Boolean     @default(true)
+  /// "site" = only requests to the environment's own address; "all" = every address the page or step reaches.
+  appliesTo     String      @default("site")
+  createdAt     DateTime    @default(now())
+
+  @@index([environmentId, position])
 }
 
 /// environmentId null = shared by every environment of the project; an environment value overrides it.

@@ -1,7 +1,10 @@
 import {
   CUSTOM_KINDS,
   CustomInputsSchema,
+  HeaderNameSchema,
+  HeaderValueSchema,
   MAX_CUSTOM_CODE,
+  MAX_HEADER_RULES,
   StepGroupDefinitionSchema,
   TargetSchema,
   TEST_ID_ATTRIBUTE_PATTERN,
@@ -113,6 +116,42 @@ export const CreateEnvironmentSchema = z.object({
   isDefault: z.boolean().optional(),
 });
 export const UpdateEnvironmentSchema = CreateEnvironmentSchema.partial();
+
+// ---- request headers of an environment ----
+export const HEADER_APPLIES_TO = ['site', 'all'] as const;
+/** Secret values are never returned: `value` is null and `hasValue` says whether one is stored. */
+export const EnvironmentHeaderSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  /** "set" adds or replaces the header, "remove" takes it off every request. */
+  action: z.enum(['set', 'remove']),
+  value: z.string().nullable(),
+  hasValue: z.boolean(),
+  isSecret: z.boolean(),
+  enabled: z.boolean(),
+  /** "site" = only requests to the environment's own address (the safe default); "all" = every address. */
+  appliesTo: z.enum(HEADER_APPLIES_TO),
+});
+export const EnvironmentHeaderListSchema = z.object({ items: z.array(EnvironmentHeaderSchema) });
+/**
+ * The whole list is saved at once, in order. For a secret header that is already saved, leave `value` out
+ * and send its `id` to keep the stored value.
+ */
+export const SetEnvironmentHeadersSchema = z.object({
+  headers: z
+    .array(
+      z.object({
+        id: z.string().max(64).optional(),
+        name: HeaderNameSchema,
+        action: z.enum(['set', 'remove']).default('set'),
+        value: HeaderValueSchema.optional(),
+        isSecret: z.boolean().default(false),
+        enabled: z.boolean().default(true),
+        appliesTo: z.enum(HEADER_APPLIES_TO).default('site'),
+      }),
+    )
+    .max(MAX_HEADER_RULES, `Use at most ${String(MAX_HEADER_RULES)} headers.`),
+});
 
 export const VARIABLE_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const VariableKey = z

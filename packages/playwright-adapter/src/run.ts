@@ -40,6 +40,8 @@ import {
   uploadMimeType,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
+import { BrowserHeaders } from './browser-headers.js';
+import { rulesFor, type HeaderRule } from './headers.js';
 import { RandomSource, bindRandom, expandRandom, randomOf, type GeneratedValue } from './random.js';
 import { bestLocator, rankLocators } from './steps.js';
 import { createPageHost, runInSandbox } from './sandbox.js';
@@ -71,6 +73,11 @@ export interface RunTestInput {
    * Returns null to allow it, or a plain-language reason to refuse.
    */
   checkUrl?: (url: string) => Promise<string | null>;
+  /**
+   * Request headers added, changed or removed on every request (environment rules plus the test's own).
+   * Browser requests get them through the context; API steps send them unless the step sets the header itself.
+   */
+  requestHeaders?: HeaderRule[];
   /** Every variable the test can use, secrets included. They exist only inside the worker. */
   variables: Record<string, string>;
   /** Secret values, replaced by *** in every error message. */
@@ -553,6 +560,7 @@ async function perform(
         maxTimeoutMs: ctx.remaining(120_000),
         storeBody: ctx.storeApiBodies,
         ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
+        ...(ctx.requestHeaders?.length ? { headerRules: ctx.requestHeaders } : {}),
       });
       ctx.lastApi = ex;
       ctx.apiRecord = ex.record;
@@ -582,6 +590,7 @@ async function perform(
         secrets: ctx.secrets,
         timeoutMs: timeout,
         cache: ctx.tokens,
+        ...(ctx.requestHeaders?.length ? { headerRules: ctx.requestHeaders } : {}),
         ...(ctx.checkUrl ? { checkUrl: ctx.checkUrl } : {}),
       });
       vars[step.name] = r.token;
@@ -850,6 +859,7 @@ interface Ctx {
   baseUrl: string;
   checkUrl?: ((url: string) => Promise<string | null>) | undefined;
   secrets: string[];
+  requestHeaders?: HeaderRule[] | undefined;
   /** Tokens already fetched in this run, so later "Get a token" steps with the same settings reuse them. */
   tokens: TokenCache;
   /** False when the project keeps no API response bodies. */
@@ -883,6 +893,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     baseUrl: input.baseUrl,
     checkUrl: input.checkUrl,
     secrets: input.secretValues,
+    requestHeaders: input.requestHeaders,
     tokens: new Map(),
     storeApiBodies: input.storeApiBodies ?? true,
     healing: input.healing ?? 'heal',
@@ -951,19 +962,34 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           })
         : undefined;
       const guard = input.checkUrl;
-      if (context && guard) {
-        // Block anything the policy refuses, including redirects and sub-requests to other hosts.
+      const headerRules = input.requestHeaders;
+      if (context && headerRules?.length && input.browser !== 'chromium')
+        throw new Error(
+          'Request headers only work in Chromium for now. Choose Chromium for this run, or switch the headers off for the environment and the test.',
+        );
+      const browserHeaders =
+        context && headerRules?.length
+          ? new BrowserHeaders(context, (url) => rulesFor(url, input.baseUrl, headerRules, vars))
+          : undefined;
+      if (context && (guard || browserHeaders)) {
+        // Block anything the policy refuses, including sub-requests to other hosts.
         await context.route('**/*', async (route) => {
           const url = route.request().url();
           if (!/^https?:/i.test(url)) return route.continue();
-          const why = await guard(url).catch(() => 'The address could not be checked.');
-          return why ? route.abort('blockedbyclient') : route.continue();
+          const why = await guard?.(url).catch(() => 'The address could not be checked.');
+          if (why) return route.abort('blockedbyclient');
+          if (!browserHeaders) return route.continue();
+          // A request cut off by a closing page, or an illegal header value, must not end the worker.
+          return browserHeaders
+            .route(route)
+            .catch(() => route.abort('failed').catch(() => undefined));
         });
       }
       const traceMode = context ? (input.trace ?? 'failed') : 'off';
       if (context && traceMode !== 'off')
         await context.tracing.start({ screenshots: true, snapshots: true }).catch(() => undefined);
       const page = context ? await context.newPage() : undefined;
+      if (page) await browserHeaders?.start(page);
       const logs: LogEntry[] = [];
       const addLog = (kind: LogEntry['kind'], text: string) => {
         if (logs.length < MAX_LOG_ENTRIES)

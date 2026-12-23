@@ -19,6 +19,7 @@ import { ResponsePanel } from '@/components/response-panel';
 import { RunStatusBadge } from '@/components/run-status';
 import { useTestRuns } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
+import { TestHeaders, type TestHeaderRow } from '@/components/test-headers';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
@@ -333,6 +334,7 @@ function Editor({ projectId, testId, envs, canWrite, canRun, onChanged, onDelete
   const [steps, setSteps] = useState<Step[]>([]);
   const [link, setLink] = useState<TableLink>({ dataTableId: '' });
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [headers, setHeaders] = useState<TestHeaderRow[]>([]);
   const [loadedKey, setLoadedKey] = useState('');
   const [environmentId, setEnvironmentId] = useState('');
   const [result, setResult] = useState<SendResult>();
@@ -347,6 +349,7 @@ function Editor({ projectId, testId, envs, canWrite, canRun, onChanged, onDelete
     if (key === loadedKey) return;
     setSteps(detail.data.definition.steps);
     setLink(linkOf(detail.data.definition));
+    setHeaders(detail.data.definition.headers ?? []);
     setLoadedKey(key);
   }, [detail.data, loadedKey]);
 
@@ -354,9 +357,10 @@ function Editor({ projectId, testId, envs, canWrite, canRun, onChanged, onDelete
     if (!detail.data) return false;
     return (
       JSON.stringify(steps) !== JSON.stringify(detail.data.definition.steps) ||
-      canonicalJson(link) !== canonicalJson(linkOf(detail.data.definition))
+      canonicalJson(link) !== canonicalJson(linkOf(detail.data.definition)) ||
+      JSON.stringify(headers) !== JSON.stringify(detail.data.definition.headers ?? [])
     );
-  }, [steps, link, detail.data]);
+  }, [steps, link, headers, detail.data]);
 
   async function save(): Promise<boolean> {
     if (!detail.data) return false;
@@ -369,6 +373,7 @@ function Editor({ projectId, testId, envs, canWrite, canRun, onChanged, onDelete
           schemaVersion: detail.data.definition.schemaVersion,
           steps,
           ...linkFields(link),
+          ...(headers.length > 0 && { headers }),
         },
         baseVersion: detail.data.currentVersion,
       },
@@ -471,6 +476,7 @@ function Editor({ projectId, testId, envs, canWrite, canRun, onChanged, onDelete
           onChange={setLink}
           disabled={!editable}
         />
+        <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
         <StepEditor
           key={loadedKey}
           startOpen
@@ -481,6 +487,7 @@ function Editor({ projectId, testId, envs, canWrite, canRun, onChanged, onDelete
           readOnly={!editable}
           api={{
             environmentId: environmentId || undefined,
+            headers,
             variables: kept,
             lastBody: result?.record?.response?.body,
             onResult: (r) => {

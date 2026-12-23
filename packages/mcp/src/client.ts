@@ -21,7 +21,7 @@ export class FlowTestClient {
   }
 
   async request<T>(
-    method: 'GET' | 'POST' | 'PATCH',
+    method: 'GET' | 'POST' | 'PATCH' | 'PUT',
     path: string,
     opts: {
       query?: Record<string, string | number | undefined>;
@@ -77,6 +77,9 @@ export class FlowTestClient {
   }
   post<T>(path: string, body: unknown, tool?: string) {
     return this.request<T>('POST', path, { body, tool });
+  }
+  put<T>(path: string, body: unknown, tool?: string) {
+    return this.request<T>('PUT', path, { body, tool });
   }
   patch<T>(path: string, body: unknown, tool?: string) {
     return this.request<T>('PATCH', path, { body, tool });

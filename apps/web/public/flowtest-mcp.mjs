@@ -53509,6 +53509,9 @@ var FlowTestClient = class {
   post(path, body, tool) {
     return this.request("POST", path, { body, tool });
   }
+  put(path, body, tool) {
+    return this.request("PUT", path, { body, tool });
+  }
   patch(path, body, tool) {
     return this.request("PATCH", path, { body, tool });
   }
@@ -62315,7 +62318,29 @@ var DataRowsSchema = external_exports.discriminatedUnion("kind", [
     value: external_exports.string().max(1e3)
   })
 ]);
+var BLOCKED_HEADER_NAMES = [
+  "host",
+  "content-length",
+  "connection",
+  "transfer-encoding",
+  "upgrade",
+  "te",
+  "keep-alive",
+  "expect"
+];
+var HEADER_NAME_PATTERN = /^[A-Za-z0-9!#$%&'*+.^_`|~-]+$/;
+var MAX_HEADER_RULES = 30;
+var HeaderNameSchema = external_exports.string().trim().min(1, "Enter the header name, for example X-Env.").max(100).regex(HEADER_NAME_PATTERN, "A header name uses letters, numbers and dashes only.").refine((n) => !BLOCKED_HEADER_NAMES.includes(n.toLowerCase()), "That header is set by the browser itself and cannot be changed. Choose another one.");
+var HeaderValueSchema = external_exports.string().max(4e3).refine((v) => ![...v].some((c) => c < " " && c !== "	" || c === "\x7F"), "A header value must be on one line.");
+var TestHeaderSchema = external_exports.object({
+  name: HeaderNameSchema,
+  action: external_exports.enum(["set", "remove"]).default("set"),
+  value: HeaderValueSchema.default(""),
+  enabled: external_exports.boolean().default(true)
+});
 var TestDefinitionSchema = StepGroupDefinitionSchema.extend({
+  /** Request headers added, changed or removed for this test only, on top of the environment's. */
+  headers: external_exports.array(TestHeaderSchema).max(MAX_HEADER_RULES).optional(),
   /** When set, the test runs once for every row of this data table; columns become {{variables}}. */
   dataTableId: external_exports.string().min(1).max(64).optional(),
   /** Only these rows of the data table; left out, every row runs. */
@@ -62612,6 +62637,31 @@ var CreateEnvironmentSchema = external_exports.object({
   isDefault: external_exports.boolean().optional()
 });
 var UpdateEnvironmentSchema = CreateEnvironmentSchema.partial();
+var HEADER_APPLIES_TO = ["site", "all"];
+var EnvironmentHeaderSchema = external_exports.object({
+  id: external_exports.string(),
+  name: external_exports.string(),
+  /** "set" adds or replaces the header, "remove" takes it off every request. */
+  action: external_exports.enum(["set", "remove"]),
+  value: external_exports.string().nullable(),
+  hasValue: external_exports.boolean(),
+  isSecret: external_exports.boolean(),
+  enabled: external_exports.boolean(),
+  /** "site" = only requests to the environment's own address (the safe default); "all" = every address. */
+  appliesTo: external_exports.enum(HEADER_APPLIES_TO)
+});
+var EnvironmentHeaderListSchema = external_exports.object({ items: external_exports.array(EnvironmentHeaderSchema) });
+var SetEnvironmentHeadersSchema = external_exports.object({
+  headers: external_exports.array(external_exports.object({
+    id: external_exports.string().max(64).optional(),
+    name: HeaderNameSchema,
+    action: external_exports.enum(["set", "remove"]).default("set"),
+    value: HeaderValueSchema.optional(),
+    isSecret: external_exports.boolean().default(false),
+    enabled: external_exports.boolean().default(true),
+    appliesTo: external_exports.enum(HEADER_APPLIES_TO).default("site")
+  })).max(MAX_HEADER_RULES, `Use at most ${String(MAX_HEADER_RULES)} headers.`)
+});
 var VARIABLE_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 var VariableKey = external_exports.string().trim().min(1, "Enter a variable name.").max(80).regex(VARIABLE_KEY, "Use letters, numbers and underscores, and start with a letter.");
 var VariableSchema = external_exports.object({
@@ -63365,7 +63415,9 @@ var SendApiRequestSchema = external_exports.object({
   /** Defaults to the project's default environment. */
   environmentId: external_exports.string().optional(),
   /** Values for {{variables}} saved by earlier steps, for example an id from a previous request. */
-  variables: external_exports.record(external_exports.string(), external_exports.string()).optional()
+  variables: external_exports.record(external_exports.string(), external_exports.string()).optional(),
+  /** The test's own request headers, on top of the environment's. */
+  headers: external_exports.array(TestHeaderSchema).max(MAX_HEADER_RULES).optional()
 });
 var SendApiResultSchema = external_exports.object({
   /** What was sent and received; present unless the request could not be built. */
@@ -64116,6 +64168,7 @@ Blocks: the list of steps stays flat. An "if" step (with "condition": { "kind": 
 
 Saving values: a saveValue step reads the text of an element (source "text") or a field's typed value (source "value"), optionally keeps only a part ("keep"), and stores it as {{name}} for the later steps of that run; each run replaces the earlier value. Set saveGlobal true to also keep it as a project variable so other tests can read {{name}}, and secret true to hide it in results. An extractText step cuts a part out of a longer text (usually a saved value such as {{message}}) with keep.mode number (first number), after or before a phrase (text), between two phrases (text, endText), characters (from, to, counting from 1), last (count) or pattern (a regular expression; its first group is kept); whenMissing is fail (stop with a message) or empty. An addNote step writes text (it may use {{name}}) into the run report and into the JUnit report output.
 Random test data: never type a fixed email, username or phone number that must be new on every run. A generateValue step makes one value and saves it as {{name}}: { "id": "g1", "type": "generateValue", "kind": "email", "name": "newEmail" }. kind is username, email, password (12 characters with upper, lower, digit and symbol; "length" 4 to 128 changes it), firstName, lastName, fullName, phone, address, company, uuid, number ("min" and "max", whole numbers), date ("daysFrom" and "daysTo" count days from today, negative = past; the result looks like 2026-12-20), timestamp (now, in milliseconds) or text (letters and digits, "length" default 10). "domain" changes the email domain (default example.test, which never reaches a real inbox). The value stays the same for the whole run, so a sign-up step and a later sign-in step both read {{newEmail}}; a generateValue step inside a repeat makes a new value each round, and later tests of the same suite run read the values made by earlier ones (run the tests as a suite, put the generating test first). Passwords and names that look secret (password, secret, token, key) are hidden in reports. For a one-off value, write a token in any text field instead of a step: {{random.email}}, {{random.username}}, {{random.password}}, {{random.password(16)}}, {{random.firstName}}, {{random.lastName}}, {{random.fullName}}, {{random.phone}}, {{random.address}}, {{random.company}}, {{random.uuid}}, {{random.number(1,100)}}, {{random.date}}, {{random.date(-30,30)}}, {{random.string(8)}} and {{timestamp}}. Each token makes a new value every time it is read, so when two steps need the same value use generateValue and {{name}}. Data table cells may hold tokens; each row gets its own values. Mistyped tokens are refused by validate_test with the fix.
+Request headers (like the ModHeader add-on): use set_environment_headers to add, change or remove headers on every request of an environment, for example a staging gate or an access token (mark tokens isSecret). Browser pages and API steps both send them; by default only requests to the environment's own site. For one test only, add "headers": [{ "name": "X-Feature", "action": "set", "value": "{{flag}}" }] ("action" "set" or "remove") to the test definition; it replaces the environment header with the same name. Never type a real token into a header value: save it as a secret environment header or a secret variable and use {{name}}.
 Variables: write {{name}} in any text field. {{baseUrl}} is the environment's address; {{username}} and {{password}} are the environment's saved login (use them in sign-in steps, never type real credentials into a step). Other variables come from the project's variables and data tables (secret values are never shown to you).
 Data tables: to run a test with rows of data, call list_data_tables (or create_data_table / import_data_table) and put "dataTableId": "<id>" next to "steps" in the definition. The test runs once per row and every column is a {{variable}}. To use only some rows, add "dataRows": { "kind": "match", "column": "Case", "value": "TC-105" } (every row with that value) or { "kind": "number", "number": 3 } (one row, counted from 1); leave it out for all rows. When you save new steps, keep the test's dataTableId and dataRows, or the link is lost.
 A test with no check (assertUrl, assertText, assertVisible, assertHidden, assertCount, assertDisabled, assertValue, downloadFile or apiAssert) passes even when the app is broken: validate_test warns about it, so always end with at least one check.
@@ -64317,6 +64370,40 @@ var TOOLS = [
     run: async (c, a) => {
       const { environmentId, ...body } = a;
       return c.patch(`/environments/${environmentId}`, body, "update_environment");
+    }
+  }),
+  def({
+    name: "list_environment_headers",
+    title: "List request headers of an environment",
+    description: "The request headers an environment adds, changes or removes on every request of a run (like the ModHeader browser add-on). Secret values are never shown.",
+    needs: "read",
+    hints: READ,
+    input: { environmentId: id("the environment") },
+    run: async (c, a) => c.get(`/environments/${a.environmentId}/headers`, void 0, "list_environment_headers")
+  }),
+  def({
+    name: "set_environment_headers",
+    title: "Set request headers of an environment",
+    description: 'Saves the whole list of request headers for an environment (it replaces the old list, so call list_environment_headers first and send the ones to keep, with their id). Each header is set (add or replace) or removed, and applies to this site only (default) or to every address. Mark tokens and keys isSecret: they are stored encrypted and never shown again; to keep a saved secret leave its value out and send its id. Browser pages and API steps both send the headers. For one test only, put "headers" in the test definition instead.',
+    needs: "write",
+    hints: { ...WRITE, idempotentHint: true },
+    input: {
+      environmentId: id("the environment"),
+      headers: external_exports.array(
+        external_exports.object({
+          id: external_exports.string().optional().describe("Id of a saved header, to keep its secret value."),
+          name: external_exports.string().min(1).max(100).describe('For example "X-Env" or "Authorization".'),
+          action: external_exports.enum(["set", "remove"]).optional().describe("Default set."),
+          value: external_exports.string().max(4e3).optional().describe("May use {{variables}}."),
+          isSecret: external_exports.boolean().optional(),
+          enabled: external_exports.boolean().optional(),
+          appliesTo: external_exports.enum(["site", "all"]).optional().describe("Default site.")
+        })
+      ).max(30)
+    },
+    run: async (c, a) => {
+      const { environmentId, ...body } = a;
+      return c.put(`/environments/${environmentId}/headers`, body, "set_environment_headers");
     }
   }),
   def({

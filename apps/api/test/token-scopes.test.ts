@@ -23,6 +23,9 @@ describe('API token scopes', () => {
     expect(allows(['write'], 'DELETE', '/step-groups/g1')).toBe(false);
     expect(allows(['write'], 'POST', '/step-groups/g1/versions')).toBe(false);
     expect(allows(['read'], 'PATCH', '/environments/e1')).toBe(false);
+    expect(allows(['write'], 'PUT', '/environments/e1/headers')).toBe(true);
+    expect(allows(['read'], 'PUT', '/environments/e1/headers')).toBe(false);
+    expect(allows(['read'], 'GET', '/environments/e1/headers')).toBe(true);
     expect(allows(['run'], 'PATCH', '/environments/e1')).toBe(false);
   });
 

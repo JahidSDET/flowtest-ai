@@ -247,6 +247,45 @@ export const TOOLS: ToolDef[] = [
     },
   }),
   def({
+    name: 'list_environment_headers',
+    title: 'List request headers of an environment',
+    description:
+      'The request headers an environment adds, changes or removes on every request of a run (like the ModHeader browser add-on). Secret values are never shown.',
+    needs: 'read',
+    hints: READ,
+    input: { environmentId: id('the environment') },
+    run: async (c, a) =>
+      c.get(`/environments/${a.environmentId}/headers`, undefined, 'list_environment_headers'),
+  }),
+  def({
+    name: 'set_environment_headers',
+    title: 'Set request headers of an environment',
+    description:
+      'Saves the whole list of request headers for an environment (it replaces the old list, so call list_environment_headers first and send the ones to keep, with their id). Each header is set (add or replace) or removed, and applies to this site only (default) or to every address. Mark tokens and keys isSecret: they are stored encrypted and never shown again; to keep a saved secret leave its value out and send its id. Browser pages and API steps both send the headers. For one test only, put "headers" in the test definition instead.',
+    needs: 'write',
+    hints: { ...WRITE, idempotentHint: true },
+    input: {
+      environmentId: id('the environment'),
+      headers: z
+        .array(
+          z.object({
+            id: z.string().optional().describe('Id of a saved header, to keep its secret value.'),
+            name: z.string().min(1).max(100).describe('For example "X-Env" or "Authorization".'),
+            action: z.enum(['set', 'remove']).optional().describe('Default set.'),
+            value: z.string().max(4000).optional().describe('May use {{variables}}.'),
+            isSecret: z.boolean().optional(),
+            enabled: z.boolean().optional(),
+            appliesTo: z.enum(['site', 'all']).optional().describe('Default site.'),
+          }),
+        )
+        .max(30),
+    },
+    run: async (c, a) => {
+      const { environmentId, ...body } = a;
+      return c.put(`/environments/${environmentId}/headers`, body, 'set_environment_headers');
+    },
+  }),
+  def({
     name: 'list_tests',
     title: 'List tests',
     description: 'Tests of a project, newest changes first. Filter by words or suite.',
