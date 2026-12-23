@@ -7,7 +7,7 @@
 #   ... | bash -s -- --host flowtest.example.com      a real domain gets automatic HTTPS
 #
 # Options: --host NAME  --dir FOLDER  --version X.Y.Z (default: latest)
-#          anything else goes to install.sh (--http-port, --https-port, --with-cron, --with-image-cleanup)
+#          anything else goes to install.sh (--http-port, --https-port, --with-cron, --with-image-cleanup, --all-browsers)
 # Settings by environment: FLOWTEST_REF (branch or tag to download the files from, default main).
 set -euo pipefail
 

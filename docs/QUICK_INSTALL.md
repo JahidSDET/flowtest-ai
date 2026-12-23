@@ -24,7 +24,7 @@ curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/i
 
 Use your own address. FlowTest gets a free HTTPS certificate by itself.
 
-Other options: `--dir FOLDER` (default `~/flowtest`), `--version 1.2.0` (default `latest`), `--http-port`, `--https-port`, `--with-cron` (nightly backup), `--with-image-cleanup`.
+Other options: `--dir FOLDER` (default `~/flowtest`), `--version 1.2.0` (default `latest`), `--http-port`, `--https-port`, `--with-cron` (nightly backup), `--with-image-cleanup`, `--all-browsers` (also Firefox, WebKit and Edge; a bigger download).
 
 ## Check that it works
 
@@ -55,6 +55,6 @@ To stay on a fixed release, install with `--version 1.2.0` and use `./upgrade.sh
 
 ## The images
 
-Three images are published to GitHub's registry by the `Publish images` workflow: `ghcr.io/jahidsdet/flowtest-api`, `flowtest-web` and `flowtest-worker`. Every push to `main` is tagged `latest` and with the full commit id. A version tag such as `v1.2.0` is also tagged `1.2.0` and `1.2`. The worker image holds the test browser (Chromium) and is the largest.
+Four images are published to GitHub's registry by the `Publish images` workflow: `ghcr.io/jahidsdet/flowtest-api`, `flowtest-web`, `flowtest-worker` and `flowtest-worker-browsers`. Every push to `main` is tagged `latest` and with the full commit id. A version tag such as `v1.2.0` is also tagged `1.2.0` and `1.2`. The worker image holds the test browser (Chromium). An install uses either that one or `flowtest-worker-browsers`, which adds Firefox, WebKit and Edge and is the largest.
 
 More detail (own certificate, no internet, backup and restore, key rotation): [INSTALL.md](INSTALL.md).

@@ -437,6 +437,14 @@ export function buildRegistry(): OpenAPIRegistry {
 
   // ---- runs ----
   route(
+    'get',
+    '/api/v1/run-browsers',
+    'listRunBrowsers',
+    'The browsers tests can run in, and which of them this install has',
+    'runs',
+    { ok: U.RunBrowsersSchema },
+  );
+  route(
     'post',
     '/api/v1/tests/{testId}/runs',
     'startRun',

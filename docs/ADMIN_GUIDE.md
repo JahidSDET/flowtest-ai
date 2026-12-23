@@ -92,6 +92,20 @@ In `.env`: `RETENTION_DAYS` (screenshots, replays, traces and videos are deleted
 
 **Replays and traces.** A failed browser test also keeps a step-by-step replay (at most about 8 MB, usually around 1 MB) and a Playwright trace. Both are written with secret variables, sign-in headers and cookies replaced by `***`, and a field a secret was typed into is covered in every picture of the page. The replay never holds headers or bodies. With _Keep API response bodies_ off, the trace drops the bodies of the pages' responses too. Videos are not covered, and a secret the site prints back as text on the page stays visible in pictures too, so use test accounts. Taking the pictures adds about 0.04 seconds to each browser step. Set `TRACE_MODE=off` for the worker to keep neither, or `always` to keep them for passing tests too. They are removed after `RETENTION_DAYS`.
 
+## More browsers
+
+Tests run in Chromium. To add Firefox, WebKit (the engine inside Safari) and Edge, install with `--all-browsers`, or on an existing install set this line in `.env` and run `docker compose pull worker && docker compose up -d worker`:
+
+```bash
+WORKER_IMAGE=flowtest-worker-browsers
+```
+
+The image is bigger, so check the free disk space first (`df -h`). It is for Intel and AMD servers, because Edge has no Linux version for ARM. When the worker starts it checks which browsers work, and people can choose only those; the others are listed as "not installed". To go back, set `WORKER_IMAGE=flowtest-worker` and repeat the command; choose another browser first in projects and schedules that use one of the extra ones.
+
+An offline install needs an image file that was built with `--all-browsers` (`deploy/release.sh`).
+
+When `BLOCK_PRIVATE_TARGETS` is on, the block covers every browser, also for redirects, web sockets and video calls. Video calls then work only through servers the policy allows, and not at all in WebKit.
+
 ## Licensing
 
 `LICENSE_KEY` in `.env` is shown as set or not set on the health page. Nothing is enforced; the licensing model is decided per client.

@@ -11,6 +11,7 @@ import { isUniqueViolation } from '../common/db-errors.js';
 import { assertNameFree } from '../common/unique-name.js';
 import { PRISMA, SECRET_BOX, STORAGE } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
+import { assertBrowser } from './run-browsers.js';
 import { seedProjectDefaults } from './project-defaults.js';
 
 type ProjectRow = {
@@ -81,7 +82,7 @@ export class ProjectsService {
       environmentCount: c.envs.get(p.id) ?? 0,
       health: c.health.get(p.id)?.health ?? 'NO_RUNS',
       passRate: c.health.get(p.id)?.passRate ?? null,
-      defaultBrowser: p.defaultBrowser as 'chromium' | 'firefox' | 'webkit',
+      defaultBrowser: p.defaultBrowser as C.BrowserName,
       defaultViewport: p.defaultViewport as 'desktop' | 'laptop' | 'tablet' | 'mobile',
       captureScreenshots: p.captureScreenshots,
       recordPassedVideo: p.recordPassedVideo,
@@ -195,6 +196,7 @@ export class ProjectsService {
     if (input.recordPassedVideo !== undefined) {
       await this.lib.project(userId, projectId, 'projects.video', true);
     }
+    if (input.defaultBrowser) await assertBrowser(this.prisma, input.defaultBrowser);
     if (input.name !== undefined && input.name !== project.name) {
       await this.assertNameFree(project.organizationId, input.name, projectId);
     }

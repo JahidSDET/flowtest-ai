@@ -8,12 +8,13 @@
 #
 # Options: --host NAME  --version X.Y.Z  --offline FILE  --http-port N  --https-port N
 #          --with-cron (nightly backup at 02:00)  --with-image-cleanup (weekly removal of unused old images)
+#          --all-browsers (also Firefox, WebKit and Edge: a bigger download)
 #          --no-start  --yes (no questions)
 set -euo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-HOST="" VERSION="" OFFLINE="" HTTP_PORT="" HTTPS_PORT="" ASSUME_YES=0 NO_START=0 WITH_CRON=0 WITH_CLEANUP=0
+HOST="" VERSION="" OFFLINE="" HTTP_PORT="" HTTPS_PORT="" ASSUME_YES=0 NO_START=0 WITH_CRON=0 WITH_CLEANUP=0 ALL_BROWSERS=0
 while (($#)); do
   case "$1" in
     --host) HOST="${2:?--host needs a name}"; shift 2 ;;
@@ -23,9 +24,10 @@ while (($#)); do
     --https-port) HTTPS_PORT="${2:?--https-port needs a number}"; shift 2 ;;
     --with-cron) WITH_CRON=1; shift ;;
     --with-image-cleanup) WITH_CLEANUP=1; shift ;;
+    --all-browsers) ALL_BROWSERS=1; shift ;;
     --no-start) NO_START=1; shift ;;
     --yes | -y) ASSUME_YES=1; shift ;;
-    -h | --help) sed -n '2,11p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,12p' "$0"; exit 0 ;;
     *) die "Unknown option $1. Run ./install.sh --help." ;;
   esac
 done
@@ -75,6 +77,7 @@ env_set POSTGRES_PASSWORD "$(random_hex)"
 env_set BETTER_AUTH_SECRET "$(random_base64)"
 env_set ENCRYPTION_KEY "$(random_base64)"
 env_set ENCRYPTION_KEY_VERSION 1
+if ((ALL_BROWSERS)); then env_set WORKER_IMAGE flowtest-worker-browsers; fi
 mkdir -p "$ROOT/certs" "$BACKUP_DIR" "$ROOT/keys"
 chmod 700 "$BACKUP_DIR" "$ROOT/keys"
 # The first key is kept apart from .env so a copy can be stored somewhere safe (see docs/ADMIN_GUIDE.md).

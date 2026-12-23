@@ -12,16 +12,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  chromium,
-  expect,
-  firefox,
-  webkit,
-  type Browser,
-  type BrowserType,
-  type Locator,
-  type Page,
-} from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import {
   CUSTOM_TIMEOUT_MS,
   DEFAULT_TEST_ID_ATTRIBUTE,
@@ -40,6 +31,7 @@ import {
   uploadMimeType,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
+import { browserLaunch, installName, isChromiumBased, type BrowserName } from './browsers.js';
 import { launchGuarded, type Refusal } from './guarded-browser.js';
 import { BrowserHeaders } from './browser-headers.js';
 import { rulesFor, type HeaderRule } from './headers.js';
@@ -72,9 +64,6 @@ const picturesItself = (s: Step) =>
   ('target' in s && s.target !== undefined) ||
   s.type === 'useStepGroup' ||
   OFF_PAGE.includes(s.type);
-
-export const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
-export type BrowserName = (typeof BROWSERS)[number];
 
 export type RunStatus = 'PASSED' | 'FAILED' | 'ERROR' | 'CANCELLED' | 'TIMED_OUT';
 
@@ -453,6 +442,10 @@ function keepPart(raw: string, keep: ExtractChoice, vars: Record<string, string>
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Turns a Playwright error into one plain sentence that says how to fix it. */
+/** How Chromium and Edge, Firefox, Node and WebKit say that a site did not answer. */
+const NOT_REACHED =
+  /net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND|Connection terminated unexpectedly|Could not connect|Error resolving|Connection refused/;
+
 export function explainError(e: unknown, step: Step, timeoutMs: number, refusal?: Refusal): string {
   const raw = e instanceof Error ? e.message : String(e);
   // eslint-disable-next-line no-control-regex -- strips terminal colour codes from Playwright messages
@@ -482,9 +475,9 @@ export function explainError(e: unknown, step: Step, timeoutMs: number, refusal?
       return `The check failed. Expected ${want.trim()} but the page had ${got.trim()}. Update the expected value or fix the page.`;
     return `The check failed after ${seconds} seconds. Compare the step with what the page shows and update whichever is wrong.`;
   }
-  if (/net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND/.test(clean) && refusal)
+  if (NOT_REACHED.test(clean) && refusal)
     return `The page was sent to ${refusal.origin}, which is not allowed. ${refusal.reason}`;
-  if (/net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND/.test(clean))
+  if (NOT_REACHED.test(clean))
     return 'The site could not be reached. Check the environment address and that the site is running.';
   return first.slice(0, 300);
 }
@@ -914,7 +907,6 @@ interface Ctx {
 
 /** Runs one test (once per data table row) in a fresh browser context per row. */
 export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<RunOutcome> {
-  const types: Record<BrowserName, BrowserType> = { chromium, firefox, webkit };
   const stepTimeout = input.stepTimeoutMs ?? 15_000;
   const groups = new Map(input.stepGroups.map((g) => [g.id, g]));
   const stepGroupName = (id: string) => groups.get(id)?.name;
@@ -959,20 +951,19 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
     logRefusal(r);
   };
   try {
-    if (needsBrowser)
+    if (needsBrowser) {
+      const { type, options } = browserLaunch(input.browser, input.executablePath);
       browser = await launchGuarded(
-        types[input.browser],
-        {
-          headless: input.headless ?? true,
-          ...(input.executablePath ? { executablePath: input.executablePath } : {}),
-        },
+        type,
+        { ...options, headless: input.headless ?? true },
         input.checkUrl,
         refused,
       );
+    }
   } catch (e) {
     return {
       status: 'ERROR',
-      error: `The ${input.browser} browser could not start on the worker. Install it with "npx playwright install ${input.browser}" or use another browser. (${mask(
+      error: `The ${input.browser} browser could not start on the worker. Install it with "npx playwright install ${installName(input.browser)}" or use another browser. (${mask(
         (e instanceof Error ? e.message : String(e)).split('\n')[0] ?? '',
         input.secretValues,
       )})`,
@@ -1006,13 +997,18 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         : undefined;
       const guard = input.checkUrl;
       const headerRules = input.requestHeaders;
-      if (context && headerRules?.length && input.browser !== 'chromium')
-        throw new Error(
-          'Request headers only work in Chromium for now. Choose Chromium for this run, or switch the headers off for the environment and the test.',
-        );
       const browserHeaders =
         context && headerRules?.length
-          ? new BrowserHeaders(context, (url) => rulesFor(url, input.baseUrl, headerRules, vars))
+          ? new BrowserHeaders(
+              context,
+              (url) => rulesFor(url, input.baseUrl, headerRules, vars),
+              isChromiumBased(input.browser),
+              async (url) => {
+                const why = await guard?.(url).catch(() => 'The address could not be checked.');
+                if (why) refused({ origin: new URL(url).origin, reason: why });
+                return why ?? null;
+              },
+            )
           : undefined;
       if (context && (guard || browserHeaders)) {
         // Block anything the policy refuses, including sub-requests to other hosts. Redirects and web sockets

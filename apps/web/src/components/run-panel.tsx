@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BROWSER_NAMES, VIEWPORTS, isFinishedRun } from '@flowtest/contracts';
+import { VIEWPORTS, isFinishedRun, type BrowserName } from '@flowtest/contracts';
+import { BrowserSelect, browserLabel } from '@/components/browser-select';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { RunStatusBadge } from '@/components/run-status';
 import { api } from '@/lib/api';
@@ -41,7 +42,7 @@ export function RunButton({
   const canRun = useCan('runs.start');
   const project = useProject(projectId).data;
   const environments = useEnvironments(projectId).data ?? [];
-  const [browserChoice, setBrowser] = useState<(typeof BROWSER_NAMES)[number]>();
+  const [browserChoice, setBrowser] = useState<BrowserName>();
   const [viewportChoice, setViewport] = useState<(typeof VIEWPORTS)[number]>();
   const [environmentId, setEnvironmentId] = useState('');
   const isApi = project?.kind === 'API';
@@ -80,17 +81,7 @@ export function RunButton({
         {!isApi && (
           <label className="text-sm">
             <span className="sr-only">{t('runs.browser')}</span>
-            <select
-              className={selectClass}
-              value={browser}
-              onChange={(e) => setBrowser(e.target.value as typeof browser)}
-            >
-              {BROWSER_NAMES.map((b) => (
-                <option key={b} value={b}>
-                  {b.charAt(0).toUpperCase() + b.slice(1)}
-                </option>
-              ))}
-            </select>
+            <BrowserSelect<never> className={selectClass} value={browser} onChange={setBrowser} />
           </label>
         )}
         <Button onClick={start} disabled={busy || !testId}>
@@ -187,7 +178,7 @@ export function RunHistory({ projectId, testId }: { projectId: string; testId: s
             <span className="text-muted">
               {t('runs.meta', {
                 version: String(r.testVersion),
-                browser: r.browser,
+                browser: browserLabel(r.browser),
                 environment: r.environmentName ?? '-',
               })}
             </span>

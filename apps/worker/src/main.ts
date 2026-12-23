@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import pino from 'pino';
 import { createPrisma } from '@flowtest/db';
+import { findBrowsers } from '@flowtest/playwright-adapter';
 import {
   LocalDiskStorage,
   RUN_QUEUE,
@@ -49,6 +50,20 @@ async function main() {
       for (const job of jobs) await executeRun(deps, job.data.runId);
     });
   await startRunWorker();
+  // Tell the app which browsers can be chosen. The image decides, so this is checked at every start.
+  const reportBrowsers = async () => {
+    const browsers = await findBrowsers(env.FLOWTEST_BROWSER_PATH);
+    await deps.prisma.installSettings.upsert({
+      where: { id: 'install' },
+      update: { workerBrowsers: browsers },
+      create: { id: 'install', workerBrowsers: browsers },
+    });
+    if (browsers.length) log.info({ browsers }, 'browsers ready');
+    else log.error('no browser could start on this worker');
+  };
+  void reportBrowsers().catch((e: Error) =>
+    log.warn({ err: e.message }, 'could not check the browsers'),
+  );
   let switching = false;
   const applyConcurrency = async () => {
     if (switching) return;

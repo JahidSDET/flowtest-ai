@@ -30,6 +30,8 @@ model InstallSettings {
   aiSendScreenshots Boolean   @default(false)
   /// How many tests the worker runs at once. Null uses WORKER_CONCURRENCY from the server settings.
   parallelRuns      Int?
+  /// The browsers the worker could start, checked each time it starts. Empty until it has checked.
+  workerBrowsers    String[]  @default([])
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 }

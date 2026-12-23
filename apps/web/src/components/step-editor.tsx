@@ -1266,10 +1266,10 @@ export function StepEditor({
         <div className="space-y-3">
           {beforeAdd}
           <div className="flex items-end gap-2">
-            <label className="block text-sm font-medium">
+            <label className="block min-w-0 text-sm font-medium">
               {t('test.addStep')}
               <select
-                className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
                 value={adding}
                 onChange={(e) => setAdding(e.target.value)}
               >
@@ -1297,10 +1297,10 @@ export function StepEditor({
             </Button>
           </div>
           <div className="flex items-end gap-2">
-            <label className="block text-sm font-medium">
+            <label className="block min-w-0 text-sm font-medium">
               {t('check.kind')}
               <select
-                className="mt-1 block rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
                 value={addingCheck}
                 onChange={(e) => setAddingCheck(e.target.value)}
               >

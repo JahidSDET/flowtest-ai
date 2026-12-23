@@ -55,6 +55,10 @@ export class RunsController {
   list(@CurrentUser() u: AuthUser, @Param('testId') testId: string) {
     return this.runs.listForTest(u.id, testId);
   }
+  @Get('run-browsers')
+  browsers() {
+    return this.runs.browsers();
+  }
   @Get('runs/:runId')
   get(@CurrentUser() u: AuthUser, @Param('runId') id: string) {
     return this.runs.get(u.id, id);

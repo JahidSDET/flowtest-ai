@@ -1,15 +1,12 @@
-import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { chromium } from '@playwright/test';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { maskSecrets } from './mask.js';
 import type { Replay } from './replay.js';
 import { runTest, type RowEvent } from './run.js';
+import { executablePath, noBrowser, testBrowsers } from './test-browsers.js';
 import { maskTrace } from './trace-mask.js';
-
-const executablePath = process.env.FLOWTEST_BROWSER_PATH ?? chromium.executablePath();
 
 describe('maskSecrets', () => {
   const secret = 'pa"ss & wörd/1';
@@ -92,7 +89,7 @@ describe('maskTrace', () => {
   });
 });
 
-describe.skipIf(!existsSync(executablePath))('replay of a pass (real browser)', () => {
+describe.skipIf(noBrowser).each(testBrowsers)('replay of a pass (real browser): %s', (browser) => {
   const SECRET = 'S3cret & "quoted"';
   const server = createServer((req, res) => {
     if (req.url === '/api/me') {
@@ -140,7 +137,7 @@ describe.skipIf(!existsSync(executablePath))('replay of a pass (real browser)', 
             steps: [{ id: 'g1', type: 'fill', target: label('Code'), value: '{{CODE}}' }],
           },
         ],
-        browser: 'chromium',
+        browser,
         stepTimeoutMs: 1000,
         deadline: Date.now() + 60_000,
         executablePath,
@@ -193,5 +190,5 @@ describe.skipIf(!existsSync(executablePath))('replay of a pass (real browser)', 
     expect((await run('Saved')).replay).toBeUndefined();
     expect((await run('Saved', { trace: 'always' })).replay).toBeDefined();
     expect((await run('Done', { trace: 'off' })).replay).toBeUndefined();
-  });
+  }, 30_000);
 });
