@@ -133,7 +133,8 @@ describe('touch steps', () => {
 
   // Firefox cannot act as a phone.
   const browsers = testBrowsers.filter((b) => b !== 'firefox');
-  describe.skipIf(noBrowser).each(browsers)('real browser: %s', (browser) => {
+  // Starting a browser the first time can take longer than the usual 5 seconds.
+  describe.skipIf(noBrowser).each(browsers)('real browser: %s', { timeout: 30_000 }, (browser) => {
     const server = createServer((_req, res) => {
       res.writeHead(200, { 'content-type': 'text/html' });
       res.end(PAGE);
