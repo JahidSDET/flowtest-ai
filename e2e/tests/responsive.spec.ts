@@ -40,6 +40,21 @@ for (const width of WIDTHS) {
   });
 }
 
+test('on a phone the test editor does not scroll sideways', async ({ page }) => {
+  const prisma = createPrisma();
+  const found = await prisma.testCase.findFirstOrThrow({
+    where: { project: { name: 'Sample project' } },
+  });
+  await prisma.$disconnect();
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(`/projects/${found.projectId}/tests/${found.id}`);
+  await expect(page.getByRole('button', { name: 'Add step' })).toBeVisible();
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(extra).toBeLessThanOrEqual(0);
+});
+
 test('on a phone the menu opens as a drawer, navigates and closes', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
