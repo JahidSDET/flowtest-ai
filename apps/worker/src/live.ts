@@ -6,7 +6,7 @@ import {
   type LiveOptions,
 } from '@flowtest/playwright-adapter';
 import { VIEWPORT_SIZES, type VIEWPORTS } from '@flowtest/contracts';
-import { checkTarget } from '@flowtest/server-kit';
+import { targetGuard } from '@flowtest/server-kit';
 import type { Deps } from './execute.js';
 
 /** A problem with a plain-language message and the HTTP status the API should answer with. */
@@ -109,13 +109,15 @@ export class LiveRecorder {
     };
     const viewport = VIEWPORT_SIZES[size];
     try {
-      const check = await checkTarget(rec.startUrl, {
+      const guard = targetGuard({
         blockPrivate: env.BLOCK_PRIVATE_TARGETS,
         allowHosts: env.TARGET_ALLOW_HOSTS,
       });
-      if (!check.ok) throw new Error(check.reason);
+      const refused = await guard(rec.startUrl);
+      if (refused) throw new Error(refused);
       s.handle = await this.start({
         startUrl: rec.startUrl,
+        checkUrl: guard,
         viewport,
         injectScript: this.injectScript,
         allowedHosts: env.LIVE_ALLOWED_HOSTS,

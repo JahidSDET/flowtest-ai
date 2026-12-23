@@ -40,6 +40,7 @@ import {
   uploadMimeType,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
+import { launchGuarded, type Refusal } from './guarded-browser.js';
 import { BrowserHeaders } from './browser-headers.js';
 import { rulesFor, type HeaderRule } from './headers.js';
 import { RandomSource, bindRandom, expandRandom, randomOf, type GeneratedValue } from './random.js';
@@ -438,7 +439,7 @@ function keepPart(raw: string, keep: ExtractChoice, vars: Record<string, string>
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Turns a Playwright error into one plain sentence that says how to fix it. */
-export function explainError(e: unknown, step: Step, timeoutMs: number): string {
+export function explainError(e: unknown, step: Step, timeoutMs: number, refusal?: Refusal): string {
   const raw = e instanceof Error ? e.message : String(e);
   // eslint-disable-next-line no-control-regex -- strips terminal colour codes from Playwright messages
   const clean = raw.replace(/\u001b\[[0-9;]*m/g, '');
@@ -467,6 +468,8 @@ export function explainError(e: unknown, step: Step, timeoutMs: number): string 
       return `The check failed. Expected ${want.trim()} but the page had ${got.trim()}. Update the expected value or fix the page.`;
     return `The check failed after ${seconds} seconds. Compare the step with what the page shows and update whichever is wrong.`;
   }
+  if (/net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND/.test(clean) && refusal)
+    return `The page was sent to ${refusal.origin}, which is not allowed. ${refusal.reason}`;
   if (/net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND/.test(clean))
     return 'The site could not be reached. Check the environment address and that the site is running.';
   return first.slice(0, 300);
@@ -920,12 +923,24 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       : !API_ONLY.includes(x.type),
   );
   let browser: Browser | undefined;
+  /** Addresses the policy refused since the current step started. */
+  const refusals: Refusal[] = [];
+  let logRefusal: (r: Refusal) => void = () => undefined;
+  const refused = (r: Refusal) => {
+    refusals.push(r);
+    logRefusal(r);
+  };
   try {
     if (needsBrowser)
-      browser = await types[input.browser].launch({
-        headless: input.headless ?? true,
-        ...(input.executablePath ? { executablePath: input.executablePath } : {}),
-      });
+      browser = await launchGuarded(
+        types[input.browser],
+        {
+          headless: input.headless ?? true,
+          ...(input.executablePath ? { executablePath: input.executablePath } : {}),
+        },
+        input.checkUrl,
+        refused,
+      );
   } catch (e) {
     return {
       status: 'ERROR',
@@ -972,12 +987,16 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           ? new BrowserHeaders(context, (url) => rulesFor(url, input.baseUrl, headerRules, vars))
           : undefined;
       if (context && (guard || browserHeaders)) {
-        // Block anything the policy refuses, including sub-requests to other hosts.
+        // Block anything the policy refuses, including sub-requests to other hosts. Redirects and web sockets
+        // are not reported here; the browser's guarded connection refuses those.
         await context.route('**/*', async (route) => {
           const url = route.request().url();
           if (!/^https?:/i.test(url)) return route.continue();
           const why = await guard?.(url).catch(() => 'The address could not be checked.');
-          if (why) return route.abort('blockedbyclient');
+          if (why) {
+            refused({ origin: new URL(url).origin, reason: why });
+            return route.abort('blockedbyclient');
+          }
           if (!browserHeaders) return route.continue();
           // A request cut off by a closing page, or an illegal header value, must not end the worker.
           return browserHeaders
@@ -999,6 +1018,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
             text: mask(text, input.secretValues).slice(0, 500),
           });
       };
+      logRefusal = (r) => addLog('network', `Blocked: ${r.origin}. ${r.reason}`);
       if (page) {
         page.on('console', (m) => {
           const t = m.type();
@@ -1061,6 +1081,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               const description = describeStep(step, { stepGroup: stepGroupName });
               const t0 = Date.now();
               ctx.heals.length = 0;
+              refusals.length = 0;
               ctx.apiRecord = undefined;
               ctx.captured = undefined;
               try {
@@ -1108,7 +1129,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                 rowError = mask(
                   e instanceof Error && e.message.startsWith('In test step group')
                     ? e.message
-                    : explainError(e, step, stepTimeout),
+                    : explainError(e, step, stepTimeout, refusals.at(-1)),
                   input.secretValues,
                 );
                 const screenshot = await page?.screenshot().catch(() => undefined);
