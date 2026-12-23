@@ -1,14 +1,10 @@
-import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { chromium } from '@playwright/test';
 import { StepSchema, uploadMimeType } from '@flowtest/test-format';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runTest, type RunHooks, type StepEvent } from './run.js';
 import { stepCode } from './steps.js';
-
-const executablePath = process.env.FLOWTEST_BROWSER_PATH ?? chromium.executablePath();
-const haveBrowser = existsSync(executablePath);
+import { executablePath, noBrowser, testBrowsers } from './test-browsers.js';
 
 const PAGE = `<!doctype html><title>Files</title>
 <label for="f">Upload your CV</label><input id="f" type="file" onchange="
@@ -64,7 +60,7 @@ describe('upload and download steps', () => {
     expect(code).toContain('vars.got = downloadName;');
   });
 
-  describe.skipIf(!haveBrowser)('real browser', () => {
+  describe.skipIf(noBrowser).each(testBrowsers)('real browser: %s', (browser) => {
     const server = createServer((req, res) => {
       if (req.url === '/report.pdf') {
         res.writeHead(200, {
@@ -115,7 +111,7 @@ describe('upload and download steps', () => {
           variables: {},
           secretValues: [],
           stepGroups: [],
-          browser: 'chromium',
+          browser,
           stepTimeoutMs: 3000,
           deadline: Date.now() + 60_000,
           executablePath,

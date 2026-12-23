@@ -2,7 +2,7 @@ name: CI
 # Minutes matter (free plan, ~2,000 private-repo minutes a month). How this workflow spends them:
 # - Draft pull requests run nothing. Mark a PR ready for review to start CI.
 # - A pull request runs the light `check` job (lint, types, unit tests, build) and only when code changed.
-# - The heavy jobs (engine, e2e, install scripts, docker, install-bundle) run on a pull request only when it
+# - The heavy jobs (engine, other browsers, e2e, install scripts, docker, install-bundle) run on a pull request only when it
 #   carries the `full-ci` label, and on main after a merge (and by hand with "Run workflow"), and each only
 #   when the files it covers changed. Docs-only and CI-only changes run no heavy job.
 # - A new push to the same pull request cancels the older run.
@@ -167,7 +167,7 @@ jobs:
           else
             pnpm --filter @flowtest/playwright-adapter exec playwright install --with-deps chromium
           fi
-      - run: pnpm --filter @flowtest/playwright-adapter exec vitest run src/run.test.ts
+      - run: pnpm --filter @flowtest/playwright-adapter exec vitest run src/run.test.ts src/files.test.ts src/custom-run.test.ts src/guarded-browser.test.ts src/headers.test.ts
       - name: Imported Playwright tests run
         run: pnpm --filter @flowtest/playwright-import exec vitest run src/run.test.ts
       - run: pnpm --filter @flowtest/worker test
@@ -175,6 +175,56 @@ jobs:
         run: pnpm --filter @flowtest/playwright-adapter export-run
         env:
           CI: 'true'
+
+  other-browsers:
+    # The runner's real-browser tests again in Firefox, WebKit and Edge, with the address policy and request
+    # headers, which work differently in each.
+    needs: [changes, check]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') && needs.changes.outputs.full == 'true' && needs.changes.outputs.engine == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: firefox, install: firefox }
+          - { browser: webkit, install: webkit }
+          - { browser: edge, install: msedge }
+    env:
+      TURBO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@flowtest/playwright-adapter...
+      # Chromium as well: the recorder and "Look at page" always use it.
+      - run: pnpm --filter @flowtest/playwright-adapter exec playwright install --with-deps chromium ${{ matrix.install }}
+      - run: pnpm --filter @flowtest/playwright-adapter exec vitest run --testTimeout 30000 src/run.test.ts src/files.test.ts src/custom-run.test.ts src/guarded-browser.test.ts src/headers.test.ts
+        env:
+          TEST_BROWSERS: ${{ matrix.browser }}
+
+  worker-browsers-image:
+    # The bigger worker image builds and every browser in it starts.
+    needs: [changes, check]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') && needs.changes.outputs.full == 'true' && needs.changes.outputs.images == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/Dockerfile.worker --build-arg BROWSERS="chromium firefox webkit msedge" -t worker-browsers:ci .
+      - name: Every browser starts
+        run: |
+          docker image inspect worker-browsers:ci --format '{{.Size}}'
+          docker history worker-browsers:ci --format '{{.Size}} {{.CreatedBy}}' | cut -c1-120
+          docker run --rm --init --shm-size 1gb worker-browsers:ci node --input-type=module -e '
+            const { findBrowsers, BROWSERS } = await import("@flowtest/playwright-adapter");
+            const found = await findBrowsers();
+            console.log("started:", found.join(", "));
+            process.exit(found.length === BROWSERS.length ? 0 : 1);'
 
   e2e:
     # The whole app in a real browser: setup wizard, invitations, a recorded test edited and exported,

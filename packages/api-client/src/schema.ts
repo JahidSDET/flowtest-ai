@@ -545,6 +545,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/run-browsers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The browsers tests can run in, and which of them this install has */
+        get: operations["listRunBrowsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tests/{testId}/runs": {
         parameters: {
             query?: never;
@@ -4616,7 +4633,7 @@ export interface operations {
                             health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
                             passRate: number | null;
                             /** @enum {string} */
-                            defaultBrowser: "chromium" | "firefox" | "webkit";
+                            defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                             /** @enum {string} */
                             defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                             captureScreenshots: boolean;
@@ -4763,7 +4780,7 @@ export interface operations {
                         health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
                         passRate: number | null;
                         /** @enum {string} */
-                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
@@ -4899,7 +4916,7 @@ export interface operations {
                         health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
                         passRate: number | null;
                         /** @enum {string} */
-                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
@@ -5134,7 +5151,7 @@ export interface operations {
                     testIdAttribute?: string;
                     storeApiBodies?: boolean;
                     /** @enum {string} */
-                    defaultBrowser?: "chromium" | "firefox" | "webkit";
+                    defaultBrowser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
                     defaultViewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     name?: string;
@@ -5162,7 +5179,7 @@ export interface operations {
                         health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
                         passRate: number | null;
                         /** @enum {string} */
-                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
@@ -5298,7 +5315,7 @@ export interface operations {
                         health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
                         passRate: number | null;
                         /** @enum {string} */
-                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
@@ -5434,7 +5451,7 @@ export interface operations {
                         health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
                         passRate: number | null;
                         /** @enum {string} */
-                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;
@@ -7864,6 +7881,122 @@ export interface operations {
             };
         };
     };
+    listRunBrowsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string} */
+                            name: "chromium" | "firefox" | "webkit" | "edge";
+                            available: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     listTestRuns: {
         parameters: {
             query?: never;
@@ -8014,7 +8147,7 @@ export interface operations {
                 "application/json": {
                     environmentId?: string | null;
                     /** @enum {string} */
-                    browser?: "chromium" | "firefox" | "webkit";
+                    browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
                     viewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     retries?: number;
@@ -9016,7 +9149,7 @@ export interface operations {
                     tagId?: string;
                     environmentId?: string | null;
                     /** @enum {string} */
-                    browser?: "chromium" | "firefox" | "webkit";
+                    browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
                     viewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     cron: string;
@@ -9270,7 +9403,7 @@ export interface operations {
                     name?: string;
                     environmentId?: string | null;
                     /** @enum {string} */
-                    browser?: "chromium" | "firefox" | "webkit";
+                    browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
                     viewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     cron?: string;
@@ -12663,7 +12796,7 @@ export interface operations {
                 "application/json": {
                     environmentId?: string | null;
                     /** @enum {string} */
-                    browser?: "chromium" | "firefox" | "webkit";
+                    browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
                     viewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     retries?: number;
@@ -12827,7 +12960,7 @@ export interface operations {
                 "application/json": {
                     environmentId?: string | null;
                     /** @enum {string} */
-                    browser?: "chromium" | "firefox" | "webkit";
+                    browser?: "chromium" | "firefox" | "webkit" | "edge";
                     /** @enum {string} */
                     viewport?: "desktop" | "laptop" | "tablet" | "mobile";
                     retries?: number;
@@ -19154,7 +19287,7 @@ export interface operations {
                         health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
                         passRate: number | null;
                         /** @enum {string} */
-                        defaultBrowser: "chromium" | "firefox" | "webkit";
+                        defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
                         /** @enum {string} */
                         defaultViewport: "desktop" | "laptop" | "tablet" | "mobile";
                         captureScreenshots: boolean;

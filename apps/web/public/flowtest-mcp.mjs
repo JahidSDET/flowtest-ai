@@ -62549,6 +62549,310 @@ var CustomInputsSchema = external_exports.array(CustomInputSchema).max(MAX_CUSTO
   message: "Every input needs its own name."
 });
 
+// ../contracts/dist/runs.js
+var RUN_STATUSES = [
+  "QUEUED",
+  "RUNNING",
+  "PASSED",
+  "FAILED",
+  "ERROR",
+  "CANCELLED",
+  "TIMED_OUT"
+];
+var RunStatusSchema = external_exports.enum(RUN_STATUSES);
+var RUN_KINDS = ["UI", "API", "UI_API"];
+var RunKindSchema = external_exports.enum(RUN_KINDS);
+var BROWSER_NAMES = ["chromium", "firefox", "webkit", "edge"];
+var RunBrowsersSchema = external_exports.object({
+  items: external_exports.array(external_exports.object({ name: external_exports.enum(BROWSER_NAMES), available: external_exports.boolean() }))
+});
+var VIEWPORTS = ["desktop", "laptop", "tablet", "mobile"];
+var StartRunSchema = external_exports.object({
+  /** Defaults to the project's default environment. */
+  environmentId: external_exports.string().nullable().optional(),
+  browser: external_exports.enum(BROWSER_NAMES).optional(),
+  /** Screen size. Defaults to the project's setting. */
+  viewport: external_exports.enum(VIEWPORTS).optional(),
+  /** Extra attempts after a failed one, 0 to 3. Defaults to the install's setting. */
+  retries: external_exports.number().int().min(0).max(3).optional(),
+  /** How long one step may wait, in seconds (1 to 120). Defaults to the install's setting. */
+  stepTimeoutSeconds: external_exports.number().int().min(1).max(120).optional(),
+  /** Whole-run time limit in minutes (1 to 60). Defaults to the install's setting. */
+  timeoutMinutes: external_exports.number().int().min(1).max(60).optional(),
+  /** Sending the same key again returns the first run instead of starting another. */
+  idempotencyKey: external_exports.string().trim().min(1).max(100).optional()
+});
+var RunSchema = external_exports.object({
+  id: external_exports.string(),
+  projectId: external_exports.string(),
+  testId: external_exports.string(),
+  testName: external_exports.string(),
+  /** The saved version that ran (or will run). */
+  testVersion: external_exports.number().int(),
+  environmentId: external_exports.string().nullable(),
+  environmentName: external_exports.string().nullable(),
+  status: RunStatusSchema,
+  /** UI (browser steps), API (HTTP requests) or UI_API (both). */
+  kind: RunKindSchema,
+  browser: external_exports.string(),
+  viewport: external_exports.string(),
+  retries: external_exports.number().int(),
+  /** Attempts started so far. */
+  attempts: external_exports.number().int(),
+  /** Plain-language reason for ERROR and TIMED_OUT. */
+  error: external_exports.string().nullable(),
+  startedByName: external_exports.string().nullable(),
+  /** Set when the run belongs to a suite run. */
+  suiteRunId: external_exports.string().nullable(),
+  createdAt: external_exports.string(),
+  startedAt: external_exports.string().nullable(),
+  finishedAt: external_exports.string().nullable()
+});
+var HealLocatorSchema = external_exports.object({
+  kind: external_exports.enum(LOCATOR_KINDS),
+  value: external_exports.string(),
+  name: external_exports.string().optional(),
+  exact: external_exports.boolean().optional()
+});
+var HealSchema = external_exports.object({
+  stepId: external_exports.string(),
+  /** Set when the step is inside a step group. */
+  stepGroupId: external_exports.string().optional(),
+  from: HealLocatorSchema,
+  to: HealLocatorSchema,
+  /** True when the run carried on with the new locator; false when it only suggested it. */
+  applied: external_exports.boolean()
+});
+var ApiHeaders = external_exports.record(external_exports.string(), external_exports.string());
+var ApiRecordSchema = external_exports.object({
+  request: external_exports.object({
+    method: external_exports.string(),
+    url: external_exports.string(),
+    headers: ApiHeaders,
+    body: external_exports.string().optional()
+  }),
+  response: external_exports.object({
+    status: external_exports.number().int(),
+    statusText: external_exports.string(),
+    headers: ApiHeaders,
+    body: external_exports.string(),
+    truncated: external_exports.boolean(),
+    /** Size of the answer in bytes; older runs do not have it. */
+    sizeBytes: external_exports.number().int().optional(),
+    /** True when the project keeps no response bodies. */
+    bodyOmitted: external_exports.boolean().optional()
+  }).optional(),
+  durationMs: external_exports.number(),
+  /** Values the step saved for later steps (secret ones show as ***). */
+  saved: external_exports.array(external_exports.object({ variable: external_exports.string(), value: external_exports.string() })).optional()
+});
+var StepResultSchema = external_exports.object({
+  position: external_exports.number().int(),
+  stepId: external_exports.string().nullable(),
+  description: external_exports.string(),
+  status: external_exports.enum(["PASSED", "FAILED", "SKIPPED"]),
+  durationMs: external_exports.number().int(),
+  error: external_exports.string().nullable(),
+  /** Open it with GET /artifacts/{id}/content. */
+  screenshotId: external_exports.string().nullable(),
+  /** Milliseconds from the start of the pass; lines up with the browser log. */
+  atMs: external_exports.number().int().nullable(),
+  pageUrl: external_exports.string().nullable(),
+  /** The step as written, with {{names}}, when `description` shows their real values; otherwise null. */
+  rawDescription: external_exports.string().nullable().optional(),
+  locator: external_exports.string().nullable(),
+  /** Locators that did not match, and the ones used or suggested instead (self-healing). */
+  heals: external_exports.array(HealSchema),
+  /** For API steps: the request and response. */
+  api: ApiRecordSchema.nullable(),
+  /** The page element the step used, and the version of its locators at run time. */
+  elementId: external_exports.string().nullable().optional(),
+  elementVersion: external_exports.number().int().nullable().optional()
+});
+var RunLogEntrySchema = external_exports.object({
+  /** Milliseconds since the pass started. */
+  at: external_exports.number(),
+  kind: external_exports.enum(["console", "warning", "error", "network"]),
+  text: external_exports.string()
+});
+var RunResultSchema = external_exports.object({
+  id: external_exports.string(),
+  rowIndex: external_exports.number().int(),
+  /** 1 for the first try; higher numbers are retries. */
+  attempt: external_exports.number().int(),
+  rowLabel: external_exports.string().nullable(),
+  status: RunStatusSchema,
+  durationMs: external_exports.number().int(),
+  error: external_exports.string().nullable(),
+  logs: external_exports.array(RunLogEntrySchema),
+  /** Download with GET /artifacts/{id}/content; open it at trace.playwright.dev. */
+  traceId: external_exports.string().nullable(),
+  /** Play with GET /artifacts/{id}/content (video/webm, supports seeking). */
+  videoId: external_exports.string().nullable(),
+  steps: external_exports.array(StepResultSchema)
+});
+var GeneratedValueSchema = external_exports.object({
+  /** The name later steps used ({{name}}), or the token such as random.email. */
+  name: external_exports.string(),
+  kind: external_exports.string(),
+  value: external_exports.string().nullable(),
+  secret: external_exports.boolean(),
+  /** A "Generate a value" step, a data table cell, or a {{random.x}} token. */
+  source: external_exports.enum(["step", "table", "token"])
+});
+var RunDetailSchema = RunSchema.extend({
+  results: external_exports.array(RunResultSchema),
+  generatedValues: external_exports.array(GeneratedValueSchema)
+});
+var RunListSchema = external_exports.object({ items: external_exports.array(RunSchema) });
+var DeleteRunsSchema = external_exports.object({
+  runIds: external_exports.array(external_exports.string()).min(1, "Choose at least one execution.").max(100)
+});
+var DeleteRunsResultSchema = external_exports.object({ deleted: external_exports.number().int() });
+var RunHistoryQuerySchema = external_exports.object({
+  status: RunStatusSchema.optional(),
+  /** UI and API also return runs that did both (UI_API); UI_API returns only those. */
+  kind: RunKindSchema.optional(),
+  testId: external_exports.string().optional(),
+  environmentId: external_exports.string().optional(),
+  cursor: external_exports.string().optional(),
+  limit: external_exports.coerce.number().int().min(1).max(100).optional()
+});
+var RunHistorySchema = external_exports.object({
+  items: external_exports.array(RunSchema),
+  nextCursor: external_exports.string().nullable()
+});
+var StartTagRunSchema = StartRunSchema.extend({
+  tagIds: external_exports.array(external_exports.string()).min(1, "Choose at least one tag to run.").max(20)
+});
+var SuiteRunSchema = external_exports.object({
+  id: external_exports.string(),
+  projectId: external_exports.string(),
+  suiteId: external_exports.string().nullable(),
+  name: external_exports.string(),
+  /** Worst result so far: still going while any run is waiting or running. */
+  status: RunStatusSchema,
+  createdAt: external_exports.string(),
+  counts: external_exports.object({
+    total: external_exports.number().int(),
+    passed: external_exports.number().int(),
+    failed: external_exports.number().int(),
+    active: external_exports.number().int(),
+    other: external_exports.number().int()
+  }),
+  runs: external_exports.array(RunSchema)
+});
+var SuiteRunSummarySchema = SuiteRunSchema.omit({ runs: true });
+var SuiteRunListQuerySchema = external_exports.object({
+  limit: external_exports.coerce.number().int().min(1).max(100).optional()
+});
+var SuiteRunListSchema = external_exports.object({ items: external_exports.array(SuiteRunSummarySchema) });
+var RunStatsSchema = external_exports.object({
+  queued: external_exports.number().int(),
+  running: external_exports.number().int(),
+  /** Seconds the oldest waiting run has waited, or null when nothing waits. */
+  oldestQueuedSeconds: external_exports.number().int().nullable(),
+  last24h: external_exports.object({
+    total: external_exports.number().int(),
+    passed: external_exports.number().int(),
+    failed: external_exports.number().int(),
+    error: external_exports.number().int(),
+    /** Average duration of finished runs, in seconds. */
+    averageSeconds: external_exports.number().nullable()
+  })
+});
+var ScheduleSchema = external_exports.object({
+  id: external_exports.string(),
+  projectId: external_exports.string(),
+  name: external_exports.string(),
+  testId: external_exports.string().nullable(),
+  suiteId: external_exports.string().nullable(),
+  tagId: external_exports.string().nullable(),
+  /** Name of the test, suite or tag, for display. */
+  targetName: external_exports.string(),
+  environmentId: external_exports.string().nullable(),
+  browser: external_exports.string(),
+  viewport: external_exports.string(),
+  cron: external_exports.string(),
+  timezone: external_exports.string(),
+  enabled: external_exports.boolean(),
+  lastRunAt: external_exports.string().nullable(),
+  /** The next few times it will run (ISO), empty when disabled. */
+  nextRuns: external_exports.array(external_exports.string())
+});
+var ScheduleListSchema = external_exports.object({ items: external_exports.array(ScheduleSchema) });
+var CronField = external_exports.string().trim().min(1, 'Enter when to run, for example "0 7 * * 1-5" for weekdays at 7:00.').max(100);
+var CreateScheduleSchema = external_exports.object({
+  name: external_exports.string().trim().min(1, "Enter a name for this schedule.").max(120),
+  testId: external_exports.string().optional(),
+  suiteId: external_exports.string().optional(),
+  /** Run every test that has this tag. */
+  tagId: external_exports.string().optional(),
+  environmentId: external_exports.string().nullable().optional(),
+  browser: external_exports.enum(BROWSER_NAMES).optional(),
+  viewport: external_exports.enum(VIEWPORTS).optional(),
+  cron: CronField,
+  timezone: external_exports.string().trim().min(1).max(60).default("UTC"),
+  enabled: external_exports.boolean().default(true)
+}).refine((v) => [v.testId, v.suiteId, v.tagId].filter(Boolean).length === 1, {
+  message: "Choose one test, one suite or one tag to run."
+});
+var UpdateScheduleSchema = external_exports.object({
+  name: external_exports.string().trim().min(1).max(120).optional(),
+  environmentId: external_exports.string().nullable().optional(),
+  browser: external_exports.enum(BROWSER_NAMES).optional(),
+  viewport: external_exports.enum(VIEWPORTS).optional(),
+  cron: CronField.optional(),
+  timezone: external_exports.string().trim().min(1).max(60).optional(),
+  enabled: external_exports.boolean().optional()
+});
+var HealedLocatorSchema = external_exports.object({
+  /** Stable key for the list: where the step lives plus the locator pair. */
+  key: external_exports.string(),
+  testId: external_exports.string().nullable(),
+  testName: external_exports.string().nullable(),
+  stepGroupId: external_exports.string().nullable(),
+  stepGroupName: external_exports.string().nullable(),
+  stepId: external_exports.string(),
+  stepDescription: external_exports.string(),
+  from: HealLocatorSchema,
+  to: HealLocatorSchema,
+  /** How many step runs needed this in the last 30 days. */
+  count: external_exports.number().int(),
+  lastRunId: external_exports.string(),
+  lastAt: external_exports.string()
+});
+var HealedLocatorListSchema = external_exports.object({ items: external_exports.array(HealedLocatorSchema) });
+var ApplyHealedLocatorSchema = external_exports.object({
+  testId: external_exports.string().optional(),
+  stepGroupId: external_exports.string().optional(),
+  stepId: external_exports.string().min(1),
+  locator: HealLocatorSchema
+}).refine((v) => Boolean(v.testId) !== Boolean(v.stepGroupId), {
+  message: "Choose either a test or a step group."
+});
+var ApplyHealedLocatorResultSchema = external_exports.object({ version: external_exports.number().int() });
+var SendApiRequestSchema = external_exports.object({
+  /** An "apiRequest" step, as it is in the editor. */
+  step: StepSchema.refine((s) => s.type === "apiRequest", {
+    message: "Send an API request step."
+  }),
+  /** Defaults to the project's default environment. */
+  environmentId: external_exports.string().optional(),
+  /** Values for {{variables}} saved by earlier steps, for example an id from a previous request. */
+  variables: external_exports.record(external_exports.string(), external_exports.string()).optional(),
+  /** The test's own request headers, on top of the environment's. */
+  headers: external_exports.array(TestHeaderSchema).max(MAX_HEADER_RULES).optional()
+});
+var SendApiResultSchema = external_exports.object({
+  /** What was sent and received; present unless the request could not be built. */
+  record: ApiRecordSchema.nullable(),
+  /** A plain-language reason when it failed, otherwise null. */
+  error: external_exports.string().nullable(),
+  /** Values the step would save for later steps. */
+  saved: external_exports.record(external_exports.string(), external_exports.string())
+});
+
 // ../contracts/dist/library.js
 var Name2 = (what) => external_exports.string().trim().min(1, `Enter a name for the ${what}.`).max(120, "Use at most 120 characters.");
 var Description = external_exports.string().trim().max(2e3).nullable();
@@ -62570,7 +62874,7 @@ var ProjectSchema = external_exports.object({
   /** Percent of the last 20 finished runs that passed; null when there are none. */
   passRate: external_exports.number().int().nullable(),
   /** Used by runs that do not choose a browser or screen size. */
-  defaultBrowser: external_exports.enum(["chromium", "firefox", "webkit"]),
+  defaultBrowser: external_exports.enum(BROWSER_NAMES),
   defaultViewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]),
   /** False means recorders save the steps only, with no screenshot for each one. */
   captureScreenshots: external_exports.boolean(),
@@ -62602,7 +62906,7 @@ var UpdateProjectSchema = external_exports.object({
   selfHealing: external_exports.enum(["off", "suggest", "heal"]).optional(),
   testIdAttribute: TestIdAttribute.optional(),
   storeApiBodies: external_exports.boolean().optional(),
-  defaultBrowser: external_exports.enum(["chromium", "firefox", "webkit"]).optional(),
+  defaultBrowser: external_exports.enum(BROWSER_NAMES).optional(),
   defaultViewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]).optional(),
   name: Name2("project").optional(),
   description: Description.optional()
@@ -63126,307 +63430,6 @@ var TryNewCustomResultSchema = external_exports.object({
   testProof: external_exports.string().nullable()
 });
 var PublishCustomSchema = external_exports.object({ note: external_exports.string().trim().max(300).optional() });
-
-// ../contracts/dist/runs.js
-var RUN_STATUSES = [
-  "QUEUED",
-  "RUNNING",
-  "PASSED",
-  "FAILED",
-  "ERROR",
-  "CANCELLED",
-  "TIMED_OUT"
-];
-var RunStatusSchema = external_exports.enum(RUN_STATUSES);
-var RUN_KINDS = ["UI", "API", "UI_API"];
-var RunKindSchema = external_exports.enum(RUN_KINDS);
-var BROWSER_NAMES = ["chromium", "firefox", "webkit"];
-var VIEWPORTS = ["desktop", "laptop", "tablet", "mobile"];
-var StartRunSchema = external_exports.object({
-  /** Defaults to the project's default environment. */
-  environmentId: external_exports.string().nullable().optional(),
-  browser: external_exports.enum(BROWSER_NAMES).optional(),
-  /** Screen size. Defaults to the project's setting. */
-  viewport: external_exports.enum(VIEWPORTS).optional(),
-  /** Extra attempts after a failed one, 0 to 3. Defaults to the install's setting. */
-  retries: external_exports.number().int().min(0).max(3).optional(),
-  /** How long one step may wait, in seconds (1 to 120). Defaults to the install's setting. */
-  stepTimeoutSeconds: external_exports.number().int().min(1).max(120).optional(),
-  /** Whole-run time limit in minutes (1 to 60). Defaults to the install's setting. */
-  timeoutMinutes: external_exports.number().int().min(1).max(60).optional(),
-  /** Sending the same key again returns the first run instead of starting another. */
-  idempotencyKey: external_exports.string().trim().min(1).max(100).optional()
-});
-var RunSchema = external_exports.object({
-  id: external_exports.string(),
-  projectId: external_exports.string(),
-  testId: external_exports.string(),
-  testName: external_exports.string(),
-  /** The saved version that ran (or will run). */
-  testVersion: external_exports.number().int(),
-  environmentId: external_exports.string().nullable(),
-  environmentName: external_exports.string().nullable(),
-  status: RunStatusSchema,
-  /** UI (browser steps), API (HTTP requests) or UI_API (both). */
-  kind: RunKindSchema,
-  browser: external_exports.string(),
-  viewport: external_exports.string(),
-  retries: external_exports.number().int(),
-  /** Attempts started so far. */
-  attempts: external_exports.number().int(),
-  /** Plain-language reason for ERROR and TIMED_OUT. */
-  error: external_exports.string().nullable(),
-  startedByName: external_exports.string().nullable(),
-  /** Set when the run belongs to a suite run. */
-  suiteRunId: external_exports.string().nullable(),
-  createdAt: external_exports.string(),
-  startedAt: external_exports.string().nullable(),
-  finishedAt: external_exports.string().nullable()
-});
-var HealLocatorSchema = external_exports.object({
-  kind: external_exports.enum(LOCATOR_KINDS),
-  value: external_exports.string(),
-  name: external_exports.string().optional(),
-  exact: external_exports.boolean().optional()
-});
-var HealSchema = external_exports.object({
-  stepId: external_exports.string(),
-  /** Set when the step is inside a step group. */
-  stepGroupId: external_exports.string().optional(),
-  from: HealLocatorSchema,
-  to: HealLocatorSchema,
-  /** True when the run carried on with the new locator; false when it only suggested it. */
-  applied: external_exports.boolean()
-});
-var ApiHeaders = external_exports.record(external_exports.string(), external_exports.string());
-var ApiRecordSchema = external_exports.object({
-  request: external_exports.object({
-    method: external_exports.string(),
-    url: external_exports.string(),
-    headers: ApiHeaders,
-    body: external_exports.string().optional()
-  }),
-  response: external_exports.object({
-    status: external_exports.number().int(),
-    statusText: external_exports.string(),
-    headers: ApiHeaders,
-    body: external_exports.string(),
-    truncated: external_exports.boolean(),
-    /** Size of the answer in bytes; older runs do not have it. */
-    sizeBytes: external_exports.number().int().optional(),
-    /** True when the project keeps no response bodies. */
-    bodyOmitted: external_exports.boolean().optional()
-  }).optional(),
-  durationMs: external_exports.number(),
-  /** Values the step saved for later steps (secret ones show as ***). */
-  saved: external_exports.array(external_exports.object({ variable: external_exports.string(), value: external_exports.string() })).optional()
-});
-var StepResultSchema = external_exports.object({
-  position: external_exports.number().int(),
-  stepId: external_exports.string().nullable(),
-  description: external_exports.string(),
-  status: external_exports.enum(["PASSED", "FAILED", "SKIPPED"]),
-  durationMs: external_exports.number().int(),
-  error: external_exports.string().nullable(),
-  /** Open it with GET /artifacts/{id}/content. */
-  screenshotId: external_exports.string().nullable(),
-  /** Milliseconds from the start of the pass; lines up with the browser log. */
-  atMs: external_exports.number().int().nullable(),
-  pageUrl: external_exports.string().nullable(),
-  /** The step as written, with {{names}}, when `description` shows their real values; otherwise null. */
-  rawDescription: external_exports.string().nullable().optional(),
-  locator: external_exports.string().nullable(),
-  /** Locators that did not match, and the ones used or suggested instead (self-healing). */
-  heals: external_exports.array(HealSchema),
-  /** For API steps: the request and response. */
-  api: ApiRecordSchema.nullable(),
-  /** The page element the step used, and the version of its locators at run time. */
-  elementId: external_exports.string().nullable().optional(),
-  elementVersion: external_exports.number().int().nullable().optional()
-});
-var RunLogEntrySchema = external_exports.object({
-  /** Milliseconds since the pass started. */
-  at: external_exports.number(),
-  kind: external_exports.enum(["console", "warning", "error", "network"]),
-  text: external_exports.string()
-});
-var RunResultSchema = external_exports.object({
-  id: external_exports.string(),
-  rowIndex: external_exports.number().int(),
-  /** 1 for the first try; higher numbers are retries. */
-  attempt: external_exports.number().int(),
-  rowLabel: external_exports.string().nullable(),
-  status: RunStatusSchema,
-  durationMs: external_exports.number().int(),
-  error: external_exports.string().nullable(),
-  logs: external_exports.array(RunLogEntrySchema),
-  /** Download with GET /artifacts/{id}/content; open it at trace.playwright.dev. */
-  traceId: external_exports.string().nullable(),
-  /** Play with GET /artifacts/{id}/content (video/webm, supports seeking). */
-  videoId: external_exports.string().nullable(),
-  steps: external_exports.array(StepResultSchema)
-});
-var GeneratedValueSchema = external_exports.object({
-  /** The name later steps used ({{name}}), or the token such as random.email. */
-  name: external_exports.string(),
-  kind: external_exports.string(),
-  value: external_exports.string().nullable(),
-  secret: external_exports.boolean(),
-  /** A "Generate a value" step, a data table cell, or a {{random.x}} token. */
-  source: external_exports.enum(["step", "table", "token"])
-});
-var RunDetailSchema = RunSchema.extend({
-  results: external_exports.array(RunResultSchema),
-  generatedValues: external_exports.array(GeneratedValueSchema)
-});
-var RunListSchema = external_exports.object({ items: external_exports.array(RunSchema) });
-var DeleteRunsSchema = external_exports.object({
-  runIds: external_exports.array(external_exports.string()).min(1, "Choose at least one execution.").max(100)
-});
-var DeleteRunsResultSchema = external_exports.object({ deleted: external_exports.number().int() });
-var RunHistoryQuerySchema = external_exports.object({
-  status: RunStatusSchema.optional(),
-  /** UI and API also return runs that did both (UI_API); UI_API returns only those. */
-  kind: RunKindSchema.optional(),
-  testId: external_exports.string().optional(),
-  environmentId: external_exports.string().optional(),
-  cursor: external_exports.string().optional(),
-  limit: external_exports.coerce.number().int().min(1).max(100).optional()
-});
-var RunHistorySchema = external_exports.object({
-  items: external_exports.array(RunSchema),
-  nextCursor: external_exports.string().nullable()
-});
-var StartTagRunSchema = StartRunSchema.extend({
-  tagIds: external_exports.array(external_exports.string()).min(1, "Choose at least one tag to run.").max(20)
-});
-var SuiteRunSchema = external_exports.object({
-  id: external_exports.string(),
-  projectId: external_exports.string(),
-  suiteId: external_exports.string().nullable(),
-  name: external_exports.string(),
-  /** Worst result so far: still going while any run is waiting or running. */
-  status: RunStatusSchema,
-  createdAt: external_exports.string(),
-  counts: external_exports.object({
-    total: external_exports.number().int(),
-    passed: external_exports.number().int(),
-    failed: external_exports.number().int(),
-    active: external_exports.number().int(),
-    other: external_exports.number().int()
-  }),
-  runs: external_exports.array(RunSchema)
-});
-var SuiteRunSummarySchema = SuiteRunSchema.omit({ runs: true });
-var SuiteRunListQuerySchema = external_exports.object({
-  limit: external_exports.coerce.number().int().min(1).max(100).optional()
-});
-var SuiteRunListSchema = external_exports.object({ items: external_exports.array(SuiteRunSummarySchema) });
-var RunStatsSchema = external_exports.object({
-  queued: external_exports.number().int(),
-  running: external_exports.number().int(),
-  /** Seconds the oldest waiting run has waited, or null when nothing waits. */
-  oldestQueuedSeconds: external_exports.number().int().nullable(),
-  last24h: external_exports.object({
-    total: external_exports.number().int(),
-    passed: external_exports.number().int(),
-    failed: external_exports.number().int(),
-    error: external_exports.number().int(),
-    /** Average duration of finished runs, in seconds. */
-    averageSeconds: external_exports.number().nullable()
-  })
-});
-var ScheduleSchema = external_exports.object({
-  id: external_exports.string(),
-  projectId: external_exports.string(),
-  name: external_exports.string(),
-  testId: external_exports.string().nullable(),
-  suiteId: external_exports.string().nullable(),
-  tagId: external_exports.string().nullable(),
-  /** Name of the test, suite or tag, for display. */
-  targetName: external_exports.string(),
-  environmentId: external_exports.string().nullable(),
-  browser: external_exports.string(),
-  viewport: external_exports.string(),
-  cron: external_exports.string(),
-  timezone: external_exports.string(),
-  enabled: external_exports.boolean(),
-  lastRunAt: external_exports.string().nullable(),
-  /** The next few times it will run (ISO), empty when disabled. */
-  nextRuns: external_exports.array(external_exports.string())
-});
-var ScheduleListSchema = external_exports.object({ items: external_exports.array(ScheduleSchema) });
-var CronField = external_exports.string().trim().min(1, 'Enter when to run, for example "0 7 * * 1-5" for weekdays at 7:00.').max(100);
-var CreateScheduleSchema = external_exports.object({
-  name: external_exports.string().trim().min(1, "Enter a name for this schedule.").max(120),
-  testId: external_exports.string().optional(),
-  suiteId: external_exports.string().optional(),
-  /** Run every test that has this tag. */
-  tagId: external_exports.string().optional(),
-  environmentId: external_exports.string().nullable().optional(),
-  browser: external_exports.enum(BROWSER_NAMES).optional(),
-  viewport: external_exports.enum(VIEWPORTS).optional(),
-  cron: CronField,
-  timezone: external_exports.string().trim().min(1).max(60).default("UTC"),
-  enabled: external_exports.boolean().default(true)
-}).refine((v) => [v.testId, v.suiteId, v.tagId].filter(Boolean).length === 1, {
-  message: "Choose one test, one suite or one tag to run."
-});
-var UpdateScheduleSchema = external_exports.object({
-  name: external_exports.string().trim().min(1).max(120).optional(),
-  environmentId: external_exports.string().nullable().optional(),
-  browser: external_exports.enum(BROWSER_NAMES).optional(),
-  viewport: external_exports.enum(VIEWPORTS).optional(),
-  cron: CronField.optional(),
-  timezone: external_exports.string().trim().min(1).max(60).optional(),
-  enabled: external_exports.boolean().optional()
-});
-var HealedLocatorSchema = external_exports.object({
-  /** Stable key for the list: where the step lives plus the locator pair. */
-  key: external_exports.string(),
-  testId: external_exports.string().nullable(),
-  testName: external_exports.string().nullable(),
-  stepGroupId: external_exports.string().nullable(),
-  stepGroupName: external_exports.string().nullable(),
-  stepId: external_exports.string(),
-  stepDescription: external_exports.string(),
-  from: HealLocatorSchema,
-  to: HealLocatorSchema,
-  /** How many step runs needed this in the last 30 days. */
-  count: external_exports.number().int(),
-  lastRunId: external_exports.string(),
-  lastAt: external_exports.string()
-});
-var HealedLocatorListSchema = external_exports.object({ items: external_exports.array(HealedLocatorSchema) });
-var ApplyHealedLocatorSchema = external_exports.object({
-  testId: external_exports.string().optional(),
-  stepGroupId: external_exports.string().optional(),
-  stepId: external_exports.string().min(1),
-  locator: HealLocatorSchema
-}).refine((v) => Boolean(v.testId) !== Boolean(v.stepGroupId), {
-  message: "Choose either a test or a step group."
-});
-var ApplyHealedLocatorResultSchema = external_exports.object({ version: external_exports.number().int() });
-var SendApiRequestSchema = external_exports.object({
-  /** An "apiRequest" step, as it is in the editor. */
-  step: StepSchema.refine((s) => s.type === "apiRequest", {
-    message: "Send an API request step."
-  }),
-  /** Defaults to the project's default environment. */
-  environmentId: external_exports.string().optional(),
-  /** Values for {{variables}} saved by earlier steps, for example an id from a previous request. */
-  variables: external_exports.record(external_exports.string(), external_exports.string()).optional(),
-  /** The test's own request headers, on top of the environment's. */
-  headers: external_exports.array(TestHeaderSchema).max(MAX_HEADER_RULES).optional()
-});
-var SendApiResultSchema = external_exports.object({
-  /** What was sent and received; present unless the request could not be built. */
-  record: ApiRecordSchema.nullable(),
-  /** A plain-language reason when it failed, otherwise null. */
-  error: external_exports.string().nullable(),
-  /** Values the step would save for later steps. */
-  saved: external_exports.record(external_exports.string(), external_exports.string())
-});
 
 // ../contracts/dist/recordings.js
 var RECORDING_STATUSES = ["RECORDING", "FINISHED", "DISCARDED"];
@@ -64252,7 +64255,9 @@ function def(t) {
 var id = (what) => external_exports.string().min(1).describe(`The id of ${what}, from the list tools.`);
 var runOptions = {
   environmentId: external_exports.string().optional().describe("Environment id; default is the project default."),
-  browser: external_exports.enum(["chromium", "firefox", "webkit"]).optional(),
+  browser: external_exports.enum(["chromium", "firefox", "webkit", "edge"]).optional().describe(
+    "Default is the project's browser. webkit is Safari's engine. Some installs have Chromium only."
+  ),
   viewport: external_exports.enum(["desktop", "laptop", "tablet", "mobile"]).optional(),
   retries: external_exports.number().int().min(0).max(3).optional()
 };

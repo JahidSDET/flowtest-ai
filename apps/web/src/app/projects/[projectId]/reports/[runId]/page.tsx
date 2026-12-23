@@ -1,4 +1,5 @@
 'use client';
+import { browserLabel } from '@/components/browser-select';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -88,7 +89,7 @@ export default function Page() {
               {d.kind === 'API' ? t('reports.whereApi') : t('reports.where')}
             </dt>
             <dd className="font-medium">
-              {d.kind === 'API' ? '' : `${d.browser} · `}
+              {d.kind === 'API' ? '' : `${browserLabel(d.browser)} · `}
               {d.environmentName ?? '-'}
             </dd>
           </div>

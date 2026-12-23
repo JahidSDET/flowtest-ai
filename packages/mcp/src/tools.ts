@@ -35,7 +35,12 @@ function def<S extends z.ZodRawShape>(t: ToolDef<S>): ToolDef {
 const id = (what: string) => z.string().min(1).describe(`The id of ${what}, from the list tools.`);
 const runOptions = {
   environmentId: z.string().optional().describe('Environment id; default is the project default.'),
-  browser: z.enum(['chromium', 'firefox', 'webkit']).optional(),
+  browser: z
+    .enum(['chromium', 'firefox', 'webkit', 'edge'])
+    .optional()
+    .describe(
+      "Default is the project's browser. webkit is Safari's engine. Some installs have Chromium only.",
+    ),
   viewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
   retries: z.number().int().min(0).max(3).optional(),
 };

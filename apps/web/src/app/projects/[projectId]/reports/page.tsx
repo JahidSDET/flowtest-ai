@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3 } from 'lucide-react';
+import { browserLabel } from '@/components/browser-select';
 import {
   KindFilterChips,
   RunKindBadge,
@@ -174,7 +175,7 @@ export default function Page() {
                   {new Date(r.startedAt ?? r.createdAt).toLocaleString()}
                 </span>
                 <span className="text-muted">
-                  {r.kind === 'API' ? '' : `${r.browser} · `}
+                  {r.kind === 'API' ? '' : `${browserLabel(r.browser)} · `}
                   {r.environmentName ?? '-'}
                 </span>
                 <span className="ml-auto underline">{t('reports.openReport')}</span>

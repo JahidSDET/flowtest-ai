@@ -90,6 +90,20 @@ In `.env`: `RETENTION_DAYS` (screenshots, traces and videos are deleted after th
 
 **Videos.** Every run is recorded as a small video (at most 960 pixels wide). A failed test always keeps its video, shown in the run report with a button that jumps to the failed step. Passing tests keep theirs only when an Admin or Owner turns on _Keep a video of passing tests too_ in the project's settings (off by default, to save disk). Set `VIDEO_MODE=off` for the worker to record nothing at all. Videos are stored like the other run files and removed after `RETENTION_DAYS`.
 
+## More browsers
+
+Tests run in Chromium. To add Firefox, WebKit (the engine inside Safari) and Edge, install with `--all-browsers`, or on an existing install set this line in `.env` and run `docker compose pull worker && docker compose up -d worker`:
+
+```bash
+WORKER_IMAGE=flowtest-worker-browsers
+```
+
+The image is bigger, so check the free disk space first (`df -h`). It is for Intel and AMD servers, because Edge has no Linux version for ARM. When the worker starts it checks which browsers work, and people can choose only those; the others are listed as "not installed". To go back, set `WORKER_IMAGE=flowtest-worker` and repeat the command; choose another browser first in projects and schedules that use one of the extra ones.
+
+An offline install needs an image file that was built with `--all-browsers` (`deploy/release.sh`).
+
+When `BLOCK_PRIVATE_TARGETS` is on, the block covers every browser, also for redirects, web sockets and video calls. Video calls then work only through servers the policy allows, and not at all in WebKit.
+
 ## Licensing
 
 `LICENSE_KEY` in `.env` is shown as set or not set on the health page. Nothing is enforced; the licensing model is decided per client.

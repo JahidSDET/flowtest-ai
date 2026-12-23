@@ -22,4 +22,4 @@
 
    Remove the line to turn it off. Without cron access, run the same `docker image prune -af --filter "until=168h"` command by hand now and then.
 
-The worker image has Chromium only, which keeps it small. To also run tests in Firefox or WebKit, build the worker with `--build-arg BROWSERS="chromium firefox webkit"`. Logs of every service are capped at 3 files of 10 MB.
+The `flowtest-worker` image has Chromium only, which keeps it small. To also run tests in Firefox, WebKit and Edge, use `flowtest-worker-browsers` with the same tag (make that package Public too) and check the free disk space first. Logs of every service are capped at 3 files of 10 MB.

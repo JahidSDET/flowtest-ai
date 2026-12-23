@@ -16,6 +16,7 @@ import { AuditService } from '../common/audit.service.js';
 import { ENV, PRISMA, STORAGE } from '../common/tokens.js';
 import type { Env } from '../config.js';
 import { AccessService } from '../accounts/access.service.js';
+import { assertBrowser, runBrowsers } from './run-browsers.js';
 import { LibraryAccess } from './library-access.service.js';
 
 type StartInput = z.output<typeof C.StartRunSchema>;
@@ -179,6 +180,10 @@ export class RunsService {
     return environment;
   }
 
+  async browsers() {
+    return { items: await runBrowsers(this.prisma) };
+  }
+
   private options(input: StartInput, project: { defaultBrowser: string; defaultViewport: string }) {
     return {
       browser: input.browser ?? project.defaultBrowser,
@@ -218,6 +223,8 @@ export class RunsService {
       });
       if (existing) return this.view(existing.id);
     }
+    const kind = await this.kindOf(project.id, version.definition);
+    if (kind !== 'API') await assertBrowser(this.prisma, input.browser ?? project.defaultBrowser);
     let run;
     try {
       run = await this.prisma.run.create({
@@ -225,7 +232,7 @@ export class RunsService {
           projectId: project.id,
           testCaseId: testId,
           testVersionId: version.id,
-          kind: await this.kindOf(project.id, version.definition),
+          kind,
           environmentId: environment?.id ?? null,
           ...this.options(input, project),
           startedById: userId,
@@ -337,6 +344,8 @@ export class RunsService {
       }
     }
     if (prepared.length === 0) throw new UnprocessableEntityException(emptyMessage);
+    if (prepared.some((p) => p.kind !== 'API'))
+      await assertBrowser(this.prisma, input.browser ?? project.defaultBrowser);
     const suiteRun = await this.prisma.suiteRun.create({
       data: {
         projectId: project.id,

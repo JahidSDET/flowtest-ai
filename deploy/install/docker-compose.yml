@@ -78,9 +78,10 @@ services:
   worker:
     <<: *restart
     # Runs queued tests and the in-app recorder in a real browser. The only service that runs test steps.
-    image: ghcr.io/jahidsdet/flowtest-worker:${FLOWTEST_VERSION}
+    # WORKER_IMAGE=flowtest-worker-browsers in .env adds Firefox, WebKit and Edge.
+    image: ghcr.io/jahidsdet/${WORKER_IMAGE:-flowtest-worker}:${FLOWTEST_VERSION}
     init: true
-    # Chromium needs more shared memory than Docker's 64 MB default.
+    # Browsers need more shared memory than Docker's 64 MB default.
     shm_size: 1gb
     environment:
       NODE_ENV: production

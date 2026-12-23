@@ -121,6 +121,31 @@ async function startGuardProxy(checkUrl: CheckUrl, onRefused: (r: Refusal) => vo
       client.on('close', () => site.destroy());
     })().catch(() => client.destroy());
   });
+  // WebKit asks for a plain web socket (ws://) without a tunnel. The others use the tunnel above.
+  server.on('upgrade', (req, client: Duplex, head: Buffer) => {
+    track(client);
+    void (async () => {
+      const url = new URL(req.url ?? '');
+      if (!['ws:', 'http:'].includes(url.protocol)) return client.destroy();
+      if (!(await allowed(`http://${url.host}`))) {
+        client.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n');
+        return;
+      }
+      const site = track(net.connect(Number(url.port || 80), url.hostname.replace(/^\[|\]$/g, '')));
+      site.on('connect', () => {
+        const lines = [`${req.method ?? 'GET'} ${url.pathname}${url.search} HTTP/1.1`];
+        for (let i = 0; i < req.rawHeaders.length; i += 2)
+          if (!/^proxy-/i.test(req.rawHeaders[i]!))
+            lines.push(`${req.rawHeaders[i]!}: ${req.rawHeaders[i + 1]!}`);
+        site.write(`${lines.join('\r\n')}\r\n\r\n`, 'latin1');
+        if (head.length) site.write(head);
+        site.pipe(client);
+        client.pipe(site);
+      });
+      site.on('close', () => client.destroy());
+      client.on('close', () => site.destroy());
+    })().catch(() => client.destroy());
+  });
   server.on('connection', track);
   server.on('clientError', (_e, socket) => socket.destroy());
 
@@ -137,6 +162,43 @@ async function startGuardProxy(checkUrl: CheckUrl, onRefused: (r: Refusal) => vo
   };
 }
 
+/** Any private address: a policy that refuses it wants this browser kept off the private network. */
+const PRIVATE_SAMPLE = 'http://10.0.0.1';
+
+/**
+ * Video calls (WebRTC) open connections of their own that ignore the proxy, so a page could use them to
+ * reach the private network. Chromium, Edge and Firefox can be told to go through the proxy or not at all.
+ */
+const noDirectConnections = (type: BrowserType, o: LaunchOptions): LaunchOptions =>
+  type.name() === 'firefox'
+    ? {
+        ...o,
+        firefoxUserPrefs: { ...o.firefoxUserPrefs, 'media.peerconnection.ice.proxy_only': true },
+      }
+    : type.name() === 'chromium'
+      ? {
+          ...o,
+          args: [
+            ...(o.args ?? []),
+            '--webrtc-ip-handling-policy=disable_non_proxied_udp',
+            '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+          ],
+        }
+      : o;
+
+/** WebKit has no such setting, so pages there get no video calls at all. */
+function withoutVideoCalls(browser: Browser): void {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await open(options);
+    await context.addInitScript(() => {
+      for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection'])
+        Object.defineProperty(globalThis, name, { value: undefined });
+    });
+    return context;
+  };
+}
+
 /** Starts a browser that can only reach addresses `checkUrl` allows. Without `checkUrl` it is a normal launch. */
 export async function launchGuarded(
   type: BrowserType,
@@ -145,14 +207,16 @@ export async function launchGuarded(
   onRefused: (r: Refusal) => void = () => undefined,
 ): Promise<Browser> {
   if (!checkUrl) return type.launch(options);
+  const sealed = (await checkUrl(PRIVATE_SAMPLE).catch(() => 'unknown')) !== null;
   const proxy = await startGuardProxy(checkUrl, onRefused);
   try {
     // "<-loopback>" sends this machine's own addresses through the proxy too; browsers skip them by default.
     const browser = await type.launch({
-      ...options,
+      ...(sealed ? noDirectConnections(type, options) : options),
       proxy: { server: proxy.url, bypass: '<-loopback>' },
     });
     browser.on('disconnected', () => proxy.close());
+    if (sealed && type.name() === 'webkit') withoutVideoCalls(browser);
     return browser;
   } catch (e) {
     proxy.close();

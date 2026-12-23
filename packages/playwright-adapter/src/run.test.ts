@@ -1,13 +1,9 @@
-import { existsSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
-import { chromium } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDemoServer } from '../demo/server.mjs';
 import { sampleExport } from './fixtures.js';
 import { runTest, videoSize, type RowEvent, type RunHooks, type StepEvent } from './run.js';
-
-const executablePath = process.env.FLOWTEST_BROWSER_PATH ?? chromium.executablePath();
-const haveBrowser = existsSync(executablePath);
+import { executablePath, noBrowser, testBrowsers } from './test-browsers.js';
 
 function recorder(cancelAfterSteps?: number) {
   const steps: StepEvent[] = [];
@@ -20,7 +16,7 @@ function recorder(cancelAfterSteps?: number) {
   return { steps, rows, hooks };
 }
 
-describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
+describe.skipIf(noBrowser).each(testBrowsers)('runTest (real browser): %s', (browser) => {
   const server = createDemoServer();
   let baseUrl = '';
   beforeAll(async () => {
@@ -35,7 +31,7 @@ describe.skipIf(!haveBrowser)('runTest (real browser)', () => {
     variables: { email: 'demo@example.com', DEMO_PASSWORD: password },
     secretValues: [password],
     stepGroups: sampleExport.stepGroups,
-    browser: 'chromium' as const,
+    browser,
     stepTimeoutMs: 2000,
     deadline: Date.now() + 60_000,
     executablePath,

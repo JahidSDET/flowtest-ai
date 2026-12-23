@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
-import { RUN_STATUSES, type RunStatus } from '@flowtest/contracts';
+import { RUN_STATUSES, type BrowserName, type RunStatus } from '@flowtest/contracts';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { EmptyState } from '@/components/ui/empty-state';
 import { RunButton } from '@/components/run-panel';
@@ -16,6 +16,7 @@ import {
   RunStatusBadge,
   type KindFilter,
 } from '@/components/run-status';
+import { BrowserSelect, browserLabel } from '@/components/browser-select';
 import { api } from '@/lib/api';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useProject, useProjectId, useSuites, useTags } from '@/lib/library';
@@ -31,6 +32,7 @@ function StartRun({ projectId }: { projectId: string }) {
   const suites = (useSuites(projectId).data ?? []).filter((s) => s.testCount > 0);
   const tags = useTags(projectId).data ?? [];
   const [tagIds, setTagIds] = useState<string[]>([]);
+  const [browser, setBrowser] = useState<BrowserName | ''>('');
   const [testId, setTestId] = useState('');
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
@@ -49,7 +51,7 @@ function StartRun({ projectId }: { projectId: string }) {
     setBusy(id);
     const res = await api.POST('/api/v1/suites/{suiteId}/runs', {
       params: { path: { suiteId: id } },
-      body: {},
+      body: { ...(browser && { browser }) },
     });
     setBusy(undefined);
     if (!res.data) return setError(errorMessage(res.error));
@@ -60,7 +62,7 @@ function StartRun({ projectId }: { projectId: string }) {
     setBusy('tags');
     const res = await api.POST('/api/v1/projects/{projectId}/tag-runs', {
       params: { path: { projectId } },
-      body: { tagIds },
+      body: { tagIds, ...(browser && { browser }) },
     });
     setBusy(undefined);
     if (!res.data) return setError(errorMessage(res.error));
@@ -68,7 +70,22 @@ function StartRun({ projectId }: { projectId: string }) {
   }
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted">{t('exec.intro')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">{t('exec.intro')}</p>
+        {project?.kind === 'UI' && (suites.length > 0 || tags.length > 0) && (
+          <label className="flex items-center gap-2 text-sm">
+            {t('exec.browser')}
+            <BrowserSelect<''>
+              className={selectClass}
+              value={browser}
+              onChange={setBrowser}
+              emptyLabel={t('exec.browserDefault', {
+                browser: browserLabel(project.defaultBrowser),
+              })}
+            />
+          </label>
+        )}
+      </div>
       <ErrorNote>{error}</ErrorNote>
       <Card className="space-y-3">
         <h2 className="font-medium">{t('exec.suitesTitle')}</h2>
@@ -322,7 +339,7 @@ export default function Page() {
               </Link>
               <span className="text-muted">{new Date(r.createdAt).toLocaleString()}</span>
               <span className="text-muted">
-                {r.kind === 'API' ? '' : `${r.browser} · `}
+                {r.kind === 'API' ? '' : `${browserLabel(r.browser)} · `}
                 {r.environmentName ?? '-'}
                 {r.startedByName ? ` · ${r.startedByName}` : ''}
               </span>
