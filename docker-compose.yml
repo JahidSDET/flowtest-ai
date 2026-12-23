@@ -56,7 +56,7 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
     volumes: [storage:/data/storage]
-    # Chromium needs more shared memory than Docker's 64 MB default.
+    # Browsers need more shared memory than Docker's 64 MB default.
     shm_size: 1gb
     init: true
     restart: unless-stopped

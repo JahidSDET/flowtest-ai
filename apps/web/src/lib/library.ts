@@ -28,6 +28,15 @@ export function useProject(projectId: string) {
   });
 }
 
+/** The browsers tests can run in, and which of them this install has. */
+export function useRunBrowsers() {
+  return useQuery({
+    queryKey: ['run-browsers'],
+    staleTime: 60_000,
+    queryFn: async () => (await api.GET('/api/v1/run-browsers')).data?.items ?? [],
+  });
+}
+
 export function useSuites(projectId: string) {
   return useQuery({
     queryKey: ['suites', projectId],

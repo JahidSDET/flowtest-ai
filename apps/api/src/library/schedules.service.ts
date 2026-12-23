@@ -12,6 +12,7 @@ import { AuditService } from '../common/audit.service.js';
 import { QueueService } from '../common/queue.service.js';
 import { PRISMA } from '../common/tokens.js';
 import { LibraryAccess } from './library-access.service.js';
+import { assertBrowser } from './run-browsers.js';
 
 type Row = Awaited<ReturnType<PrismaClient['schedule']['findUniqueOrThrow']>>;
 
@@ -111,6 +112,7 @@ export class SchedulesService {
         throw new UnprocessableEntityException('That environment was not found in this project.');
     }
     await this.preview(input.cron, input.timezone);
+    if (input.browser) await assertBrowser(this.prisma, input.browser);
     const row = await this.prisma.schedule.create({
       data: {
         projectId,
@@ -148,6 +150,7 @@ export class SchedulesService {
   async update(userId: string, id: string, input: z.output<typeof C.UpdateScheduleSchema>) {
     const { row, project } = await this.find(userId, id);
     await this.preview(input.cron ?? row.cron, input.timezone ?? row.timezone);
+    if (input.browser) await assertBrowser(this.prisma, input.browser);
     const updated = await this.prisma.schedule.update({
       where: { id },
       data: {

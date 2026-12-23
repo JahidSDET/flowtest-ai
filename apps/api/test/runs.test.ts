@@ -534,6 +534,59 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect((await owner.get(url).expect(200)).body.items).toEqual([]);
   });
 
+  it('offers only the browsers the worker reported, for runs, suites, schedules and defaults', async () => {
+    const { owner, viewer, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test' })
+      .expect(201);
+    const suite = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/suites`)
+        .send({ name: 'Checkout', parentId: null })
+        .expect(201)
+    ).body;
+    const test = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name: 'Pay', suiteId: suite.id, definition: def([goto]) })
+        .expect(201)
+    ).body;
+    const available = async () =>
+      (await viewer.get('/api/v1/run-browsers').expect(200)).body.items
+        .filter((b: { available: boolean }) => b.available)
+        .map((b: { name: string }) => b.name);
+    await request(http()).get('/api/v1/run-browsers').expect(401);
+    // No worker has reported yet: nothing is ruled out.
+    expect(await available()).toEqual(['chromium', 'firefox', 'webkit', 'edge']);
+    const edge = await owner
+      .post(`/api/v1/suites/${suite.id}/runs`)
+      .send({ browser: 'edge' })
+      .expect(201);
+    expect(edge.body.browser).toBe('edge');
+
+    await prisma.installSettings.update({
+      where: { id: 'install' },
+      data: { workerBrowsers: ['chromium', 'firefox'] },
+    });
+    expect(await available()).toEqual(['chromium', 'firefox']);
+    const before = await prisma.run.count();
+    const refused = [
+      owner.post(`/api/v1/tests/${test.id}/runs`).send({ browser: 'webkit' }),
+      owner.post(`/api/v1/suites/${suite.id}/runs`).send({ browser: 'webkit' }),
+      owner
+        .post(`/api/v1/projects/${projectId}/schedules`)
+        .send({ name: 's', testId: test.id, cron: '0 7 * * *', browser: 'webkit' }),
+      owner.patch(`/api/v1/projects/${projectId}`).send({ defaultBrowser: 'webkit' }),
+    ];
+    for (const r of refused)
+      expect((await r.expect(422)).body.error.message).toContain(
+        'WebKit is not installed on this FlowTest server. Choose Chromium or Firefox',
+      );
+    expect(await prisma.run.count()).toBe(before);
+    await owner.post(`/api/v1/tests/${test.id}/runs`).send({ browser: 'firefox' }).expect(201);
+  });
+
   it('scoped API tokens read or write only what they are given, inside their projects', async () => {
     const { owner, projectId, orgId } = await world();
     const other = (await owner.post('/api/v1/projects').send({ name: 'Blog' }).expect(201)).body

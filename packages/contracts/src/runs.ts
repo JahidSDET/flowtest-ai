@@ -26,7 +26,14 @@ export const RUN_KINDS = ['UI', 'API', 'UI_API'] as const;
 export const RunKindSchema = z.enum(RUN_KINDS);
 export type RunKind = z.output<typeof RunKindSchema>;
 
-export const BROWSER_NAMES = ['chromium', 'firefox', 'webkit'] as const;
+/** Edge is Microsoft's build of Chromium; WebKit is the engine inside Safari. */
+export const BROWSER_NAMES = ['chromium', 'firefox', 'webkit', 'edge'] as const;
+export type BrowserName = (typeof BROWSER_NAMES)[number];
+
+/** The browsers of this install. One that is not available needs the bigger worker image. */
+export const RunBrowsersSchema = z.object({
+  items: z.array(z.object({ name: z.enum(BROWSER_NAMES), available: z.boolean() })),
+});
 
 export const VIEWPORTS = ['desktop', 'laptop', 'tablet', 'mobile'] as const;
 export const VIEWPORT_SIZES: Record<(typeof VIEWPORTS)[number], { width: number; height: number }> =
