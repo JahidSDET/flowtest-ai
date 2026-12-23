@@ -116,6 +116,11 @@ export const NAV_GROUPS: { label: MessageKey; items: NavItem[] }[] = [
   },
 ];
 
+/** The colour of a menu item's icon. The tabs inside that section use the same one, so the two always match. */
+export function navColor(label: MessageKey): string {
+  return NAV_GROUPS.flatMap((g) => g.items).find((i) => i.label === label)!.color;
+}
+
 /** Where a project-scoped item goes: straight into the project when one is known, else to the picker. */
 export function navHref(item: NavItem, projectId: string | null): string {
   if (item.href) return item.href;

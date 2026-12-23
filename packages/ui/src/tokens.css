@@ -51,10 +51,7 @@
     0 12px 24px rgb(15 27 26 / 0.12);
   --ft-shadow-pop: 0 10px 30px rgb(15 27 26 / 0.18);
 
-  /* Three tab colors, one per area, and two card colors: browser (UI) projects and API projects. */
-  --ft-tab-library: #0f766e;
-  --ft-tab-execution: #9a5400;
-  --ft-tab-config: #3d4fb8;
+  /* Two card colors: browser (UI) projects and API projects. */
   --ft-card-ui: #e6f5f1;
   --ft-card-ui-border: #a9d3c9;
   --ft-card-api: #e8ebfb;
@@ -97,9 +94,6 @@
     inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 4px rgb(0 0 0 / 0.5), 0 14px 28px rgb(0 0 0 / 0.45);
   --ft-shadow-pop: 0 10px 30px rgb(0 0 0 / 0.5);
 
-  --ft-tab-library: #5fd3c2;
-  --ft-tab-execution: #e8b85c;
-  --ft-tab-config: #9fb0ff;
   --ft-card-ui: #13302b;
   --ft-card-ui-border: #24544b;
   --ft-card-api: #1b2247;
