@@ -36,10 +36,10 @@ export interface ApiExchange {
 /** How much of a body is kept for the run page. */
 const MAX_RECORDED_BODY = 20_000;
 const MAX_READ_BYTES = 1_000_000;
-const SECRET_HEADERS = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$/i;
 
 import { expandRandom } from './random.js';
 import { patchHeaders, rulesFor, type HeaderRule } from './headers.js';
+import { SECRET_HEADERS } from './mask.js';
 
 const VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 const fill = (s: string, vars: Record<string, string>) =>

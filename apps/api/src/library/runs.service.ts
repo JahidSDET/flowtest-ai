@@ -555,6 +555,7 @@ export class RunsService {
         logs: r.logs as C.RunLog[],
         traceId: r.traceId,
         videoId: r.videoId,
+        replayId: r.replayId,
         steps: r.steps.map((s) => ({
           position: s.position,
           stepId: s.stepId,

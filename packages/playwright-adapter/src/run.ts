@@ -35,6 +35,9 @@ import { browserLaunch, installName, isChromiumBased, type BrowserName } from '.
 import { launchGuarded, type Refusal } from './guarded-browser.js';
 import { BrowserHeaders } from './browser-headers.js';
 import { rulesFor, type HeaderRule } from './headers.js';
+import { maskSecrets } from './mask.js';
+import { cover, ReplayRecorder } from './replay.js';
+import { maskTrace } from './trace-mask.js';
 import { RandomSource, bindRandom, expandRandom, randomOf, type GeneratedValue } from './random.js';
 import { bestLocator, rankLocators } from './steps.js';
 import { createPageHost, runInSandbox } from './sandbox.js';
@@ -52,6 +55,15 @@ const API_ONLY: string[] = [
   'end',
   'repeat',
 ];
+
+/** Steps that never change what the page shows, so the replay needs no new picture. */
+const OFF_PAGE: string[] = [...API_ONLY, 'addNote', 'extractText'];
+
+/** Steps that picture the page when they find their element, or that leave it to the steps inside them. */
+const picturesItself = (s: Step) =>
+  ('target' in s && s.target !== undefined) ||
+  s.type === 'useStepGroup' ||
+  OFF_PAGE.includes(s.type);
 
 export type RunStatus = 'PASSED' | 'FAILED' | 'ERROR' | 'CANCELLED' | 'TIMED_OUT';
 
@@ -98,7 +110,7 @@ export interface RunTestInput {
   randomSeed?: string;
   /** The whole run must end by this time (epoch milliseconds). */
   deadline: number;
-  /** Keep a Playwright trace: never, only when the pass failed, or always. Default failed. */
+  /** Keep a Playwright trace and a step-by-step replay: never, only when the pass failed, or always. Default failed. */
   trace?: 'off' | 'failed' | 'always';
   /**
    * Keep a screen video of each pass: never, only when the pass did not pass, or always.
@@ -174,8 +186,10 @@ export interface RowEvent {
   error?: string;
   /** Browser console messages, page errors and failed requests, secrets masked. */
   logs: LogEntry[];
-  /** Playwright trace (zip), kept according to `trace` in the input. */
+  /** Playwright trace (zip) with secrets masked, kept according to `trace` in the input. */
   trace?: Buffer;
+  /** The pass step by step with pictures (JSON, see `Replay`), kept when the trace is. */
+  replay?: Buffer;
   /** Screen video of the pass (webm), kept according to `video` in the input. Small: at most 960 pixels wide. */
   video?: Buffer;
 }
@@ -449,17 +463,15 @@ export function explainError(e: unknown, step: Step, timeoutMs: number, refusal?
     return `Could not find the element within ${seconds} seconds. Check that the page shows it, or re-pick it in the editor.`;
   }
   if (/expect\(/.test(clean) || /toBe|toHave|toContain/.test(first)) {
-    const got = /Received (?:string|substring|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
-    const want = /Expected (?:string|substring|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
+    const got = /Received(?: [a-z]+)?:\s*(.+)/.exec(clean)?.[1];
+    const want = /Expected(?: [a-z]+)?:\s*(.+)/.exec(clean)?.[1];
     if (step.type === 'assertHidden')
       return 'The element was still visible. Check that the page really hides it at this point.';
     if (step.type === 'assertCount')
       return `The page had a different number of matching elements than expected. Update the number or the element.`;
     if (step.type === 'assertVisible')
       return 'The element was not visible. Check that the page really shows it at this point.';
-    // For long texts Playwright prints a diff with line counts ("- 1", "+ 9") instead of the values.
-    const counts = /^[-+]\s*\d+$/;
-    if (want && got && !(counts.test(want.trim()) && counts.test(got.trim())))
+    if (want && got)
       return `The check failed. Expected ${want.trim()} but the page had ${got.trim()}. Update the expected value or fix the page.`;
     return `The check failed after ${seconds} seconds. Compare the step with what the page shows and update whichever is wrong.`;
   }
@@ -487,11 +499,7 @@ export function describeLocatorUsed(step: Step): string | undefined {
   return `${kind} "${l.value}"${l.name ? ` named "${l.name}"` : ''}`;
 }
 
-function mask(text: string, secrets: string[]): string {
-  let out = text;
-  for (const s of secrets) if (s.length >= 3) out = out.split(s).join('***');
-  return out;
-}
+const mask = maskSecrets;
 
 const NEEDS_BROWSER =
   'This step needs a browser, but the test only has API steps before it. Add a "Go to" step first, or move browser steps into a test of their own.';
@@ -622,7 +630,13 @@ async function perform(
     throw new Error(NEEDS_BROWSER);
   // A page exists for every browser step: the guard above throws otherwise.
   const page = maybePage as Page;
-  const loc = (t: Target) => resolve(page, step, t, vars, ctx, timeout, groupId);
+  const loc = async (t: Target) => {
+    const found = await resolve(page, step, t, vars, ctx, timeout, groupId);
+    const typed = step.type === 'fill' ? v(step.value) : '';
+    if (ctx.secrets.some((x) => x.length >= 3 && typed.includes(x))) ctx.secretFields.push(found);
+    await ctx.replay?.located(found, { gone: step.type === 'assertHidden' });
+    return found;
+  };
   const url = (u: string) => new URL(v(u), ctx.baseUrl).toString();
   switch (step.type) {
     case 'navigate':
@@ -826,8 +840,10 @@ async function perform(
         async run(i, r) {
           const inner = group.steps[i]!;
           await ctx.checkStop();
+          const text = () => interpolateNames(describeStep(inner), vars);
+          await ctx.replay?.begin(ctx.position, depth + 1, text(), picturesItself(inner));
           try {
-            return await perform(
+            const answer = await perform(
               maybePage,
               inner,
               vars,
@@ -837,14 +853,16 @@ async function perform(
               refId,
               r,
             );
+            await ctx.replay?.end({ description: text(), quiet: OFF_PAGE.includes(inner.type) });
+            return answer;
           } catch (e) {
-            if (e instanceof Stop) throw e;
-            throw new Error(
-              `In test step group "${group.name}": ${explainError(e, inner, timeout)}`,
-              {
-                cause: e,
-              },
-            );
+            if (e instanceof Stop) {
+              await ctx.replay?.end({ quiet: true });
+              throw e;
+            }
+            const why = explainError(e, inner, timeout);
+            await ctx.replay?.end({ error: why });
+            throw new Error(`In test step group "${group.name}": ${why}`, { cause: e });
           }
         },
       });
@@ -854,6 +872,12 @@ async function perform(
 }
 
 interface Ctx {
+  /** Takes pictures for the step-by-step replay; not set when none is kept. */
+  replay?: ReplayRecorder | undefined;
+  /** Fields a secret was typed into in this pass: covered in every picture of the page. */
+  secretFields: Locator[];
+  /** Position of the test step being run. */
+  position: number;
   baseUrl: string;
   checkUrl?: ((url: string) => Promise<string | null>) | undefined;
   secrets: string[];
@@ -887,6 +911,8 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
   const groups = new Map(input.stepGroups.map((g) => [g.id, g]));
   const stepGroupName = (id: string) => groups.get(id)?.name;
   const ctx: Ctx = {
+    secretFields: [],
+    position: 0,
     baseUrl: input.baseUrl,
     checkUrl: input.checkUrl,
     secrets: input.secretValues,
@@ -1004,8 +1030,14 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       }
       const traceMode = context ? (input.trace ?? 'failed') : 'off';
       if (context && traceMode !== 'off')
-        await context.tracing.start({ screenshots: true, snapshots: true }).catch(() => undefined);
+        // No film strip: it would show typed secrets, and the replay has a clear picture of every step.
+        await context.tracing.start({ screenshots: false, snapshots: true }).catch(() => undefined);
       const page = context ? await context.newPage() : undefined;
+      ctx.secretFields = [];
+      ctx.replay =
+        page && traceMode !== 'off'
+          ? new ReplayRecorder(page, started, ctx.secretFields)
+          : undefined;
       if (page) await browserHeaders?.start(page);
       const logs: LogEntry[] = [];
       const addLog = (kind: LogEntry['kind'], text: string) => {
@@ -1056,6 +1088,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
       let rowStatus = 'PASSED' as RunStatus;
       let rowError: string | undefined;
       let trace: Buffer | undefined;
+      let replay: Buffer | undefined;
       let video: Buffer | undefined;
       try {
         const reported = new Set<number>();
@@ -1082,6 +1115,9 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
               refusals.length = 0;
               ctx.apiRecord = undefined;
               ctx.captured = undefined;
+              ctx.position = position;
+              const text = () => interpolateNames(ctx.captured ?? description, vars);
+              await ctx.replay?.begin(position, 0, text(), picturesItself(step));
               try {
                 await ctx.checkStop();
                 const answer = await perform(
@@ -1094,20 +1130,27 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                   undefined,
                   round,
                 );
+                const t1 = Date.now();
+                await ctx.replay?.end({
+                  description: text(),
+                  quiet: OFF_PAGE.includes(step.type),
+                });
                 await report({
                   rowIndex,
                   position,
                   step,
                   description: ctx.captured ?? description,
                   status: 'PASSED',
-                  durationMs: Date.now() - t0,
-                  atMs: Date.now() - started,
+                  durationMs: t1 - t0,
+                  atMs: t1 - started,
                   ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
                   ...(ctx.apiRecord ? { api: ctx.apiRecord } : {}),
                 });
                 return answer;
               } catch (e) {
+                const t1 = Date.now();
                 if (e instanceof Stop) {
+                  await ctx.replay?.end({ quiet: true });
                   rowStatus = e.reason;
                   rowError =
                     e.reason === 'CANCELLED'
@@ -1130,15 +1173,18 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                     : explainError(e, step, stepTimeout, refusals.at(-1)),
                   input.secretValues,
                 );
-                const screenshot = await page?.screenshot().catch(() => undefined);
+                await ctx.replay?.end({ error: rowError });
+                const screenshot = await page
+                  ?.screenshot(cover(ctx.secretFields))
+                  .catch(() => undefined);
                 await report({
                   rowIndex,
                   position,
                   step,
                   description,
                   status: 'FAILED',
-                  durationMs: Date.now() - t0,
-                  atMs: Date.now() - started,
+                  durationMs: t1 - t0,
+                  atMs: t1 - started,
                   ...(page ? { pageUrl: page.url() } : {}),
                   ...(describeLocatorUsed(step) ? { locator: describeLocatorUsed(step)! } : {}),
                   error: rowError,
@@ -1173,7 +1219,13 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           const dir = await mkdtemp(path.join(tmpdir(), 'flowtest-trace-'));
           const file = path.join(dir, 'trace.zip');
           await context.tracing.stop(keep ? { path: file } : {}).catch(() => undefined);
-          if (keep) trace = await readFile(file).catch(() => undefined);
+          if (keep) {
+            // A trace that cannot be masked is dropped: it holds everything that was typed.
+            trace = await readFile(file)
+              .then((zip) => maskTrace(zip, input.secretValues, { keepBodies: ctx.storeApiBodies }))
+              .catch(() => undefined);
+            replay = await ctx.replay?.finish(input.secretValues);
+          }
           await rm(dir, { recursive: true, force: true });
         }
         await context?.close().catch(() => undefined);
@@ -1197,6 +1249,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         ...(rowError ? { error: rowError } : {}),
         logs,
         ...(trace ? { trace } : {}),
+        ...(replay ? { replay } : {}),
         ...(video ? { video } : {}),
       });
       if (rowStatus === 'CANCELLED' || rowStatus === 'TIMED_OUT') {

@@ -29,7 +29,8 @@
     "@flowtest/test-format": "workspace:*",
     "@playwright/test": "1.63.0",
     "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1"
+    "ajv-formats": "^3.0.1",
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
     "@flowtest/config": "workspace:*",

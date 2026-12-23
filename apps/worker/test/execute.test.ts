@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ReplaySchema } from '@flowtest/contracts';
 import { createPrisma, type PrismaClient } from '@flowtest/db';
 import { LocalDiskStorage, SecretBox } from '@flowtest/server-kit';
 import { createDemoServer } from '../../../packages/playwright-adapter/demo/server.mjs';
@@ -295,6 +296,14 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
       where: { id: run.results[0]!.traceId! },
     });
     expect(trace.contentType).toBe('application/zip');
+    const replayFile = await prisma.artifact.findUniqueOrThrow({
+      where: { id: run.results[0]!.replayId! },
+    });
+    const replay = ReplaySchema.parse(
+      JSON.parse((await deps.storage.get(replayFile.storageKey)).toString()),
+    );
+    expect(replay.frames.at(-1)).toMatchObject({ status: 'FAILED', error: failed.error });
+    expect(JSON.stringify(replay)).not.toContain('not-the-password');
     // ...and always a video, whatever the project setting says.
     const video = await prisma.artifact.findUniqueOrThrow({
       where: { id: run.results[0]!.videoId! },
@@ -543,6 +552,7 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     expect(run.status).toBe('FAILED');
     expect(run.results[0]!.traceId).toBeNull();
     expect(run.results[0]!.videoId).toBeNull();
+    expect(run.results[0]!.replayId).toBeNull();
     expect(run.results[0]!.steps.every((s) => s.screenshotId === null)).toBe(true);
     expect(await prisma.artifact.count({ where: { runId: id } })).toBe(0);
     expect(await purgeOldArtifacts(deps, 0)).toBe(0);
@@ -641,7 +651,8 @@ describe.skipIf(!ready)('executeRun (needs DATABASE_URL and a browser)', () => {
     } finally {
       hook.close();
     }
-  });
+    // Three browser runs, one of them waiting for a failing step: more than the usual 5 seconds on CI.
+  }, 30_000);
   it('only tells a channel about the tests and suites it watches', async () => {
     const got: string[] = [];
     const hook = createServer((req, res) => {
