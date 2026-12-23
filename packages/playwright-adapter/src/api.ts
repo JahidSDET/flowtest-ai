@@ -58,6 +58,8 @@ interface SendOptions {
   variables: Record<string, string>;
   secrets: string[];
   timeoutMs: number;
+  /** The longest a step's own timeout may be, for example the time left in the run. */
+  maxTimeoutMs?: number;
   /** Returns null to allow an address or a reason to refuse it. Asked for the first address and every redirect. */
   checkUrl?: (url: string) => Promise<string | null>;
   /** False keeps no response body in the record (the project setting). Checks still see it. */
@@ -134,7 +136,9 @@ export async function sendApiRequest(
       ? { body: maskText(body, opts.secrets).slice(0, MAX_RECORDED_BODY) }
       : {}),
   };
-  const timeoutMs = step.timeoutSeconds ? step.timeoutSeconds * 1000 : opts.timeoutMs;
+  const timeoutMs = step.timeoutSeconds
+    ? Math.min(step.timeoutSeconds * 1000, opts.maxTimeoutMs ?? Infinity)
+    : opts.timeoutMs;
   const started = Date.now();
   let res: Response;
   try {
@@ -584,6 +588,7 @@ export async function fetchApiToken(
     id,
     secret,
     v(step.username),
+    v(step.password),
     v(step.scope),
   ]);
   let url: URL;

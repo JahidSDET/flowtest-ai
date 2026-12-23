@@ -463,6 +463,7 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           stepTimeoutMs: p.run.stepTimeoutMs ?? deps.env.STEP_TIMEOUT_MS,
           healing: p.healing,
           testIdAttribute: p.testIdAttribute,
+          storeApiBodies: p.storeApiBodies,
           deadline,
           trace: deps.env.TRACE_MODE,
           video: deps.env.VIDEO_MODE === 'on' ? (p.recordPassedVideo ? 'always' : 'failed') : 'off',
