@@ -7,7 +7,7 @@ import {
   type ApiRecord,
 } from './api.js';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -35,6 +35,7 @@ import {
   type Locator as FlowLocator,
   type Step,
   type Target,
+  uploadMimeType,
 } from '@flowtest/test-format';
 import { walkSteps } from './flow.js';
 import { RandomSource, bindRandom, expandRandom, randomOf, type GeneratedValue } from './random.js';
@@ -593,6 +594,52 @@ async function perform(
     case 'hover':
       await (await loc(step.target)).hover({ timeout });
       return;
+    case 'uploadFile': {
+      const f = step.file;
+      const buffer = Buffer.from(
+        f.encoding === 'base64' ? f.content : v(f.content),
+        f.encoding === 'base64' ? 'base64' : 'utf8',
+      );
+      await (
+        await loc(step.target)
+      ).setInputFiles({ name: f.name, mimeType: uploadMimeType(f), buffer }, { timeout });
+      return;
+    }
+    case 'downloadFile': {
+      const el = await loc(step.target);
+      const started = page.waitForEvent('download', { timeout });
+      started.catch(() => undefined);
+      await el.click({ timeout });
+      const download = await started.catch(() => {
+        throw new Error(
+          'No file was downloaded after the click. Check that this is the button or link that starts the download.',
+        );
+      });
+      const name = download.suggestedFilename();
+      const failure = await download.failure();
+      if (failure) throw new Error(`The download of "${name}" did not finish (${failure}).`);
+      const size = (await stat(await download.path())).size;
+      const wantName = v(step.fileName);
+      if (wantName) {
+        const ok = step.fileNameMatch === 'equals' ? name === wantName : name.includes(wantName);
+        if (!ok)
+          throw new Error(
+            `The downloaded file is called "${name}", but the step expects a name that ${step.fileNameMatch === 'equals' ? 'is' : 'contains'} "${wantName}".`,
+          );
+      }
+      if (step.extension && !name.toLowerCase().endsWith(`.${step.extension.toLowerCase()}`))
+        throw new Error(`The downloaded file "${name}" is not a .${step.extension} file.`);
+      if (step.minBytes !== undefined && size < step.minBytes)
+        throw new Error(
+          `The downloaded file "${name}" is ${String(size)} bytes, smaller than the ${String(step.minBytes)} bytes the step expects.`,
+        );
+      if (step.maxBytes !== undefined && size > step.maxBytes)
+        throw new Error(
+          `The downloaded file "${name}" is ${String(size)} bytes, larger than the ${String(step.maxBytes)} bytes the step allows.`,
+        );
+      if (step.saveName) vars[step.saveName] = name;
+      return;
+    }
     case 'pressKey':
       if (step.target) await (await loc(step.target)).press(step.key, { timeout });
       else await page.keyboard.press(step.key);
