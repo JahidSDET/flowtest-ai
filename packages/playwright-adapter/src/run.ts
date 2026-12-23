@@ -427,11 +427,11 @@ function keepPart(raw: string, keep: ExtractChoice, vars: Record<string, string>
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Turns a Playwright error into one plain sentence that says how to fix it. */
-/** How Chromium and Edge, Firefox, Node and WebKit say that a site did not answer. */
+/** How Chromium and Edge, Firefox, Node and WebKit say that a page did not open. */
 const NOT_REACHED =
-  /net::ERR|NS_ERROR|ECONNREFUSED|ENOTFOUND|Connection terminated unexpectedly|Could not connect|Error resolving|Connection refused/;
+  /net::ERR|NS_ERROR|Blocked by Web Inspector|ECONNREFUSED|ENOTFOUND|Connection terminated unexpectedly|Could not connect|Error resolving|Connection refused/;
 
+/** Turns a Playwright error into one plain sentence that says how to fix it. */
 export function explainError(e: unknown, step: Step, timeoutMs: number, refusal?: Refusal): string {
   const raw = e instanceof Error ? e.message : String(e);
   // eslint-disable-next-line no-control-regex -- strips terminal colour codes from Playwright messages
@@ -449,15 +449,17 @@ export function explainError(e: unknown, step: Step, timeoutMs: number, refusal?
     return `Could not find the element within ${seconds} seconds. Check that the page shows it, or re-pick it in the editor.`;
   }
   if (/expect\(/.test(clean) || /toBe|toHave|toContain/.test(first)) {
-    const got = /Received (?:string|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
-    const want = /Expected (?:string|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
+    const got = /Received (?:string|substring|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
+    const want = /Expected (?:string|substring|value|pattern)?:?\s*(.+)/.exec(clean)?.[1];
     if (step.type === 'assertHidden')
       return 'The element was still visible. Check that the page really hides it at this point.';
     if (step.type === 'assertCount')
       return `The page had a different number of matching elements than expected. Update the number or the element.`;
     if (step.type === 'assertVisible')
       return 'The element was not visible. Check that the page really shows it at this point.';
-    if (want && got)
+    // For long texts Playwright prints a diff with line counts ("- 1", "+ 9") instead of the values.
+    const counts = /^[-+]\s*\d+$/;
+    if (want && got && !(counts.test(want.trim()) && counts.test(got.trim())))
       return `The check failed. Expected ${want.trim()} but the page had ${got.trim()}. Update the expected value or fix the page.`;
     return `The check failed after ${seconds} seconds. Compare the step with what the page shows and update whichever is wrong.`;
   }
