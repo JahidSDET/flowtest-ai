@@ -10,6 +10,7 @@ import { ParallelRuns } from '@/components/parallel-runs';
 import { api } from '@/lib/api';
 import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
 import { t } from '@/lib/i18n';
+import { navColor } from '@/lib/nav';
 import { errorMessage, useMe } from '@/lib/session';
 
 export default function Page() {
@@ -93,7 +94,7 @@ export default function Page() {
           tabs={sections.map((s) => ({
             href: `#${s.id}`,
             label: s.label,
-            color: 'var(--ft-tab-config)',
+            color: navColor('nav.settings'),
           }))}
         />
       </div>

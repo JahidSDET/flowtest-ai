@@ -3,18 +3,19 @@ import { LoadingSkeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { FolderTabs } from '@/components/ui/folder-tabs';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ErrorNote, buttonClass } from '@/components/form';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
+import { navColor } from '@/lib/nav';
 
-// One tab color per area of the app.
-const LIBRARY = 'var(--ft-tab-library)';
-const EXECUTION = 'var(--ft-tab-execution)';
-const CONFIG = 'var(--ft-tab-config)';
+// Tabs take the color of their section's icon in the menu.
+const LIBRARY = navColor('nav.tests');
+const EXECUTION = navColor('nav.runs');
+const CONFIG = navColor('nav.settings');
 
 export default function ProjectLayout({ children }: { children: ReactNode }) {
   const projectId = useProjectId();
@@ -81,7 +82,7 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   if (project.isError) return <ErrorNote>{t('lib.projectMissing')}</ErrorNote>;
   if (!project.data) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={{ '--ft-section': tabs[0]?.color } as CSSProperties}>
       <PageHeader
         title={project.data.name}
         description={project.data.description ?? undefined}
