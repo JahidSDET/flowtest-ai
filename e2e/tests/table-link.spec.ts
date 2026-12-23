@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
@@ -31,6 +32,27 @@ test('a test is linked to an imported data table, and deleting either side is sa
     mimeType: 'text/csv',
     buffer: Buffer.from('Case,Email,Code\nTC-1,a@x.test,\nTC-2,b@x.test,B2\nTC-2,c@x.test,C3\n'),
   });
+  if (shots) {
+    await page.setViewportSize({ width: 390, height: 1000 });
+    await page.screenshot({ path: `${shots}/import-phone.png` });
+  }
+  // On a wide screen the file, name and sheet fields and the button share one line and height.
+  await page.setViewportSize({ width: 1536, height: 800 });
+  const at = async (x: Locator) => (await x.boundingBox())!;
+  const nameBox = await at(page.getByLabel('Name for the table'));
+  for (const x of [
+    page.getByLabel('File', { exact: true }),
+    page.getByLabel('Excel sheet (optional)'),
+    page.getByRole('button', { name: 'Import file' }),
+  ]) {
+    const box = await at(x);
+    expect(Math.abs(box.y - nameBox.y)).toBeLessThan(2);
+    expect(Math.abs(box.height - nameBox.height)).toBeLessThan(3);
+  }
+  const importAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(importAxe.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  if (shots) await page.screenshot({ path: `${shots}/import-wide.png` });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.getByRole('button', { name: 'Import file' }).click();
   const card = page.getByRole('link', { name: /Users/ });
   await expect(card).toContainText('3 rows');
@@ -72,6 +94,15 @@ test('a test is linked to an imported data table, and deleting either side is sa
   await expect(page.getByText('Saved.')).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Values for Code')).toHaveValue('\nB2\nC3');
+
+  // Download it as CSV: the same rows, with the empty cell still empty.
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download CSV' }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe('Users.csv');
+  expect(readFileSync(await file.path(), 'utf8')).toBe(
+    '\uFEFFCase,Email,Code\r\nTC-1,new@x.test,\r\nTC-2,b@x.test,B2\r\nTC-2,c@x.test,C3\r\n',
+  );
 
   // Deleting the table names the test that breaks; Cancel keeps both.
   await page.getByRole('button', { name: 'Delete table' }).click();
