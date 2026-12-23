@@ -12,13 +12,18 @@ export function FilePicker({
   accept,
   file,
   onPick,
+  many,
 }: {
   label: string;
   accept: string;
   file?: File;
-  onPick: (file?: File) => void;
+  onPick?: (file?: File) => void;
+  /** Choose several files at once, or a whole folder. `chosen` says what was chosen. */
+  many?: { folder?: boolean; chosen?: string; onPick: (files: File[]) => void };
 }) {
   const id = useId();
+  const name = many ? many.chosen : file?.name;
+  const none = many ? t(many.folder ? 'file.noFolder' : 'file.noneMany') : t('file.none');
   return (
     <div className="min-w-0 space-y-1">
       <label htmlFor={id} className="block text-sm font-medium">
@@ -30,21 +35,26 @@ export function FilePicker({
           className="inline-flex h-full shrink-0 items-center gap-1.5 border-r border-border bg-soft px-3 font-medium"
         >
           <Upload className="size-4" />
-          {t('file.choose')}
+          {many ? t(many.folder ? 'file.chooseFolder' : 'file.chooseMany') : t('file.choose')}
         </span>
-        <span id={`${id}-name`} className={`truncate ${file ? '' : 'text-muted'}`}>
-          {file?.name ?? t('file.none')}
+        <span id={`${id}-name`} className={`truncate ${name ? '' : 'text-muted'}`}>
+          {name ?? none}
         </span>
         <input
           id={id}
           type="file"
           accept={accept}
           aria-describedby={`${id}-name`}
-          title={file?.name ?? t('file.none')}
+          title={name ?? none}
+          multiple={!!many}
+          {...(many?.folder && { webkitdirectory: '' })}
           onChange={(e) => {
             // Closing the file window without choosing keeps the file that was there.
-            const next = e.target.files?.[0];
-            if (next) onPick(next);
+            const next = [...(e.target.files ?? [])];
+            if (next[0]) {
+              if (many) many.onPick(next);
+              else onPick?.(next[0]);
+            }
             // Choosing the same file again, after fixing it, must count as a new choice.
             e.target.value = '';
           }}

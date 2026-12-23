@@ -1133,6 +1133,10 @@ const en = {
   'tables.importNamePlaceholder': 'Same as the file name',
   'file.choose': 'Choose file',
   'file.none': 'No file chosen',
+  'file.chooseMany': 'Choose files',
+  'file.noneMany': 'No files chosen',
+  'file.chooseFolder': 'Choose folder',
+  'file.noFolder': 'No folder chosen',
   'tables.importButton': 'Import file',
   'tables.importBadType': 'Use a .csv, .xlsx or .json file.',
   'tables.importNeedFile': 'Choose a file first.',
@@ -2120,6 +2124,65 @@ const en = {
   'import.collectionSkipped': '{n} requests could not be imported:',
   'import.collectionScripts': '{n} requests had scripts, which are not imported.',
   'import.curlDone': 'Test created.',
+
+  // Import existing Playwright tests
+  'pwimport.link': 'Import Playwright tests',
+  'pwimport.title': 'Import Playwright tests',
+  'pwimport.intro':
+    'Bring in tests you already have. Choose your .spec.ts or .js files, or the whole test folder so page objects, fixtures and data files come along. FlowTest reads the files as text and turns them into steps. It never runs them.',
+  'pwimport.limits':
+    'Not every line has a matching step. You see what is missing before you import, and each missing line is marked in the test. Only plain test() files work, not BDD (Given, When, Then).',
+  'pwimport.files': 'Test files',
+  'pwimport.folder': 'Or a folder',
+  'pwimport.chosen': '{n} files',
+  'pwimport.chosenOne': '1 file',
+  'pwimport.look': 'Show the tests',
+  'pwimport.reading': 'Reading...',
+  'pwimport.nothing':
+    'There are no .ts, .js or .json files here. Choose the folder that holds your tests.',
+  'pwimport.tooBig':
+    'These files are over 3 MB together. Choose only the test folder, or fewer files at a time.',
+  'pwimport.tooMany': 'That is more than 200 files. Choose only the test folder, or fewer files.',
+  'pwimport.none':
+    'No tests were found in these files. Choose files with test(...) in them, such as login.spec.ts.',
+  'pwimport.found': '{n} tests found',
+  'pwimport.foundOne': '1 test found',
+  'pwimport.summary': '{ok} complete, {part} with lines to finish by hand',
+  'pwimport.selectAll': 'Choose all',
+  'pwimport.steps': '{n} steps',
+  'pwimport.missing': '{n} lines not imported',
+  'pwimport.missingOne': '1 line not imported',
+  'pwimport.changed': '{n} to check',
+  'pwimport.complete': 'Complete',
+  'pwimport.noChecks': 'No checks',
+  'pwimport.skipped': 'Skipped in Playwright',
+  'pwimport.exists': 'Name already used',
+  'pwimport.show': 'Show steps',
+  'pwimport.stepsTitle': 'Steps',
+  'pwimport.missingTitle': 'Not imported',
+  'pwimport.changedTitle': 'Imported, but please check',
+  'pwimport.line': 'line {n}',
+  'pwimport.problems': 'Files or tests that were left out',
+  'pwimport.notes': 'Code outside the tests',
+  'pwimport.variables':
+    'These tests use values that are not in the files: {names}. Add them as variables on the environment before you run the tests.',
+  'pwimport.baseUrl':
+    'The Playwright config uses {url}. Set this as the address of your environment.',
+  'pwimport.where': 'Put them in',
+  'pwimport.perFile': 'One suite for each file',
+  'pwimport.import': 'Import {n} tests',
+  'pwimport.importOne': 'Import 1 test',
+  'pwimport.importing': 'Importing...',
+  'pwimport.max': 'Import at most 200 tests at a time. Clear some of them.',
+  'pwimport.done': '{n} tests imported.',
+  'pwimport.doneOne': '1 test imported.',
+  'pwimport.finish':
+    'These tests have lines to finish by hand. They have the tag "finish import", and each missing line is a note at the right place in the test.',
+  'pwimport.openTests': 'Open tests',
+  'pwimport.apiProject':
+    'Playwright tests can only be imported into a UI project. Open or create a UI project and import them there.',
+  'pwimport.readOnly':
+    'You can look at tests here but not add them. Ask an owner or admin for access.',
   'import.openWorkspace': 'Open the API workspace',
 } as const;
 

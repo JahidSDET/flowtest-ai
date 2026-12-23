@@ -63888,6 +63888,70 @@ var ApiTestChoiceSchema = external_exports.object({
 });
 var ApiTestChoiceListSchema = external_exports.object({ items: external_exports.array(ApiTestChoiceSchema) });
 
+// ../contracts/dist/playwright-import.js
+var MAX_PLAYWRIGHT_IMPORT = 3e6;
+var Files = external_exports.array(external_exports.object({
+  /** The path or name, for example tests/login.spec.ts. Imports between the files follow it. */
+  path: external_exports.string().trim().min(1).max(300),
+  content: external_exports.string().max(1e6, "Each file must be under 1 MB.")
+})).min(1, "Choose at least one Playwright file.").max(200, "Import at most 200 files at a time.").refine((f) => f.reduce((n, x) => n + x.content.length, 0) <= MAX_PLAYWRIGHT_IMPORT, {
+  message: "These files are over 3 MB together. Import fewer at a time."
+});
+var PreviewPlaywrightSchema = external_exports.object({ files: Files });
+var ImportPlaywrightSchema = external_exports.object({
+  files: Files,
+  /** The keys of the tests to import, from the preview. Left out: every test that is not skipped. */
+  keys: external_exports.array(external_exports.string().max(600)).min(1, "Choose at least one test.").max(200).optional(),
+  /** Put every test in this suite. Left out: one suite for each file, named after it. */
+  suiteId: external_exports.string().max(64).optional()
+});
+var PlaywrightIssueSchema = external_exports.object({
+  /** missing: no step was made. changed: there is a step, but it is not exactly the same. */
+  level: external_exports.enum(["missing", "changed"]),
+  file: external_exports.string(),
+  line: external_exports.number().int(),
+  code: external_exports.string(),
+  reason: external_exports.string()
+});
+var Problem = external_exports.object({ file: external_exports.string(), message: external_exports.string() });
+var PlaywrightPreviewSchema = external_exports.object({
+  tests: external_exports.array(external_exports.object({
+    key: external_exports.string(),
+    file: external_exports.string(),
+    line: external_exports.number().int(),
+    name: external_exports.string(),
+    tags: external_exports.array(external_exports.string()),
+    /** Marked test.skip or test.fixme in the file. */
+    skipped: external_exports.boolean(),
+    /** The project already has a test with this name; importing makes a second one. */
+    exists: external_exports.boolean(),
+    hasChecks: external_exports.boolean(),
+    steps: external_exports.array(external_exports.object({ text: external_exports.string(), missing: external_exports.boolean() })),
+    issues: external_exports.array(PlaywrightIssueSchema)
+  })),
+  /** Files that could not be read, and tests that were left out. */
+  problems: external_exports.array(Problem),
+  /** Remarks about code outside the tests. */
+  notes: external_exports.array(PlaywrightIssueSchema),
+  /** Values such as {{APP_USER}} that must be set before the tests can run. */
+  variables: external_exports.array(external_exports.string()),
+  /** The base address in the Playwright config, when it was among the files. */
+  baseUrl: external_exports.string().nullable()
+});
+var PlaywrightResultSchema = external_exports.object({
+  created: external_exports.number().int(),
+  suites: external_exports.array(external_exports.object({ id: external_exports.string(), name: external_exports.string() })),
+  tests: external_exports.array(external_exports.object({
+    id: external_exports.string(),
+    name: external_exports.string(),
+    /** Lines without a step (each is marked by a note in the test), and lines that came over differently. */
+    missing: external_exports.number().int(),
+    changed: external_exports.number().int()
+  })),
+  problems: external_exports.array(Problem),
+  variables: external_exports.array(external_exports.string())
+});
+
 // ../contracts/dist/dashboards.js
 var WIDGETS = [
   { id: "passRateTrend", title: "Pass rate over time", kind: "trend" },
@@ -64702,6 +64766,35 @@ var TOOLS = [
     run: async (c, a) => {
       const { projectId, ...body } = a;
       return c.post(`/projects/${projectId}/data-tables/import`, body, "import_data_table");
+    }
+  }),
+  def({
+    name: "import_playwright_tests",
+    title: "Import existing Playwright tests",
+    description: 'Turns plain Playwright test files (.spec.ts or .js, with the page objects, fixtures, data and playwright.config they use) into FlowTest tests in a UI project. The files are read as text and never run. Use preview true first to see the steps and what cannot be imported; then import. Lines without a matching step stay in the test as a note that starts with "Not imported", and the test gets the tag "finish import": replace those notes with real steps using save_test_steps where you can, and tell the user which are left. Then run the tests. BDD (Given, When, Then) is not supported.',
+    needs: "write",
+    hints: WRITE,
+    input: {
+      projectId: id("the UI project"),
+      files: external_exports.array(
+        external_exports.object({
+          path: external_exports.string().min(1).max(300).describe("For example tests/login.spec.ts"),
+          content: external_exports.string().max(1e6)
+        })
+      ).min(1).max(200),
+      preview: external_exports.boolean().optional().describe("True only shows the result; nothing is saved."),
+      keys: external_exports.array(external_exports.string()).max(200).optional().describe(
+        "Only these tests, by the key in the preview. Default: all that are not skipped."
+      ),
+      suiteId: external_exports.string().optional().describe("Put all tests in this suite. Default: one suite for each file.")
+    },
+    run: async (c, a) => {
+      const { projectId, preview, files, ...rest } = a;
+      return preview ? c.post(`/projects/${projectId}/playwright/preview`, { files }, "import_playwright_tests") : c.post(
+        `/projects/${projectId}/playwright/import`,
+        { files, ...rest },
+        "import_playwright_tests"
+      );
     }
   }),
   def({

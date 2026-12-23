@@ -8,6 +8,7 @@ import * as L from './library.js';
 import * as R from './recordings.js';
 import * as U from './runs.js';
 import * as OA from './openapi.js';
+import * as PW from './playwright-import.js';
 import * as DB from './dashboards.js';
 import * as I from './integrations.js';
 import * as O from './overview.js';
@@ -1691,6 +1692,22 @@ export function buildRegistry(): OpenAPIRegistry {
     'Turn one cURL command into an API test.',
     'tests',
     { params: 'projectId', body: OA.ImportCurlSchema, ok: OA.ImportCollectionResultSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/playwright/preview',
+    'previewPlaywright',
+    'Read plain Playwright test files as text and show the steps each test becomes. Nothing is saved or run.',
+    'tests',
+    { params: 'projectId', body: PW.PreviewPlaywrightSchema, ok: PW.PlaywrightPreviewSchema },
+  );
+  route(
+    'post',
+    '/api/v1/projects/{projectId}/playwright/import',
+    'importPlaywright',
+    'Make tests from plain Playwright test files. Lines without a matching step are marked by a note.',
+    'tests',
+    { params: 'projectId', body: PW.ImportPlaywrightSchema, ok: PW.PlaywrightResultSchema },
   );
 
   return registry;

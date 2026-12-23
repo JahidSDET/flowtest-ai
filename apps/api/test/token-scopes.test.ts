@@ -12,6 +12,8 @@ describe('API token scopes', () => {
       '/projects/p1/pages',
       '/projects/p1/step-groups',
       '/projects/p1/data-tables',
+      '/projects/p1/playwright/preview',
+      '/projects/p1/playwright/import',
       '/pages/pg1/elements',
     ]) {
       expect(allows(['write'], 'POST', path)).toBe(true);

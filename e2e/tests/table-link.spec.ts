@@ -1,23 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { openAsOwner } from '../support/session.js';
 
 /**
  * How a test is linked to a data table (runs after the journey, which leaves the Owner behind):
  * import a file, choose the table while making the test, choose rows, and be warned before
  * deleting something the other side needs.
  */
-const PASSWORD = 'correct horse battery';
 
 test('a test is linked to an imported data table, and deleting either side is safe', async ({
   page,
 }) => {
   const shots = process.env.SHOTS;
-  await page.goto('/sign-in');
-  await page.getByLabel('Email').fill('olive@acme.test');
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.locator('#main')).toBeVisible();
+  await openAsOwner(page);
   const project = await page.request.post('/api/v1/projects', {
     data: { name: 'Table links' },
     headers: { Origin: new URL(page.url()).origin },

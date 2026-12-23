@@ -7,6 +7,7 @@ import { ApiTryService } from './api-try.service.js';
 import { PageLookService } from './page-look.service.js';
 import { DashboardService } from './dashboard.service.js';
 import { CollectionImportService } from './collection-import.service.js';
+import { PlaywrightImportService } from './playwright-import.service.js';
 import { OpenApiImportService } from './openapi-import.service.js';
 import { DataTablesService } from './data-tables.service.js';
 import { EnvironmentsService } from './environments.service.js';
@@ -76,6 +77,7 @@ import { OAuthService } from '../oauth/oauth.service.js';
     PageLookService,
     OpenApiImportService,
     CollectionImportService,
+    PlaywrightImportService,
     DashboardService,
     SchedulesService,
     IntegrationsService,

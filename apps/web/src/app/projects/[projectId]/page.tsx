@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Pencil, Sparkles, Trash2 } from 'lucide-react';
-import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { Check, FileInput, Pencil, Sparkles, Trash2 } from 'lucide-react';
+import { Button, Card, ErrorNote, Field, buttonClass } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
 import { IconButton, IconLink } from '@/components/ui/icon-button';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -282,6 +282,13 @@ export default function Page() {
                 className="sm:w-56"
               />
               <Button type="submit">{t('lib.createTest')}</Button>
+              <Link
+                href={`/projects/${projectId}/tests/import`}
+                className={buttonClass('secondary')}
+              >
+                <FileInput aria-hidden className="size-4" />
+                {t('pwimport.link')}
+              </Link>
             </form>
           </Card>
         )}

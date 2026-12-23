@@ -11,6 +11,7 @@ One reusable platform for every client install. Ask of every change: can the nex
 - `packages/mcp` the Claude connector (MCP over stdio): tools in `src/tools.ts` call the REST API with a scoped API token; `pnpm --filter @flowtest/mcp build` also writes the one-file bundle that the web app serves at `/flowtest-mcp.mjs`. Add a tool by adding it to `TOOLS` and allowing its endpoint in `apps/api/src/auth/token-scopes.ts`. Guide in `docs/CLAUDE_CONNECTOR.md`.
 - The implementation plan is in `docs/phase-1-plan.md`; read it before starting a milestone.
 - `packages/playwright-adapter` turns tests into an exportable Playwright project (golden files in `src/__golden__`, update with `vitest -u` and review the diff). Exported code only names `@playwright/test`; nothing in the apps imports Playwright. `pnpm --filter @flowtest/playwright-adapter export-run` installs and runs the exported sample against `demo/server.mjs` (CI job `export-run`). Bumping Playwright means changing `PLAYWRIGHT_VERSION` and the golden files.
+- `packages/playwright-import` does the reverse: it reads plain Playwright test files as text (parsed, followed, never run) and makes steps. `src/interpreter.ts` follows the code, `src/api.ts` maps Playwright calls to steps. Anything without a step must call `fail(reason)`, so it is shown and marked, never dropped silently. A new step type usually deserves a mapping here.
 
 ## Rules
 

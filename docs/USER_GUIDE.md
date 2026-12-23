@@ -93,6 +93,16 @@ To run one request over many inputs, choose a data table on the request: it runs
 
 Reports: a run or suite run can be downloaded as JUnit XML (the "JUnit XML" link next to CSV, Excel and PDF) for CI tools.
 
+## Import existing Playwright tests
+
+In a UI project, open **Tests** and press **Import Playwright tests**. Choose your `.spec.ts` or `.js` files, or the whole test folder, so that page objects, fixtures, JSON data files and `playwright.config.ts` come along. Press **Show the tests** to see every test, the steps it becomes and what is missing, then choose the tests to import. Nothing is saved before you press Import. FlowTest reads the files as text and never runs them.
+
+- **What comes over:** opening pages, clicks, typing, choices, checkboxes, key presses, downloads, most `expect` checks, API requests and their checks, `beforeEach` and `afterEach`, page objects, fixtures, helper functions, loops over fixed lists, simple `if` steps, and tags. Each file becomes a suite.
+- **What does not:** a line without a matching step (drag and drop, double click, a second tab, browser messages, screenshot comparison, code run inside the page and so on) stays in the test as a note that starts with "Not imported", at the place where the step belongs. These tests get the tag `finish import`, so you can find them. Replace the note with a step, or remove it.
+- **Please check:** some lines come over a little differently, for example `selectOption('red')`, because FlowTest chooses by the visible text. The preview lists them.
+- **Values from `process.env`** become `{{variables}}`. The preview names the ones to add to your environment. Passwords typed in the code are pointed out: move them to the environment too.
+- BDD files (Given, When, Then) cannot be imported. The limits are 200 files, 3 MB and 200 tests at a time.
+
 ## Import an API description
 
 On a project's test library, "Import an API description" reads an OpenAPI 3 or Swagger 2 file (JSON or YAML). Choose a file, paste the text, or (Owners and Admins) enter an address. You see every operation, pick the ones you want, and FlowTest creates a suite with one starter test for each: it sends the request with example data and checks the status and the fields the description marks as required. Import the same file again later, into the same suite, to see what changed: new operations get tests, untouched tests are updated, tests that someone edited are kept as they are, and operations that disappeared from the file are listed but never deleted.

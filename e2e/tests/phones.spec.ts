@@ -1,15 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { openAsOwner } from '../support/session.js';
 
 /** Choosing a phone and adding touch steps (runs after the journey, which leaves the Owner behind). */
-const PASSWORD = 'correct horse battery';
 
 test('a test gets a swipe step and runs on an iPhone', async ({ page }) => {
   const shots = process.env.SHOTS;
-  await page.goto('/sign-in');
-  await page.getByLabel('Email').fill('olive@acme.test');
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.locator('#main')).toBeVisible();
+  await openAsOwner(page);
   const headers = { Origin: new URL(page.url()).origin };
   const post = async (path: string, data: object) => {
     const res = await page.request.post(`/api/v1${path}`, { data, headers });
