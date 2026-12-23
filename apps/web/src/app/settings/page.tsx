@@ -12,17 +12,6 @@ import { contrastRatio, isSafeAccent, readableOn } from '@/lib/color';
 import { t } from '@/lib/i18n';
 import { errorMessage, useMe } from '@/lib/session';
 
-const TAB_COLORS = [
-  '#288a49',
-  '#945fdd',
-  '#b66435',
-  '#16869c',
-  '#c2548f',
-  '#3f76e4',
-  '#6c6cea',
-  '#a17317',
-];
-
 export default function Page() {
   const me = useMe().data;
   const qc = useQueryClient();
@@ -101,10 +90,10 @@ export default function Page() {
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur">
         <FolderTabs
           label={t('settings.jumpTo')}
-          tabs={sections.map((s, n) => ({
+          tabs={sections.map((s) => ({
             href: `#${s.id}`,
             label: s.label,
-            color: TAB_COLORS[n % TAB_COLORS.length]!,
+            color: 'var(--ft-tab-config)',
           }))}
         />
       </div>

@@ -83,9 +83,9 @@ select {
   min-height: 2.5rem;
 }
 
-/* Soft 3D, one place. Colors and layout are untouched; only depth is added. */
+/* Soft 3D, one place: depth for buttons, cards and tabs. Primary buttons get edges but no gradient on
+   the face, so a client's own accent color keeps the contrast it was checked for. */
 :is(a, button).bg-primary:not(:disabled) {
-  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0));
   box-shadow: var(--ft-shadow-raised);
   transition:
     transform 0.12s ease,
@@ -180,4 +180,14 @@ select {
 }
 [role='tab'][aria-selected='false']:not(.bg-primary):hover {
   background-color: var(--ft-surface-soft);
+}
+
+/* Project and suite cards: one light color for browser (UI) projects, one for API projects. */
+.ft-card-ui {
+  background-color: var(--ft-card-ui);
+  border-color: var(--ft-card-ui-border);
+}
+.ft-card-api {
+  background-color: var(--ft-card-api);
+  border-color: var(--ft-card-api-border);
 }

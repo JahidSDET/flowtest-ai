@@ -11,6 +11,11 @@ import { ErrorNote, buttonClass } from '@/components/form';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId } from '@/lib/library';
 
+// One tab color per area of the app.
+const LIBRARY = 'var(--ft-tab-library)';
+const EXECUTION = 'var(--ft-tab-execution)';
+const CONFIG = 'var(--ft-tab-config)';
+
 export default function ProjectLayout({ children }: { children: ReactNode }) {
   const projectId = useProjectId();
   const path = usePathname();
@@ -41,34 +46,31 @@ export default function ProjectLayout({ children }: { children: ReactNode }) {
   const isApiProject = project.data?.kind === 'API';
   const tabs = library
     ? [
-        tab('suites', 'tab.suites', '#288a7a'),
+        tab('suites', 'tab.suites', LIBRARY),
         ...(isApiProject
-          ? [tab('api', 'tab.apiTests', '#7c5cd6')]
+          ? [tab('api', 'tab.apiTests', LIBRARY)]
           : [
               {
                 href: base,
                 label: t('tab.tests'),
-                color: '#b66435',
+                color: LIBRARY,
                 active: path === base || is('tests'),
               },
             ]),
         ...(isApiProject
           ? []
-          : [tab('step-groups', 'tab.groups', '#945fdd'), tab('pages', 'tab.pages', '#c2548f')]),
-        tab('data-tables', 'tab.dataTables', '#16869c'),
+          : [tab('step-groups', 'tab.groups', LIBRARY), tab('pages', 'tab.pages', LIBRARY)]),
+        tab('data-tables', 'tab.dataTables', LIBRARY),
       ]
     : execution
       ? [
-          tab('runs', 'exec.tab', '#288a49', is('runs') || is('suite-runs')),
-          tab('schedules', 'sched.tab', '#3f76e4'),
-          tab('reports', 'tab.reports', '#6c6cea'),
-          tab('metrics', 'tab.metrics', '#c2548f'),
+          tab('runs', 'exec.tab', EXECUTION, is('runs') || is('suite-runs')),
+          tab('schedules', 'sched.tab', EXECUTION),
+          tab('reports', 'tab.reports', EXECUTION),
+          tab('metrics', 'tab.metrics', EXECUTION),
         ]
       : config
-        ? [
-            tab('environments', 'tab.environments', '#288a7a'),
-            tab('settings', 'tab.settings', '#3580b6'),
-          ]
+        ? [tab('environments', 'tab.environments', CONFIG), tab('settings', 'tab.settings', CONFIG)]
         : [];
   // An API project has no list of browser tests to start from: its home is the API workspace.
   const toApi = project.data?.kind === 'API' && path === base;
