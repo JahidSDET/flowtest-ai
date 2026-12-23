@@ -1,27 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { createPrisma } from '@flowtest/db';
+import { OWNER_STATE, openAsOwner } from '../support/session.js';
 
 /**
  * Layout checks on the real app (runs after the journey, which leaves a signed-up Owner behind):
  * nothing scrolls sideways at any common width, the phone drawer works, and the sidebar collapses.
  */
-const PASSWORD = 'correct horse battery';
 const WIDTHS = [320, 375, 430, 768, 1024, 1280, 1440, 1920];
 const PAGES = ['/', '/projects', '/settings', '/recorder'];
 
-const STATE = 'test-results/owner-state.json';
-test.use({ storageState: STATE });
+test.use({ storageState: OWNER_STATE });
 
-// Sign in once: sign-in is rate limited (10 a minute), which is itself part of what is tested elsewhere.
+// Sign in once, not once per width.
 test.beforeAll(async ({ browser }) => {
   const ctx = await browser.newContext({ storageState: undefined });
   const page = await ctx.newPage();
-  await page.goto('/sign-in');
-  await page.getByLabel('Email').fill('olive@acme.test');
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.locator('#main')).toBeVisible();
-  await ctx.storageState({ path: STATE });
+  await openAsOwner(page);
   await ctx.close();
 });
 

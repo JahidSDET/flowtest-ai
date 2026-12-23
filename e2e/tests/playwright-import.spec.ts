@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { openAsOwner } from '../support/session.js';
 
 /** Bringing in existing Playwright tests (runs after the journey, which leaves the Owner behind). */
-const PASSWORD = 'correct horse battery';
 const SPEC = `import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.page';
 
@@ -33,11 +33,7 @@ const PAGE = `export class LoginPage {
 
 test('existing Playwright tests come in as steps, with gaps shown', async ({ page }) => {
   const shots = process.env.SHOTS;
-  await page.goto('/sign-in');
-  await page.getByLabel('Email').fill('olive@acme.test');
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.locator('#main')).toBeVisible();
+  await openAsOwner(page);
   const project = await page.request.post('/api/v1/projects', {
     data: { name: 'Playwright import' },
     headers: { Origin: new URL(page.url()).origin },

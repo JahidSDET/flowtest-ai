@@ -3,12 +3,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { createPrisma } from '@flowtest/db';
+import { openAsOwner } from '../support/session.js';
 
 /**
  * The step-by-step replay of a failed run (runs after the journey, which leaves the Owner behind).
  * No worker runs here, so the run and its replay file are put in place the way the worker stores them.
  */
-const PASSWORD = 'correct horse battery';
 
 test('a failed run is replayed step by step, under the real security headers', async ({
   page,
@@ -18,11 +18,7 @@ test('a failed run is replayed step by step, under the real security headers', a
   page.on('console', (m) => {
     if (/content security policy/i.test(m.text())) problems.push(m.text());
   });
-  await page.goto('/sign-in');
-  await page.getByLabel('Email').fill('olive@acme.test');
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.locator('#main')).toBeVisible();
+  await openAsOwner(page);
   const headers = { Origin: new URL(page.url()).origin };
   const project = await page.request.post('/api/v1/projects', { data: { name: 'Shop' }, headers });
   const projectId = (await project.json()).id as string;
