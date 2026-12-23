@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Check, Pencil, Trash2, X } from 'lucide-react';
+import { Check, Download, Pencil, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
@@ -9,6 +9,7 @@ import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { api } from '@/lib/api';
 import { RandomValuePicker } from '@/components/random-value-picker';
 import { t } from '@/lib/i18n';
+import { csvFileName, tableToCsv } from '@/lib/table-csv';
 import { errorMessage } from '@/lib/session';
 import { useRouter } from 'next/navigation';
 
@@ -218,6 +219,18 @@ export function TableEditor({
     await Promise.all([table.refetch(), onChanged()]);
     return true;
   }
+  /** The saved table, so the file never holds half-finished edits. */
+  function download() {
+    if (!data) return;
+    const href = URL.createObjectURL(
+      new Blob([tableToCsv(data.columns, data.rows)], { type: 'text/csv;charset=utf-8' }),
+    );
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = csvFileName(data.name);
+    a.click();
+    URL.revokeObjectURL(href);
+  }
   async function remove() {
     setConfirmDelete(false);
     const res = await api.DELETE('/api/v1/data-tables/{dataTableId}', {
@@ -381,6 +394,15 @@ export function TableEditor({
           <TestLinks projectId={data.projectId} tests={usedBy} />
         )}
       </section>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" onClick={download} disabled={dirty}>
+          <Download className="mr-1 inline h-4 w-4" aria-hidden="true" />
+          {t('tables.download')}
+        </Button>
+        <span className="text-xs text-muted">
+          {t(dirty ? 'tables.downloadSaveFirst' : 'tables.downloadHint')}
+        </span>
+      </div>
       {canWrite && (
         <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
           <Button onClick={() => void save()} disabled={!dirty}>

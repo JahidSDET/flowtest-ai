@@ -207,7 +207,9 @@ export async function parseTable(
   const rows = body.map((r, ri) =>
     Object.fromEntries(
       columns.map((c, ci) => {
-        const raw = r[ci] ?? '';
+        // A CSV made by FlowTest marks values that look like formulas with an apostrophe.
+        const cell = r[ci] ?? '';
+        const raw = format === 'csv' ? cell.replace(/^'(?=[=+\-@\t])/, '') : cell;
         // The table editor shows one value per line, so a value itself stays on one line.
         const v = raw.replace(/\s*[\r\n]+\s*/g, ' ');
         if (v !== raw) joined++;

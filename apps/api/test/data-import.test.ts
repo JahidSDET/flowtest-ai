@@ -51,6 +51,10 @@ describe('data import', () => {
     expect(r.rows).toEqual([{ a: 'one two', b: 'x' }]);
     expect(r.notes).toEqual(['1 value had line breaks; they are now spaces.']);
   });
+  it('takes off the apostrophe that keeps spreadsheets from running a value', async () => {
+    const r = await parseTable('csv', "a,b\n'=1+1,'quoted'\n");
+    expect(r.rows).toEqual([{ a: '=1+1', b: "'quoted'" }]);
+  });
   it('explains problems', async () => {
     await expect(parseTable('csv', '\n\n')).rejects.toThrow(/empty/);
     await expect(parseTable('json', '{oops')).rejects.toThrow(/not valid JSON/);

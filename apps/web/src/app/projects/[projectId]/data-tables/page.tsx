@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Table2 } from 'lucide-react';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
+import { FilePicker } from '@/components/file-picker';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LoadingSkeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
@@ -11,6 +12,8 @@ import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useDataTables, useProject, useProjectId } from '@/lib/library';
 import { errorMessage, useCan } from '@/lib/session';
+
+const nameFromFile = (file: File) => file.name.replace(/\.[^.]+$/, '');
 
 /** Two things here: your data tables as cards, and a box to make a new one. Give it a name and that's all. */
 export default function Page() {
@@ -57,7 +60,7 @@ export default function Page() {
       const res = await api.POST('/api/v1/projects/{projectId}/data-tables/import', {
         params: { path: { projectId: target } },
         body: {
-          name: importName.trim() || file.name.replace(/\.[^.]+$/, ''),
+          name: importName.trim() || nameFromFile(file),
           format,
           content,
           ...(sheet.trim() && { sheet: sheet.trim() }),
@@ -105,7 +108,10 @@ export default function Page() {
       <ErrorNote>{error}</ErrorNote>
       {canWrite && (
         <Card>
-          <form onSubmit={create} className="flex flex-wrap items-end gap-3">
+          <form
+            onSubmit={create}
+            className="flex flex-wrap items-end gap-3 [&_input]:h-10 [&_select]:h-10"
+          >
             <div className="min-w-64 flex-1">
               <Field
                 label={t('tables.name')}
@@ -138,36 +144,35 @@ export default function Page() {
       )}
       {canWrite && (
         <Card>
-          <form onSubmit={importFile} className="space-y-3">
-            <h2 className="font-medium">{t('tables.importTitle')}</h2>
-            <p className="max-w-3xl text-sm text-muted">{t('tables.importHint')}</p>
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="block min-w-64 flex-1 text-sm font-medium">
-                {t('tables.importFile')}
-                <input
-                  type="file"
-                  accept=".csv,.xlsx,.json"
-                  onChange={(e) => setFile(e.target.files?.[0])}
-                  className="mt-1 block w-full text-sm"
-                />
-              </label>
-              <div className="min-w-48">
-                <Field
-                  label={t('tables.name')}
-                  value={importName}
-                  onChange={(e) => setImportName(e.target.value)}
-                  maxLength={120}
-                />
-              </div>
-              <div className="min-w-48">
-                <Field
-                  label={t('tables.importSheet')}
-                  hint={t('tables.importSheetHint')}
-                  value={sheet}
-                  onChange={(e) => setSheet(e.target.value)}
-                  maxLength={100}
-                />
-              </div>
+          <form onSubmit={importFile} className="space-y-4">
+            <div className="space-y-1">
+              <h2 className="font-medium">{t('tables.importTitle')}</h2>
+              <p className="max-w-3xl text-sm text-muted">{t('tables.importHint')}</p>
+            </div>
+            {/* One row of equal-height controls; it folds to two columns, then one, as space runs out. */}
+            <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] [&_input]:h-10">
+              <FilePicker
+                label={t('tables.importFile')}
+                accept=".csv,.xlsx,.json"
+                file={file}
+                onPick={setFile}
+              />
+              <Field
+                id="import-table-name"
+                label={t('tables.importName')}
+                placeholder={file ? nameFromFile(file) : t('tables.importNamePlaceholder')}
+                value={importName}
+                onChange={(e) => setImportName(e.target.value)}
+                maxLength={120}
+              />
+              <Field
+                id="import-sheet"
+                label={t('tables.importSheet')}
+                placeholder={t('tables.importSheetPlaceholder')}
+                value={sheet}
+                onChange={(e) => setSheet(e.target.value)}
+                maxLength={100}
+              />
               <Button type="submit" disabled={busy}>
                 {t('tables.importButton')}
               </Button>
