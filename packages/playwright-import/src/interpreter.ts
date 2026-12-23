@@ -287,7 +287,10 @@ export class Interpreter implements Host {
           ['default', { t: 'test', layers: [] }],
           ['expect', { t: 'expect' }],
           ['defineConfig', { t: 'native', call: (a) => a[0] ?? UNDEF }],
-          ['devices', unknown('The device is chosen when the test is run.')],
+          [
+            'devices',
+            unknown('The device is chosen when the test is run (Device, on the run panel).'),
+          ],
         ]),
       };
     if (/^playwright-bdd/.test(spec) || /cucumber/.test(spec))

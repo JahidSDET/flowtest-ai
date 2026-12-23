@@ -253,7 +253,7 @@ function act(h: Host, name: string, f: Found, args: V[]): V | undefined {
       checkOptions(h, a);
       return click(h, f);
     case 'tap':
-      h.changed('A tap comes over as a click.');
+      h.changed('A tap comes over as a click, which is a tap when the test runs as a phone.');
       return click(h, f);
     case 'dblclick':
       return fail('FlowTest has no double click step.');
