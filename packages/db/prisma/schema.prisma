@@ -215,6 +215,8 @@ model Project {
   selfHealing          String                @default("heal")
   /// The attribute Playwright reads for test ids (getByTestId): data-testid, data-cy, data-qa...
   testIdAttribute      String                @default("data-testid")
+  /// Keep API response bodies on the run page. Off keeps only status, headers, size and time (for sensitive data).
+  storeApiBodies       Boolean               @default(true)
   defaultBrowser       String                @default("chromium")
   defaultViewport      String                @default("desktop")
   notificationChannels NotificationChannel[]

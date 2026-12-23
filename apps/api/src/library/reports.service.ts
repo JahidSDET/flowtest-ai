@@ -100,6 +100,7 @@ export class ReportsService {
         `Finished: ${when(d.finishedAt)}`,
         ...generatedFacts(d.generatedValues),
       ],
+      apiStats: apiStats(d.results),
       attempts: d.results.map((res) => ({
         label: `Attempt ${res.attempt}${res.rowLabel ? `, row ${res.rowLabel}` : ''}`,
         status: res.status,
@@ -114,6 +115,13 @@ export class ReportsService {
             durationMs: st.durationMs,
             error: st.error,
             pageUrl: st.pageUrl,
+            api: st.api
+              ? {
+                  ms: st.api.durationMs,
+                  sizeBytes: st.api.response?.sizeBytes ?? null,
+                  status: st.api.response?.status ?? null,
+                }
+              : null,
             image: shot ? `data:${shot.type};base64,${shot.bytes.toString('base64')}` : null,
           };
         }),
@@ -162,6 +170,8 @@ export class ReportsService {
           s.description,
           s.status,
           seconds(s.durationMs),
+          s.api ? String(Math.round(s.api.durationMs)) : '',
+          s.api?.response?.sizeBytes !== undefined ? String(s.api.response.sizeBytes) : '',
           s.error ?? '',
         ]);
     return {
@@ -176,13 +186,29 @@ export class ReportsService {
         `Finished: ${when(r.finishedAt)}`,
         ...(r.error ? [`Note: ${r.error}`] : []),
       ],
-      head: ['Attempt', 'Row', 'Step', 'What it does', 'Result', 'Seconds', 'Problem'],
+      head: [
+        'Attempt',
+        'Row',
+        'Step',
+        'What it does',
+        'Result',
+        'Seconds',
+        'API response (ms)',
+        'API response size (bytes)',
+        'Problem',
+      ],
       rows,
     };
   }
 
   private async suiteTable(userId: string, id: string): Promise<Table> {
     const sr = await this.runs.getSuiteRun(userId, id);
+    const stats = new Map<string, ReturnType<typeof apiStats>>();
+    await Promise.all(
+      sr.runs
+        .filter((r) => r.kind !== 'UI')
+        .map(async (r) => stats.set(r.id, apiStats((await this.runs.get(userId, r.id)).results))),
+    );
     return {
       title: `Suite run report: ${sr.name}`,
       facts: [
@@ -190,7 +216,19 @@ export class ReportsService {
         `${sr.counts.total} tests: ${sr.counts.passed} passed, ${sr.counts.failed} failed, ${sr.counts.other} cancelled`,
         `Started: ${when(sr.createdAt)}`,
       ],
-      head: ['Test', 'Type', 'Result', 'Browser', 'Environment', 'Attempts', 'Started', 'Problem'],
+      head: [
+        'Test',
+        'Type',
+        'Result',
+        'Browser',
+        'Environment',
+        'Attempts',
+        'Started',
+        'API calls',
+        'Average response (ms)',
+        'Slowest response (ms)',
+        'Problem',
+      ],
       rows: sr.runs.map((r) => [
         r.testName,
         KIND_LABEL[r.kind],
@@ -199,6 +237,9 @@ export class ReportsService {
         r.environmentName ?? '',
         String(r.attempts),
         when(r.startedAt ?? r.createdAt),
+        String(stats.get(r.id)?.calls ?? ''),
+        String(stats.get(r.id)?.avgMs ?? ''),
+        String(stats.get(r.id)?.maxMs ?? ''),
         r.error ?? '',
       ]),
     };
@@ -533,4 +574,20 @@ export class ReportsService {
     const out = await this.render(await this.suiteTable(userId, id), format);
     return { ...out, name: `flowtest-suite-run-${id.slice(0, 8)}.${out.ext}` };
   }
+}
+
+/** API calls in the last attempt of a run: how many, the average and the slowest response time. */
+function apiStats(
+  results: { attempt: number; steps: { api: { durationMs: number } | null }[] }[],
+): { calls: number; avgMs: number; maxMs: number } | null {
+  const last = Math.max(0, ...results.map((r) => r.attempt));
+  const times = results
+    .filter((r) => r.attempt === last)
+    .flatMap((r) => r.steps.flatMap((s) => (s.api ? [s.api.durationMs] : [])));
+  if (!times.length) return null;
+  return {
+    calls: times.length,
+    avgMs: Math.round(times.reduce((a, b) => a + b, 0) / times.length),
+    maxMs: Math.round(Math.max(...times)),
+  };
 }

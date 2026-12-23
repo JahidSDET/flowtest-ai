@@ -112,9 +112,15 @@ export const ApiRecordSchema = z.object({
       headers: ApiHeaders,
       body: z.string(),
       truncated: z.boolean(),
+      /** Size of the answer in bytes; older runs do not have it. */
+      sizeBytes: z.number().int().optional(),
+      /** True when the project keeps no response bodies. */
+      bodyOmitted: z.boolean().optional(),
     })
     .optional(),
   durationMs: z.number(),
+  /** Values the step saved for later steps (secret ones show as ***). */
+  saved: z.array(z.object({ variable: z.string(), value: z.string() })).optional(),
 });
 
 export const StepResultSchema = z.object({

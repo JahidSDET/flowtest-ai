@@ -134,8 +134,10 @@ const API_HELPERS = [
   'const lastResponse = new WeakMap<Page, ApiResult>();',
   '',
   'export interface ApiRequest {',
-  "  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD';",
+  "  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';",
   '  url: string;',
+  '  timeoutMs?: number;',
+  '  followRedirects?: boolean;',
   '  headers?: Record<string, string>;',
   '  query?: Record<string, string>;',
   "  body?: { kind: 'json' | 'text' | 'form'; content: string };",
@@ -180,6 +182,8 @@ const API_HELPERS = [
   '    method: req.method,',
   '    headers,',
   '    ...(data !== undefined ? { data } : {}),',
+  '    ...(req.timeoutMs ? { timeout: req.timeoutMs } : {}),',
+  '    ...(req.followRedirects === false ? { maxRedirects: 0 } : {}),',
   '  });',
   '  const result: ApiResult = {',
   '    status: res.status(),',
@@ -326,7 +330,7 @@ function headerSecretLines(input: ExportInput): string[] {
 
 function usesApi(input: ExportInput): boolean {
   const api = (steps: Step[]) =>
-    steps.some((s) => s.type === 'apiRequest' || s.type === 'apiAssert');
+    steps.some((s) => s.type === 'apiToken' || s.type === 'apiRequest' || s.type === 'apiAssert');
   return (
     input.tests.some((t) => api(t.definition.steps)) || input.stepGroups.some((g) => api(g.steps))
   );

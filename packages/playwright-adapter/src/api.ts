@@ -14,8 +14,14 @@ export interface ApiRecord {
     headers: Record<string, string>;
     body: string;
     truncated: boolean;
+    /** Size of the answer in bytes, as received (up to the 1 MB that is read). */
+    sizeBytes: number;
+    /** True when the project is set to keep no response bodies; headers and size are still kept. */
+    bodyOmitted?: boolean;
   };
   durationMs: number;
+  /** Values this step saved for later steps (secret ones show as ***). */
+  saved?: { variable: string; value: string }[];
 }
 
 /** The full exchange a later check can look at (the response body is capped at 1 MB). */
@@ -57,6 +63,8 @@ interface SendOptions {
   checkUrl?: (url: string) => Promise<string | null>;
   /** Headers the environment adds or removes on every request; the step's own headers win. */
   headerRules?: readonly HeaderRule[];
+  /** False keeps no response body in the record (the project setting). Checks still see it. */
+  storeBody?: boolean;
 }
 
 /** Sends one API request step. Throws a plain-language error when nothing came back. */
@@ -135,6 +143,7 @@ export async function sendApiRequest(
       ? { body: maskText(body, opts.secrets).slice(0, MAX_RECORDED_BODY) }
       : {}),
   };
+  const timeoutMs = step.timeoutSeconds ? step.timeoutSeconds * 1000 : opts.timeoutMs;
   const started = Date.now();
   let res: Response;
   try {
@@ -150,9 +159,10 @@ export async function sendApiRequest(
         headers: { ...fromRules(target.toString()), ...headers },
         ...(payload !== undefined ? { body: payload } : {}),
         redirect: 'manual',
-        signal: AbortSignal.timeout(Math.max(1, opts.timeoutMs)),
+        signal: AbortSignal.timeout(Math.max(1, timeoutMs)),
       });
       const next = res.headers.get('location');
+      if (step.followRedirects === false) break;
       if (res.status < 300 || res.status >= 400 || !next) break;
       if (hop >= 5) throw new Error('too many redirects');
       target = new URL(next, target);
@@ -165,9 +175,7 @@ export async function sendApiRequest(
     }
   } catch (e) {
     const timedOut = e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError');
-    const why = timedOut
-      ? `no answer within ${Math.round(opts.timeoutMs / 1000)} seconds`
-      : reason(e);
+    const why = timedOut ? `no answer within ${Math.round(timeoutMs / 1000)} seconds` : reason(e);
     throw new ApiSendError(
       `The request to ${request.url} failed: ${maskText(String(why), opts.secrets)}. Check the address, that the service is running, and that the worker can reach it.`,
       { record: request, durationMs: Date.now() - started },
@@ -191,8 +199,12 @@ export async function sendApiRequest(
         status: res.status,
         statusText: res.statusText,
         headers: shownHeaders(resHeaders),
-        body: masked.slice(0, MAX_RECORDED_BODY),
-        truncated: masked.length > MAX_RECORDED_BODY || raw.length > MAX_READ_BYTES,
+        body: opts.storeBody === false ? '' : masked.slice(0, MAX_RECORDED_BODY),
+        truncated:
+          opts.storeBody !== false &&
+          (masked.length > MAX_RECORDED_BODY || raw.length > MAX_READ_BYTES),
+        sizeBytes: raw.length,
+        ...(opts.storeBody === false ? { bodyOmitted: true } : {}),
       },
     },
   };
@@ -550,4 +562,116 @@ function reason(e: unknown): string {
   return (
     (code && text[code]) || code || cause?.message || (e instanceof Error ? e.message : String(e))
   );
+}
+
+/** One token a run asked for; later steps with the same settings reuse it. */
+export type TokenCache = Map<string, string>;
+
+type ApiTokenStep = Extract<Step, { type: 'apiToken' }>;
+
+/**
+ * Asks the token address for an access token (OAuth 2 client credentials or password grant) and keeps it in
+ * the variable. Returns what to show on the run page; the token itself is never shown.
+ */
+export async function fetchApiToken(
+  step: ApiTokenStep,
+  opts: SendOptions & { cache: TokenCache },
+): Promise<{ token: string; record: ApiRecord; cached: boolean }> {
+  const v = (s: string) => fill(s, opts.variables);
+  const form = new URLSearchParams();
+  form.set('grant_type', step.grant === 'password' ? 'password' : 'client_credentials');
+  if (step.grant === 'password') {
+    form.set('username', v(step.username));
+    form.set('password', v(step.password));
+  }
+  if (step.scope.trim()) form.set('scope', v(step.scope).trim());
+  const id = v(step.clientId);
+  const secret = v(step.clientSecret);
+  const key = JSON.stringify([
+    v(step.tokenUrl),
+    step.grant,
+    id,
+    secret,
+    v(step.username),
+    v(step.scope),
+  ]);
+  let url: URL;
+  try {
+    url = new URL(v(step.tokenUrl), opts.baseUrl);
+  } catch {
+    throw new Error(
+      `"${maskText(v(step.tokenUrl), opts.secrets)}" is not a web address. Use the full address that hands out tokens, such as https://auth.example.com/oauth/token.`,
+    );
+  }
+  const shown: ApiRecord['request'] = {
+    method: 'POST',
+    url: maskText(url.toString(), opts.secrets),
+    headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: '***' },
+    body: `grant_type=${form.get('grant_type') ?? ''}${step.scope.trim() ? `&scope=${encodeURIComponent(v(step.scope).trim())}` : ''}`,
+  };
+  const hit = opts.cache.get(key);
+  if (hit !== undefined)
+    return {
+      token: hit,
+      cached: true,
+      record: { request: shown, durationMs: 0, saved: [{ variable: step.name, value: '***' }] },
+    };
+  // The client sends its id and secret the standard way, in an Authorization: Basic header.
+  const asStep: ApiRequestStep = {
+    id: step.id,
+    type: 'apiRequest',
+    method: 'POST',
+    url: url.toString(),
+    headers: [],
+    query: [],
+    body: {
+      kind: 'form',
+      content: [...form.entries()].map(([k, val]) => `${k}=${val}`).join('\n'),
+    },
+    ...(id ? { auth: { kind: 'basic' as const, username: id, password: secret } } : {}),
+    save: [],
+    followRedirects: true,
+  } as ApiRequestStep;
+  const ex = await sendApiRequest(asStep, {
+    ...opts,
+    secrets: [...opts.secrets, secret].filter(Boolean),
+  });
+  let token = '';
+  try {
+    const data = JSON.parse(ex.bodyText) as { access_token?: unknown; error?: unknown };
+    if (typeof data.access_token === 'string') token = data.access_token;
+  } catch {
+    /* handled below */
+  }
+  if (ex.status >= 400 || !token) {
+    ex.record.request = shown;
+    throw new ApiSendError(
+      ex.status >= 400
+        ? `The token address answered ${String(ex.status)}. Check the client id and secret, the grant type and the scope.`
+        : 'The token address answered, but its answer has no access_token. Check that this is the token address (not the sign-in page).',
+      { record: shown, durationMs: ex.durationMs },
+    );
+  }
+  opts.cache.set(key, token);
+  const response = ex.record.response;
+  return {
+    token,
+    cached: false,
+    record: {
+      request: shown,
+      durationMs: ex.durationMs,
+      ...(response
+        ? {
+            response: {
+              ...response,
+              // The token must never reach the run page.
+              body: '',
+              bodyOmitted: true,
+              truncated: false,
+            },
+          }
+        : {}),
+      saved: [{ variable: step.name, value: '***' }],
+    },
+  };
 }

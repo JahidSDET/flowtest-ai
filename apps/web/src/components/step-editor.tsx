@@ -14,7 +14,7 @@ import {
   type StepType,
   type Target,
 } from '@flowtest/test-format';
-import { ApiAssertFields, ApiRequestFields } from '@/components/api-step-fields';
+import { ApiAssertFields, ApiRequestFields, ApiTokenFields } from '@/components/api-step-fields';
 import { ApiTestPicker } from '@/components/api-test-picker';
 import { ExtractFields, blankExtract } from '@/components/extract-fields';
 import { GenerateFields } from '@/components/generate-fields';
@@ -38,7 +38,13 @@ type DataColumns = {
 const selectClass = 'w-full rounded-md border border-border bg-surface px-3 py-2 text-sm';
 const isCheck = (s: string) => s.startsWith('assert') || s === 'apiAssert';
 const CHECKS = STEP_TYPES.filter(isCheck);
-const API_ACTIONS: StepType[] = ['apiRequest', 'setVariable', 'generateValue', 'callApiTest'];
+const API_ACTIONS: StepType[] = [
+  'apiToken',
+  'apiRequest',
+  'setVariable',
+  'generateValue',
+  'callApiTest',
+];
 const ACTIONS = STEP_TYPES.filter((s) => !isCheck(s) && s !== 'useStepGroup' && s !== 'custom');
 
 /** A published custom step or check, as the editor offers it. */
@@ -154,6 +160,19 @@ function newStep(type: StepType): Step {
       };
     case 'addNote':
       return { id, type, text: '' };
+    case 'apiToken':
+      return {
+        id,
+        type,
+        grant: 'clientCredentials',
+        tokenUrl: '',
+        clientId: '',
+        clientSecret: '',
+        username: '',
+        password: '',
+        scope: '',
+        name: 'token',
+      };
     case 'apiRequest':
       return { id, type, method: 'GET', url: '{{baseUrl}}/', headers: [], query: [], save: [] };
     case 'apiAssert':
@@ -439,6 +458,7 @@ function StepFields({
   const target = 'target' in step ? step.target : undefined;
   return (
     <div className="space-y-3">
+      {step.type === 'apiToken' && <ApiTokenFields step={step} set={set} disabled={disabled} />}
       {step.type === 'apiRequest' && (
         <ApiRequestFields
           step={step}

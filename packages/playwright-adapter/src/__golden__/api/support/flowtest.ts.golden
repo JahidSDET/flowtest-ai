@@ -37,8 +37,10 @@ export interface ApiResult {
 const lastResponse = new WeakMap<Page, ApiResult>();
 
 export interface ApiRequest {
-  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
   url: string;
+  timeoutMs?: number;
+  followRedirects?: boolean;
   headers?: Record<string, string>;
   query?: Record<string, string>;
   body?: { kind: 'json' | 'text' | 'form'; content: string };
@@ -83,6 +85,8 @@ export async function sendApi(page: Page, req: ApiRequest): Promise<ApiResult> {
     method: req.method,
     headers,
     ...(data !== undefined ? { data } : {}),
+    ...(req.timeoutMs ? { timeout: req.timeoutMs } : {}),
+    ...(req.followRedirects === false ? { maxRedirects: 0 } : {}),
   });
   const result: ApiResult = {
     status: res.status(),
