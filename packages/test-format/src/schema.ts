@@ -78,6 +78,7 @@ export const STEP_TYPES = [
   'saveValue',
   'extractText',
   'addNote',
+  'apiToken',
   'apiRequest',
   'apiAssert',
   'callApiTest',
@@ -89,7 +90,7 @@ export const STEP_TYPES = [
 ] as const;
 export type StepType = (typeof STEP_TYPES)[number];
 
-export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'] as const;
+export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
 const NameValue = z.object({
   name: z.string().trim().min(1, 'Enter a name.').max(200),
   value: z.string().max(2000),
@@ -276,6 +277,26 @@ export const StepSchema = z.discriminatedUnion('type', [
       .optional(),
     auth: ApiAuthSchema.optional(),
     save: z.array(ApiSaveSchema).max(20).default([]),
+    /** How long to wait for an answer, 1 to 120 seconds. Left out, the run's step timeout (15 seconds) applies. */
+    timeoutSeconds: z.number().int().min(1).max(120).optional(),
+    /** Off keeps a 301/302/307 answer as it is, so a test can check the redirect itself. */
+    followRedirects: z.boolean().optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('apiToken'),
+    /** client_credentials for a service; password for a user's own sign-in. */
+    grant: z.enum(['clientCredentials', 'password']).default('clientCredentials'),
+    tokenUrl: text.min(1, 'Enter the address that hands out tokens.'),
+    /** Keep the id and secret as environment secrets and write them here as {{CLIENT_SECRET}}. */
+    clientId: z.string().max(500).default(''),
+    clientSecret: z.string().max(2000).default(''),
+    username: z.string().max(500).default(''),
+    password: z.string().max(2000).default(''),
+    /** Space-separated scopes; empty asks for the default ones. */
+    scope: z.string().max(500).default(''),
+    /** The token is kept in this variable (hidden in reports) and used as {{name}} by later steps. */
+    name: varName.default('token'),
   }),
   z.object({
     ...base,

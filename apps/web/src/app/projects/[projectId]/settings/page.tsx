@@ -148,6 +148,28 @@ export default function Page() {
         </label>
       </Card>
       <Card>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={project.storeApiBodies}
+            disabled={!canAdmin || project.archived}
+            onChange={async (e) => {
+              const res = await api.PATCH('/api/v1/projects/{projectId}', {
+                params: { path: { projectId } },
+                body: { storeApiBodies: e.target.checked },
+              });
+              if (res.error) return setError(errorMessage(res.error));
+              await refresh();
+            }}
+          />
+          <span>
+            {t('storeBodies.setting')}
+            <span className="block text-xs text-muted">{t('storeBodies.help')}</span>
+          </span>
+        </label>
+      </Card>
+      <Card>
         <h2 className="mb-1 font-medium">{t('runs.defaults')}</h2>
         <p className="mb-3 text-sm text-muted">{t('runs.defaultsHelp')}</p>
         <div className="flex flex-wrap gap-3">

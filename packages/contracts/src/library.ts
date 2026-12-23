@@ -50,6 +50,8 @@ export const ProjectSchema = z.object({
   selfHealing: z.enum(['off', 'suggest', 'heal']),
   /** The attribute that holds test ids in this project's app, such as data-testid, data-cy or data-qa. */
   testIdAttribute: TestIdAttribute,
+  /** False keeps no API response bodies in run results; status, headers, size and time are still kept. */
+  storeApiBodies: z.boolean(),
   createdAt: Iso,
   updatedAt: Iso,
 });
@@ -69,6 +71,7 @@ export const UpdateProjectSchema = z.object({
   recordPassedVideo: z.boolean().optional(),
   selfHealing: z.enum(['off', 'suggest', 'heal']).optional(),
   testIdAttribute: TestIdAttribute.optional(),
+  storeApiBodies: z.boolean().optional(),
   defaultBrowser: z.enum(['chromium', 'firefox', 'webkit']).optional(),
   defaultViewport: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
   name: Name('project').optional(),

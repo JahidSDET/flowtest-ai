@@ -4555,6 +4555,7 @@ export interface operations {
                             /** @enum {string} */
                             selfHealing: "off" | "suggest" | "heal";
                             testIdAttribute: string;
+                            storeApiBodies: boolean;
                             createdAt: string;
                             updatedAt: string;
                         }[];
@@ -4701,6 +4702,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -4836,6 +4838,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5060,6 +5063,7 @@ export interface operations {
                     /** @enum {string} */
                     selfHealing?: "off" | "suggest" | "heal";
                     testIdAttribute?: string;
+                    storeApiBodies?: boolean;
                     /** @enum {string} */
                     defaultBrowser?: "chromium" | "firefox" | "webkit";
                     /** @enum {string} */
@@ -5097,6 +5101,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5232,6 +5237,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5367,6 +5373,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -7903,8 +7910,14 @@ export interface operations {
                                         };
                                         body: string;
                                         truncated: boolean;
+                                        sizeBytes?: number;
+                                        bodyOmitted?: boolean;
                                     };
                                     durationMs: number;
+                                    saved?: {
+                                        variable: string;
+                                        value: string;
+                                    }[];
                                 } | null;
                                 elementId?: string | null;
                                 elementVersion?: number | null;
@@ -13825,7 +13838,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -13870,6 +13883,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -14714,7 +14752,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers: {
@@ -14759,6 +14797,31 @@ export interface operations {
                                 /** @default  */
                                 path: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId: string;
+                            /** @default  */
+                            clientSecret: string;
+                            /** @default  */
+                            username: string;
+                            /** @default  */
+                            password: string;
+                            /** @default  */
+                            scope: string;
+                            /** @default token */
+                            name: string;
                         } | {
                             id: string;
                             note?: string;
@@ -16385,7 +16448,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -16430,6 +16493,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -16926,7 +17014,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -16971,6 +17059,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -17811,7 +17924,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -17856,6 +17969,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -18335,6 +18473,7 @@ export interface operations {
                         /** @enum {string} */
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
+                        storeApiBodies: boolean;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -19328,7 +19467,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -19373,6 +19512,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -19981,7 +20145,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -20026,6 +20190,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -24489,7 +24678,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -24534,6 +24723,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -25018,7 +25232,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -25063,6 +25277,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -25649,7 +25888,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -25694,6 +25933,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -26867,7 +27131,7 @@ export interface operations {
                              * @default GET
                              * @enum {string}
                              */
-                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                             url: string;
                             /** @default [] */
                             headers?: {
@@ -26912,6 +27176,31 @@ export interface operations {
                                 /** @default  */
                                 path?: string;
                             }[];
+                            timeoutSeconds?: number;
+                            followRedirects?: boolean;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "apiToken";
+                            /**
+                             * @default clientCredentials
+                             * @enum {string}
+                             */
+                            grant?: "clientCredentials" | "password";
+                            tokenUrl: string;
+                            /** @default  */
+                            clientId?: string;
+                            /** @default  */
+                            clientSecret?: string;
+                            /** @default  */
+                            username?: string;
+                            /** @default  */
+                            password?: string;
+                            /** @default  */
+                            scope?: string;
+                            /** @default token */
+                            name?: string;
                         } | {
                             id: string;
                             note?: string;
@@ -27519,7 +27808,7 @@ export interface operations {
                                  * @default GET
                                  * @enum {string}
                                  */
-                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                                 url: string;
                                 /** @default [] */
                                 headers: {
@@ -27564,6 +27853,31 @@ export interface operations {
                                     /** @default  */
                                     path: string;
                                 }[];
+                                timeoutSeconds?: number;
+                                followRedirects?: boolean;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "apiToken";
+                                /**
+                                 * @default clientCredentials
+                                 * @enum {string}
+                                 */
+                                grant: "clientCredentials" | "password";
+                                tokenUrl: string;
+                                /** @default  */
+                                clientId: string;
+                                /** @default  */
+                                clientSecret: string;
+                                /** @default  */
+                                username: string;
+                                /** @default  */
+                                password: string;
+                                /** @default  */
+                                scope: string;
+                                /** @default token */
+                                name: string;
                             } | {
                                 id: string;
                                 note?: string;
@@ -30651,7 +30965,7 @@ export interface operations {
                          * @default GET
                          * @enum {string}
                          */
-                        method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
+                        method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
                         url: string;
                         /** @default [] */
                         headers?: {
@@ -30696,6 +31010,31 @@ export interface operations {
                             /** @default  */
                             path?: string;
                         }[];
+                        timeoutSeconds?: number;
+                        followRedirects?: boolean;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "apiToken";
+                        /**
+                         * @default clientCredentials
+                         * @enum {string}
+                         */
+                        grant?: "clientCredentials" | "password";
+                        tokenUrl: string;
+                        /** @default  */
+                        clientId?: string;
+                        /** @default  */
+                        clientSecret?: string;
+                        /** @default  */
+                        username?: string;
+                        /** @default  */
+                        password?: string;
+                        /** @default  */
+                        scope?: string;
+                        /** @default token */
+                        name?: string;
                     } | {
                         id: string;
                         note?: string;
@@ -30822,8 +31161,14 @@ export interface operations {
                                 };
                                 body: string;
                                 truncated: boolean;
+                                sizeBytes?: number;
+                                bodyOmitted?: boolean;
                             };
                             durationMs: number;
+                            saved?: {
+                                variable: string;
+                                value: string;
+                            }[];
                         } | null;
                         error: string | null;
                         saved: {

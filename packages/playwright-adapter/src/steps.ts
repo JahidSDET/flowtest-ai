@@ -183,6 +183,8 @@ function body(s: Step, ctx: StepContext): string[] {
         ...keepCode(`vars.${s.name}`, s.keep, s.name, s.whenMissing === 'empty'),
         ...(s.saveGlobal ? [globalNote(s.name)] : []),
       ];
+    case 'apiToken':
+      return apiTokenCode(s);
     case 'apiRequest':
       return apiRequestCode(s);
     case 'callApiTest':
@@ -239,6 +241,8 @@ const pairs = (list: { name: string; value: string }[]) =>
 
 function apiRequestCode(s: Extract<Step, { type: 'apiRequest' }>): string[] {
   const fields = [`method: ${lit(s.method)}`, `url: ${expr(s.url)}`];
+  if (s.timeoutSeconds) fields.push(`timeoutMs: ${String(s.timeoutSeconds * 1000)}`);
+  if (s.followRedirects === false) fields.push('followRedirects: false');
   if (s.headers.length) fields.push(`headers: ${pairs(s.headers)}`);
   if (s.query.length) fields.push(`query: ${pairs(s.query)}`);
   if (s.body) fields.push(`body: { kind: ${lit(s.body.kind)}, content: ${expr(s.body.content)} }`);
@@ -257,5 +261,23 @@ function apiRequestCode(s: Extract<Step, { type: 'apiRequest' }>): string[] {
     ...s.save.map(
       (v) => `vars.${v.variable} = savedApiValue(page, ${lit(v.from)}, ${expr(v.path)});`,
     ),
+  ];
+}
+
+/** Ask the token address for a token (OAuth 2) and keep it in a variable. */
+function apiTokenCode(s: Extract<Step, { type: 'apiToken' }>): string[] {
+  const form = [
+    `grant_type=${s.grant === 'password' ? 'password' : 'client_credentials'}`,
+    ...(s.grant === 'password'
+      ? [`username=\${${expr(s.username)}}`, `password=\${${expr(s.password)}}`]
+      : []),
+    ...(s.scope.trim() ? [`scope=\${${expr(s.scope)}}`] : []),
+  ];
+  const body = `\`${form.join('\\n')}\``;
+  return [
+    `{`,
+    `  const tokenAnswer = await sendApi(page, { method: 'POST', url: ${expr(s.tokenUrl)}, ${s.clientId ? `auth: { kind: 'basic', username: ${expr(s.clientId)}, password: ${expr(s.clientSecret)} }, ` : ''}body: { kind: 'form', content: ${body} } });`,
+    `  vars.${s.name} = (JSON.parse(tokenAnswer.text) as { access_token: string }).access_token;`,
+    `}`,
   ];
 }

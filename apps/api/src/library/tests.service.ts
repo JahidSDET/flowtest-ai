@@ -49,6 +49,7 @@ type VersionRow = {
 const withTags = { tags: { include: { tag: true }, orderBy: { tag: { name: 'asc' as const } } } };
 
 const API_PROJECT_STEPS: string[] = [
+  'apiToken',
   'apiRequest',
   'apiAssert',
   'setVariable',

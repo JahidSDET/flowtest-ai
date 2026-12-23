@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { CheckCircle2, CircleDashed, XCircle } from 'lucide-react';
 import { isFinishedRun } from '@flowtest/contracts';
-import { ApiExchange } from '@/components/api-exchange';
+import { ApiExchange, formatBytes } from '@/components/api-exchange';
 import { ErrorNote, buttonClass } from '@/components/form';
 import { RunNowButton } from '@/components/run-now';
 import { RunVideo, failedMoments } from '@/components/run-video';
@@ -119,6 +119,9 @@ export default function Page() {
                     {a.api.response ? a.api.response.status : t('reports.noResponse')}
                   </span>
                   <span className="text-muted">{seconds(Math.round(a.api.durationMs))}</span>
+                  {a.api.response?.sizeBytes !== undefined && (
+                    <span className="text-muted">{formatBytes(a.api.response.sizeBytes)}</span>
+                  )}
                 </li>
               ))}
             </ul>
