@@ -37,9 +37,9 @@ const base =
 // One place that decides what a button looks like, so links styled as buttons match <Button>.
 // Hover on filled buttons uses brightness, not opacity, to keep axe contrast.
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-contrast shadow-sm hover:brightness-90',
-  secondary: 'border border-border bg-surface hover:bg-soft',
-  destructive: 'border border-bad/40 bg-surface text-bad hover:bg-bad-soft',
+  primary: 'bg-primary text-primary-contrast hover:brightness-90',
+  secondary: 'ft-btn-soft border border-border bg-surface hover:bg-soft',
+  destructive: 'ft-btn-soft border border-bad/40 bg-surface text-bad hover:bg-bad-soft',
   ghost: '!px-2 !py-1 text-muted hover:bg-soft hover:text-text',
   ghostDanger: '!px-2 !py-1 text-muted hover:bg-bad-soft hover:text-bad',
 };
