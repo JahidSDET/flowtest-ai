@@ -1,16 +1,24 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
 import { Card, buttonClass } from '@/components/form';
 import { ClaudeLogo, CodexLogo } from '@/components/ai-logos';
-import { Command } from '@/components/connect-claude';
+import { useSetupProgress, type Totals } from '@/components/get-started-checklist';
 import { t } from '@/lib/i18n';
 
-/** The shortest path to a first test: connect Claude, paste a message. Shown on the dashboard and on empty projects. */
+/** The Get started page in short: the same three steps and names, a tick on each finished one, one button to the full page. */
 const OPEN_KEY = 'flowtest.cwcOpen';
 
-export function CreateWithClaude() {
+export function CreateWithClaude({ totals }: { totals: Totals }) {
+  const { steps } = useSetupProgress(totals);
+  const done = (id: number) => steps.find((x) => x.id === id)?.done ?? false;
+  // Same three steps as the Get started page; step 3 there counts as done once a test has passed.
+  const list = [
+    { n: 1, done: done(1), title: t('gs.s1.title') },
+    { n: 2, done: done(2), title: t('gs.s3.title') },
+    { n: 3, done: done(3) && done(4), title: t('gs.s4.title') },
+  ];
   // Closed by default so the rest of the page stays near the top; the choice is remembered in this browser.
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(localStorage.getItem(OPEN_KEY) === '1'), []);
@@ -19,8 +27,6 @@ export function CreateWithClaude() {
     setOpen(!open);
   };
   const Chevron = open ? ChevronUp : ChevronDown;
-  // The browser only talks to its own origin, so this is the address Claude should use too.
-  const origin = typeof window === 'undefined' ? '' : window.location.origin;
   return (
     <Card className="border-primary/40 bg-soft">
       <div className="flex items-center justify-between gap-2">
@@ -44,19 +50,26 @@ export function CreateWithClaude() {
       {open && (
         <>
           <p className="mt-1 text-sm text-muted">{t('cwc.intro')}</p>
-          <ol className="mt-3 space-y-3 text-sm">
-            <li>
-              <p className="mb-1">1. {t('cwc.step1')}</p>
-              <Command inline text={`${origin}/api/v1/mcp`} />
-            </li>
-            <li>2. {t('cwc.step2')}</li>
-            <li>
-              <p className="mb-1">3. {t('cwc.step3')}</p>
-              <Command inline text={t('cwc.prompt')} />
-            </li>
+          <ol className="mt-3 space-y-2 text-sm">
+            {list.map((x) => (
+              <li key={x.n} className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-contrast"
+                >
+                  {x.n}
+                </span>
+                {x.title}
+                {x.done && (
+                  <span className="flex items-center gap-1 text-xs text-ok">
+                    <CheckCircle2 aria-hidden className="size-4" /> {t('gs.done')}
+                  </span>
+                )}
+              </li>
+            ))}
           </ol>
-          <Link href="/integrations/claude" className="mt-3 inline-block text-xs underline">
-            {t('cwc.more')}
+          <Link href="/get-started" className={buttonClass('primary', 'mt-3')}>
+            {t('gs.dash.open')}
           </Link>
         </>
       )}

@@ -1882,13 +1882,6 @@ const en = {
   'cwc.hide': 'Hide details',
   'cwc.intro':
     'Connect Claude or Codex once, then describe a test in plain words. It opens your page, reads the real buttons and fields, and saves the steps here for you to review.',
-  'cwc.step1':
-    'In Claude, open Settings, then Connectors, then add a custom connector and paste this address. For Codex, use the Codex tab under Settings, Connect an AI assistant.',
-  'cwc.step2': 'Sign in when Claude (or Codex) asks, and choose Allow.',
-  'cwc.step3': 'Start a chat and paste this message. Change the part in brackets.',
-  'cwc.prompt':
-    'Use FlowTest to create a test in my project [project name]. Look at [page address] first, then write a test that [what a user does and what they should see]. Run it and tell me if it passes.',
-  'cwc.more': 'Other ways to connect (Claude Code, Claude Desktop, Codex)',
   'nav.getStarted': 'Get started',
   'gs.title': 'Get started with FlowTest',
   'gs.subtitle':
@@ -1977,13 +1970,7 @@ const en = {
   'guide.tips.3':
     'Running a test opens a real browser against your project environment. Use a test site, not live data.',
   'guide.back': 'Back to Get started',
-  'gs.dash.title': 'Get started',
-  'gs.dash.open': 'Open the guide',
-  'gs.dash.s1': 'Create a project',
-  'gs.dash.s2': 'Connect Claude or Codex',
-  'gs.dash.s3': 'Create your first test with Claude',
-  'gs.dash.s4': 'Run it and see it pass',
-  'gs.dash.dismiss': 'Hide for now',
+  'gs.dash.open': 'Open Get started',
   'gs.settingsLink': 'New here? Follow the Get started guide with pictures',
   'gs.art.projects': 'Projects',
   'gs.art.newProject': 'New project',

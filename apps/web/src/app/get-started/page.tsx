@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { Command } from '@/components/connect-claude';
 import { Button, Card, ErrorNote, buttonClass } from '@/components/form';
+import { ClaudeLogo, CodexLogo } from '@/components/ai-logos';
 import { ConnectArt, ProjectArt, PromptArt } from '@/components/get-started-art';
 import { GET_STARTED_KEY, useSetupProgress } from '@/components/get-started-checklist';
 import { PageHeader } from '@/components/ui/page-header';
@@ -101,27 +102,33 @@ export default function GetStartedPage() {
     queryKey: ['dashboard'],
     queryFn: async () => (await api.GET('/api/v1/dashboard')).data,
   }).data;
-  const { steps, doneCount } = useSetupProgress({
+  const { steps } = useSetupProgress({
     projects: d?.projects.length ?? 0,
     tests: (d?.projects ?? []).reduce((n, p) => n + p.testCount, 0),
     passedLast7Days: d?.totals.passedLast7Days ?? 0,
   });
   const done = (id: number) => steps.find((s) => s.id === id)?.done ?? false;
+  // Three steps on the page: the last one counts as done once a test has passed.
+  const shownDone = [done(1), done(2), done(3) && done(4)].filter(Boolean).length;
   useEffect(() => localStorage.removeItem(GET_STARTED_KEY), []);
   if (!me) return null;
   return (
     <>
       <PageHeader
         title={t('gs.title')}
+        icon={
+          <>
+            <CodexLogo className="size-[1.1em]" />
+            <ClaudeLogo className="size-[1.1em]" />
+          </>
+        }
         description={t('gs.subtitle')}
         actions={
           <span className="flex items-center gap-3 text-sm text-muted">
             <Link href="/get-started/guide" className="underline">
               {t('gs.guideLink')}
             </Link>
-            <span>
-              {t('gs.progress', { done: String(doneCount), total: String(steps.length) })}
-            </span>
+            <span>{t('gs.progress', { done: String(shownDone), total: '3' })}</span>
           </span>
         }
       />

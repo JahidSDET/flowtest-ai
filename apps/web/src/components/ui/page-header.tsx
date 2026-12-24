@@ -4,11 +4,14 @@ import { Breadcrumbs, type Crumb } from '@/components/breadcrumbs';
 /** Every page starts with this: breadcrumbs, one h1, a short description and the main action. */
 export function PageHeader({
   title,
+  icon,
   description,
   crumbs,
   actions,
 }: {
   title: string;
+  /** Small decoration shown before the title (hidden from screen readers). */
+  icon?: ReactNode;
   description?: string;
   crumbs?: Crumb[];
   actions?: ReactNode;
@@ -18,7 +21,14 @@ export function PageHeader({
       {crumbs && crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="break-words text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="flex items-center gap-2 break-words text-2xl font-semibold tracking-tight">
+            {icon && (
+              <span aria-hidden className="flex items-center gap-1">
+                {icon}
+              </span>
+            )}
+            {title}
+          </h1>
           {description && <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
