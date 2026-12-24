@@ -243,7 +243,7 @@ function body(s: Step, ctx: StepContext): string[] {
       ];
     case 'useStepGroup': {
       const fn = ctx.groupFn(s.stepGroupId);
-      return fn ? [`await ${fn}(page, vars);`] : [`// Test step group not found: ${s.stepGroupId}`];
+      return fn ? [`page = await ${fn}(page, vars);`] : [`// Test step group not found: ${s.stepGroupId}`];
     }
     case 'setVariable':
       return [`vars.${s.name} = ${expr(s.value)};`];

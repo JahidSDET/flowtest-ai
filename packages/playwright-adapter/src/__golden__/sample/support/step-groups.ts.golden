@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import { containing, type Role, type Vars } from './flowtest';
 
 /** Sign in */
-export async function runSignIn(page: Page, vars: Vars) {
+export async function runSignIn(page: Page, vars: Vars): Promise<Page> {
   // Go to {{baseUrl}}/login
   await page.goto(`${vars.baseUrl}/login`);
   // Type "{{email}}" into the "Email" field
@@ -12,4 +12,6 @@ export async function runSignIn(page: Page, vars: Vars) {
   await page.getByLabel('Password').fill(vars.password);
   // Click the "Sign in" button
   await page.getByRole('button' as Role, { name: 'Sign in' }).click();
+  // A tab switch inside the group carries on in the steps after it.
+  return page;
 }

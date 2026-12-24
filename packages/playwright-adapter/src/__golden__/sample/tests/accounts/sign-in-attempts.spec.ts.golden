@@ -14,7 +14,7 @@ for (const [index, row] of rows.entries()) {
   test(`Sign-in attempts (row ${index + 1})`, async ({ page }) => {
     const vars: Vars = { ...baseVars(), ...row };
     // Run the test step group "Sign in"
-    await runSignIn(page, vars);
+    page = await runSignIn(page, vars);
     // Check that the element #message contains "{{expected}}"
     await expect(page.locator('#message')).toContainText(vars.expected);
   });

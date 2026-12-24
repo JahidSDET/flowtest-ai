@@ -56,7 +56,7 @@ Using OpenAI Codex? See `docs/CODEX_CONNECTOR.md`: the same connector works ther
 
 - `dragDrop` picks up the element in `target` and drops it on the element in `to`. Add an assert step after it to check the result.
 - When a click opens a new tab or window, add `switchTab` right after it (`which`: `newest`, or `first` to go back, or `urlContains` with part of the address). Every later step acts on that tab. `closeTab` closes it and goes back.
-- Both are exported as plain Playwright code. Inside a step group, a tab switch does not carry over to the steps after the group in an exported project.
+- Both are exported as plain Playwright code. A step group's function returns the tab it ends on, so a switch inside a group carries on after it. Page objects stay on the tab they were made for.
 
 ## Phones and touch steps
 
