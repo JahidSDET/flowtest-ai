@@ -509,6 +509,8 @@ const en = {
   'test.saveSteps': 'Save as new version',
   'test.versionNote': 'What changed? (optional)',
   'test.saved': 'Saved as version {n}.',
+  'test.saving': 'Saving…',
+  'test.savedShort': '✓ Saved',
   'test.unchanged': 'Nothing changed, so no new version was added.',
   'test.unsaved': 'You have unsaved changes.',
   'test.history': 'History',
