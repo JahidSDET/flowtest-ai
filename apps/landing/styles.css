@@ -85,3 +85,11 @@ nav .links a::after{content:"";position:absolute;left:50%;bottom:3px;width:0;hei
 nav .links a:hover,nav .links a.on{background:rgba(34,196,147,.16);color:#fff;box-shadow:0 0 18px rgba(34,196,147,.35)}
 nav .links a:hover::after,nav .links a.on::after{width:50%;left:25%}
 @media(max-width:760px){.logo img{height:42px}nav .wrap{height:64px}}
+/* merged contact card */
+.contact{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;max-width:860px;margin:0 auto;padding:36px}
+.contact:hover{transform:none}
+.contact h3{margin:0;font-size:26px;color:var(--gold2)}
+.contact .role{color:var(--em);font-weight:600;margin:2px 0 12px}
+.contact p{color:var(--mut)}
+.cta.left{justify-content:flex-start;margin-top:18px}
+@media(max-width:760px){.contact{grid-template-columns:1fr;justify-items:center;text-align:center}.cta.left{justify-content:center}}
