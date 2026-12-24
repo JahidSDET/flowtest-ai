@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { Command } from '@/components/connect-claude';
 import { Button, Card, ErrorNote, buttonClass } from '@/components/form';
+import { ClaudeLogo, CodexLogo } from '@/components/ai-logos';
 import { ConnectArt, ProjectArt, PromptArt } from '@/components/get-started-art';
 import { GET_STARTED_KEY, useSetupProgress } from '@/components/get-started-checklist';
 import { PageHeader } from '@/components/ui/page-header';
@@ -113,6 +114,12 @@ export default function GetStartedPage() {
     <>
       <PageHeader
         title={t('gs.title')}
+        icon={
+          <>
+            <CodexLogo className="size-[1.1em]" />
+            <ClaudeLogo className="size-[1.1em]" />
+          </>
+        }
         description={t('gs.subtitle')}
         actions={
           <span className="flex items-center gap-3 text-sm text-muted">

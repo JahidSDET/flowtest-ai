@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { NeedsAttention } from '@/components/needs-attention';
 import { CreateWithClaude } from '@/components/create-with-claude';
 import { DashboardWidgets } from '@/components/dashboard-widgets';
-import { GetStartedChecklist } from '@/components/get-started-checklist';
 import { ErrorNote, buttonClass } from '@/components/form';
 import { useKnownProjectId } from '@/lib/current-project';
 import { RunKindBadge } from '@/components/run-status';
@@ -81,8 +80,7 @@ export default function DashboardPage() {
       {!d && !q.isError && <LoadingSkeleton label={t('common.loading')} rows={4} />}
       {d && (
         <div className="space-y-6">
-          <CreateWithClaude />
-          <GetStartedChecklist
+          <CreateWithClaude
             totals={{
               projects: shown.length,
               tests: testsTotal,
