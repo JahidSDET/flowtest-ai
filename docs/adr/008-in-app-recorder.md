@@ -14,3 +14,7 @@ The worker opens a Chromium browser (Playwright, through `packages/playwright-ad
 ## Not done
 
 Firefox and WebKit recording, file uploads and downloads, clipboard paste, multiple tabs (links that open a tab load in the same page).
+
+## Watch live (runs)
+
+A queued or running UI test can be watched in the app: `GET /api/v1/runs/{runId}/watch` (same SSE path as the recorder, through the worker's private port). The worker (`apps/worker/src/watch.ts`) starts a Chromium screencast of the run's page only while someone watches, so unwatched runs cost nothing. Chromium and Edge only; other browsers show a message. Look only: no input goes back. Anyone who can read the run can watch, and anything on the page (including typed text) is visible, so it follows the run's access rules. `WATCH_LIVE=off` hides it; `WATCH_MAX_VIEWERS` (default 4) protects small servers. Users pick it with "Watch it live while it runs" when starting a run, or the "Watch live" button on a running run.
