@@ -17,3 +17,10 @@ Fixes go to the latest release and to `main`. Older releases get fixes only for 
 - Keep `BLOCK_PRIVATE_TARGETS` on unless your tests must reach internal systems; then list only those hosts in `TARGET_ALLOW_HOSTS`.
 - Treat connector tokens (`ft_...`) like passwords. Revoke them under **Settings, API tokens**.
 - Never commit `.env` files or client data.
+
+## How FlowTest is hardened
+
+- **Packages:** every pull request, every push to main and a weekly schedule run `pnpm audit`, CodeQL and a secret scan (`.github/workflows/security.yml`). Renovate opens weekly update pull requests.
+- **No root:** the API, worker (and the browsers it starts) and web containers run as the unprivileged `node` user. The API and worker start as root for one moment to make the storage volume writable (older installs left root-owned files), then give it up. They also drop all Linux capabilities, cannot gain new ones, and have memory and process limits (`WORKER_MEMORY`, `API_MEMORY`, `WEB_MEMORY` in `.env`).
+- **Browser headers:** the web app sends a Content-Security-Policy, X-Frame-Options, nosniff, a referrer policy and a permissions policy on every page, whichever proxy sits in front. The install bundle's Caddy adds HSTS.
+- **Test targets:** set `BLOCK_PRIVATE_TARGETS=true` to stop tests and API steps reaching localhost and private networks. Cloud metadata addresses are always blocked.

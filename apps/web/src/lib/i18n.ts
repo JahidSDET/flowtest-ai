@@ -1587,6 +1587,79 @@ const en = {
   'dash.section.activity': 'Runs and projects',
   'settings.jumpTo': 'Jump to a section',
   'settings.sec.about': 'About',
+  'legal.title': 'Privacy and terms',
+  'legal.link': 'Privacy and terms',
+  'legal.updated': 'Last updated {date}',
+  'legal.draft':
+    'This is a plain-language summary of how FlowTest handles data. It is not legal advice.',
+  'legal.contact': 'Questions about this install or your data: {contact}',
+  'legal.back': 'Back to FlowTest',
+  'legal.who.title': 'Who is responsible',
+  'legal.who.p1':
+    'FlowTest is open-source software (Apache License 2.0), developed by {developer}. The developer does not receive or see the data in an install of FlowTest.',
+  'legal.who.operator':
+    'This install is run by {operator}. They are responsible for the data stored here, and they decide what is kept and for how long.',
+  'legal.who.noOperator':
+    'This install is run by the organization that gave you the link. That organization is responsible for the data stored here and decides what is kept and for how long. Ask them for their own privacy policy if you need one; this page describes what the software itself does.',
+  'legal.contact.none': 'ask the organization that runs this install.',
+  'legal.contact.dev': 'Questions about the software itself: {email}',
+  'legal.data.title': 'What FlowTest stores',
+  'legal.data.p1':
+    'Everything below is stored in the database and file storage of the install you use.',
+  'legal.data.l1':
+    'Your account: name, email address and a password hash (never the password itself), plus your sign-in sessions with the time, IP address and browser name.',
+  'legal.data.l2':
+    'Your workspace: members and their roles, invitations (the link token is stored only as a hash), and an audit log of who did what.',
+  'legal.data.l3':
+    'Your tests: projects, tests and their saved versions, pages, variables, data tables, suites and schedules.',
+  'legal.data.l4':
+    'Run results: every step with its result, messages, and the values used. Optional screenshots, traces, step replays and videos are kept as files.',
+  'legal.data.l5':
+    'Connections you set up: alert channels (Slack or web address, email addresses), Git connections, and tokens for Claude or CI. Tokens are stored only as a hash.',
+  'legal.data.l6':
+    'Install settings: instance name, email (SMTP) settings and the license key, if you set them.',
+  'legal.secrets.title': 'Passwords and secrets in your tests',
+  'legal.secrets.p1':
+    'Test logins, secret variables, alert web addresses, Git tokens and email settings are encrypted before they are stored, and the app never shows them again. Secrets are masked in reports and traces.',
+  'legal.secrets.p2':
+    'Do not type real personal data of other people into tests, and do not put secrets into data tables. Use secret variables instead.',
+  'legal.keep.title': 'How long data is kept',
+  'legal.keep.p1':
+    'Screenshots, traces, replays and videos are deleted automatically after 30 days by default (the install owner can change this). The run, its steps and its messages stay so history keeps working.',
+  'legal.keep.p2':
+    'Everything else stays until a person with permission deletes it or the install owner removes it. If the install owner makes backups, copies of removed items can remain in a backup until that backup expires.',
+  'legal.leaves.title': 'What leaves the server',
+  'legal.leaves.p1':
+    'FlowTest has no analytics, advertising, tracking or error-reporting service, and loads no third-party scripts. Data leaves your install only when you set up one of these:',
+  'legal.leaves.l1':
+    'Test runs: the browser FlowTest controls visits the addresses your tests name and sends what your steps type there, including test logins.',
+  'legal.leaves.l2':
+    'Alerts: when you add a Slack, web address or email channel, a message with the test name, result and a link goes to that place.',
+  'legal.leaves.l3':
+    'Git push: if you connect a Git repository, the tests you choose to push are sent to it with the token you gave.',
+  'legal.leaves.l4':
+    'Claude or Codex: if you connect an AI assistant with a token, that assistant can read and change what the token allows. What it sees is handled under the terms of that AI provider, not ours.',
+  'legal.cookies.title': 'Cookies and browser storage',
+  'legal.cookies.p1':
+    'FlowTest sets one sign-in cookie (not readable by scripts, not sent to other sites) that lasts up to 30 days if you choose "remember me". It also keeps your light or dark choice and your last project in your browser. There are no advertising or tracking cookies.',
+  'legal.rights.title': 'Your choices',
+  'legal.rights.p1':
+    'You can see, correct and delete your data inside FlowTest where the screens allow it. For anything else, such as removing your account or a copy of your data, ask the organization that runs this install.',
+  'legal.terms.title': 'Terms of use',
+  'legal.terms.p1':
+    'The FlowTest software is licensed under the Apache License 2.0, which governs your right to use, copy and change the code. These terms do not take away any right that license gives you.',
+  'legal.terms.p2':
+    "The developer's own hosted demo and staging sites are provided as they are, without promises about uptime or data safety, and may be reset at any time. Do not keep anything there you cannot lose.",
+  'legal.terms.p3':
+    'The software is provided "as is", without warranty of any kind, and to the extent the law allows the developer is not liable for loss or damage from using it. A written agreement between you and the developer or the operator can add to these terms.',
+  'legal.use.title': 'Using FlowTest responsibly',
+  'legal.use.p1':
+    'Only run tests against sites and systems you own or have permission to test. You are responsible for what your tests do and for the data you put in.',
+  'legal.use.p2':
+    'Do not use FlowTest to attack, overload or break into anything, or to break the law. An install can block tests from reaching private network addresses; the install owner decides.',
+  'legal.changes.title': 'Changes and contact',
+  'legal.changes.p1':
+    'This page can change when FlowTest changes. The date at the top shows the latest change.',
   'about.title': 'About FlowTest',
   'about.intro':
     'FlowTest helps you build, run and review browser tests without writing code. Describe a test in plain words, connect an AI assistant to create it for you, and see clear reports of what passed and what failed.',
@@ -1801,7 +1874,7 @@ const en = {
   'nav.getStarted': 'Get started',
   'gs.title': 'Get started with FlowTest',
   'gs.subtitle':
-    'Four steps from an empty workspace to your first passing test. You do not need to write any code: Claude does the typing, you review the result.',
+    'Three steps from an empty workspace to your first passing test. You do not need to write any code: Claude does the typing, you review the result.',
   'gs.progress': '{done} of {total} done',
   'gs.done': 'Done',
   'gs.s1.title': 'Create a project',
@@ -1809,27 +1882,23 @@ const en = {
     'A project is one website or app that you test. Give it a name and the web address people use to open it, for example https://shop.example.com.',
   'gs.s1.button': 'Create a project',
   'gs.s1.alt': 'Picture: the Projects page with the New project button marked 1.',
-  'gs.s2.title': 'Create an access token',
+  'gs.s2.summary': 'Using a terminal command? Create a token',
   'gs.s2.body':
-    'A token is a password for Claude. It lets Claude read your projects, write tests and run them. It cannot delete anything or change members and settings. Copy it now: it is shown only once.',
+    'Only the ready-made terminal commands for Claude Code and Codex need a token. It is a password that lets them read your projects, write tests and run them. It cannot delete anything or change members and settings. Copy it now: it is shown only once.',
   'gs.s2.button': 'Create a token (read and write)',
   'gs.s2.created': 'Your token. Keep it private.',
-  'gs.s2.viewer': 'Only an Owner or Admin can create tokens. Ask one of them to do this step.',
   'gs.s2.again': 'Create another token',
-  'gs.s2.alt': 'Picture: Settings with the Create token button marked 2.',
-  'gs.s3.title': 'Add FlowTest to Claude or Codex',
+  'gs.s3.title': 'Connect Claude or Codex',
   'gs.s3.body':
-    'In Claude, open Settings, then Connectors, then Add custom connector. Name it FlowTest and paste this address. Sign in when Claude asks and choose Allow. In Codex, add the same address as an MCP server (commands below).',
+    'In Claude, open Settings, then Connectors, then Add custom connector. Name it FlowTest and paste this address. Sign in when Claude asks and choose Allow. No token is needed. In Codex, add the same address as an MCP server and sign in.',
   'gs.s3.address': 'Connector address',
-  'gs.s3.code':
-    'Using Claude Code or Codex? Run a command in your terminal: Claude Code commands are in Settings, and the Codex commands are on the same card (choose the Codex tab). They need the token from step 2.',
   'gs.s3.more': 'More ways to connect, with ready-made commands',
   'gs.s3.alt':
-    'Picture: the Add custom connector window in Claude with the address field marked 3.',
+    'Picture: the Add custom connector window in Claude with the address field marked 2.',
   'gs.s4.title': 'Ask Claude or Codex to create your first test',
   'gs.s4.body':
     'Start a chat in Claude or Codex and paste a message like the one below. Change the parts in brackets. Claude opens your page, writes the steps and saves the test here. Open the test, read the steps, then press Run.',
-  'gs.s4.alt': 'Picture: a chat where Claude saved a test, and the Run button marked 4.',
+  'gs.s4.alt': 'Picture: a chat where Claude saved a test, and the Run button marked 3.',
   'gs.s4.button': 'Open my tests',
   'gs.prompts': 'Example messages (press Copy, then paste into Claude or Codex)',
   'gs.prompt.first':
@@ -1893,7 +1962,7 @@ const en = {
   'gs.dash.title': 'Get started',
   'gs.dash.open': 'Open the guide',
   'gs.dash.s1': 'Create a project',
-  'gs.dash.s2': 'Create an access token',
+  'gs.dash.s2': 'Connect Claude or Codex',
   'gs.dash.s3': 'Create your first test with Claude',
   'gs.dash.s4': 'Run it and see it pass',
   'gs.dash.dismiss': 'Hide for now',

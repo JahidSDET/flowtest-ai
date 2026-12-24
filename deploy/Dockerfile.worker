@@ -29,7 +29,9 @@ RUN node /opt/playwright-core/cli.js install --with-deps --only-shell ${BROWSERS
 WORKDIR /app
 COPY --from=build /app /app
 WORKDIR /app/apps/worker
-# Runs as root so it can write to the storage volume it shares with the API. Tests are FlowTest
-# steps (no arbitrary code), and the container is the isolation boundary.
-RUN mkdir -p /data/storage
+# The entrypoint fixes ownership of the shared storage volume, then drops root: browsers and test steps run as
+# the unprivileged "node" user.
+RUN mkdir -p /data/storage && chown node:node /data/storage
+COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "dist/main.js"]

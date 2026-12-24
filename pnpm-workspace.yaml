@@ -9,3 +9,11 @@ onlyBuiltDependencies:
   - prisma
   - sharp
   - unrs-resolver
+# Security: force patched versions of packages that come in through other packages (pnpm audit).
+overrides:
+  uuid: '^11.1.1'
+  unzipper: '>=0.12.5'
+  effect: '^3.22.1'
+  mysql2: '>=3.25.0'
+  tinypool: '>=2.1.2'
+  parse5: '>=8.1.1'
