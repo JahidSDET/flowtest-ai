@@ -2175,7 +2175,6 @@ const en = {
   'step.noApiTests': 'There are no API tests yet. Create an API project first.',
   'rep.junit': 'JUnit XML',
   'rep.html': 'HTML',
-  'rep.view': 'View in browser',
   'rep.downloadPdf': 'Download PDF',
   'runs.suiteRunsLink': 'Suite runs',
   'runs.suiteRunsTitle': 'Suite runs',
