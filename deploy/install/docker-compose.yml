@@ -5,6 +5,14 @@ name: flowtest
 x-restart: &restart
   restart: unless-stopped
 
+# Hardening for the three FlowTest services. They start as root only long enough to make the storage volume
+# writable, then run as an unprivileged user. They keep just the few Linux powers that step needs and can
+# never gain new ones.
+x-hardened: &hardened
+  security_opt: ['no-new-privileges:true']
+  cap_drop: [ALL]
+  cap_add: [CHOWN, DAC_OVERRIDE, SETUID, SETGID, SETPCAP]
+
 services:
   db:
     <<: *restart
@@ -31,7 +39,9 @@ services:
     restart: 'no'
 
   api:
-    <<: *restart
+    <<: [*restart, *hardened]
+    mem_limit: ${API_MEMORY:-1g}
+    pids_limit: 512
     image: ghcr.io/jahidsdet/flowtest-api:${FLOWTEST_VERSION}
     environment:
       NODE_ENV: production
@@ -76,7 +86,11 @@ services:
       retries: 12
 
   worker:
-    <<: *restart
+    <<: [*restart, *hardened]
+    # Browsers are the heavy part. Raise WORKER_MEMORY in .env on a bigger server; Docker stops a runaway
+    # browser before it can take the whole server down.
+    mem_limit: ${WORKER_MEMORY:-4g}
+    pids_limit: 2048
     # Runs queued tests and the in-app recorder in a real browser. The only service that runs test steps.
     # WORKER_IMAGE=flowtest-worker-browsers in .env adds Firefox, WebKit and Edge.
     image: ghcr.io/jahidsdet/${WORKER_IMAGE:-flowtest-worker}:${FLOWTEST_VERSION}
@@ -118,6 +132,10 @@ services:
 
   web:
     <<: *restart
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+    mem_limit: ${WEB_MEMORY:-512m}
+    pids_limit: 256
     image: ghcr.io/jahidsdet/flowtest-web:${FLOWTEST_VERSION}
     depends_on:
       api: { condition: service_healthy }
@@ -136,6 +154,7 @@ services:
 
   caddy:
     <<: *restart
+    security_opt: ['no-new-privileges:true']
     image: caddy:2-alpine
     ports:
       - '${HTTP_PORT:-80}:80'

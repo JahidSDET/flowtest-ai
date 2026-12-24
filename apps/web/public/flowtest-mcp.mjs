@@ -63795,6 +63795,11 @@ var RunSettingsSchema = external_exports.object({
 var UpdateRunSettingsSchema = external_exports.object({
   parallelRuns: external_exports.number().int().min(1).max(16).nullable()
 });
+var DismissAttentionSchema = external_exports.object({
+  /** Hide one test's failure. Leave out to hide every failure now on the list. */
+  testId: external_exports.string().optional()
+});
+var DismissAttentionResultSchema = external_exports.object({ dismissed: external_exports.number().int() });
 
 // ../contracts/dist/registry.js
 var import_zod_to_openapi2 = __toESM(require_dist2(), 1);

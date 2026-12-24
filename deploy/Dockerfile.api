@@ -13,6 +13,10 @@ ENV NODE_ENV=production
 WORKDIR /app
 # The whole built workspace is copied so the same image can also run `prisma migrate deploy`.
 COPY --from=build /app /app
+RUN mkdir -p /data/storage && chown node:node /data/storage
+COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+# Starts as root only to fix storage ownership, then runs as the unprivileged "node" user.
+ENTRYPOINT ["docker-entrypoint.sh"]
 WORKDIR /app/apps/api
 EXPOSE 4000
 CMD ["node", "dist/main.js"]
