@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { Trash2 } from 'lucide-react';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
@@ -133,10 +134,10 @@ export default function Page() {
           </ConfirmationDialog>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
             {projects.data?.map((p) => (
-              <li key={p.id} className="flex flex-col">
+              <li key={p.id} className="relative flex flex-col">
                 <Link
                   href={`/projects/${p.id}`}
-                  className={`block min-h-32 flex-1 rounded-lg border p-4 shadow-card hover:border-primary ${p.kind === 'API' ? 'ft-card-api' : 'ft-card-ui'}`}
+                  className={`block min-h-32 flex-1 rounded-lg border p-4 pr-12 shadow-card hover:border-primary ${p.kind === 'API' ? 'ft-card-api' : 'ft-card-ui'}`}
                 >
                   <span className="flex flex-wrap items-center gap-2 font-medium">
                     <span className="min-w-0 break-words">{p.name}</span>
@@ -161,14 +162,15 @@ export default function Page() {
                   </span>
                 </Link>
                 {canDelete && (
-                  <div className="mt-1 text-right">
-                    <Button
-                      variant="ghostDanger"
-                      onClick={() => setDoomed({ id: p.id, name: p.name })}
-                    >
-                      {t('projects.delete')}
-                    </Button>
-                  </div>
+                  <button
+                    type="button"
+                    aria-label={t('projects.deleteNamed', { name: p.name })}
+                    title={t('projects.delete')}
+                    onClick={() => setDoomed({ id: p.id, name: p.name })}
+                    className="absolute right-2 top-2 inline-flex size-8 items-center justify-center rounded-control bg-bad-soft text-bad transition hover:brightness-95"
+                  >
+                    <Trash2 aria-hidden className="size-4" />
+                  </button>
                 )}
               </li>
             ))}

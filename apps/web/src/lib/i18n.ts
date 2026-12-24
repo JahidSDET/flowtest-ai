@@ -331,6 +331,8 @@ const en = {
   'projects.deleteHelp':
     'Deleting removes the project for good, with everything in it. If you only want it out of the way, archive it instead.',
   'projects.delete': 'Delete project',
+  'projects.deleteNamed': 'Delete project {name}',
+  'lib.deleteSuiteNamed': 'Delete suite {name}',
   'projects.deleteOnlyAdmin': 'Only Admins and Owners can delete a project.',
   'projects.deleteConfirmTitle': 'Delete the project "{name}"?',
   'projects.deleteWarning':
