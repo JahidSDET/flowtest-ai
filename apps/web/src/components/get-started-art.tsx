@@ -94,33 +94,6 @@ export function ProjectArt() {
   );
 }
 
-export function TokenArt() {
-  return (
-    <Frame>
-      <Label x={24} y={56}>
-        {t('gs.art.settings')}
-      </Label>
-      <rect x="24" y="66" width="272" height="88" rx="6" className="fill-soft stroke-border" />
-      <Label x={36} y={84}>
-        {t('gs.art.connectCard')}
-      </Label>
-      <rect x="36" y="94" width="120" height="16" rx="4" className="fill-surface stroke-border" />
-      <Label x={42} y={105} muted>
-        {t('gs.art.tokenAccess')}
-      </Label>
-      <rect x="164" y="94" width="76" height="16" rx="5" className="fill-primary" />
-      <text x="202" y="105" textAnchor="middle" fontSize="9" className="fill-primary-contrast">
-        {t('gs.art.createToken')}
-      </text>
-      <Mark x={240} y={94} n={2} />
-      <rect x="36" y="122" width="248" height="22" rx="4" className="fill-surface stroke-border" />
-      <Label x={44} y={136} muted>
-        ft_••••••••••••••••••••••••
-      </Label>
-    </Frame>
-  );
-}
-
 export function ConnectArt() {
   return (
     <Frame>
@@ -145,7 +118,7 @@ export function ConnectArt() {
       <Label x={78} y={142} muted>
         https://…/api/v1/mcp
       </Label>
-      <Mark x={248} y={132} n={3} />
+      <Mark x={248} y={132} n={2} />
     </Frame>
   );
 }
@@ -171,7 +144,7 @@ export function PromptArt() {
       <Label x={36} y={148}>
         {t('gs.art.run')}
       </Label>
-      <Mark x={76} y={136} n={4} />
+      <Mark x={76} y={136} n={3} />
     </Frame>
   );
 }

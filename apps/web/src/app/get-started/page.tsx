@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { Command } from '@/components/connect-claude';
 import { Button, Card, ErrorNote, buttonClass } from '@/components/form';
-import { ConnectArt, ProjectArt, PromptArt, TokenArt } from '@/components/get-started-art';
+import { ConnectArt, ProjectArt, PromptArt } from '@/components/get-started-art';
 import { GET_STARTED_KEY, useSetupProgress } from '@/components/get-started-checklist';
 import { PageHeader } from '@/components/ui/page-header';
 import { api } from '@/lib/api';
@@ -135,26 +135,25 @@ export default function GetStartedPage() {
           )}
           <span className="sr-only">{t('gs.s1.alt')}</span>
         </Step>
-        <Step n={2} done={done(2)} title={t('gs.s2.title')} art={<TokenArt />}>
-          <p>{t('gs.s2.body')}</p>
-          {canTokens && me.organization ? (
-            <TokenStep orgId={me.organization.id} />
-          ) : (
-            <p className="text-muted">{t('gs.s2.viewer')}</p>
-          )}
-          <span className="sr-only">{t('gs.s2.alt')}</span>
-        </Step>
-        <Step n={3} done={false} title={t('gs.s3.title')} art={<ConnectArt />}>
+        <Step n={2} done={done(2)} title={t('gs.s3.title')} art={<ConnectArt />}>
           <p>{t('gs.s3.body')}</p>
           <p className="text-xs text-muted">{t('gs.s3.address')}</p>
           <Command inline text={`${origin}/api/v1/mcp`} />
-          <p className="text-muted">{t('gs.s3.code')}</p>
           <Link href="/integrations/claude" className={linkClass}>
             {t('gs.s3.more')}
           </Link>
+          {canTokens && me.organization && (
+            <details className="rounded-md border border-border p-3">
+              <summary className="cursor-pointer font-medium">{t('gs.s2.summary')}</summary>
+              <div className="mt-2 space-y-2">
+                <p className="text-muted">{t('gs.s2.body')}</p>
+                <TokenStep orgId={me.organization.id} />
+              </div>
+            </details>
+          )}
           <span className="sr-only">{t('gs.s3.alt')}</span>
         </Step>
-        <Step n={4} done={done(3) && done(4)} title={t('gs.s4.title')} art={<PromptArt />}>
+        <Step n={3} done={done(3) && done(4)} title={t('gs.s4.title')} art={<PromptArt />}>
           <p>{t('gs.s4.body')}</p>
           <p className="font-medium">{t('gs.prompts')}</p>
           <div className="space-y-2">

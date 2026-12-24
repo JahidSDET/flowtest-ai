@@ -1,6 +1,25 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
+// Browser security headers on every page, so they hold behind any proxy (the install bundle's Caddy sets the same
+// ones). Scripts keep 'unsafe-inline' because Next.js starts pages with an inline script; nonces are a later step.
+// The strict policy is for production only: the dev server needs eval for hot reload.
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  ...(process.env.NODE_ENV === 'production'
+    ? [
+        {
+          key: 'Content-Security-Policy',
+          value:
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+        },
+      ]
+    : []),
+];
+
 const config: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
@@ -30,6 +49,7 @@ const config: NextConfig = {
   // The consent screen may never be shown inside another site's frame (clickjacking an Allow click).
   async headers() {
     return [
+      { source: '/:path*', headers: securityHeaders },
       {
         source: '/oauth/:path*',
         headers: [

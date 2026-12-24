@@ -1812,7 +1812,7 @@ const en = {
   'nav.getStarted': 'Get started',
   'gs.title': 'Get started with FlowTest',
   'gs.subtitle':
-    'Four steps from an empty workspace to your first passing test. You do not need to write any code: Claude does the typing, you review the result.',
+    'Three steps from an empty workspace to your first passing test. You do not need to write any code: Claude does the typing, you review the result.',
   'gs.progress': '{done} of {total} done',
   'gs.done': 'Done',
   'gs.s1.title': 'Create a project',
@@ -1820,27 +1820,23 @@ const en = {
     'A project is one website or app that you test. Give it a name and the web address people use to open it, for example https://shop.example.com.',
   'gs.s1.button': 'Create a project',
   'gs.s1.alt': 'Picture: the Projects page with the New project button marked 1.',
-  'gs.s2.title': 'Create an access token',
+  'gs.s2.summary': 'Using a terminal command? Create a token',
   'gs.s2.body':
-    'A token is a password for Claude. It lets Claude read your projects, write tests and run them. It cannot delete anything or change members and settings. Copy it now: it is shown only once.',
+    'Only the ready-made terminal commands for Claude Code and Codex need a token. It is a password that lets them read your projects, write tests and run them. It cannot delete anything or change members and settings. Copy it now: it is shown only once.',
   'gs.s2.button': 'Create a token (read and write)',
   'gs.s2.created': 'Your token. Keep it private.',
-  'gs.s2.viewer': 'Only an Owner or Admin can create tokens. Ask one of them to do this step.',
   'gs.s2.again': 'Create another token',
-  'gs.s2.alt': 'Picture: Settings with the Create token button marked 2.',
-  'gs.s3.title': 'Add FlowTest to Claude or Codex',
+  'gs.s3.title': 'Connect Claude or Codex',
   'gs.s3.body':
-    'In Claude, open Settings, then Connectors, then Add custom connector. Name it FlowTest and paste this address. Sign in when Claude asks and choose Allow. In Codex, add the same address as an MCP server (commands below).',
+    'In Claude, open Settings, then Connectors, then Add custom connector. Name it FlowTest and paste this address. Sign in when Claude asks and choose Allow. No token is needed. In Codex, add the same address as an MCP server and sign in.',
   'gs.s3.address': 'Connector address',
-  'gs.s3.code':
-    'Using Claude Code or Codex? Run a command in your terminal: Claude Code commands are in Settings, and the Codex commands are on the same card (choose the Codex tab). They need the token from step 2.',
   'gs.s3.more': 'More ways to connect, with ready-made commands',
   'gs.s3.alt':
-    'Picture: the Add custom connector window in Claude with the address field marked 3.',
+    'Picture: the Add custom connector window in Claude with the address field marked 2.',
   'gs.s4.title': 'Ask Claude or Codex to create your first test',
   'gs.s4.body':
     'Start a chat in Claude or Codex and paste a message like the one below. Change the parts in brackets. Claude opens your page, writes the steps and saves the test here. Open the test, read the steps, then press Run.',
-  'gs.s4.alt': 'Picture: a chat where Claude saved a test, and the Run button marked 4.',
+  'gs.s4.alt': 'Picture: a chat where Claude saved a test, and the Run button marked 3.',
   'gs.s4.button': 'Open my tests',
   'gs.prompts': 'Example messages (press Copy, then paste into Claude or Codex)',
   'gs.prompt.first':
@@ -1904,7 +1900,7 @@ const en = {
   'gs.dash.title': 'Get started',
   'gs.dash.open': 'Open the guide',
   'gs.dash.s1': 'Create a project',
-  'gs.dash.s2': 'Create an access token',
+  'gs.dash.s2': 'Connect Claude or Codex',
   'gs.dash.s3': 'Create your first test with Claude',
   'gs.dash.s4': 'Run it and see it pass',
   'gs.dash.dismiss': 'Hide for now',

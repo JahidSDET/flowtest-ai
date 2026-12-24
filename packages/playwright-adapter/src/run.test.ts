@@ -271,6 +271,28 @@ describe.skipIf(noBrowser).each(testBrowsers)('runTest (real browser): %s', (bro
       expect(text.e).toBe('Note: [555 for you] [555] []');
     });
 
+    it('shows a note left by the Playwright import as skipped, not passed', async () => {
+      const r = recorder();
+      const test = {
+        id: 't',
+        name: 'x',
+        definition: {
+          schemaVersion: 5,
+          steps: [
+            step('n', 'addNote', {
+              text: 'Not imported (line 3): page.route(). Cannot block requests.',
+            }),
+            step('m', 'addNote', { text: 'An ordinary note' }),
+          ] as never,
+        },
+        dataTable: null,
+      };
+      const out = await runTest({ ...input('x'), test: test as never }, r.hooks);
+      expect(out.status).toBe('PASSED');
+      const status = Object.fromEntries(r.steps.map((x) => [x.step.id, x.status]));
+      expect(status).toEqual({ n: 'SKIPPED', m: 'PASSED' });
+    });
+
     it('stops with a clear message when nothing matches', async () => {
       const { out, r } = await run([
         step('a', 'setVariable', { name: 'message', value: 'no digits here' }),
