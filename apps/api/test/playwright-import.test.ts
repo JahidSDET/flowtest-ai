@@ -20,7 +20,7 @@ test('signs in @smoke', async ({ page }) => {
 });
 test('drags', async ({ page }) => {
   await page.goto('/board');
-  await page.locator('#a').dragTo(page.locator('#b'));
+  await page.evaluate(() => window.scrollTo(0, 0));
 });
 test.skip('old', async ({ page }) => { await page.goto('/old'); });`,
   },
