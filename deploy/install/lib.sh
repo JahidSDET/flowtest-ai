@@ -5,8 +5,17 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="${FLOWTEST_ENV_FILE:-$ROOT/.env}"
 COMPOSE_FILE="$ROOT/docker-compose.yml"
+# Where backups go: FLOWTEST_BACKUP_DIR, else BACKUP_DIR in .env (set by install.sh --backup-dir), else ./backups.
+# A relative folder is relative to this install folder.
+_bd="${FLOWTEST_BACKUP_DIR:-}"
+if [[ -z $_bd && -f $ENV_FILE ]]; then
+  _bd="$(grep -E '^BACKUP_DIR=' "$ENV_FILE" | tail -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' || true)"
+fi
+_bd="${_bd:-backups}"
+[[ $_bd == /* ]] || _bd="$ROOT/$_bd"
 # shellcheck disable=SC2034 # used by the scripts that source this file
-BACKUP_DIR="${FLOWTEST_BACKUP_DIR:-$ROOT/backups}"
+BACKUP_DIR="${_bd%/}"
+unset _bd
 # Seconds between health checks. Tests set it to 0.
 POLL_SECONDS="${FLOWTEST_POLL_SECONDS:-3}"
 

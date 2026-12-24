@@ -63728,7 +63728,13 @@ var SystemHealthSchema = external_exports.object({
     valuesOnOlderKey: external_exports.number()
   }),
   email: external_exports.object({ configured: external_exports.boolean() }),
-  license: external_exports.object({ status: external_exports.enum(["not_set", "set"]) })
+  license: external_exports.object({ status: external_exports.enum(["not_set", "set"]) }),
+  /** The last backup.sh run that finished. unknown: none yet; warning: older than 36 hours. */
+  backup: external_exports.object({
+    status: Light,
+    lastBackupAt: external_exports.string().nullable(),
+    sizeBytes: external_exports.number().nullable()
+  })
 });
 var BundleSchema = external_exports.object({
   format: external_exports.literal("flowtest-bundle"),
@@ -63795,6 +63801,11 @@ var RunSettingsSchema = external_exports.object({
 var UpdateRunSettingsSchema = external_exports.object({
   parallelRuns: external_exports.number().int().min(1).max(16).nullable()
 });
+var DismissAttentionSchema = external_exports.object({
+  /** Hide one test's failure. Leave out to hide every failure now on the list. */
+  testId: external_exports.string().optional()
+});
+var DismissAttentionResultSchema = external_exports.object({ dismissed: external_exports.number().int() });
 
 // ../contracts/dist/registry.js
 var import_zod_to_openapi2 = __toESM(require_dist2(), 1);

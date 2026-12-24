@@ -83346,6 +83346,37 @@
                       "required": [
                         "status"
                       ]
+                    },
+                    "backup": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "warning",
+                            "problem",
+                            "unknown"
+                          ]
+                        },
+                        "lastBackupAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "sizeBytes": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "lastBackupAt",
+                        "sizeBytes"
+                      ]
                     }
                   },
                   "required": [
@@ -83357,7 +83388,8 @@
                     "worker",
                     "encryption",
                     "email",
-                    "license"
+                    "license",
+                    "backup"
                   ]
                 }
               }

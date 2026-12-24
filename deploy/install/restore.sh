@@ -62,7 +62,7 @@ dc exec -T db psql -U "$PG_USER" -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABAS
 gzip -dc "$SRC/db.sql.gz" | dc exec -T db psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 --single-transaction -q >/dev/null
 
 say "Restoring the storage folder..."
-dc run --rm --no-deps -T --entrypoint sh api -c 'find /data/storage -mindepth 1 -delete && tar -xzf - -C /data/storage' <"$SRC/storage.tar.gz"
+dc run --rm --no-deps -T --entrypoint sh api -c 'find /data/storage -mindepth 1 ! -name .backup-status.json -delete && tar -xzf - -C /data/storage' <"$SRC/storage.tar.gz"
 
 say "Starting FlowTest..."
 dc up -d --remove-orphans

@@ -124,6 +124,12 @@ export const SystemHealthSchema = z.object({
   }),
   email: z.object({ configured: z.boolean() }),
   license: z.object({ status: z.enum(['not_set', 'set']) }),
+  /** The last backup.sh run that finished. unknown: none yet; warning: older than 36 hours. */
+  backup: z.object({
+    status: Light,
+    lastBackupAt: z.string().nullable(),
+    sizeBytes: z.number().nullable(),
+  }),
 });
 export type SystemHealth = z.infer<typeof SystemHealthSchema>;
 

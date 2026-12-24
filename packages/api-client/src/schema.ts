@@ -32009,6 +32009,12 @@ export interface operations {
                             /** @enum {string} */
                             status: "not_set" | "set";
                         };
+                        backup: {
+                            /** @enum {string} */
+                            status: "ok" | "warning" | "problem" | "unknown";
+                            lastBackupAt: string | null;
+                            sizeBytes: number | null;
+                        };
                     };
                 };
             };
