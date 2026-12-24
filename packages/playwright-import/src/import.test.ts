@@ -119,6 +119,18 @@ describe('actions and checks', () => {
       expect(file.suggestedFilename()).toBe('a.csv');`),
     ).toMatchObject([{ type: 'downloadFile', fileName: 'a.csv', fileNameMatch: 'equals' }]);
   });
+
+  it('turns dragTo into a drag and drop step', () => {
+    expect(
+      steps(`await page.locator('#column-a').dragTo(page.locator('#column-b'));`),
+    ).toMatchObject([
+      {
+        type: 'dragDrop',
+        target: { locators: [{ value: '#column-a' }] },
+        to: { locators: [{ value: '#column-b' }] },
+      },
+    ]);
+  });
 });
 
 describe('values', () => {

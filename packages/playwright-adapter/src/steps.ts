@@ -125,6 +125,30 @@ function body(s: Step, ctx: StepContext): string[] {
       return [`await ${loc(s.target, ctx)}.setChecked(${String(s.checked)});`];
     case 'hover':
       return [`await ${loc(s.target, ctx)}.hover();`];
+    case 'dragDrop':
+      return [`await ${loc(s.target, ctx)}.dragTo(${loc(s.to, ctx)});`];
+    case 'switchTab':
+      return [
+        '{',
+        '  const tabs = page.context().pages().filter((p) => !p.isClosed());',
+        s.urlContains
+          ? `  const found = tabs.reverse().find((p) => p.url().includes(${expr(s.urlContains)}));`
+          : s.which === 'first'
+            ? '  const found = tabs[0];'
+            : "  const found = tabs.at(-1) !== page ? tabs.at(-1) : await page.context().waitForEvent('page');",
+        "  if (!found) throw new Error('The tab to switch to is not open.');",
+        "  await found.waitForLoadState('domcontentloaded');",
+        '  page = found;',
+        '}',
+      ];
+    case 'closeTab':
+      return [
+        '{',
+        '  const closing = page;',
+        '  page = page.context().pages().find((p) => p !== closing && !p.isClosed())!;',
+        '  await closing.close();',
+        '}',
+      ];
     case 'doubleTap':
       return [`await doubleTap(${loc(s.target, ctx)});`];
     case 'longPress':

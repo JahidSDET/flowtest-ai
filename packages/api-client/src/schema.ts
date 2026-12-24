@@ -14062,6 +14062,51 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "dragDrop";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            to: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "switchTab";
+                            /**
+                             * @default newest
+                             * @enum {string}
+                             */
+                            which?: "newest" | "first";
+                            urlContains?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "closeTab";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "doubleTap";
                             target: {
                                 description?: string;
@@ -15095,6 +15140,51 @@ export interface operations {
                                     pinned?: boolean;
                                 }[];
                             };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "dragDrop";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            to: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "switchTab";
+                            /**
+                             * @default newest
+                             * @enum {string}
+                             */
+                            which: "newest" | "first";
+                            urlContains?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "closeTab";
                         } | {
                             id: string;
                             note?: string;
@@ -16918,6 +17008,51 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "dragDrop";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            to: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "switchTab";
+                            /**
+                             * @default newest
+                             * @enum {string}
+                             */
+                            which?: "newest" | "first";
+                            urlContains?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "closeTab";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "doubleTap";
                             target: {
                                 description?: string;
@@ -17625,6 +17760,51 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "dragDrop";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                to: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "switchTab";
+                                /**
+                                 * @default newest
+                                 * @enum {string}
+                                 */
+                                which: "newest" | "first";
+                                urlContains?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "closeTab";
                             } | {
                                 id: string;
                                 note?: string;
@@ -18680,6 +18860,51 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "dragDrop";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                to: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "switchTab";
+                                /**
+                                 * @default newest
+                                 * @enum {string}
+                                 */
+                                which: "newest" | "first";
+                                urlContains?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "closeTab";
                             } | {
                                 id: string;
                                 note?: string;
@@ -20372,6 +20597,51 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "dragDrop";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            to: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "switchTab";
+                            /**
+                             * @default newest
+                             * @enum {string}
+                             */
+                            which?: "newest" | "first";
+                            urlContains?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "closeTab";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "doubleTap";
                             target: {
                                 description?: string;
@@ -21191,6 +21461,51 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "dragDrop";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                to: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "switchTab";
+                                /**
+                                 * @default newest
+                                 * @enum {string}
+                                 */
+                                which: "newest" | "first";
+                                urlContains?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "closeTab";
                             } | {
                                 id: string;
                                 note?: string;
@@ -25873,6 +26188,51 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "dragDrop";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            to: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "switchTab";
+                            /**
+                             * @default newest
+                             * @enum {string}
+                             */
+                            which?: "newest" | "first";
+                            urlContains?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "closeTab";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "doubleTap";
                             target: {
                                 description?: string;
@@ -26546,6 +26906,51 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "dragDrop";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                to: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "switchTab";
+                                /**
+                                 * @default newest
+                                 * @enum {string}
+                                 */
+                                which: "newest" | "first";
+                                urlContains?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "closeTab";
                             } | {
                                 id: string;
                                 note?: string;
@@ -27325,6 +27730,51 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "dragDrop";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                to: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "switchTab";
+                                /**
+                                 * @default newest
+                                 * @enum {string}
+                                 */
+                                which: "newest" | "first";
+                                urlContains?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "closeTab";
                             } | {
                                 id: string;
                                 note?: string;
@@ -28695,6 +29145,51 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "dragDrop";
+                            target: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                            to: {
+                                description?: string;
+                                elementId?: string;
+                                locators: {
+                                    /** @enum {string} */
+                                    kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                    value: string;
+                                    name?: string;
+                                    exact?: boolean;
+                                    pinned?: boolean;
+                                }[];
+                            };
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "switchTab";
+                            /**
+                             * @default newest
+                             * @enum {string}
+                             */
+                            which?: "newest" | "first";
+                            urlContains?: string;
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "closeTab";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "doubleTap";
                             target: {
                                 description?: string;
@@ -29491,6 +29986,51 @@ export interface operations {
                                         pinned?: boolean;
                                     }[];
                                 };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "dragDrop";
+                                target: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                                to: {
+                                    description?: string;
+                                    elementId?: string;
+                                    locators: {
+                                        /** @enum {string} */
+                                        kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                        value: string;
+                                        name?: string;
+                                        exact?: boolean;
+                                        pinned?: boolean;
+                                    }[];
+                                };
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "switchTab";
+                                /**
+                                 * @default newest
+                                 * @enum {string}
+                                 */
+                                which: "newest" | "first";
+                                urlContains?: string;
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "closeTab";
                             } | {
                                 id: string;
                                 note?: string;
@@ -33049,6 +33589,51 @@ export interface operations {
                                 pinned?: boolean;
                             }[];
                         };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "dragDrop";
+                        target: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                        to: {
+                            description?: string;
+                            elementId?: string;
+                            locators: {
+                                /** @enum {string} */
+                                kind: "testId" | "role" | "label" | "placeholder" | "altText" | "title" | "text" | "css";
+                                value: string;
+                                name?: string;
+                                exact?: boolean;
+                                pinned?: boolean;
+                            }[];
+                        };
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "switchTab";
+                        /**
+                         * @default newest
+                         * @enum {string}
+                         */
+                        which?: "newest" | "first";
+                        urlContains?: string;
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "closeTab";
                     } | {
                         id: string;
                         note?: string;

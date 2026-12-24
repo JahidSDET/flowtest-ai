@@ -300,8 +300,11 @@ function act(h: Host, name: string, f: Found, args: V[]): V | undefined {
     case 'isDisabled':
       return read(h, 'enabled', f, true);
     case 'dragTo':
+      if (a?.t !== 'loc') return fail('Drag and drop needs the element to drop on.');
+      h.rec().add({ type: 'dragDrop', target: toTarget(f), to: toTarget(a.loc) });
+      return UNDEF;
     case 'dragAndDrop':
-      return fail('FlowTest has no drag and drop step.');
+      return fail('Use locator.dragTo(...) so the two elements can be told apart.');
     case 'evaluate':
     case 'evaluateAll':
     case 'evaluateHandle':
