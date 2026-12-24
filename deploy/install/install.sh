@@ -9,12 +9,13 @@
 # Options: --host NAME  --version X.Y.Z  --offline FILE  --http-port N  --https-port N
 #          --with-cron (nightly backup at 02:00)  --with-image-cleanup (weekly removal of unused old images)
 #          --all-browsers (also Firefox, WebKit and Edge: a bigger download)
+#          --block-private-targets (tests may not reach localhost or private networks) / --allow-private-targets
 #          --no-start  --yes (no questions)
 set -euo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-HOST="" VERSION="" OFFLINE="" HTTP_PORT="" HTTPS_PORT="" ASSUME_YES=0 NO_START=0 WITH_CRON=0 WITH_CLEANUP=0 ALL_BROWSERS=0
+HOST="" VERSION="" OFFLINE="" HTTP_PORT="" HTTPS_PORT="" ASSUME_YES=0 NO_START=0 WITH_CRON=0 WITH_CLEANUP=0 ALL_BROWSERS=0 BLOCK_PRIVATE=
 while (($#)); do
   case "$1" in
     --host) HOST="${2:?--host needs a name}"; shift 2 ;;
@@ -25,9 +26,11 @@ while (($#)); do
     --with-cron) WITH_CRON=1; shift ;;
     --with-image-cleanup) WITH_CLEANUP=1; shift ;;
     --all-browsers) ALL_BROWSERS=1; shift ;;
+    --block-private-targets) BLOCK_PRIVATE=yes; shift ;;
+    --allow-private-targets) BLOCK_PRIVATE=no; shift ;;
     --no-start) NO_START=1; shift ;;
     --yes | -y) ASSUME_YES=1; shift ;;
-    -h | --help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,13p' "$0"; exit 0 ;;
     *) die "Unknown option $1. Run ./install.sh --help." ;;
   esac
 done
@@ -46,6 +49,17 @@ ask() { # ask "Question" default -> answer
 [[ -n $HOST ]] || HOST="$(ask "Host name people will use (for example flowtest.example.com, or localhost to try it)" "localhost")"
 [[ $HOST =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] || die "'$HOST' is not a valid host name. Use letters, numbers, dots and dashes, for example flowtest.example.com."
 VERSION="${VERSION:-$(bundle_version)}"
+
+# Private addresses (localhost, 10.x, 192.168.x) are where internal test sites live, so they stay reachable unless asked.
+# On a server that other people share, blocking them stops a test from reaching the server's own network.
+if [[ -z $BLOCK_PRIVATE ]]; then
+  say "Tests can reach any address by default, including internal ones such as localhost and 192.168.x.x."
+  say "Answer yes to block those, if people you do not fully trust will use this server (cloud metadata addresses are always blocked)."
+  case "$(ask "Block tests from reaching private addresses? (yes/no)" "no")" in
+    [Yy]*) BLOCK_PRIVATE=yes ;;
+    *) BLOCK_PRIVATE=no ;;
+  esac
+fi
 
 # A real domain gets automatic HTTPS. localhost and plain IP addresses stay on HTTP.
 if [[ $HOST == localhost || $HOST =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -77,6 +91,7 @@ env_set POSTGRES_PASSWORD "$(random_hex)"
 env_set BETTER_AUTH_SECRET "$(random_base64)"
 env_set ENCRYPTION_KEY "$(random_base64)"
 env_set ENCRYPTION_KEY_VERSION 1
+if [[ $BLOCK_PRIVATE == yes ]]; then env_set BLOCK_PRIVATE_TARGETS true; fi
 if ((ALL_BROWSERS)); then env_set WORKER_IMAGE flowtest-worker-browsers; fi
 mkdir -p "$ROOT/certs" "$BACKUP_DIR" "$ROOT/keys"
 chmod 700 "$BACKUP_DIR" "$ROOT/keys"
