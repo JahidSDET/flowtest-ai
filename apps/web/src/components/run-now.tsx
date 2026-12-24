@@ -49,7 +49,7 @@ export function RunNowButton({
   if (variant === 'icon') {
     const text = name ? `${label ?? t('run.now')}: ${name}` : (label ?? t('run.now'));
     return (
-      <IconButton label={text} onClick={start} disabled={busy}>
+      <IconButton label={text} tip={label ?? t('run.now')} onClick={start} disabled={busy}>
         <Play aria-hidden className="size-4" />
       </IconButton>
     );

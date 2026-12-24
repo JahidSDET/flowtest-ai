@@ -41,7 +41,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   secondary: 'ft-btn-soft border border-border bg-surface hover:bg-soft',
   destructive: 'ft-btn-soft border border-bad/40 bg-surface text-bad hover:bg-bad-soft',
   ghost: '!px-2 !py-1 text-muted hover:bg-soft hover:text-text',
-  ghostDanger: '!px-2 !py-1 text-muted hover:bg-bad-soft hover:text-bad',
+  ghostDanger: '!px-2 !py-1 bg-bad-soft text-bad hover:brightness-95',
 };
 
 export function buttonClass(
