@@ -554,6 +554,38 @@ async function evalCondition(
   return ((await loc.textContent({ timeout: 2000 }).catch(() => null)) ?? '').includes(v(c.text));
 }
 
+/** The file name a Content-Disposition header gives, if any. */
+function dispositionName(header: string): string | undefined {
+  const star = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(header)?.[1];
+  if (star) {
+    try {
+      return decodeURIComponent(star.trim().replace(/^"|"$/g, ''));
+    } catch {
+      /* fall through to the plain name */
+    }
+  }
+  return /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
+}
+
+/**
+ * The page the click opened is a file the server marked as an attachment: fetch it with the page's
+ * cookies. The browser already got there through the guarded connection, and redirects are not followed.
+ */
+async function fetchAttachment(
+  page: Page,
+  ctx: Ctx,
+): Promise<{ name: string; size: number } | undefined> {
+  const url = page.url();
+  if (!/^https?:/i.test(url)) return undefined;
+  if (await ctx.checkUrl?.(url).catch(() => 'The address could not be checked.')) return undefined;
+  const res = await page.context().request.get(url, { maxRedirects: 0, timeout: 20_000 });
+  const disposition = res.headers()['content-disposition'] ?? '';
+  if (!res.ok() || !/^\s*attachment/i.test(disposition)) return undefined;
+  const body = await res.body();
+  const last = decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '');
+  return { name: dispositionName(disposition) ?? (last || 'download'), size: body.length };
+}
+
 async function perform(
   maybePage: Page | undefined,
   step: Step,
@@ -714,16 +746,31 @@ async function perform(
       const el = await loc(step.target);
       const started = page.waitForEvent('download', { timeout });
       started.catch(() => undefined);
+      const before = page.url();
       await el.click({ timeout });
-      const download = await started.catch(() => {
-        throw new Error(
-          'No file was downloaded after the click. Check that this is the button or link that starts the download.',
-        );
-      });
-      const name = download.suggestedFilename();
-      const failure = await download.failure();
-      if (failure) throw new Error(`The download of "${name}" did not finish (${failure}).`);
-      const size = (await stat(await download.path())).size;
+      const got = await started.then(
+        async (download) => {
+          const failure = await download.failure();
+          if (failure)
+            throw new Error(
+              `The download of "${download.suggestedFilename()}" did not finish (${failure}).`,
+            );
+          return {
+            name: download.suggestedFilename(),
+            size: (await stat(await download.path())).size,
+          };
+        },
+        async () => {
+          // Some engines (seen in WebKit) open a file they can show, such as text, csv or an image,
+          // even when the server says "attachment", and report no download. Fetch it ourselves then.
+          const found = page.url() !== before ? await fetchAttachment(page, ctx) : undefined;
+          if (found) return found;
+          throw new Error(
+            'No file was downloaded after the click. Check that this is the button or link that starts the download.',
+          );
+        },
+      );
+      const { name, size } = got;
       const wantName = v(step.fileName);
       if (wantName) {
         const ok = step.fileNameMatch === 'equals' ? name === wantName : name.includes(wantName);
