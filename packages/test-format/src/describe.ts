@@ -103,6 +103,16 @@ export function describeStep(
       return `${s.checked ? 'Tick' : 'Untick'} ${describeTarget(s.target)}`;
     case 'hover':
       return `Hover over ${describeTarget(s.target)}`;
+    case 'dragDrop':
+      return `Drag ${describeTarget(s.target)} onto ${describeTarget(s.to)}`;
+    case 'switchTab':
+      return s.urlContains
+        ? `Switch to the tab whose address contains "${s.urlContains}"`
+        : s.which === 'first'
+          ? 'Switch back to the first tab'
+          : 'Switch to the newest tab or window';
+    case 'closeTab':
+      return 'Close this tab and go back to the one before';
     case 'doubleTap':
       return `Double tap ${describeTarget(s.target)}`;
     case 'longPress':

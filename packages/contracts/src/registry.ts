@@ -2,7 +2,7 @@ import { OpenAPIRegistry, OpenApiGeneratorV31 } from '@asteasolutions/zod-to-ope
 import type { OpenAPIObject } from 'openapi3-ts/oas31';
 import { z } from './zod.js';
 import { ErrorResponseSchema } from './errors.js';
-import { HealthResponseSchema, ReadyResponseSchema } from './health.js';
+import { HealthResponseSchema, OperatorInfoSchema, ReadyResponseSchema } from './health.js';
 import * as A from './accounts.js';
 import * as L from './library.js';
 import * as R from './recordings.js';
@@ -38,6 +38,17 @@ export function buildRegistry(): OpenAPIRegistry {
     responses: {
       200: { description: 'Ready to serve traffic', ...json(ReadyResponseSchema) },
       503: { description: 'Not ready', ...json(ReadyResponseSchema) },
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/health/operator',
+    operationId: 'getOperator',
+    summary: 'Who runs this install (name and contact for the privacy page)',
+    tags: ['system'],
+    responses: {
+      200: { description: 'Operator details, null when not set', ...json(OperatorInfoSchema) },
     },
   });
 

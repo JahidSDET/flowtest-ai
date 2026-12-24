@@ -21,7 +21,7 @@ cd flowtest
 
 The script checks Docker, creates `.env` with new random secrets (readable only by you), downloads the images, starts everything and waits until all services are healthy. Then open the address it prints. The setup wizard asks for the first Owner, the organization name and whether to add the sample project. It only runs once.
 
-Useful options: `--yes` (no questions), `--version 1.0.0`, `--http-port` and `--https-port` (when 80 and 443 are taken), `--backup-dir /srv/flowtest-backups` (where backups go; the install asks, default `backups/`), `--no-cron` (skip the nightly backup, which is on by default at 02:00), `--with-image-cleanup` (see below), `--all-browsers` (also Firefox, WebKit and Edge, see ADMIN_GUIDE.md), `--no-start`.
+Useful options: `--yes` (no questions), `--version 1.0.0`, `--http-port` and `--https-port` (when 80 and 443 are taken), `--backup-dir /srv/flowtest-backups` (where backups go; the install asks, default `backups/`), `--no-cron` (skip the nightly backup, which is on by default at 02:00), `--with-image-cleanup` (see below), `--all-browsers` (also Firefox, WebKit and Edge, see ADMIN_GUIDE.md), `--block-private-targets` or `--allow-private-targets` (the installer asks otherwise; blocking stops tests reaching localhost and private networks, so choose it on a server that people you do not fully trust will use), `--no-start`.
 
 **Today, after installing:**
 

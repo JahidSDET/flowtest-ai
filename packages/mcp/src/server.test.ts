@@ -98,6 +98,7 @@ describe('FlowTest MCP tools', () => {
     expect(bad.text).toContain('"valid": false');
     expect(calls).toHaveLength(0);
     expect((await text('get_test_format_guide')).text).toContain('Locator kinds, best first');
+    expect((await text('get_test_format_guide')).text).toContain('Elements inside an iframe');
   });
 
   it('accepts Generate a value steps and random tokens, and explains a mistyped token', async () => {

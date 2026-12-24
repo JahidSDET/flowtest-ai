@@ -16,7 +16,7 @@ import { readableOn, isSafeAccent } from '@/lib/color';
 import { t } from '@/lib/i18n';
 
 /** `/oauth` pages render alone and handle signing in themselves (they keep the request address). */
-const PUBLIC = ['/setup', '/sign-in', '/accept-invite', '/reset-password', '/oauth'];
+const PUBLIC = ['/setup', '/sign-in', '/accept-invite', '/reset-password', '/oauth', '/legal'];
 
 /** Public pages render alone. Everything else needs a session; signed-out visitors are sent to sign in (or to setup on a fresh install). */
 export function Shell({ children }: { children: ReactNode }) {
@@ -33,6 +33,8 @@ export function Shell({ children }: { children: ReactNode }) {
     else if (me.data === null) router.replace('/sign-in');
   }, [isPublic, me.isPending, me.data, setup.isPending, setup.data, router]);
 
+  // The privacy and terms page has its own wide layout.
+  if (path === '/legal') return <>{children}</>;
   if (isPublic) {
     return (
       <div className="grid min-h-dvh place-items-center bg-sidebar p-4">

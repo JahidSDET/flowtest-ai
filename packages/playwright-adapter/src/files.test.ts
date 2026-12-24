@@ -11,7 +11,9 @@ const PAGE = `<!doctype html><title>Files</title>
  const f=this.files[0]; f.text().then(t=>{document.getElementById('out').textContent=f.name+'|'+f.type+'|'+t})">
 <p id="out"></p>
 <a href="/report.pdf" download>Get report</a>
-<a href="/tiny.csv" download>Get tiny</a>`;
+<a href="/tiny.csv" download>Get tiny</a>
+<a href="/plain.csv">Get plain</a>
+<a href="/shown.csv">Get shown</a>`;
 
 describe('upload and download steps', () => {
   const label = (value: string) => ({ locators: [{ kind: 'label' as const, value }] });
@@ -74,6 +76,16 @@ describe('upload and download steps', () => {
           'content-disposition': 'attachment; filename="tiny.csv"',
         });
         res.end('a');
+      } else if (req.url === '/plain.csv') {
+        // No download attribute on the link: WebKit opens this instead of downloading it.
+        res.writeHead(200, {
+          'content-type': 'text/csv',
+          'content-disposition': 'attachment; filename="plain-2026.csv"',
+        });
+        res.end('a,b\n1,2\n');
+      } else if (req.url === '/shown.csv') {
+        res.writeHead(200, { 'content-type': 'text/plain' });
+        res.end('a,b\n1,2\n');
       } else {
         res.writeHead(200, { 'content-type': 'text/html' });
         res.end(PAGE);
@@ -155,6 +167,31 @@ describe('upload and download steps', () => {
         },
       ]);
       expect(out.status).toBe('PASSED');
+    });
+
+    it('downloads an attachment that the browser could show on its own', async () => {
+      const { out, events } = await run([
+        {
+          id: 'd',
+          type: 'downloadFile',
+          target: link('Get plain'),
+          fileName: 'plain-2026.csv',
+          fileNameMatch: 'equals',
+          extension: 'csv',
+          minBytes: 5,
+          saveName: 'got',
+        },
+      ]);
+      expect(events.find((e) => e.status === 'FAILED')?.error).toBeUndefined();
+      expect(out.status).toBe('PASSED');
+    });
+
+    it('still says nothing was downloaded when the page only shows a file', async () => {
+      const { out, events } = await run([
+        { id: 'd', type: 'downloadFile', target: link('Get shown') },
+      ]);
+      expect(out.status).toBe('FAILED');
+      expect(events.find((e) => e.status === 'FAILED')?.error).toContain('No file was downloaded');
     });
 
     it('fails with a plain message when the file is too small', async () => {

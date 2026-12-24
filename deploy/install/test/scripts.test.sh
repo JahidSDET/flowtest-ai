@@ -55,21 +55,31 @@ check "the worker has Chromium only by default" test "$(val "$D2" WORKER_IMAGE)"
 D8="$(new_install)"
 run "$D8" ./install.sh --yes --host localhost --all-browsers >/dev/null 2>&1
 check "--all-browsers picks the bigger worker image" test "$(val "$D8" WORKER_IMAGE)" = flowtest-worker-browsers
+check "private addresses stay reachable by default" test -z "$(val "$D2" BLOCK_PRIVATE_TARGETS)"
 D9="$(new_install)"
-run "$D9" ./install.sh --yes --host localhost --no-cron >/dev/null 2>&1
-check "--no-cron leaves the crontab alone" bash -c "! test -f '$D9/state/crontab' || ! grep -q backup.sh '$D9/state/crontab'"
-D10="$(new_install)"; BK="$(mktemp -d)/my-backups"
-run "$D10" ./install.sh --yes --host localhost --backup-dir "$BK" >/dev/null 2>&1
-check "--backup-dir is saved in .env and created" test "$(val "$D10" BACKUP_DIR)" = "$BK" -a -d "$BK"
-check "--backup-dir is used by the nightly line" grep -q "$BK/backup.log" "$D10/state/crontab"
-run "$D10" ./backup.sh --no-prune >/dev/null 2>&1
+run "$D9" ./install.sh --yes --host localhost --block-private-targets >/dev/null 2>&1
+check "--block-private-targets turns the block on" test "$(val "$D9" BLOCK_PRIVATE_TARGETS)" = true
+D10="$(new_install)"
+(cd "$D10" && printf 'no\n' | PATH="$D10/bin:$PATH" FAKE_STATE="$D10/state" FLOWTEST_POLL_SECONDS=0 ./install.sh --host localhost >/dev/null 2>&1)
+check "answering no keeps private addresses reachable" test -z "$(val "$D10" BLOCK_PRIVATE_TARGETS)"
+D11="$(new_install)"
+(cd "$D11" && printf 'yes\n' | PATH="$D11/bin:$PATH" FAKE_STATE="$D11/state" FLOWTEST_POLL_SECONDS=0 ./install.sh --host localhost >/dev/null 2>&1)
+check "answering yes blocks private addresses" test "$(val "$D11" BLOCK_PRIVATE_TARGETS)" = true
+D12="$(new_install)"
+run "$D12" ./install.sh --yes --host localhost --no-cron >/dev/null 2>&1
+check "--no-cron leaves the crontab alone" bash -c "! test -f '$D12/state/crontab' || ! grep -q backup.sh '$D12/state/crontab'"
+D13="$(new_install)"; BK="$(mktemp -d)/my-backups"
+run "$D13" ./install.sh --yes --host localhost --backup-dir "$BK" >/dev/null 2>&1
+check "--backup-dir is saved in .env and created" test "$(val "$D13" BACKUP_DIR)" = "$BK" -a -d "$BK"
+check "--backup-dir is used by the nightly line" grep -q "$BK/backup.log" "$D13/state/crontab"
+run "$D13" ./backup.sh --no-prune >/dev/null 2>&1
 check "backup.sh writes into the chosen folder" bash -c "ls '$BK' | grep -q '^flowtest-'"
-check "backup.sh tells the app when it finished" bash -c "grep -q createdAt '$D10/state/backup-status.json'"
+check "backup.sh tells the app when it finished" bash -c "grep -q createdAt '$D13/state/backup-status.json'"
 refuses "rejects a backup folder with spaces" run "$(new_install)" ./install.sh --yes --host localhost --backup-dir "/tmp/a b"
-run "$D10" ./backup.sh --schedule >/dev/null 2>&1; run "$D10" ./backup.sh --schedule >/dev/null 2>&1
-check "--schedule does not duplicate the line" test "$(grep -c 'backup.sh' "$D10/state/crontab")" = 1
-run "$D10" ./backup.sh --unschedule >/dev/null 2>&1
-check "--unschedule removes it" bash -c "! grep -q backup.sh '$D10/state/crontab'"
+run "$D13" ./backup.sh --schedule >/dev/null 2>&1; run "$D13" ./backup.sh --schedule >/dev/null 2>&1
+check "--schedule does not duplicate the line" test "$(grep -c 'backup.sh' "$D13/state/crontab")" = 1
+run "$D13" ./backup.sh --unschedule >/dev/null 2>&1
+check "--unschedule removes it" bash -c "! grep -q backup.sh '$D13/state/crontab'"
 D3="$(new_install)"
 refuses "rejects a bad host name" run "$D3" ./install.sh --yes --host 'bad host;rm'
 check "a bad host leaves no .env" test ! -f "$D3/.env"

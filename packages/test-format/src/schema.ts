@@ -63,6 +63,9 @@ export const STEP_TYPES = [
   'select',
   'check',
   'hover',
+  'dragDrop',
+  'switchTab',
+  'closeTab',
   'doubleTap',
   'longPress',
   'swipe',
@@ -229,6 +232,23 @@ export const StepSchema = z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('select'), target: TargetSchema, option: text.min(1) }),
   z.object({ ...base, type: z.literal('check'), target: TargetSchema, checked: z.boolean() }),
   z.object({ ...base, type: z.literal('hover'), target: TargetSchema }),
+  z.object({
+    ...base,
+    type: z.literal('dragDrop'),
+    /** The element that is picked up. */
+    target: TargetSchema,
+    /** The element it is dropped on. */
+    to: TargetSchema,
+  }),
+  z.object({
+    ...base,
+    type: z.literal('switchTab'),
+    /** The newest tab or window that opened, or the first one (the one the test started in). */
+    which: z.enum(['newest', 'first']).default('newest'),
+    /** Pick the tab whose address contains this text instead. May hold {{variables}}. */
+    urlContains: z.string().max(500).optional(),
+  }),
+  z.object({ ...base, type: z.literal('closeTab') }),
   z.object({ ...base, type: z.literal('doubleTap'), target: TargetSchema }),
   z.object({
     ...base,

@@ -40,6 +40,7 @@ import {
   phoneOptions,
   type BrowserName,
 } from './browsers.js';
+import { Tabs } from './tabs.js';
 import { doubleTap, longPress, rotate, swipe } from './touch.js';
 import { launchGuarded, type Refusal } from './guarded-browser.js';
 import { BrowserHeaders } from './browser-headers.js';
@@ -66,6 +67,11 @@ const API_ONLY: string[] = [
 ];
 
 /** Steps that never change what the page shows, so the replay needs no new picture. */
+/** The note the Playwright import leaves where it could not make a step (see playwright-import recorder). */
+function isImportGap(step: Step): boolean {
+  return step.type === 'addNote' && step.text.startsWith('Not imported');
+}
+
 const OFF_PAGE: string[] = [...API_ONLY, 'addNote', 'extractText'];
 
 /** Steps that picture the page when they find their element, or that leave it to the steps inside them. */
@@ -549,8 +555,40 @@ async function evalCondition(
   return ((await loc.textContent({ timeout: 2000 }).catch(() => null)) ?? '').includes(v(c.text));
 }
 
+/** The file name a Content-Disposition header gives, if any. */
+function dispositionName(header: string): string | undefined {
+  const star = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(header)?.[1];
+  if (star) {
+    try {
+      return decodeURIComponent(star.trim().replace(/^"|"$/g, ''));
+    } catch {
+      /* fall through to the plain name */
+    }
+  }
+  return /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
+}
+
+/**
+ * The page the click opened is a file the server marked as an attachment: fetch it with the page's
+ * cookies. The browser already got there through the guarded connection, and redirects are not followed.
+ */
+async function fetchAttachment(
+  page: Page,
+  ctx: Ctx,
+): Promise<{ name: string; size: number } | undefined> {
+  const url = page.url();
+  if (!/^https?:/i.test(url)) return undefined;
+  if (await ctx.checkUrl?.(url).catch(() => 'The address could not be checked.')) return undefined;
+  const res = await page.context().request.get(url, { maxRedirects: 0, timeout: 20_000 });
+  const disposition = res.headers()['content-disposition'] ?? '';
+  if (!res.ok() || !/^\s*attachment/i.test(disposition)) return undefined;
+  const body = await res.body();
+  const last = decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '');
+  return { name: dispositionName(disposition) ?? (last || 'download'), size: body.length };
+}
+
 async function perform(
-  maybePage: Page | undefined,
+  givenPage: Page | undefined,
   step: Step,
   vars: Record<string, string>,
   ctx: Ctx,
@@ -559,6 +597,8 @@ async function perform(
   groupId?: string,
   round = 0,
 ): Promise<boolean | undefined> {
+  // Steps act on the current tab, which a Switch tab step may have changed since the page was handed in.
+  const maybePage = ctx.tabs?.current ?? givenPage;
   const v = (s: string) => interpolate(s, vars);
   if (step.type === 'else' || step.type === 'end') return undefined;
   if (step.type === 'if') return evalCondition(maybePage, step.condition, vars, ctx);
@@ -678,6 +718,24 @@ async function perform(
     case 'hover':
       await (await loc(step.target)).hover({ timeout });
       return;
+    case 'dragDrop': {
+      const from = await loc(step.target);
+      const onto = await resolve(page, step, step.to, vars, ctx, timeout, groupId);
+      await from.dragTo(onto, { timeout });
+      return;
+    }
+    case 'switchTab':
+      if (!ctx.tabs) throw new Error(NEEDS_BROWSER);
+      await ctx.tabs.switchTo(
+        step.which,
+        step.urlContains ? v(step.urlContains) : undefined,
+        timeout,
+      );
+      return;
+    case 'closeTab':
+      if (!ctx.tabs) throw new Error(NEEDS_BROWSER);
+      await ctx.tabs.close();
+      return;
     case 'doubleTap':
       await doubleTap(await loc(step.target), { timeout });
       return;
@@ -709,16 +767,31 @@ async function perform(
       const el = await loc(step.target);
       const started = page.waitForEvent('download', { timeout });
       started.catch(() => undefined);
+      const before = page.url();
       await el.click({ timeout });
-      const download = await started.catch(() => {
-        throw new Error(
-          'No file was downloaded after the click. Check that this is the button or link that starts the download.',
-        );
-      });
-      const name = download.suggestedFilename();
-      const failure = await download.failure();
-      if (failure) throw new Error(`The download of "${name}" did not finish (${failure}).`);
-      const size = (await stat(await download.path())).size;
+      const got = await started.then(
+        async (download) => {
+          const failure = await download.failure();
+          if (failure)
+            throw new Error(
+              `The download of "${download.suggestedFilename()}" did not finish (${failure}).`,
+            );
+          return {
+            name: download.suggestedFilename(),
+            size: (await stat(await download.path())).size,
+          };
+        },
+        async () => {
+          // Some engines (seen in WebKit) open a file they can show, such as text, csv or an image,
+          // even when the server says "attachment", and report no download. Fetch it ourselves then.
+          const found = page.url() !== before ? await fetchAttachment(page, ctx) : undefined;
+          if (found) return found;
+          throw new Error(
+            'No file was downloaded after the click. Check that this is the button or link that starts the download.',
+          );
+        },
+      );
+      const { name, size } = got;
       const wantName = v(step.fileName);
       if (wantName) {
         const ok = step.fileNameMatch === 'equals' ? name === wantName : name.includes(wantName);
@@ -913,6 +986,8 @@ interface Ctx {
   replay?: ReplayRecorder | undefined;
   /** Fields a secret was typed into in this pass: covered in every picture of the page. */
   secretFields: Locator[];
+  /** The tabs of this pass: steps act on the current one. */
+  tabs?: Tabs | undefined;
   /** Position of the test step being run. */
   position: number;
   baseUrl: string;
@@ -1090,23 +1165,33 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           });
       };
       logRefusal = (r) => addLog('network', `Blocked: ${r.origin}. ${r.reason}`);
-      if (page) {
-        page.on('console', (m) => {
+      const watch = (p: Page) => {
+        p.on('console', (m) => {
           const t = m.type();
           addLog(t === 'error' ? 'error' : t === 'warning' ? 'warning' : 'console', m.text());
         });
-        page.on('pageerror', (e) => addLog('error', `Page error: ${e.message}`));
-        page.on('requestfailed', (r) =>
+        p.on('pageerror', (e) => addLog('error', `Page error: ${e.message}`));
+        p.on('requestfailed', (r) =>
           addLog(
             'network',
             `Request failed: ${r.method()} ${r.url()} (${r.failure()?.errorText ?? 'unknown'})`,
           ),
         );
-        page.on('response', (r) => {
+        p.on('response', (r) => {
           if (r.status() >= 400)
             addLog('network', `${r.status()} ${r.request().method()} ${r.url()}`);
         });
-      }
+      };
+      if (page && context) {
+        // Tabs that a click opens are watched too; the replay follows the one the steps act on.
+        ctx.tabs = new Tabs(context, page, {
+          opened: (p) => {
+            watch(p);
+            if (p !== page) ctx.replay?.listen(p);
+          },
+          switched: (p) => ctx.replay?.follow(p),
+        });
+      } else ctx.tabs = undefined;
       const vars: Record<string, string> = {
         baseUrl: input.baseUrl,
         ...input.variables,
@@ -1181,7 +1266,9 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                   position,
                   step,
                   description: ctx.captured ?? description,
-                  status: 'PASSED',
+                  // A line the Playwright import could not turn into a step is shown as skipped,
+                  // so a green test never hides that part of the original was left out.
+                  status: isImportGap(step) ? 'SKIPPED' : 'PASSED',
                   durationMs: t1 - t0,
                   atMs: t1 - started,
                   ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
@@ -1215,7 +1302,8 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                   input.secretValues,
                 );
                 await ctx.replay?.end({ error: rowError });
-                const screenshot = await page
+                const shown = ctx.tabs?.current ?? page;
+                const screenshot = await shown
                   ?.screenshot(cover(ctx.secretFields))
                   .catch(() => undefined);
                 await report({
@@ -1226,7 +1314,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                   status: 'FAILED',
                   durationMs: t1 - t0,
                   atMs: t1 - started,
-                  ...(page ? { pageUrl: page.url() } : {}),
+                  ...(shown ? { pageUrl: shown.url() } : {}),
                   ...(describeLocatorUsed(step) ? { locator: describeLocatorUsed(step)! } : {}),
                   error: rowError,
                   ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
