@@ -6,20 +6,20 @@ Use random data when a test must start fresh each time: a new sign-up email, a u
 
 Add the step **Generate a value**, choose what to make, and give it a name such as `newEmail`. Later steps use it as `{{newEmail}}`.
 
-| Kind | Example |
-| --- | --- |
-| Username | `maya_chen482` |
-| Email address | `maya.chen.k3x9a@example.test` (the domain can be changed on the step) |
-| Password | 12 characters with upper case, lower case, a digit and a symbol (length can be changed) |
-| First name, last name, full name | realistic names |
-| Phone number | `202-555-0142` (a number reserved for fiction) |
-| Street address | `742 Evergreen Terrace, Springfield, IL 62704` |
-| Company name | realistic company names |
-| Unique id (UUID) | `3f1c…` |
-| Number in a range | smallest and largest number |
-| Date | `2026-12-20`; earliest and latest day counted from today |
-| Timestamp | the current time in milliseconds |
-| Random text | letters and digits; length can be changed |
+| Kind                             | Example                                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| Username                         | `maya_chen482`                                                                          |
+| Email address                    | `maya.chen.k3x9a@example.test` (the domain can be changed on the step)                  |
+| Password                         | 12 characters with upper case, lower case, a digit and a symbol (length can be changed) |
+| First name, last name, full name | realistic names                                                                         |
+| Phone number                     | `202-555-0142` (a number reserved for fiction)                                          |
+| Street address                   | `742 Evergreen Terrace, Springfield, IL 62704`                                          |
+| Company name                     | realistic company names                                                                 |
+| Unique id (UUID)                 | `3f1c…`                                                                                 |
+| Number in a range                | smallest and largest number                                                             |
+| Date                             | `2026-12-20`; earliest and latest day counted from today                                |
+| Timestamp                        | the current time in milliseconds                                                        |
+| Random text                      | letters and digits; length can be changed                                               |
 
 The value stays the same for the whole run. Inside a **Repeat** block the step makes a new value on each round.
 
