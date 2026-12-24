@@ -6,6 +6,6 @@ useDefault = true
 description = "placeholder values and test fixtures"
 paths = [
   '''\.env\.example$''',
-  '''apps/api/test/collection-import\.test\.ts$''',
+  '''apps/api/test/.*\.test\.ts$''',
   '''pnpm-lock\.yaml$''',
 ]
