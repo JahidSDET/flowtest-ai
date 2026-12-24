@@ -111,6 +111,13 @@ const en = {
     'Last backup: {when}. That is longer ago than expected. Check that the nightly backup is still running (see backups/backup.log on the server).',
   'admin.backupNone':
     'No backup has finished yet. Run ./backup.sh on the server, or install with the nightly backup (it is on by default). Keep a copy of the keys folder somewhere else.',
+  'health.cardHelp': 'Check the test worker, the database and your backups.',
+  'health.services': 'Test worker and database',
+  'health.backups': 'Backups',
+  'health.queue': 'Test queue',
+  'health.warnServices': 'Test worker or database needs attention.',
+  'health.warnBackup': 'No recent backup. Open to see how to fix it.',
+  'health.warnQueue': 'Tests are waiting too long to start.',
   'admin.roleTable': 'What each role can do',
   'members.invite': 'Invite someone',
   'members.inviteIntro':
@@ -1309,14 +1316,10 @@ const en = {
   'runs.compareMissing': 'not run',
   'runs.compareSlower': '{n} s slower',
   'runs.compareFaster': '{n} s faster',
-  'runs.health': 'Test runs',
   'runs.healthQueued': 'Waiting: {n}',
   'runs.healthRunning': 'Running: {n}',
   'runs.healthOldest':
     'Oldest waiting run: {n} s. If this keeps growing, check that the worker is running.',
-  'runs.healthDay':
-    'Last 24 hours: {total} runs, {passed} passed, {failed} failed, {error} could not run.',
-  'runs.healthAverage': 'Average run time: {n} s.',
   'runs.viewport': 'Device',
   'runs.deviceHelp':
     'A phone gives the site its screen, touch and mobile pages, inside a desktop browser engine. A window size only changes the size.',
