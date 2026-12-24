@@ -102,12 +102,14 @@ export default function GetStartedPage() {
     queryKey: ['dashboard'],
     queryFn: async () => (await api.GET('/api/v1/dashboard')).data,
   }).data;
-  const { steps, doneCount } = useSetupProgress({
+  const { steps } = useSetupProgress({
     projects: d?.projects.length ?? 0,
     tests: (d?.projects ?? []).reduce((n, p) => n + p.testCount, 0),
     passedLast7Days: d?.totals.passedLast7Days ?? 0,
   });
   const done = (id: number) => steps.find((s) => s.id === id)?.done ?? false;
+  // Three steps on the page: the last one counts as done once a test has passed.
+  const shownDone = [done(1), done(2), done(3) && done(4)].filter(Boolean).length;
   useEffect(() => localStorage.removeItem(GET_STARTED_KEY), []);
   if (!me) return null;
   return (
@@ -126,9 +128,7 @@ export default function GetStartedPage() {
             <Link href="/get-started/guide" className="underline">
               {t('gs.guideLink')}
             </Link>
-            <span>
-              {t('gs.progress', { done: String(doneCount), total: String(steps.length) })}
-            </span>
+            <span>{t('gs.progress', { done: String(shownDone), total: '3' })}</span>
           </span>
         }
       />
