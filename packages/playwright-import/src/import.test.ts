@@ -120,6 +120,16 @@ describe('actions and checks', () => {
     ).toMatchObject([{ type: 'downloadFile', fileName: 'a.csv', fileNameMatch: 'equals' }]);
   });
 
+  it('turns page.dragAndDrop into a drag and drop step', () => {
+    expect(steps(`await page.dragAndDrop('#a', '#b');`)).toMatchObject([
+      {
+        type: 'dragDrop',
+        target: { locators: [{ value: '#a' }] },
+        to: { locators: [{ value: '#b' }] },
+      },
+    ]);
+  });
+
   it('turns dragTo into a drag and drop step', () => {
     expect(
       steps(`await page.locator('#column-a').dragTo(page.locator('#column-b'));`),

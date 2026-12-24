@@ -467,7 +467,12 @@ export function onPage(h: Host, name: string, args: V[]): V {
     case 'context':
       return { t: 'context' };
     case 'dragAndDrop':
-      return fail('FlowTest has no drag and drop step.');
+      h.rec().add({
+        type: 'dragDrop',
+        target: toTarget(bySelector(h.text(a ?? UNDEF))),
+        to: toTarget(bySelector(h.text(b ?? UNDEF))),
+      });
+      return UNDEF;
     case 'addInitScript':
     case 'evaluate':
     case 'evaluateHandle':
