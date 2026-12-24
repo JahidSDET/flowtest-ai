@@ -475,14 +475,13 @@ export default function Page() {
                     />
                   </div>
                   <Button onClick={saveSteps} disabled={!dirty || saving}>
-                    {saving ? t('test.saving') : t('test.saveSteps')}
+                    {saving
+                      ? t('test.saving')
+                      : justSaved && !dirty
+                        ? t('test.savedShort')
+                        : t('test.saveSteps')}
                   </Button>
                   {dirty && <span className="pb-2 text-sm text-muted">{t('test.unsaved')}</span>}
-                  {!dirty && justSaved && (
-                    <span role="status" className="pb-2 text-sm text-muted">
-                      {t('test.savedShort')}
-                    </span>
-                  )}
                   {!dirty && !justSaved && (
                     <span className="pb-2 text-xs text-muted">{t('test.stepsKeys')}</span>
                   )}
