@@ -45,7 +45,7 @@ h2{font-size:clamp(28px,4vw,44px);text-align:center;margin:0 0 12px;color:#fff}
 .video button{cursor:pointer;background:center/cover url(https://i.ytimg.com/vi/ZE4_eUsuA_U/hqdefault.jpg);display:grid;place-items:center}
 .play{width:84px;height:84px;border-radius:50%;background:linear-gradient(var(--em),var(--em2));display:grid;place-items:center;font-size:32px;color:#031a12;box-shadow:0 0 50px rgba(34,196,147,.7)}
 .logos{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.chip{padding:12px 22px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);font-weight:600}
 pre{max-width:100%;box-sizing:border-box;max-width:760px;margin:0 auto 20px;padding:20px;border-radius:16px;background:#020b1d;border:1px solid var(--line);overflow:auto;color:var(--gold2);font-size:14px}
 .dev{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;max-width:820px;margin:0 auto}
 .avatar{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 0 40px rgba(34,196,147,.5)}
