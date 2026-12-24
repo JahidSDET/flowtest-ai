@@ -11,7 +11,7 @@ x-restart: &restart
 x-hardened: &hardened
   security_opt: ['no-new-privileges:true']
   cap_drop: [ALL]
-  cap_add: [CHOWN, DAC_OVERRIDE, SETUID, SETGID, SETPCAP]
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, SETPCAP]
 
 services:
   db:
