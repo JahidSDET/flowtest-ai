@@ -7,7 +7,8 @@
 #   ./install.sh --offline flowtest-images-1.0.0.tar     no internet on this server
 #
 # Options: --host NAME  --version X.Y.Z  --offline FILE  --http-port N  --https-port N
-#          --with-cron (nightly backup at 02:00)  --with-image-cleanup (weekly removal of unused old images)
+#          --backup-dir FOLDER (where backups go, default backups/)  --no-cron (no nightly backup at 02:00)
+#          --with-image-cleanup (weekly removal of unused old images)
 #          --all-browsers (also Firefox, WebKit and Edge: a bigger download)
 #          --block-private-targets (tests may not reach localhost or private networks) / --allow-private-targets
 #          --no-start  --yes (no questions)
@@ -15,7 +16,7 @@ set -euo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-HOST="" VERSION="" OFFLINE="" HTTP_PORT="" HTTPS_PORT="" ASSUME_YES=0 NO_START=0 WITH_CRON=0 WITH_CLEANUP=0 ALL_BROWSERS=0 BLOCK_PRIVATE=
+HOST="" VERSION="" OFFLINE="" HTTP_PORT="" HTTPS_PORT="" ASSUME_YES=0 NO_START=0 NO_CRON=0 BACKUP_FOLDER="" WITH_CLEANUP=0 ALL_BROWSERS=0 BLOCK_PRIVATE=
 while (($#)); do
   case "$1" in
     --host) HOST="${2:?--host needs a name}"; shift 2 ;;
@@ -23,7 +24,9 @@ while (($#)); do
     --offline) OFFLINE="${2:?--offline needs a file}"; shift 2 ;;
     --http-port) HTTP_PORT="${2:?--http-port needs a number}"; shift 2 ;;
     --https-port) HTTPS_PORT="${2:?--https-port needs a number}"; shift 2 ;;
-    --with-cron) WITH_CRON=1; shift ;;
+    --with-cron) shift ;; # the nightly backup is on by default now; kept so old command lines still work
+    --no-cron) NO_CRON=1; shift ;;
+    --backup-dir) BACKUP_FOLDER="${2:?--backup-dir needs a folder}"; shift 2 ;;
     --with-image-cleanup) WITH_CLEANUP=1; shift ;;
     --all-browsers) ALL_BROWSERS=1; shift ;;
     --block-private-targets) BLOCK_PRIVATE=yes; shift ;;
@@ -78,6 +81,13 @@ else
   say "HTTPS will be set up automatically for $HOST. Its DNS record must point at this server, and ports $HTTP_PORT and $HTTPS_PORT must be open."
 fi
 
+if [[ -z $BACKUP_FOLDER ]] && ((NO_CRON == 0)); then
+  BACKUP_FOLDER="$(ask "Folder for the nightly backups (an absolute path, or a name inside this folder)" "backups")"
+fi
+if [[ -n $BACKUP_FOLDER ]]; then
+  [[ $BACKUP_FOLDER =~ ^[A-Za-z0-9._/@+-]+$ ]] || die "'$BACKUP_FOLDER' is not a usable backup folder. Use letters, numbers and . _ - / only, with no spaces."
+fi
+
 umask 077
 sed "s|__VERSION__|$VERSION|" "$ROOT/.env.example" >"$ENV_FILE"
 chmod 600 "$ENV_FILE"
@@ -93,6 +103,10 @@ env_set ENCRYPTION_KEY "$(random_base64)"
 env_set ENCRYPTION_KEY_VERSION 1
 if [[ $BLOCK_PRIVATE == yes ]]; then env_set BLOCK_PRIVATE_TARGETS true; fi
 if ((ALL_BROWSERS)); then env_set WORKER_IMAGE flowtest-worker-browsers; fi
+if [[ -n $BACKUP_FOLDER && $BACKUP_FOLDER != backups ]]; then
+  env_set BACKUP_DIR "$BACKUP_FOLDER"
+  [[ $BACKUP_FOLDER == /* ]] && BACKUP_DIR="${BACKUP_FOLDER%/}" || BACKUP_DIR="$ROOT/${BACKUP_FOLDER%/}"
+fi
 mkdir -p "$ROOT/certs" "$BACKUP_DIR" "$ROOT/keys"
 chmod 700 "$BACKUP_DIR" "$ROOT/keys"
 # The first key is kept apart from .env so a copy can be stored somewhere safe (see docs/ADMIN_GUIDE.md).
@@ -115,14 +129,10 @@ else
   wait_stack 300 || die "FlowTest did not become healthy. Look at the messages above, then run: docker compose logs"
 fi
 
-if ((WITH_CRON)); then
-  line="0 2 * * * cd '$ROOT' && ./backup.sh >> '$BACKUP_DIR/backup.log' 2>&1"
-  if command -v crontab >/dev/null 2>&1; then
-    { crontab -l 2>/dev/null | grep -v -F "$ROOT && ./backup.sh" || true; echo "$line"; } | crontab -
-    say "Nightly backup added to this user's crontab (02:00)."
-  else
-    warn "crontab is not available. Add this line with your scheduler: $line"
-  fi
+if ((NO_CRON)); then
+  say "No nightly backup, as asked. Turn it on later with: ./backup.sh --schedule"
+else
+  "$ROOT/backup.sh" --schedule || warn "The nightly backup was not scheduled. Add it later with ./backup.sh --schedule, or run ./backup.sh yourself."
 fi
 
 if ((WITH_CLEANUP)); then
@@ -131,6 +141,8 @@ elif ((ASSUME_YES == 0)); then
   say "Old images pile up after upgrades. ./cleanup-images.sh --schedule removes unused ones weekly (never data). Skip it if you prefer to do this yourself."
 fi
 
+SCHEDULE_NOTE=""
+((NO_CRON)) && SCHEDULE_NOTE=" (no nightly schedule)"
 cat <<DONE
 
 FlowTest is running.
@@ -140,6 +152,8 @@ FlowTest is running.
 
 Two things to do today:
   1. Copy keys/encryption-key-v1.txt to a safe place that is NOT this server (a password manager is fine).
-     Database backups cannot be read without it: it protects the secret test variables.
-  2. Run ./backup.sh once, and check ./restore.sh --help. Add --with-cron next time, or schedule backup.sh yourself.
+     Backups cannot bring the secret test variables back without it. If it is lost, everything else
+     still restores, but each secret variable must be typed in again.
+  2. Run ./backup.sh once to see it work. Backups go to $BACKUP_DIR${SCHEDULE_NOTE} and the last 14 days are kept.
+     Admin shows when the last backup finished. Practice ./restore.sh --help on a spare machine too.
 DONE

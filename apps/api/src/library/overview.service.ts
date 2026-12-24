@@ -1,5 +1,5 @@
 import { projectHealth } from './project-health.js';
-import { statfs, access, mkdir, constants, writeFile, rm } from 'node:fs/promises';
+import { statfs, access, mkdir, constants, writeFile, rm, readFile } from 'node:fs/promises';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +18,10 @@ import { countOnOlderKey } from '../cli/rotate.js';
 
 type Light = 'ok' | 'warning' | 'problem' | 'unknown';
 const DAY = 24 * 60 * 60 * 1000;
+/** Written by deploy/install/backup.sh into the storage folder. */
+const BACKUP_STATUS_FILE = '.backup-status.json';
+/** A nightly backup that is older than this is flagged. */
+const BACKUP_STALE_HOURS = 36;
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
 @Injectable()
@@ -372,7 +376,31 @@ export class OverviewService {
       },
       email: { configured: Boolean(this.env.SMTP_URL) },
       license: { status: install?.licenseKey || this.env.LICENSE_KEY ? 'set' : 'not_set' },
+      backup: await this.backupStatus(),
     };
+  }
+
+  /** backup.sh leaves a small note in the storage folder when it finishes (restore.sh keeps it). */
+  private async backupStatus() {
+    const none = { status: 'unknown' as const, lastBackupAt: null, sizeBytes: null };
+    try {
+      const raw = await readFile(
+        path.join(path.resolve(defaultStorageDir(this.env)), BACKUP_STATUS_FILE),
+        'utf8',
+      );
+      const note = JSON.parse(raw) as { createdAt?: unknown; sizeBytes?: unknown };
+      const at = typeof note.createdAt === 'string' ? Date.parse(note.createdAt) : NaN;
+      if (Number.isNaN(at)) return none;
+      const size = typeof note.sizeBytes === 'number' ? note.sizeBytes : null;
+      const old = Date.now() - at > BACKUP_STALE_HOURS * 3_600_000;
+      return {
+        status: old ? ('warning' as const) : ('ok' as const),
+        lastBackupAt: new Date(at).toISOString(),
+        sizeBytes: size,
+      };
+    } catch {
+      return none;
+    }
   }
 
   async runSettings(userId: string): Promise<z.output<typeof C.RunSettingsSchema>> {

@@ -38,7 +38,8 @@ case "$sub" in
     args="$*"
     case "$args" in
       *pg_dump*) echo "-- dump of the database" ;;
-      *"tar -C /data/storage -czf"*)
+      *"cat >/data/storage"*) cat >"$S/backup-status.json" ;;
+      *"tar -C /data/storage"*)
         d="$(mktemp -d)"; echo "png" >"$d/shot.png"; tar -C "$d" -czf - .; rm -rf "$d" ;;
       *rotate-key.js*)
         echo "Moved 3 secret(s)."; exit "${FAKE_ROTATE_EXIT:-0}" ;;

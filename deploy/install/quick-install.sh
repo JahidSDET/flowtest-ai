@@ -7,7 +7,7 @@
 #   ... | bash -s -- --host flowtest.example.com      a real domain gets automatic HTTPS
 #
 # Options: --host NAME  --dir FOLDER  --version X.Y.Z (default: latest)
-#          anything else goes to install.sh (--http-port, --https-port, --with-cron, --with-image-cleanup, --all-browsers)
+#          anything else goes to install.sh (--http-port, --https-port, --backup-dir, --no-cron, --with-image-cleanup, --all-browsers)
 # Settings by environment: FLOWTEST_REF (branch or tag to download the files from, default main).
 set -euo pipefail
 
@@ -70,5 +70,8 @@ How to check it works:
 Everything is in $DIR. Useful commands there:
   docker compose ps          shows what is running
   docker compose logs api    shows the API messages when something looks wrong
-  ./backup.sh                saves the database and files
+  ./backup.sh                saves the database and files (this also runs every night at 02:00)
+
+Keep a copy of the keys/ folder somewhere that is not this computer. Backups cannot restore secret
+variables without it.
 DONE

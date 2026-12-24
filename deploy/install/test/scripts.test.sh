@@ -23,7 +23,9 @@ new_install() { # copies the scripts into a fresh folder and prints its path
   echo "1.0.0" >"$d/VERSION"
   mkdir -p "$d/bin" "$d/state"
   cp "$HERE/fake-docker" "$d/bin/docker"
-  chmod +x "$d/bin/docker" "$d"/*.sh
+  # A fake crontab, so no test ever touches the real one.
+  printf '#!/usr/bin/env bash\n[[ ${1:-} == -l ]] && { cat "$FAKE_STATE/crontab" 2>/dev/null; exit 0; }\ncat >"$FAKE_STATE/crontab"\n' >"$d/bin/crontab"
+  chmod +x "$d/bin/docker" "$d/bin/crontab" "$d"/*.sh
   printf '%s' "$d"
 }
 run() { # run DIR script args...
@@ -42,6 +44,7 @@ check "plain HTTP for localhost" test "$(val "$D" APP_URL)" = http://localhost
 check "creates three different secrets" test "$(val "$D" POSTGRES_PASSWORD)" != "$(val "$D" BETTER_AUTH_SECRET)" -a "$(val "$D" BETTER_AUTH_SECRET)" != "$(val "$D" ENCRYPTION_KEY)" -a -n "$(val "$D" ENCRYPTION_KEY)"
 check "encryption key is 32 bytes" test "$(val "$D" ENCRYPTION_KEY | base64 -d | wc -c)" = 32
 check "keeps a copy of the first key apart" grep -q "key=$(val "$D" ENCRYPTION_KEY)" "$D/keys/encryption-key-v1.txt"
+check "schedules the nightly backup by default" grep -q "backup.sh >> '$D/backups/backup.log'" "$D/state/crontab"
 check "pulls and starts everything" grep -q "up -d" "$D/state/calls.log"
 refuses "refuses to install over an install" run "$D" ./install.sh --yes --host localhost
 D2="$(new_install)"
@@ -62,6 +65,21 @@ check "answering no keeps private addresses reachable" test -z "$(val "$D10" BLO
 D11="$(new_install)"
 (cd "$D11" && printf 'yes\n' | PATH="$D11/bin:$PATH" FAKE_STATE="$D11/state" FLOWTEST_POLL_SECONDS=0 ./install.sh --host localhost >/dev/null 2>&1)
 check "answering yes blocks private addresses" test "$(val "$D11" BLOCK_PRIVATE_TARGETS)" = true
+D12="$(new_install)"
+run "$D12" ./install.sh --yes --host localhost --no-cron >/dev/null 2>&1
+check "--no-cron leaves the crontab alone" bash -c "! test -f '$D12/state/crontab' || ! grep -q backup.sh '$D12/state/crontab'"
+D13="$(new_install)"; BK="$(mktemp -d)/my-backups"
+run "$D13" ./install.sh --yes --host localhost --backup-dir "$BK" >/dev/null 2>&1
+check "--backup-dir is saved in .env and created" test "$(val "$D13" BACKUP_DIR)" = "$BK" -a -d "$BK"
+check "--backup-dir is used by the nightly line" grep -q "$BK/backup.log" "$D13/state/crontab"
+run "$D13" ./backup.sh --no-prune >/dev/null 2>&1
+check "backup.sh writes into the chosen folder" bash -c "ls '$BK' | grep -q '^flowtest-'"
+check "backup.sh tells the app when it finished" bash -c "grep -q createdAt '$D13/state/backup-status.json'"
+refuses "rejects a backup folder with spaces" run "$(new_install)" ./install.sh --yes --host localhost --backup-dir "/tmp/a b"
+run "$D13" ./backup.sh --schedule >/dev/null 2>&1; run "$D13" ./backup.sh --schedule >/dev/null 2>&1
+check "--schedule does not duplicate the line" test "$(grep -c 'backup.sh' "$D13/state/crontab")" = 1
+run "$D13" ./backup.sh --unschedule >/dev/null 2>&1
+check "--unschedule removes it" bash -c "! grep -q backup.sh '$D13/state/crontab'"
 D3="$(new_install)"
 refuses "rejects a bad host name" run "$D3" ./install.sh --yes --host 'bad host;rm'
 check "a bad host leaves no .env" test ! -f "$D3/.env"

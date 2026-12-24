@@ -63728,7 +63728,13 @@ var SystemHealthSchema = external_exports.object({
     valuesOnOlderKey: external_exports.number()
   }),
   email: external_exports.object({ configured: external_exports.boolean() }),
-  license: external_exports.object({ status: external_exports.enum(["not_set", "set"]) })
+  license: external_exports.object({ status: external_exports.enum(["not_set", "set"]) }),
+  /** The last backup.sh run that finished. unknown: none yet; warning: older than 36 hours. */
+  backup: external_exports.object({
+    status: Light,
+    lastBackupAt: external_exports.string().nullable(),
+    sizeBytes: external_exports.number().nullable()
+  })
 });
 var BundleSchema = external_exports.object({
   format: external_exports.literal("flowtest-bundle"),

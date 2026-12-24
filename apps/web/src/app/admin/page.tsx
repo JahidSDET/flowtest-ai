@@ -8,6 +8,7 @@ import { RunHealth } from '@/components/run-health';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useCan, useMe } from '@/lib/session';
+import { timeAgo } from '@/lib/time';
 
 export default function Page() {
   const me = useMe().data;
@@ -92,6 +93,19 @@ export default function Page() {
               className={`text-sm ${healthy ? 'text-muted' : 'text-amber-800 dark:text-amber-300'}`}
             >
               {healthy ? t('admin.statusOk') : t('admin.statusBad')}
+            </p>
+          )}
+          {h && (
+            <p
+              role="status"
+              data-testid="backup-status"
+              className={`text-sm ${h.backup.status === 'ok' ? 'text-muted' : 'text-amber-800 dark:text-amber-300'}`}
+            >
+              {h.backup.lastBackupAt
+                ? t(h.backup.status === 'ok' ? 'admin.backupOk' : 'admin.backupOld', {
+                    when: timeAgo(h.backup.lastBackupAt),
+                  })
+                : t('admin.backupNone')}
             </p>
           )}
           <RunHealth orgId={me.organization.id} />

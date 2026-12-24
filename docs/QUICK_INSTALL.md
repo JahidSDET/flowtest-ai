@@ -24,7 +24,7 @@ curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/i
 
 Use your own address. FlowTest gets a free HTTPS certificate by itself.
 
-Other options: `--dir FOLDER` (default `~/flowtest`), `--version 1.2.0` (default `latest`), `--http-port`, `--https-port`, `--with-cron` (nightly backup), `--with-image-cleanup`, `--all-browsers` (also Firefox, WebKit and Edge; a bigger download), `--block-private-targets` (stop tests reaching localhost and private networks; off by default here).
+Other options: `--dir FOLDER` (default `~/flowtest`), `--version 1.2.0` (default `latest`), `--http-port`, `--https-port`, `--backup-dir FOLDER` (where backups go), `--no-cron` (no nightly backup; it is on by default), `--with-image-cleanup`, `--all-browsers` (also Firefox, WebKit and Edge; a bigger download), `--block-private-targets` (stop tests reaching localhost and private networks; off by default here).
 
 ## Check that it works
 

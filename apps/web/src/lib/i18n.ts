@@ -106,6 +106,11 @@ const en = {
   'admin.statusOk': 'Test worker and database are running.',
   'admin.statusBad':
     'Test worker or database needs attention. Check that the worker service is running.',
+  'admin.backupOk': 'Last backup: {when}.',
+  'admin.backupOld':
+    'Last backup: {when}. That is longer ago than expected. Check that the nightly backup is still running (see backups/backup.log on the server).',
+  'admin.backupNone':
+    'No backup has finished yet. Run ./backup.sh on the server, or install with the nightly backup (it is on by default). Keep a copy of the keys folder somewhere else.',
   'admin.roleTable': 'What each role can do',
   'members.invite': 'Invite someone',
   'members.inviteIntro':

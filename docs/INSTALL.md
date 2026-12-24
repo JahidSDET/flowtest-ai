@@ -21,12 +21,12 @@ cd flowtest
 
 The script checks Docker, creates `.env` with new random secrets (readable only by you), downloads the images, starts everything and waits until all services are healthy. Then open the address it prints. The setup wizard asks for the first Owner, the organization name and whether to add the sample project. It only runs once.
 
-Useful options: `--yes` (no questions), `--version 1.0.0`, `--http-port` and `--https-port` (when 80 and 443 are taken), `--with-cron` (nightly backup at 02:00), `--with-image-cleanup` (see below), `--all-browsers` (also Firefox, WebKit and Edge, see ADMIN_GUIDE.md), `--block-private-targets` or `--allow-private-targets` (the installer asks otherwise; blocking stops tests reaching localhost and private networks, so choose it on a server that people you do not fully trust will use), `--no-start`.
+Useful options: `--yes` (no questions), `--version 1.0.0`, `--http-port` and `--https-port` (when 80 and 443 are taken), `--backup-dir /srv/flowtest-backups` (where backups go; the install asks, default `backups/`), `--no-cron` (skip the nightly backup, which is on by default at 02:00), `--with-image-cleanup` (see below), `--all-browsers` (also Firefox, WebKit and Edge, see ADMIN_GUIDE.md), `--block-private-targets` or `--allow-private-targets` (the installer asks otherwise; blocking stops tests reaching localhost and private networks, so choose it on a server that people you do not fully trust will use), `--no-start`.
 
 **Today, after installing:**
 
 1. Copy `keys/encryption-key-v1.txt` to a safe place that is not this server, such as a password manager. The database backups cannot be read without it.
-2. Run `./backup.sh` once and check that `backups/` has a folder with three files.
+2. Run `./backup.sh` once and check that the backup folder has a new folder with three files. Admin then shows when the last backup finished.
 3. Open the system health page (Admin in the sidebar) and check that every line says OK.
 
 ## What runs
@@ -80,7 +80,20 @@ Before the first upgrade on a new install, do a trial run: restore a backup on a
 ./restore.sh backups/flowtest-20261215-020000
 ```
 
-`backup.sh` keeps 14 days by default (`BACKUP_KEEP_DAYS` in `.env`) and removes only folders it made. `restore.sh` asks you to type `restore`, makes a safety backup of the current state first, replaces the database and the storage folder, and restarts FlowTest. A backup does not contain the encryption key; see the Admin guide.
+The install schedules `./backup.sh` every night at 02:00 (skip it with `--no-cron`; add or remove it later with `./backup.sh --schedule` and `./backup.sh --unschedule`). It writes to the folder you chose at install time (`BACKUP_DIR` in `.env`, default `backups/`), keeps 14 days (`BACKUP_KEEP_DAYS` in `.env`), and removes only folders it made. Messages go to `backup.log` in that folder. Admin shows when the last backup finished and turns amber if it was more than a day and a half ago, so a stopped schedule is noticed.
+
+`restore.sh` asks you to type `restore`, makes a safety backup of the current state first, replaces the database and the storage folder, and restarts FlowTest.
+
+**The encryption key is not in the backup.** It protects the secret test variables (passwords and tokens), and it lives in `keys/`. Copy `keys/` to a password manager or another machine, and not into the backup folder. If the key is lost, everything else still restores (projects, tests, runs, files, accounts), but every secret variable must be typed in again.
+
+**To restore on a new or clean server:**
+
+1. Install FlowTest there with `./install.sh` (same version as the backup, see `manifest.txt` in the backup folder).
+2. Put the saved key in `.env` as `ENCRYPTION_KEY` and its number as `ENCRYPTION_KEY_VERSION`, then `docker compose up -d --force-recreate api worker`.
+3. Copy the backup folder over and run `./restore.sh <folder>`.
+4. Check: sign in, open a project, and run `./rotate-key.sh --check`. It must say nothing is unreadable.
+
+CI does exactly this on every release candidate (`deploy/install/test/restore-drill.sh`): it backs up a running install, restores into a second empty install with only the saved key, and checks the project, test, stored file, account and a secret variable, and that the secret stays unreadable with a wrong key.
 
 ### Old Docker images
 
@@ -94,7 +107,7 @@ Every upgrade leaves the previous images on disk, and on a small server they can
 
 The weekly job writes to `backups/cleanup-images.log`. Docker is shared by everything on the server, so unused images of other projects older than a week go too.
 
-**Test your restore** before you depend on it, and before each release: restore the latest backup on a spare machine and sign in.
+**Test your restore** before you depend on it: follow the steps above on a spare machine once. A backup you have never restored is a hope, not a backup.
 
 ## Rotate the encryption key
 

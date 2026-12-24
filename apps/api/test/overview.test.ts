@@ -1,6 +1,8 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createPrisma, type PrismaClient } from '@flowtest/db';
@@ -286,6 +288,38 @@ describe.skipIf(!hasDb)(
           expect(res.body.encryption).toMatchObject({ keyVersion: 1, valuesOnOlderKey: 0 });
           expect(res.body.license.status).toBe('not_set');
           expect(JSON.stringify(res.body)).not.toMatch(/password|secret|ENCRYPTION_KEY/i);
+        }
+      });
+
+      it('shows when the last backup finished, and flags one that is too old', async () => {
+        const { owner } = await world();
+        const dir = path.resolve(process.env.STORAGE_PATH ?? './data/storage');
+        const file = path.join(dir, '.backup-status.json');
+        await mkdir(dir, { recursive: true });
+        try {
+          await rm(file, { force: true });
+          const none = await owner.get('/api/v1/admin/health').expect(200);
+          expect(none.body.backup).toEqual({
+            status: 'unknown',
+            lastBackupAt: null,
+            sizeBytes: null,
+          });
+
+          const recent = new Date(Date.now() - 3_600_000).toISOString();
+          await writeFile(file, JSON.stringify({ createdAt: recent, sizeBytes: 1234 }));
+          const ok = await owner.get('/api/v1/admin/health').expect(200);
+          expect(ok.body.backup).toEqual({ status: 'ok', lastBackupAt: recent, sizeBytes: 1234 });
+
+          const old = new Date(Date.now() - 3 * 86_400_000).toISOString();
+          await writeFile(file, JSON.stringify({ createdAt: old, sizeBytes: 1 }));
+          const stale = await owner.get('/api/v1/admin/health').expect(200);
+          expect(stale.body.backup).toMatchObject({ status: 'warning', lastBackupAt: old });
+
+          await writeFile(file, 'not json');
+          const bad = await owner.get('/api/v1/admin/health').expect(200);
+          expect(bad.body.backup.status).toBe('unknown');
+        } finally {
+          await rm(file, { force: true });
         }
       });
 

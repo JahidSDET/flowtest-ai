@@ -63,7 +63,7 @@ Use it to move a starter kit between installs, to seed a new client, or to keep 
 
 ## Backups, upgrades, restores
 
-- `./backup.sh` nightly (install with `--with-cron`, or add your own schedule). It keeps `BACKUP_KEEP_DAYS` days.
+- `./backup.sh` runs nightly by default (turn it on later with `./backup.sh --schedule`). It keeps `BACKUP_KEEP_DAYS` days in the folder chosen at install (`BACKUP_DIR`). Admin shows when the last one finished.
 - `./upgrade.sh <version>` always makes a backup and rolls back on failure.
 - Practice `./restore.sh` on a spare machine before you need it. A restore you have never tried is not a backup.
 - Copy `backups/` to a second place (another machine or object storage) so a lost disk does not take the backups with it.
