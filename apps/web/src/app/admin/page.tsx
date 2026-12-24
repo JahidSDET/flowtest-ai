@@ -1,14 +1,13 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, ArrowLeftRight, Server, Users } from 'lucide-react';
+import { ClipboardList, ArrowLeftRight, HeartPulse, Server, Users } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ErrorNote } from '@/components/form';
 import { FolderCard } from '@/components/folder-card';
-import { RunHealth } from '@/components/run-health';
+import { useSystemHealth } from '@/components/system-health';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useCan, useMe } from '@/lib/session';
-import { timeAgo } from '@/lib/time';
 
 export default function Page() {
   const me = useMe().data;
@@ -35,15 +34,8 @@ export default function Page() {
         })
       ).data?.items ?? [],
   });
-  const health = useQuery({
-    queryKey: ['system-health'],
-    enabled: allowed,
-    refetchInterval: 30_000,
-    queryFn: async () => (await api.GET('/api/v1/admin/health')).data,
-  });
+  const sys = useSystemHealth(orgId, allowed);
   const pending = invites.data?.filter((i) => i.status === 'PENDING').length ?? 0;
-  const h = health.data;
-  const healthy = h && h.worker.status === 'ok' && h.database.status === 'ok';
   return (
     <div className="max-w-5xl space-y-4">
       <Breadcrumbs items={[{ label: t('nav.dashboard'), href: '/' }, { label: t('nav.admin') }]} />
@@ -72,6 +64,21 @@ export default function Page() {
             />
           )}
           <FolderCard
+            href="/admin/health"
+            icon={HeartPulse}
+            title={t('health.title')}
+            help={t('health.cardHelp')}
+            meta={
+              sys.servicesBad
+                ? t('health.warnServices')
+                : sys.backupBad
+                  ? t('health.warnBackup')
+                  : sys.stuck
+                    ? t('health.warnQueue')
+                    : undefined
+            }
+          />
+          <FolderCard
             href="/admin/transfer"
             icon={ArrowLeftRight}
             title={t('transfer.title')}
@@ -84,32 +91,6 @@ export default function Page() {
             help={t('install.cardHelp')}
           />
         </ul>
-      )}
-      {me?.organization && allowed && (
-        <div className="space-y-2">
-          {h && (
-            <p
-              role="status"
-              className={`text-sm ${healthy ? 'text-muted' : 'text-amber-800 dark:text-amber-300'}`}
-            >
-              {healthy ? t('admin.statusOk') : t('admin.statusBad')}
-            </p>
-          )}
-          {h && (
-            <p
-              role="status"
-              data-testid="backup-status"
-              className={`text-sm ${h.backup.status === 'ok' ? 'text-muted' : 'text-amber-800 dark:text-amber-300'}`}
-            >
-              {h.backup.lastBackupAt
-                ? t(h.backup.status === 'ok' ? 'admin.backupOk' : 'admin.backupOld', {
-                    when: timeAgo(h.backup.lastBackupAt),
-                  })
-                : t('admin.backupNone')}
-            </p>
-          )}
-          <RunHealth orgId={me.organization.id} />
-        </div>
       )}
     </div>
   );
