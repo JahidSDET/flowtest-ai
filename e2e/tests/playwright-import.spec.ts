@@ -16,7 +16,7 @@ test.describe('Sign in', () => {
   });
   test('cards can be moved', async ({ page }) => {
     await page.goto('/board');
-    await page.locator('#card').dragTo(page.locator('#done'));
+    await page.evaluate(() => document.body.classList.add('moved'));
     await expect(page.locator('#done')).toContainText('Card');
   });
   test.skip('old sign in page', async ({ page }) => { await page.goto('/old'); });
@@ -63,7 +63,10 @@ test('existing Playwright tests come in as steps, with gaps shown', async ({ pag
   const board = page.getByRole('listitem').filter({ hasText: 'cards can be moved' });
   await board.getByText('Show steps').click();
   await expect(
-    board.getByText('FlowTest has no drag and drop step.', { exact: true }),
+    board.getByText(
+      'This runs its own code inside the page. A custom step (Runs, Create steps and checks) can do it.',
+      { exact: true },
+    ),
   ).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);

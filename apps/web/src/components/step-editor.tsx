@@ -108,6 +108,12 @@ function newStep(type: StepType): Step {
       return { id, type, target: { locators: [{ kind: 'label', value: '' }] }, option: '' };
     case 'check':
       return { id, type, target: { locators: [{ kind: 'label', value: '' }] }, checked: true };
+    case 'dragDrop':
+      return { id, type, target: blankTarget(), to: blankTarget() };
+    case 'switchTab':
+      return { id, type, which: 'newest' };
+    case 'closeTab':
+      return { id, type };
     case 'longPress':
       return { id, type, target: blankTarget(), milliseconds: 800 };
     case 'swipe':
@@ -568,6 +574,7 @@ function StepFields({
           disabled={disabled}
         />
       )}
+      {step.type === 'dragDrop' && <p className="text-sm font-medium">{t('step.dragFrom')}</p>}
       {target && (
         <TargetFields
           target={target}
@@ -583,6 +590,42 @@ function StepFields({
           projectId={projectId}
           pageUrl={pageUrl ?? ''}
         />
+      )}
+      {step.type === 'dragDrop' && (
+        <>
+          <p className="text-sm font-medium">{t('step.dragOnto')}</p>
+          <TargetFields
+            target={step.to}
+            onChange={(tg) => set({ to: tg })}
+            onPicked={(p) => set({ to: p.target })}
+            disabled={disabled}
+            projectId={projectId}
+            pageUrl={pageUrl ?? ''}
+          />
+        </>
+      )}
+      {step.type === 'switchTab' && (
+        <div className="space-y-3">
+          <label className="block text-sm font-medium">
+            {t('step.tabWhich')}
+            <select
+              className={selectClass}
+              value={step.which}
+              disabled={disabled || !!step.urlContains}
+              onChange={(e) => set({ which: e.target.value })}
+            >
+              <option value="newest">{t('step.tab.newest')}</option>
+              <option value="first">{t('step.tab.first')}</option>
+            </select>
+          </label>
+          <Field
+            label={t('step.tabUrl')}
+            hint={t('step.tabUrlHint')}
+            value={step.urlContains ?? ''}
+            onChange={(e) => set({ urlContains: e.target.value || undefined })}
+            disabled={disabled}
+          />
+        </div>
       )}
       {step.type === 'assertCount' && (
         <div className="grid gap-2 sm:grid-cols-2">

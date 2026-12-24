@@ -52,6 +52,12 @@ Using OpenAI Codex? See `docs/CODEX_CONNECTOR.md`: the same connector works ther
 - `downloadFile` clicks a button or link, waits for the download and checks the file name, ending (for example `pdf`), and size. It can keep the file name as a variable. Reading the contents of a downloaded file is not supported yet.
 - Both are exported as plain Playwright code (`setInputFiles`, `waitForEvent('download')`). They need a UI test.
 
+## Drag and drop, and new tabs
+
+- `dragDrop` picks up the element in `target` and drops it on the element in `to`. Add an assert step after it to check the result.
+- When a click opens a new tab or window, add `switchTab` right after it (`which`: `newest`, or `first` to go back, or `urlContains` with part of the address). Every later step acts on that tab. `closeTab` closes it and goes back.
+- Both are exported as plain Playwright code. A step group's function returns the tab it ends on, so a switch inside a group carries on after it. Page objects stay on the tab they were made for.
+
 ## Phones and touch steps
 
 - `run_test`, `run_suite`, `run_by_tag` and `look_at_page` take `viewport`: `iphone-17` or `pixel-10` acts as that phone (screen, touch, mobile site). `desktop`, `laptop`, `tablet` and `mobile` only set the window size.

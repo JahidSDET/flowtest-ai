@@ -502,8 +502,16 @@ function groupsFile(
     const lines = g.steps.flatMap((s: Step) => stepCode(s, ctx));
     out.push(
       `/** ${comment(g.name)} */`,
-      `export async function ${fnNames.get(g.id)!}(page: Page, vars: Vars) {`,
-      ...indent([...pageSetup(model, lines.join('\n'), '../').declarations, ...lines], 2),
+      `export async function ${fnNames.get(g.id)!}(page: Page, vars: Vars): Promise<Page> {`,
+      ...indent(
+        [
+          ...pageSetup(model, lines.join('\n'), '../').declarations,
+          ...lines,
+          '// A tab switch inside the group carries on in the steps after it.',
+          'return page;',
+        ],
+        2,
+      ),
       '}',
       '',
     );

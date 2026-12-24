@@ -70,12 +70,19 @@ export class ReplayRecorder {
   private misses = 0;
 
   constructor(
-    private readonly page: Page,
+    private page: Page,
     private readonly started: number,
     /** Fields a secret was typed into: covered in every picture. The runner adds to it. */
     private readonly covered: Locator[],
   ) {
-    const seen = new WeakMap<Request, ReplayRequest>();
+    this.listen(page);
+  }
+
+  private readonly seen = new WeakMap<Request, ReplayRequest>();
+
+  /** Notes the requests of a page; called for the test's page and for every tab that opens. */
+  listen(page: Page): void {
+    const seen = this.seen;
     page.on('request', (r) => {
       if (!/^https?:/i.test(r.url())) return;
       const entry = { at: this.now(), method: r.method(), url: r.url(), type: r.resourceType() };
@@ -96,6 +103,11 @@ export class ReplayRecorder {
     };
     page.on('requestfinished', ended);
     page.on('requestfailed', ended);
+  }
+
+  /** The pictures show this tab from now on. */
+  follow(page: Page): void {
+    this.page = page;
   }
 
   private now() {

@@ -9,7 +9,7 @@ test('Sign in and see the dashboard', async ({ page }) => {
   // Set {{password}} to "{{DEMO_PASSWORD}}"
   vars.password = vars.DEMO_PASSWORD;
   // Run the test step group "Sign in"
-  await runSignIn(page, vars);
+  page = await runSignIn(page, vars);
   // Check that the address contains /dashboard
   await expect(page).toHaveURL(containing('/dashboard'));
   // Check that the "Welcome back" heading contains "Welcome back, demo"

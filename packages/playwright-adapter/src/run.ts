@@ -40,6 +40,7 @@ import {
   phoneOptions,
   type BrowserName,
 } from './browsers.js';
+import { Tabs } from './tabs.js';
 import { doubleTap, longPress, rotate, swipe } from './touch.js';
 import { launchGuarded, type Refusal } from './guarded-browser.js';
 import { BrowserHeaders } from './browser-headers.js';
@@ -587,7 +588,7 @@ async function fetchAttachment(
 }
 
 async function perform(
-  maybePage: Page | undefined,
+  givenPage: Page | undefined,
   step: Step,
   vars: Record<string, string>,
   ctx: Ctx,
@@ -596,6 +597,8 @@ async function perform(
   groupId?: string,
   round = 0,
 ): Promise<boolean | undefined> {
+  // Steps act on the current tab, which a Switch tab step may have changed since the page was handed in.
+  const maybePage = ctx.tabs?.current ?? givenPage;
   const v = (s: string) => interpolate(s, vars);
   if (step.type === 'else' || step.type === 'end') return undefined;
   if (step.type === 'if') return evalCondition(maybePage, step.condition, vars, ctx);
@@ -714,6 +717,24 @@ async function perform(
       return;
     case 'hover':
       await (await loc(step.target)).hover({ timeout });
+      return;
+    case 'dragDrop': {
+      const from = await loc(step.target);
+      const onto = await resolve(page, step, step.to, vars, ctx, timeout, groupId);
+      await from.dragTo(onto, { timeout });
+      return;
+    }
+    case 'switchTab':
+      if (!ctx.tabs) throw new Error(NEEDS_BROWSER);
+      await ctx.tabs.switchTo(
+        step.which,
+        step.urlContains ? v(step.urlContains) : undefined,
+        timeout,
+      );
+      return;
+    case 'closeTab':
+      if (!ctx.tabs) throw new Error(NEEDS_BROWSER);
+      await ctx.tabs.close();
       return;
     case 'doubleTap':
       await doubleTap(await loc(step.target), { timeout });
@@ -965,6 +986,8 @@ interface Ctx {
   replay?: ReplayRecorder | undefined;
   /** Fields a secret was typed into in this pass: covered in every picture of the page. */
   secretFields: Locator[];
+  /** The tabs of this pass: steps act on the current one. */
+  tabs?: Tabs | undefined;
   /** Position of the test step being run. */
   position: number;
   baseUrl: string;
@@ -1142,23 +1165,33 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           });
       };
       logRefusal = (r) => addLog('network', `Blocked: ${r.origin}. ${r.reason}`);
-      if (page) {
-        page.on('console', (m) => {
+      const watch = (p: Page) => {
+        p.on('console', (m) => {
           const t = m.type();
           addLog(t === 'error' ? 'error' : t === 'warning' ? 'warning' : 'console', m.text());
         });
-        page.on('pageerror', (e) => addLog('error', `Page error: ${e.message}`));
-        page.on('requestfailed', (r) =>
+        p.on('pageerror', (e) => addLog('error', `Page error: ${e.message}`));
+        p.on('requestfailed', (r) =>
           addLog(
             'network',
             `Request failed: ${r.method()} ${r.url()} (${r.failure()?.errorText ?? 'unknown'})`,
           ),
         );
-        page.on('response', (r) => {
+        p.on('response', (r) => {
           if (r.status() >= 400)
             addLog('network', `${r.status()} ${r.request().method()} ${r.url()}`);
         });
-      }
+      };
+      if (page && context) {
+        // Tabs that a click opens are watched too; the replay follows the one the steps act on.
+        ctx.tabs = new Tabs(context, page, {
+          opened: (p) => {
+            watch(p);
+            if (p !== page) ctx.replay?.listen(p);
+          },
+          switched: (p) => ctx.replay?.follow(p),
+        });
+      } else ctx.tabs = undefined;
       const vars: Record<string, string> = {
         baseUrl: input.baseUrl,
         ...input.variables,
@@ -1269,7 +1302,8 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                   input.secretValues,
                 );
                 await ctx.replay?.end({ error: rowError });
-                const screenshot = await page
+                const shown = ctx.tabs?.current ?? page;
+                const screenshot = await shown
                   ?.screenshot(cover(ctx.secretFields))
                   .catch(() => undefined);
                 await report({
@@ -1280,7 +1314,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                   status: 'FAILED',
                   durationMs: t1 - t0,
                   atMs: t1 - started,
-                  ...(page ? { pageUrl: page.url() } : {}),
+                  ...(shown ? { pageUrl: shown.url() } : {}),
                   ...(describeLocatorUsed(step) ? { locator: describeLocatorUsed(step)! } : {}),
                   error: rowError,
                   ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
