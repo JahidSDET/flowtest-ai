@@ -68,4 +68,16 @@ export class LiveRecorderController {
   ) {
     await this.live.stream(u.id, id, res, (fn) => req.on('close', fn));
   }
+
+  /** Server-Sent Events: the browser of a running test, to watch. */
+  @Get('runs/:runId/watch')
+  @RateLimit(30)
+  async watch(
+    @CurrentUser() u: AuthUser,
+    @Param('runId') id: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.live.watchRun(u.id, id, res, (fn) => req.on('close', fn));
+  }
 }

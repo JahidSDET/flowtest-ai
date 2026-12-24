@@ -223,6 +223,10 @@ export interface RunHooks {
   saveGlobalValue?(e: { name: string; value: string; secret: boolean }): Promise<void>;
   /** A value was made by a "Generate a value" step, a {{random.x}} token or a data table cell. */
   generatedValue?(e: GeneratedValue & { rowIndex: number }): Promise<void>;
+  /** The browser page of a pass is open (Chromium and Edge only can be watched). Called once per data row. */
+  pageOpened?(page: Page, info: { rowIndex: number; chromium: boolean }): void;
+  /** The page of that pass is about to close. */
+  pageClosed?(page: Page): void;
 }
 
 export interface RunOutcome {
@@ -1155,6 +1159,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           ? new ReplayRecorder(page, started, ctx.secretFields)
           : undefined;
       if (page) await browserHeaders?.start(page);
+      if (page) hooks.pageOpened?.(page, { rowIndex, chromium: isChromiumBased(input.browser) });
       const logs: LogEntry[] = [];
       const addLog = (kind: LogEntry['kind'], text: string) => {
         if (logs.length < MAX_LOG_ENTRIES)
@@ -1357,6 +1362,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           }
           await rm(dir, { recursive: true, force: true });
         }
+        if (page) hooks.pageClosed?.(page);
         await context?.close().catch(() => undefined);
         // The video file is complete only once the context is closed.
         if (videoDir) {

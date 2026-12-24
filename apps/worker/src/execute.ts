@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@flowtest/db';
+import type { RunWatcher } from './watch.js';
 import {
   runTest,
   type BrowserName,
@@ -48,6 +49,8 @@ export interface Deps {
   storage: StorageDriver;
   secrets: SecretBox;
   env: WorkerEnv;
+  /** Lets people watch the browser of a run. Missing in tests. */
+  watch?: RunWatcher;
   log: { info(o: object, m?: string): void; error(o: object, m?: string): void };
 }
 
@@ -262,6 +265,7 @@ async function prepare(deps: Deps, runId: string) {
 }
 
 const finish = async (deps: Deps, runId: string, status: RunOutcome['status'], error?: string) => {
+  deps.watch?.end(runId, 'The run ended.');
   await deps.prisma.run.update({
     where: { id: runId },
     data: { status, finishedAt: new Date(), error: error ?? null },
@@ -334,6 +338,12 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
         pendingWrites.push(
           prisma.$executeRaw`UPDATE "SuiteRun" SET "generatedValues" = "generatedValues" || ${JSON.stringify(stored)}::jsonb WHERE "id" = ${p.run.suiteRunId}`,
         );
+      },
+      pageOpened(page, info) {
+        deps.watch?.attach(runId, page, info.chromium);
+      },
+      pageClosed(page) {
+        deps.watch?.detach(runId, page);
       },
       async isCancelled() {
         if (cancelled) return true;

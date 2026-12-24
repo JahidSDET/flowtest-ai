@@ -44,6 +44,10 @@ const EnvSchema = z.object({
   LIVE_IDLE_MINUTES: z.coerce.number().int().min(1).default(10),
   /** The longest one recording session may last. */
   LIVE_MAX_MINUTES: z.coerce.number().int().min(1).default(60),
+  /** Let people watch a test's browser while it runs (Chromium and Edge). Off hides the Watch live button. */
+  WATCH_LIVE: z.enum(['on', 'off']).default('on'),
+  /** How many people can watch runs on this worker at once. */
+  WATCH_MAX_VIEWERS: z.coerce.number().int().min(1).max(20).default(4),
   /** Comma-separated sites the recorder may open (example.com also allows www.example.com). Empty allows any. */
   LIVE_ALLOWED_HOSTS: z
     .string()

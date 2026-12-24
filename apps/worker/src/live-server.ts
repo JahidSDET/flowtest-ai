@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { LiveInputSchema, StartLiveRecordingSchema } from '@flowtest/contracts';
 import { sameToken } from '@flowtest/server-kit';
 import { LiveError, type LiveRecorder } from './live.js';
+import { WatchError, type RunWatcher } from './watch.js';
 
 /** Sends one API request from the worker's network and answers with what was sent and received. */
 type SendApiFn = (input: unknown) => Promise<unknown>;
@@ -40,6 +41,7 @@ export function createLiveServer(
   sendApi?: SendApiFn,
   lookAtPage?: (input: unknown) => Promise<unknown>,
   tryCustom?: (input: unknown) => Promise<unknown>,
+  watcher?: RunWatcher,
 ): Server {
   return createServer((req, res) => {
     void (async () => {
@@ -55,6 +57,26 @@ export function createLiveServer(
           return send(res, 200, await lookAtPage(await body(req)));
         if (parts[0] === 'try-custom' && req.method === 'POST' && tryCustom)
           return send(res, 200, await tryCustom(await body(req, MAX_CODE_BODY)));
+        if (parts[0] === 'watch' && parts[1] && parts[2] === 'stream' && req.method === 'GET') {
+          if (!watcher) throw new WatchError('Watching live is not available.', 503);
+          res.writeHead(200, {
+            'content-type': 'text/event-stream',
+            'cache-control': 'no-cache, no-transform',
+            connection: 'keep-alive',
+          });
+          const write = (event: string, data: unknown) =>
+            res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+          const off = watcher.subscribe(parts[1], (e) => {
+            write(e.event, e.data);
+            if (e.event === 'closed') res.end();
+          });
+          const beat = setInterval(() => res.write(': keep-alive\n\n'), 15_000);
+          req.on('close', () => {
+            clearInterval(beat);
+            off();
+          });
+          return;
+        }
         if (parts[0] !== 'sessions') return send(res, 404, { error: 'Not found.' });
         const id = parts[1];
 
@@ -108,6 +130,7 @@ export function createLiveServer(
         }
         return send(res, 404, { error: 'Not found.' });
       } catch (e) {
+        if (e instanceof WatchError) return send(res, e.status, { error: e.message });
         if (e instanceof LiveError) return send(res, e.status, { error: e.message });
         return send(res, 500, { error: 'The recorder had a problem. Try again.' });
       }

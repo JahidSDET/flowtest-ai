@@ -946,6 +946,22 @@ export function buildRegistry(): OpenAPIRegistry {
       ...errors,
     },
   });
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/runs/{runId}/watch',
+    operationId: 'watchRun',
+    summary:
+      'Watch the browser of a queued or running test (Chromium and Edge). Server-Sent Events: `frame` (base64 JPEG), `info` (address and title), `status` (waiting, or a browser that cannot be shown) and `closed`. Look only.',
+    tags: ['runs'],
+    request: { params: idParam('runId') },
+    responses: {
+      200: {
+        description: 'An event stream',
+        content: { 'text/event-stream': { schema: z.string() } },
+      },
+      ...errors,
+    },
+  });
   route(
     'post',
     '/api/v1/live-recordings/{recordingId}/input',
