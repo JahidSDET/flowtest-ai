@@ -52,6 +52,16 @@ check "the worker has Chromium only by default" test "$(val "$D2" WORKER_IMAGE)"
 D8="$(new_install)"
 run "$D8" ./install.sh --yes --host localhost --all-browsers >/dev/null 2>&1
 check "--all-browsers picks the bigger worker image" test "$(val "$D8" WORKER_IMAGE)" = flowtest-worker-browsers
+check "private addresses stay reachable by default" test -z "$(val "$D2" BLOCK_PRIVATE_TARGETS)"
+D9="$(new_install)"
+run "$D9" ./install.sh --yes --host localhost --block-private-targets >/dev/null 2>&1
+check "--block-private-targets turns the block on" test "$(val "$D9" BLOCK_PRIVATE_TARGETS)" = true
+D10="$(new_install)"
+(cd "$D10" && printf 'no\n' | PATH="$D10/bin:$PATH" FAKE_STATE="$D10/state" FLOWTEST_POLL_SECONDS=0 ./install.sh --host localhost >/dev/null 2>&1)
+check "answering no keeps private addresses reachable" test -z "$(val "$D10" BLOCK_PRIVATE_TARGETS)"
+D11="$(new_install)"
+(cd "$D11" && printf 'yes\n' | PATH="$D11/bin:$PATH" FAKE_STATE="$D11/state" FLOWTEST_POLL_SECONDS=0 ./install.sh --host localhost >/dev/null 2>&1)
+check "answering yes blocks private addresses" test "$(val "$D11" BLOCK_PRIVATE_TARGETS)" = true
 D3="$(new_install)"
 refuses "rejects a bad host name" run "$D3" ./install.sh --yes --host 'bad host;rm'
 check "a bad host leaves no .env" test ! -f "$D3/.env"
