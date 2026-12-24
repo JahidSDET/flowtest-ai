@@ -18,6 +18,7 @@ import {
 import { trySendApi } from './api-send.js';
 import { loadEnv } from './config.js';
 import { LiveRecorder } from './live.js';
+import { RunWatcher } from './watch.js';
 import { createLiveServer } from './live-server.js';
 import { look } from './look.js';
 import { tryCustom } from './try-custom.js';
@@ -27,7 +28,9 @@ import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from './execu
 async function main() {
   const env = loadEnv();
   const log = pino({ level: env.LOG_LEVEL });
+  const watcher = new RunWatcher(env.WATCH_LIVE === 'on', env.WATCH_MAX_VIEWERS);
   const deps: Deps = {
+    watch: watcher,
     prisma: createPrisma(env.DATABASE_URL),
     storage: new LocalDiskStorage(path.resolve(defaultStorageDir(env))),
     secrets: SecretBox.fromEnv(env),
@@ -101,6 +104,7 @@ async function main() {
       }),
     (raw) => look(raw, env),
     (raw) => tryCustom(raw, env),
+    watcher,
   );
   liveServer.listen(env.LIVE_PORT, () => log.info({ port: env.LIVE_PORT }, 'recorder ready'));
   const sweep = async () => {

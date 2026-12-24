@@ -2,13 +2,14 @@
 import { runsOnLabel } from '@/components/device-select';
 import { RunVideo, failedMoments } from '@/components/run-video';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isFinishedRun } from '@flowtest/contracts';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { useTestRuns } from '@/components/run-panel';
+import { RunWatch } from '@/components/run-watch';
 import { ReplayLink } from '@/components/replay-link';
 import { ReportLinks } from '@/components/report-links';
 import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
@@ -26,6 +27,7 @@ export default function Page() {
   const qc = useQueryClient();
   const canRun = useCan('runs.start');
   const [error, setError] = useState<string>();
+  const [watching, setWatching] = useState(useSearchParams().get('watch') === '1');
   const run = useRun(runId);
   const testRuns = useTestRuns(run.data?.testId ?? '').data;
   const previous =
@@ -71,6 +73,16 @@ export default function Page() {
         {data.startedByName && ` · ${t('runs.startedBy', { name: data.startedByName })}`}
       </p>
       <ErrorNote>{error}</ErrorNote>
+      {!isFinishedRun(data.status) && data.kind !== 'API' && !watching && (
+        <div>
+          <Button variant="secondary" onClick={() => setWatching(true)}>
+            {t('watch.show')}
+          </Button>
+        </div>
+      )}
+      {!isFinishedRun(data.status) && watching && (
+        <RunWatch runId={runId} onClose={() => setWatching(false)} />
+      )}
       {isFinishedRun(data.status) && <ReportLinks kind="runs" id={data.id} />}
       {data.status === 'QUEUED' && (
         <p role="status" className="text-sm text-muted">

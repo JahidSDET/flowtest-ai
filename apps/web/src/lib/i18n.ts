@@ -1233,6 +1233,16 @@ const en = {
   'runs.waiting':
     'Waiting for a worker to pick this up. If it stays here, ask an admin to check that the worker is running.',
   'runs.running': 'Running… this page updates by itself.',
+  'watch.title': 'Live view',
+  'watch.show': 'Watch live',
+  'watch.hide': 'Hide',
+  'watch.alt': 'The browser of the running test',
+  'watch.connecting': 'Connecting to the browser…',
+  'watch.error':
+    'Live view is not available right now. It may be turned off on this install, or too many people are watching. The run carries on either way.',
+  'watch.hint':
+    'You only watch: clicks here do nothing. The test runs on the server and this is a picture of its browser (Chromium and Edge). Anything shown on the page, including typed text, is visible here, so share a run only with people who may see it.',
+  'watch.option': 'Watch it live while it runs',
   'runs.steps': 'Steps',
   'runs.screenshot': 'Screenshot when it failed',
   'runs.duration': '{n} s',

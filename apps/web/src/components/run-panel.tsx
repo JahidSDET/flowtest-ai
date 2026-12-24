@@ -56,6 +56,7 @@ export function RunButton({
     project?.defaultBrowser ??
     'chromium';
   const [busy, setBusy] = useState(false);
+  const [watch, setWatch] = useState(false);
   const [retries, setRetries] = useState(0);
   const [stepSeconds, setStepSeconds] = useState('');
   const [minutes, setMinutes] = useState('');
@@ -79,7 +80,7 @@ export function RunButton({
     setBusy(false);
     if (!res.data) return setError(errorMessage(res.error));
     await qc.invalidateQueries({ queryKey: ['runs', testId] });
-    router.push(`/projects/${projectId}/runs/${res.data.id}`);
+    router.push(`/projects/${projectId}/runs/${res.data.id}${watch ? '?watch=1' : ''}`);
   }
   return (
     <div className="space-y-2">
@@ -112,6 +113,12 @@ export function RunButton({
         <Button onClick={start} disabled={busy || !testId}>
           {busy ? t('runs.starting') : t('runs.runTest')}
         </Button>
+        {!isApi && (
+          <label className="flex items-center gap-1.5 text-sm">
+            <input type="checkbox" checked={watch} onChange={(e) => setWatch(e.target.checked)} />
+            {t('watch.option')}
+          </label>
+        )}
         <span className="text-xs text-muted">{t('runs.savedNote')}</span>
       </div>
       <details className="text-sm">

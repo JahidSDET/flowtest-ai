@@ -7,6 +7,7 @@ import { liveToken } from '@flowtest/server-kit';
 import { ENV, PRISMA } from '../common/tokens.js';
 import type { Env } from '../config.js';
 import { RecordingsService } from './recordings.service.js';
+import { RunsService } from './runs.service.js';
 
 const UNREACHABLE =
   'The recorder is not available. Check that the FlowTest worker is running, then try again.';
@@ -18,6 +19,7 @@ export class LiveRecorderService {
     @Inject(ENV) private readonly env: Env,
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(RecordingsService) private readonly recordings: RecordingsService,
+    @Inject(RunsService) private readonly runs: RunsService,
   ) {}
 
   private call(path: string, init: RequestInit = {}) {
@@ -115,6 +117,50 @@ export class LiveRecorderService {
       for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) res.write(chunk);
     } catch {
       /* the browser left, or the worker stopped */
+    } finally {
+      res.end();
+    }
+  }
+
+  /**
+   * Shows the browser of a run that is queued or running, to anyone who may read the run. Look only:
+   * nothing the viewer does reaches the page. A run that is over answers with one `closed` event.
+   */
+  async watchRun(
+    userId: string,
+    runId: string,
+    res: ExpressResponse,
+    onClose: (fn: () => void) => void,
+  ) {
+    const run = await this.runs.get(userId, runId);
+    const sse = () => {
+      res.status(200).set({
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.flushHeaders();
+    };
+    if (run.status !== 'QUEUED' && run.status !== 'RUNNING') {
+      sse();
+      res.write(`event: closed\ndata: ${JSON.stringify({ reason: 'This run has ended.' })}\n\n`);
+      res.end();
+      return;
+    }
+    const abort = new AbortController();
+    onClose(() => abort.abort());
+    const r = await this.call(`/watch/${encodeURIComponent(runId)}/stream`, {
+      signal: abort.signal,
+    }).catch(() => {
+      throw new BadGatewayException(UNREACHABLE);
+    });
+    if (!r.ok || !r.body) return this.fail(r);
+    sse();
+    try {
+      for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) res.write(chunk);
+    } catch {
+      /* the viewer left, or the worker stopped */
     } finally {
       res.end();
     }
