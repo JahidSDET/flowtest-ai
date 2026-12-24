@@ -1587,6 +1587,79 @@ const en = {
   'dash.section.activity': 'Runs and projects',
   'settings.jumpTo': 'Jump to a section',
   'settings.sec.about': 'About',
+  'legal.title': 'Privacy and terms',
+  'legal.link': 'Privacy and terms',
+  'legal.updated': 'Last updated {date}',
+  'legal.draft':
+    'This is a plain-language summary of how FlowTest handles data. It is not legal advice.',
+  'legal.contact': 'Questions about this install or your data: {contact}',
+  'legal.back': 'Back to FlowTest',
+  'legal.who.title': 'Who is responsible',
+  'legal.who.p1':
+    'FlowTest is open-source software (Apache License 2.0), developed by {developer}. The developer does not receive or see the data in an install of FlowTest.',
+  'legal.who.operator':
+    'This install is run by {operator}. They are responsible for the data stored here, and they decide what is kept and for how long.',
+  'legal.who.noOperator':
+    'This install is run by the organization that gave you the link. That organization is responsible for the data stored here and decides what is kept and for how long. Ask them for their own privacy policy if you need one; this page describes what the software itself does.',
+  'legal.contact.none': 'ask the organization that runs this install.',
+  'legal.contact.dev': 'Questions about the software itself: {email}',
+  'legal.data.title': 'What FlowTest stores',
+  'legal.data.p1':
+    'Everything below is stored in the database and file storage of the install you use.',
+  'legal.data.l1':
+    'Your account: name, email address and a password hash (never the password itself), plus your sign-in sessions with the time, IP address and browser name.',
+  'legal.data.l2':
+    'Your workspace: members and their roles, invitations (the link token is stored only as a hash), and an audit log of who did what.',
+  'legal.data.l3':
+    'Your tests: projects, tests and their saved versions, pages, variables, data tables, suites and schedules.',
+  'legal.data.l4':
+    'Run results: every step with its result, messages, and the values used. Optional screenshots, traces, step replays and videos are kept as files.',
+  'legal.data.l5':
+    'Connections you set up: alert channels (Slack or web address, email addresses), Git connections, and tokens for Claude or CI. Tokens are stored only as a hash.',
+  'legal.data.l6':
+    'Install settings: instance name, email (SMTP) settings and the license key, if you set them.',
+  'legal.secrets.title': 'Passwords and secrets in your tests',
+  'legal.secrets.p1':
+    'Test logins, secret variables, alert web addresses, Git tokens and email settings are encrypted before they are stored, and the app never shows them again. Secrets are masked in reports and traces.',
+  'legal.secrets.p2':
+    'Do not type real personal data of other people into tests, and do not put secrets into data tables. Use secret variables instead.',
+  'legal.keep.title': 'How long data is kept',
+  'legal.keep.p1':
+    'Screenshots, traces, replays and videos are deleted automatically after 30 days by default (the install owner can change this). The run, its steps and its messages stay so history keeps working.',
+  'legal.keep.p2':
+    'Everything else stays until a person with permission deletes it or the install owner removes it. If the install owner makes backups, copies of removed items can remain in a backup until that backup expires.',
+  'legal.leaves.title': 'What leaves the server',
+  'legal.leaves.p1':
+    'FlowTest has no analytics, advertising, tracking or error-reporting service, and loads no third-party scripts. Data leaves your install only when you set up one of these:',
+  'legal.leaves.l1':
+    'Test runs: the browser FlowTest controls visits the addresses your tests name and sends what your steps type there, including test logins.',
+  'legal.leaves.l2':
+    'Alerts: when you add a Slack, web address or email channel, a message with the test name, result and a link goes to that place.',
+  'legal.leaves.l3':
+    'Git push: if you connect a Git repository, the tests you choose to push are sent to it with the token you gave.',
+  'legal.leaves.l4':
+    'Claude or Codex: if you connect an AI assistant with a token, that assistant can read and change what the token allows. What it sees is handled under the terms of that AI provider, not ours.',
+  'legal.cookies.title': 'Cookies and browser storage',
+  'legal.cookies.p1':
+    'FlowTest sets one sign-in cookie (not readable by scripts, not sent to other sites) that lasts up to 30 days if you choose "remember me". It also keeps your light or dark choice and your last project in your browser. There are no advertising or tracking cookies.',
+  'legal.rights.title': 'Your choices',
+  'legal.rights.p1':
+    'You can see, correct and delete your data inside FlowTest where the screens allow it. For anything else, such as removing your account or a copy of your data, ask the organization that runs this install.',
+  'legal.terms.title': 'Terms of use',
+  'legal.terms.p1':
+    'The FlowTest software is licensed under the Apache License 2.0, which governs your right to use, copy and change the code. These terms do not take away any right that license gives you.',
+  'legal.terms.p2':
+    "The developer's own hosted demo and staging sites are provided as they are, without promises about uptime or data safety, and may be reset at any time. Do not keep anything there you cannot lose.",
+  'legal.terms.p3':
+    'The software is provided "as is", without warranty of any kind, and to the extent the law allows the developer is not liable for loss or damage from using it. A written agreement between you and the developer or the operator can add to these terms.',
+  'legal.use.title': 'Using FlowTest responsibly',
+  'legal.use.p1':
+    'Only run tests against sites and systems you own or have permission to test. You are responsible for what your tests do and for the data you put in.',
+  'legal.use.p2':
+    'Do not use FlowTest to attack, overload or break into anything, or to break the law. An install can block tests from reaching private network addresses; the install owner decides.',
+  'legal.changes.title': 'Changes and contact',
+  'legal.changes.p1':
+    'This page can change when FlowTest changes. The date at the top shows the latest change.',
   'about.title': 'About FlowTest',
   'about.intro':
     'FlowTest helps you build, run and review browser tests without writing code. Describe a test in plain words, connect an AI assistant to create it for you, and see clear reports of what passed and what failed.',

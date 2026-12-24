@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
@@ -74,6 +75,11 @@ export default function SignInPage() {
         </Button>
         <p className="text-xs text-muted">{t('signin.forgot')}</p>
       </form>
+      <p className="mt-4 text-xs text-muted">
+        <Link className="underline" href="/legal">
+          {t('legal.link')}
+        </Link>
+      </p>
     </Card>
   );
 }

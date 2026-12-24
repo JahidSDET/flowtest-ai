@@ -171,6 +171,45 @@
         }
       }
     },
+    "/api/v1/health/operator": {
+      "get": {
+        "operationId": "getOperator",
+        "summary": "Who runs this install (name and contact for the privacy page)",
+        "tags": [
+          "system"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operator details, null when not set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "email"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/setup/status": {
       "get": {
         "operationId": "getSetupStatus",

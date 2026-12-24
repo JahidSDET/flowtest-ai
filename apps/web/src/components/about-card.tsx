@@ -1,7 +1,9 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Card } from '@/components/form';
 import { t } from '@/lib/i18n';
+import { LEGAL } from '@/lib/legal';
 
 const STACK = [
   'Next.js and React',
@@ -37,13 +39,21 @@ export function AboutCard() {
           <dt className="font-medium">{t('about.stack')}</dt>
           <dd className="text-muted">{STACK.join(', ')}</dd>
         </div>
+        <div>
+          <dt className="font-medium">{t('legal.title')}</dt>
+          <dd>
+            <Link className="underline" href="/legal">
+              {t('legal.link')}
+            </Link>
+          </dd>
+        </div>
         <div className="rounded-lg border border-accent/30 bg-accent/10 p-3">
           <dt className="font-medium">{t('about.developer')}</dt>
           <dd className="mt-1 space-y-1">
-            <div>Jahid</div>
+            <div>{LEGAL.developerName}</div>
             <div>
-              <a className="underline" href="mailto:jislam.tester@gmail.com">
-                jislam.tester@gmail.com
+              <a className="underline" href={`mailto:${LEGAL.developerEmail}`}>
+                {LEGAL.developerEmail}
               </a>
             </div>
             <div>
