@@ -1,0 +1,11 @@
+# Known harmless matches: placeholders and a test fixture, not real secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "placeholder values and test fixtures"
+paths = [
+  '''\.env\.example$''',
+  '''apps/api/test/collection-import\.test\.ts$''',
+  '''pnpm-lock\.yaml$''',
+]
