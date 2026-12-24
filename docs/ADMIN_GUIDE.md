@@ -122,3 +122,7 @@ Each project has a Git tab (Owners and Admins connect, QA Engineers push). FlowT
 - **Deploy key (ssh address):** FlowTest makes the key pair; copy the public key from the Git tab into the repository's deploy keys with "Allow write access". The private key is stored encrypted.
 - **Behind a firewall:** the API container runs the git commands, so it must reach the Git server. Set `HTTPS_PROXY` / `NO_PROXY` in `.env` if your network needs a proxy, and `GIT_SSL_CAINFO` (a path inside the container) for a company certificate. Set `GIT_ALLOW_HOSTS=git.company.com` to allow only your own Git servers. Git hosts also follow `BLOCK_PRIVATE_TARGETS` and `TARGET_ALLOW_HOSTS`.
 - **Keys:** the saved token or private key is covered by `rotate-key`.
+
+## Privacy and terms page
+
+FlowTest serves a plain-language privacy notice and terms at `/legal`, linked from the sign-in page and Settings > About. It describes what the software stores and sends, so it holds for any install. To put your own company name and contact address on it, edit the three values in `apps/web/src/lib/legal.ts` (`operatorName`, `contactEmail`, `lastUpdated`) and rebuild. The text is a draft in plain language, not legal advice: have a qualified person check it before you rely on it with your own clients.
