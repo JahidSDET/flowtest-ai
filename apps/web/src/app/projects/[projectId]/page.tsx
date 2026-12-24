@@ -538,6 +538,7 @@ export default function Page() {
                         <IconLink
                           href={`/projects/${projectId}/tests/${i.id}`}
                           label={`${t('common.edit')}: ${i.name}`}
+                          tip={t('common.edit')}
                         >
                           <Pencil aria-hidden className="size-4" />
                         </IconLink>
@@ -545,6 +546,7 @@ export default function Page() {
                           <IconButton
                             tone="danger"
                             label={`${t('common.delete')}: ${i.name}`}
+                            tip={t('common.delete')}
                             onClick={() => setDeleteTarget({ id: i.id, name: i.name })}
                           >
                             <Trash2 aria-hidden className="size-4" />

@@ -9,11 +9,14 @@ import Link from 'next/link';
  */
 export function IconButton({
   label,
+  tip: shortTip,
   tone = 'plain',
   children,
   ...p
 }: {
   label: string;
+  /** A shorter text for the visible tooltip; the label stays the accessible name. */
+  tip?: string;
   tone?: 'plain' | 'danger';
   children: ReactNode;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'title'>) {
@@ -40,7 +43,7 @@ export function IconButton({
       >
         {children}
       </button>
-      {tip && <Tip x={tip.x} y={tip.y} label={label} />}
+      {tip && <Tip x={tip.x} y={tip.y} label={shortTip ?? label} />}
     </>
   );
 }
@@ -48,10 +51,13 @@ export function IconButton({
 /** The same look as IconButton, for a link that opens another page. */
 export function IconLink({
   label,
+  tip: shortTip,
   href,
   children,
 }: {
   label: string;
+  /** A shorter text for the visible tooltip; the label stays the accessible name. */
+  tip?: string;
   href: string;
   children: ReactNode;
 }) {
@@ -73,7 +79,7 @@ export function IconLink({
       >
         {children}
       </Link>
-      {tip && <Tip x={tip.x} y={tip.y} label={label} />}
+      {tip && <Tip x={tip.x} y={tip.y} label={shortTip ?? label} />}
     </>
   );
 }
