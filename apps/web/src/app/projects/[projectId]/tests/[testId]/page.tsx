@@ -68,6 +68,8 @@ export default function Page() {
   const variableKeys = useVariableKeys(projectId).data ?? [];
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
 
   const test = useQuery({
     queryKey: ['test', testId],
@@ -226,28 +228,38 @@ export default function Page() {
   }
 
   async function saveSteps() {
-    if (!data) return;
+    if (!data || saving) return;
     setError(undefined);
     setNote(undefined);
-    const definition: TestDefinition = {
-      schemaVersion: data.definition.schemaVersion,
-      steps,
-      ...linkFields(link),
-      ...(headers.length > 0 && { headers }),
-    };
-    const res = await api.POST('/api/v1/tests/{testId}/versions', {
-      params: { path: { testId } },
-      body: { definition, note: versionNote || undefined, baseVersion: data.currentVersion },
-    });
-    if (res.error || !res.data) return setError(errorMessage(res.error));
-    setVersionNote('');
-    setNote(
-      res.data.changed
-        ? t('test.saved', { n: String(res.data.version.version) })
-        : t('test.unchanged'),
-    );
-    await refresh();
+    setSaving(true);
+    try {
+      const definition: TestDefinition = {
+        schemaVersion: data.definition.schemaVersion,
+        steps,
+        ...linkFields(link),
+        ...(headers.length > 0 && { headers }),
+      };
+      const res = await api.POST('/api/v1/tests/{testId}/versions', {
+        params: { path: { testId } },
+        body: { definition, note: versionNote || undefined, baseVersion: data.currentVersion },
+      });
+      if (res.error || !res.data) return setError(errorMessage(res.error));
+      setVersionNote('');
+      setNote(
+        res.data.changed
+          ? t('test.saved', { n: String(res.data.version.version) })
+          : t('test.unchanged'),
+      );
+      await refresh();
+      setJustSaved(true);
+    } finally {
+      setSaving(false);
+    }
   }
+
+  useEffect(() => {
+    if (dirty) setJustSaved(false);
+  }, [dirty]);
 
   async function unarchive() {
     setError(undefined);
@@ -462,11 +474,18 @@ export default function Page() {
                       maxLength={300}
                     />
                   </div>
-                  <Button onClick={saveSteps} disabled={!dirty}>
-                    {t('test.saveSteps')}
+                  <Button onClick={saveSteps} disabled={!dirty || saving}>
+                    {saving ? t('test.saving') : t('test.saveSteps')}
                   </Button>
                   {dirty && <span className="pb-2 text-sm text-muted">{t('test.unsaved')}</span>}
-                  {!dirty && <span className="pb-2 text-xs text-muted">{t('test.stepsKeys')}</span>}
+                  {!dirty && justSaved && (
+                    <span role="status" className="pb-2 text-sm text-muted">
+                      {t('test.savedShort')}
+                    </span>
+                  )}
+                  {!dirty && !justSaved && (
+                    <span className="pb-2 text-xs text-muted">{t('test.stepsKeys')}</span>
+                  )}
                 </div>
               )}
             </Card>
