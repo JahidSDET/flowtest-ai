@@ -810,6 +810,14 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'suiteRunId', ok: U.SuiteRunSchema },
   );
   route(
+    'delete',
+    '/api/v1/suite-runs/{suiteRunId}',
+    'deleteSuiteRun',
+    'Delete a finished suite run with its test runs, results, report data and screenshots',
+    'runs',
+    { params: 'suiteRunId', status: 204 },
+  );
+  route(
     'post',
     '/api/v1/suite-runs/{suiteRunId}/cancel',
     'cancelSuiteRun',

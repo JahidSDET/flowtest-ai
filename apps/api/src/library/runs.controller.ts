@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Inject,
@@ -117,6 +118,11 @@ export class RunsController {
   @Get('suite-runs/:id')
   suiteRun(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     return this.runs.getSuiteRun(u.id, id);
+  }
+  @Delete('suite-runs/:id')
+  @HttpCode(204)
+  async deleteSuiteRun(@CurrentUser() u: AuthUser, @Param('id') id: string) {
+    await this.runs.deleteSuiteRun(u.id, id);
   }
   @Post('suite-runs/:id/cancel')
   @HttpCode(200)
