@@ -1,4 +1,5 @@
 'use client';
+import { DeleteSuiteRunButton } from '@/components/delete-suite-run';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +40,12 @@ export default function Page() {
         <Card>
           <ul className="divide-y divide-border">
             {items.map((sr) => (
-              <li key={sr.id} className="space-y-1 py-3 text-sm">
+              <li key={sr.id} className="relative space-y-1 py-3 pr-12 text-sm">
+                <DeleteSuiteRunButton
+                  projectId={projectId}
+                  suiteRun={sr}
+                  disabled={sr.counts.active > 0}
+                />
                 <div className="flex flex-wrap items-center gap-3">
                   <RunStatusBadge status={sr.status} />
                   <Link

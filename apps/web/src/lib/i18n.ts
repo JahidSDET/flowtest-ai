@@ -1293,6 +1293,15 @@ const en = {
     'This deletes the selected executions for good: their results, their report, and their screenshots and traces. The test cases are not touched. Executions that are still queued or running cannot be deleted.',
   'runs.deleteConfirm': 'Yes, delete executions',
   'runs.deleted': 'Deleted {n} executions.',
+  'runs.deleteSuiteRun': 'Delete this suite run',
+  'runs.deleteSuiteRunNamed': 'Delete suite run {name}',
+  'runs.deleteSuiteRunBusy':
+    'This suite run is still going. Stop it or wait for it to finish first.',
+  'runs.deleteSuiteRunTitle': 'Delete the suite run "{name}"?',
+  'runs.deleteSuiteRunWarning':
+    'This deletes the suite run for good, with every test run inside it: their results, report data, screenshots, traces and videos. Your suite and its tests are not touched. Pass rates and the numbers on the Reports page will no longer count these runs. This cannot be undone.',
+  'runs.deleteSuiteRunConfirm': 'Yes, delete suite run',
+  'runs.suiteRunDeleted': 'Suite run deleted.',
   'runs.compareA': 'Run A (older)',
   'runs.compareB': 'Run B (newer)',
   'runs.compareSame': 'Both runs behaved the same, step for step.',

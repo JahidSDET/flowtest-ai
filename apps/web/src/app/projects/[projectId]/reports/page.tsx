@@ -12,6 +12,7 @@ import {
   type KindFilter,
 } from '@/components/run-status';
 import { Button } from '@/components/form';
+import { DeleteSuiteRunButton } from '@/components/delete-suite-run';
 import { ReportLinks } from '@/components/report-links';
 import { DataTable } from '@/components/ui/data-table';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -239,8 +240,13 @@ export default function Page() {
             {suiteRuns.map((sr) => (
               <li
                 key={sr.id}
-                className="space-y-1 rounded-card border border-border bg-surface p-3 shadow-card"
+                className="relative space-y-1 rounded-card border border-border bg-surface p-3 pr-12 shadow-card"
               >
+                <DeleteSuiteRunButton
+                  projectId={projectId}
+                  suiteRun={sr}
+                  disabled={sr.counts.active > 0}
+                />
                 <Link
                   className="text-sm font-medium underline"
                   href={`/projects/${projectId}/suite-runs/${sr.id}`}

@@ -455,6 +455,22 @@ export class RunsService {
     return this.suiteRunView(id);
   }
 
+  /** Delete one suite run with all of its test runs, results and files (same rules as deleting runs). */
+  async deleteSuiteRun(userId: string, id: string) {
+    const sr = await this.prisma.suiteRun.findUnique({ where: { id } });
+    if (!sr) throw new NotFoundException('That suite run was not found.');
+    const runs = await this.prisma.run.findMany({
+      where: { suiteRunId: id },
+      select: { id: true },
+    });
+    if (runs.length === 0) {
+      await this.lib.project(userId, sr.projectId, 'tests.write', true);
+      await this.prisma.suiteRun.deleteMany({ where: { id } });
+      return;
+    }
+    await this.deleteMany(userId, sr.projectId, { runIds: runs.map((r) => r.id) });
+  }
+
   async cancelSuiteRun(userId: string, id: string) {
     const sr = await this.prisma.suiteRun.findUnique({ where: { id } });
     if (!sr) throw new NotFoundException('That suite run was not found.');
