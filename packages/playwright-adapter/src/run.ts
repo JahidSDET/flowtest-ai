@@ -66,6 +66,11 @@ const API_ONLY: string[] = [
 ];
 
 /** Steps that never change what the page shows, so the replay needs no new picture. */
+/** The note the Playwright import leaves where it could not make a step (see playwright-import recorder). */
+function isImportGap(step: Step): boolean {
+  return step.type === 'addNote' && step.text.startsWith('Not imported');
+}
+
 const OFF_PAGE: string[] = [...API_ONLY, 'addNote', 'extractText'];
 
 /** Steps that picture the page when they find their element, or that leave it to the steps inside them. */
@@ -1181,7 +1186,9 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
                   position,
                   step,
                   description: ctx.captured ?? description,
-                  status: 'PASSED',
+                  // A line the Playwright import could not turn into a step is shown as skipped,
+                  // so a green test never hides that part of the original was left out.
+                  status: isImportGap(step) ? 'SKIPPED' : 'PASSED',
                   durationMs: t1 - t0,
                   atMs: t1 - started,
                   ...(ctx.heals.length ? { heals: [...ctx.heals] } : {}),
