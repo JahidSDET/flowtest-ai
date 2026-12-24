@@ -333,6 +333,11 @@ jobs:
           curl -fsS -X POST http://localhost:8081/api/v1/setup -H 'content-type: application/json' \
             -d '{"adminName":"Olive","adminEmail":"olive@acme.test","adminPassword":"correct horse battery","organizationName":"Acme"}'
           docker compose ps
+      - name: Restore drill (a backup comes back on a clean second install, secrets included)
+        run: |
+          cp deploy/install/test/restore-drill.sh /tmp/restore-drill.sh
+          # The second install needs no dev tools: only jq, which the runner has.
+          DRILL_IMAGES=/tmp/images.tar bash /tmp/restore-drill.sh /tmp/flowtest http://localhost:8081 /tmp/flowtest-restored http://localhost:8082
       - name: Backup, upgrade, failed upgrade rolls back, rotate key, restore
         run: |
           cd /tmp/flowtest
@@ -350,12 +355,6 @@ jobs:
           ./restore.sh "$(ls -d backups/flowtest-* | head -n 1)" --yes
           curl -fsS http://localhost:8081/api/v1/health/ready
           test "$(curl -fsS http://localhost:8081/api/v1/setup/status)" = '{"setupComplete":true}'
-      - name: Restore drill (a backup comes back on a clean second install, secrets included)
-        run: |
-          cp deploy/install/test/restore-drill.sh /tmp/restore-drill.sh
-          echo ci2 > /tmp/flowtest/VERSION
-          # The second install needs no dev tools: only jq, which the runner has.
-          DRILL_IMAGES=/tmp/images.tar bash /tmp/restore-drill.sh /tmp/flowtest http://localhost:8081 /tmp/flowtest-restored http://localhost:8082
       - if: failure()
         run: |
           cd /tmp/flowtest && docker compose logs --no-color | tail -150

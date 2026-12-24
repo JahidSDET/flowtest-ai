@@ -4,7 +4,7 @@
 #
 #   restore-drill.sh SOURCE_DIR SOURCE_URL TARGET_DIR TARGET_URL
 #
-# SOURCE is a running install that already finished the setup wizard as olive@acme.test. The script adds a
+# SOURCE is a running install, with no secrets of its own yet, that already finished the setup wizard as olive@acme.test. The script adds a
 # project, a test, a secret variable and a stored file, makes a backup, stops the source, installs a second,
 # empty copy in TARGET (own Docker project, own ports), puts the saved encryption key in it, restores, and
 # checks that every piece is there and that the secret can be read.
@@ -77,5 +77,10 @@ if WRONG="$(api "$DST_URL" POST "/api/v1/variables/$VAR_ID/reveal" 2>/dev/null |
   fail "the secret was readable with the wrong key"
 fi
 (cd "$DST" && . ./lib.sh && env_set ENCRYPTION_KEY "$KEY" && dc up -d --force-recreate api worker >/dev/null && wait_healthy api 180)
+
+step "Clean up: remove the second install and start the source again"
+(cd "$DST" && . ./lib.sh && dc down -v >/dev/null)
+unset COMPOSE_PROJECT_NAME
+(cd "$SRC" && . ./lib.sh && dc start >/dev/null && wait_stack 240)
 
 echo; echo "Restore drill passed: project, test, secret variable, stored file and account all came back on a clean install."
