@@ -1,6 +1,6 @@
 import { Controller, Get, HttpStatus, Res, Inject } from '@nestjs/common';
 import type { Response } from 'express';
-import type { HealthResponse, ReadyResponse } from '@flowtest/contracts';
+import type { HealthResponse, OperatorInfo, ReadyResponse } from '@flowtest/contracts';
 import { Public } from '../auth/session.guard.js';
 import { HealthService } from './health.service.js';
 
@@ -15,6 +15,16 @@ export class HealthController {
       status: 'ok',
       version: process.env.APP_VERSION ?? '0.1.0',
       uptimeSeconds: Math.round(process.uptime()),
+    };
+  }
+
+  /** Public: the name and contact the install owner chose to show on the privacy and terms page. */
+  @Get('operator')
+  operator(): OperatorInfo {
+    const clean = (v: string | undefined) => v?.trim().slice(0, 200) || null;
+    return {
+      name: clean(process.env.OPERATOR_NAME),
+      email: clean(process.env.OPERATOR_EMAIL),
     };
   }
 

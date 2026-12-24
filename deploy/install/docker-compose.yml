@@ -59,6 +59,8 @@ services:
       GIT_SSL_CAINFO: ${GIT_SSL_CAINFO:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LICENSE_KEY: ${LICENSE_KEY:-}
+      OPERATOR_NAME: ${OPERATOR_NAME:-}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:-}
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
     depends_on:
       migrate: { condition: service_completed_successfully }

@@ -50,10 +50,10 @@ export function AboutCard() {
         <div className="rounded-lg border border-accent/30 bg-accent/10 p-3">
           <dt className="font-medium">{t('about.developer')}</dt>
           <dd className="mt-1 space-y-1">
-            <div>{LEGAL.operatorName}</div>
+            <div>{LEGAL.developerName}</div>
             <div>
-              <a className="underline" href={`mailto:${LEGAL.contactEmail}`}>
-                {LEGAL.contactEmail}
+              <a className="underline" href={`mailto:${LEGAL.developerEmail}`}>
+                {LEGAL.developerEmail}
               </a>
             </div>
             <div>

@@ -18,6 +18,25 @@ async function makeApp(ping?: () => Promise<void>) {
   return app;
 }
 
+describe('operator info', () => {
+  it('is public and null until set', async () => {
+    const app = await makeApp(async () => {});
+    delete process.env.OPERATOR_NAME;
+    delete process.env.OPERATOR_EMAIL;
+    expect((await request(app.getHttpServer()).get('/api/v1/health/operator')).body).toEqual({
+      name: null,
+      email: null,
+    });
+    process.env.OPERATOR_NAME = ' Acme QA ';
+    process.env.OPERATOR_EMAIL = 'privacy@acme.test';
+    const res = await request(app.getHttpServer()).get('/api/v1/health/operator');
+    expect(res.body).toEqual({ name: 'Acme QA', email: 'privacy@acme.test' });
+    delete process.env.OPERATOR_NAME;
+    delete process.env.OPERATOR_EMAIL;
+    await app.close();
+  });
+});
+
 describe('health', () => {
   let ok: INestApplication;
   let down: INestApplication;

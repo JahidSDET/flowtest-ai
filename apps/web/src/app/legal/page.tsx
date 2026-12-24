@@ -1,13 +1,33 @@
+'use client';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { api } from '@/lib/api';
 import { LEGAL, LEGAL_SECTIONS } from '@/lib/legal';
 import { t, type MessageKey } from '@/lib/i18n';
 
 /** Public page: privacy notice and terms. Needs no sign-in, so people can read it before they have an account. */
 export default function LegalPage() {
-  const vars = { operator: LEGAL.operatorName, email: LEGAL.contactEmail };
-  const text = (key: string) => t(key as MessageKey, vars);
+  // Who runs this install comes from the install's own settings, so a client never shows the developer's name as the one holding their data.
+  const op = useQuery({
+    queryKey: ['operator'],
+    queryFn: async () => (await api.GET('/api/v1/health/operator')).data ?? null,
+  });
+  const operator = op.data?.name ?? null;
+  const operatorContact = op.data?.email ?? t('legal.contact.none');
+  const vars = {
+    developer: LEGAL.developerName,
+    operator: operator ?? '',
+    email: LEGAL.developerEmail,
+  };
+  const text = (key: string) => {
+    if (key === 'legal.who.operator') {
+      if (op.isPending) return '';
+      return t(operator ? 'legal.who.operator' : 'legal.who.noOperator', vars);
+    }
+    return t(key as MessageKey, vars);
+  };
   return (
     <div className="min-h-dvh bg-sidebar p-4">
       <main className="mx-auto w-full max-w-3xl space-y-6 rounded-panel bg-background p-6 shadow-pop sm:p-10">
@@ -39,7 +59,10 @@ export default function LegalPage() {
             )}
           </section>
         ))}
-        <p className="text-sm">{t('legal.contact', { email: LEGAL.contactEmail })}</p>
+        <div className="space-y-1 text-sm">
+          <p>{t('legal.contact', { contact: operatorContact })}</p>
+          <p>{t('legal.contact.dev', { email: LEGAL.developerEmail })}</p>
+        </div>
         <Link className="text-sm underline" href="/">
           {t('legal.back')}
         </Link>

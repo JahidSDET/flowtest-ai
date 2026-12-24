@@ -1592,13 +1592,17 @@ const en = {
   'legal.updated': 'Last updated {date}',
   'legal.draft':
     'This is a plain-language summary of how FlowTest handles data. It is not legal advice.',
-  'legal.contact': 'Questions about privacy or these terms: {email}',
+  'legal.contact': 'Questions about this install or your data: {contact}',
   'legal.back': 'Back to FlowTest',
-  'legal.who.title': 'Who this is about',
+  'legal.who.title': 'Who is responsible',
   'legal.who.p1':
-    'FlowTest is open-source software (Apache License 2.0). {operator} ("we") builds it and runs the hosted demo and staging site. When a company installs FlowTest on its own server, that company holds all of its data there. We do not receive it and cannot see it.',
-  'legal.who.p2':
-    'If you use a FlowTest site run by your employer or another company, they decide what is stored and for how long. Ask them for their own policy; this page then only describes what the software itself does.',
+    'FlowTest is open-source software (Apache License 2.0), developed by {developer}. The developer does not receive or see the data in an install of FlowTest.',
+  'legal.who.operator':
+    'This install is run by {operator}. They are responsible for the data stored here, and they decide what is kept and for how long.',
+  'legal.who.noOperator':
+    'This install is run by the organization that gave you the link. That organization is responsible for the data stored here and decides what is kept and for how long. Ask them for their own privacy policy if you need one; this page describes what the software itself does.',
+  'legal.contact.none': 'ask the organization that runs this install.',
+  'legal.contact.dev': 'Questions about the software itself: {email}',
   'legal.data.title': 'What FlowTest stores',
   'legal.data.p1':
     'Everything below is stored in the database and file storage of the install you use.',
@@ -1623,7 +1627,7 @@ const en = {
   'legal.keep.p1':
     'Screenshots, traces, replays and videos are deleted automatically after 30 days by default (the install owner can change this). The run, its steps and its messages stay so history keeps working.',
   'legal.keep.p2':
-    'Everything else stays until it is deleted by a person with permission or the install owner removes it. If the install owner makes backups, they are kept for 14 days by default, so a removed item can remain in a backup until that backup expires.',
+    'Everything else stays until a person with permission deletes it or the install owner removes it. If the install owner makes backups, copies of removed items can remain in a backup until that backup expires.',
   'legal.leaves.title': 'What leaves the server',
   'legal.leaves.p1':
     'FlowTest has no analytics, advertising, tracking or error-reporting service, and loads no third-party scripts. Data leaves your install only when you set up one of these:',
@@ -1640,14 +1644,14 @@ const en = {
     'FlowTest sets one sign-in cookie (not readable by scripts, not sent to other sites) that lasts up to 30 days if you choose "remember me". It also keeps your light or dark choice and your last project in your browser. There are no advertising or tracking cookies.',
   'legal.rights.title': 'Your choices',
   'legal.rights.p1':
-    'You can see, correct and delete your data inside FlowTest where the screens allow it. For anything else, such as removing your account or a copy of your data, write to the contact below, or to the company that runs your install. We answer within a reasonable time.',
+    'You can see, correct and delete your data inside FlowTest where the screens allow it. For anything else, such as removing your account or a copy of your data, ask the organization that runs this install.',
   'legal.terms.title': 'Terms of use',
   'legal.terms.p1':
     'The FlowTest software is licensed under the Apache License 2.0, which governs your right to use, copy and change the code. These terms do not take away any right that license gives you.',
   'legal.terms.p2':
-    'The hosted demo and staging site are provided as they are, without promises about uptime or data safety, and may be reset at any time. Do not keep anything there you cannot lose.',
+    "The developer's own hosted demo and staging sites are provided as they are, without promises about uptime or data safety, and may be reset at any time. Do not keep anything there you cannot lose.",
   'legal.terms.p3':
-    'The software is provided "as is", without warranty of any kind, and to the extent the law allows we are not liable for loss or damage from using it. A paid agreement, if we make one, can add to these terms in writing.',
+    'The software is provided "as is", without warranty of any kind, and to the extent the law allows the developer is not liable for loss or damage from using it. A written agreement between you and the developer or the operator can add to these terms.',
   'legal.use.title': 'Using FlowTest responsibly',
   'legal.use.p1':
     'Only run tests against sites and systems you own or have permission to test. You are responsible for what your tests do and for the data you put in.',
@@ -1655,7 +1659,7 @@ const en = {
     'Do not use FlowTest to attack, overload or break into anything, or to break the law. An install can block tests from reaching private network addresses; the install owner decides.',
   'legal.changes.title': 'Changes and contact',
   'legal.changes.p1':
-    'We may update this page when FlowTest changes. The date at the top shows the latest change.',
+    'This page can change when FlowTest changes. The date at the top shows the latest change.',
   'about.title': 'About FlowTest',
   'about.intro':
     'FlowTest helps you build, run and review browser tests without writing code. Describe a test in plain words, connect an AI assistant to create it for you, and see clear reports of what passed and what failed.',

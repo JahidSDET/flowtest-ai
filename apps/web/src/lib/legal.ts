@@ -1,20 +1,17 @@
 /**
- * Who the privacy notice and terms speak for. A client who runs their own install changes these
- * three values (and nothing else) to put their own name and contact on the page.
- * Do not add anything private here: this page is public.
+ * The developer of the software (not the person responsible for an install's data). Shown in Settings > About
+ * and on the privacy page. The operator of an install sets OPERATOR_NAME and OPERATOR_EMAIL in the install's .env.
  */
 export const LEGAL = {
-  /** Shown as "we". Today: the developer, as an individual (same name as Settings > About). */
-  operatorName: 'Jahidul Islam',
-  /** Where people send privacy and legal questions (same address as Settings > About). */
-  contactEmail: 'jislam.tester@gmail.com',
+  developerName: 'Jahidul Islam',
+  developerEmail: 'jislam.tester@gmail.com',
   /** Change this whenever the text changes. */
   lastUpdated: '2026-12-24',
 } as const;
 
 /** Each section: a heading key and the paragraph or list keys under it, all in i18n.ts. */
 export const LEGAL_SECTIONS: { title: string; body: string[]; list?: string[] }[] = [
-  { title: 'legal.who.title', body: ['legal.who.p1', 'legal.who.p2'] },
+  { title: 'legal.who.title', body: ['legal.who.p1', 'legal.who.operator'] },
   {
     title: 'legal.data.title',
     body: ['legal.data.p1'],
