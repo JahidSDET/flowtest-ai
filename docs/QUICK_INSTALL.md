@@ -4,7 +4,7 @@ Put FlowTest on your own computer or server with one command. It downloads ready
 
 ## What you need
 
-- A Linux server, or a Windows or Mac computer with Docker Desktop installed and running.
+- A Linux server, or a Windows or Mac computer with Docker Desktop installed and running. On a new Ubuntu server, install Docker first: `curl -fsSL https://get.docker.com | sh`, then `sudo usermod -aG docker $USER` and sign in again.
 - About 4 GB of memory and 20 GB of free disk space.
 - For a real web address: a domain name that points at the server, with ports 80 and 443 open.
 
@@ -17,6 +17,8 @@ curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/i
 It asks for the address people will use. Press Enter to use `localhost`. FlowTest is then at http://localhost. On Windows, run it in WSL2 or Git Bash.
 
 ## Install on a server with a domain name
+
+First point the domain's DNS record at the server and open ports 80 and 443. FlowTest asks for its free HTTPS certificate while it starts, and that fails if the domain does not reach the server yet.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash -s -- --host flowtest.example.com

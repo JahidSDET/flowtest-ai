@@ -1,0 +1,62 @@
+name: Clean install check
+# Follows docs/QUICK_INSTALL.md the way a client would: one curl command, published images only
+# (nothing is built from source), then first sign-up, a backup, a restore and a health check.
+# Manual or weekly. A GitHub runner already has Docker, curl and openssl, which a real server may not.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag to download the install files from
+        default: main
+  schedule:
+    - cron: '0 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  clean-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Same one command; the second adds the option for shared servers.
+        variant: [default, block-private]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      REF: ${{ inputs.ref || 'main' }}
+    steps:
+      - name: Start from nothing (no checkout of the repository)
+        run: |
+          docker ps -a; docker images
+          test ! -e "$HOME/flowtest"
+      - name: Install with the one command from the guide
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/jahidsdet/flowtest-ai/$REF/deploy/install/quick-install.sh" \
+            | FLOWTEST_REF="$REF" bash -s -- ${{ matrix.variant == 'block-private' && '--block-private-targets' || '' }}
+      - name: Services are healthy and keys exist
+        run: |
+          cd "$HOME/flowtest"
+          docker compose ps
+          test -s keys/encryption-key-v1.txt
+          # The nightly backup is on by default.
+          crontab -l | grep -F "backup.sh"
+          if [ "${{ matrix.variant }}" = block-private ]; then grep -E '^BLOCK_PRIVATE_TARGETS=(1|true|yes)' .env; else ! grep -E '^BLOCK_PRIVATE_TARGETS=(1|true|yes)' .env; fi
+          curl -fsS http://localhost/api/v1/health
+          curl -fsS http://localhost/api/v1/health/ready
+          curl -fsS http://localhost/api/v1/setup/status
+      - name: First account (the setup page does this)
+        run: |
+          curl -fsS -X POST http://localhost/api/v1/setup -H 'content-type: application/json' \
+            -d '{"adminName":"Install Check","adminEmail":"check@example.com","adminPassword":"Install-check-12345!","organizationName":"Install check","createSampleProject":true}'
+      - name: Backup then restore
+        run: |
+          cd "$HOME/flowtest"
+          ./backup.sh
+          latest="$(ls -d backups/flowtest-* | tail -1)"
+          ls "$latest"
+          echo restore | ./restore.sh "$latest"
+          curl -fsS http://localhost/api/v1/health/ready
+      - name: Logs when something failed
+        if: failure()
+        run: cd "$HOME/flowtest" && docker compose ps -a && docker compose logs --tail 80
