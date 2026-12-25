@@ -43,13 +43,15 @@ Then follow the [first-test guide](FIRST_TEST.md).
 The **Add custom connector** box in claude.ai cannot use `http://localhost`. It connects from Anthropic's servers, which cannot reach your laptop, so it shows "Enter a public https:// URL". For a local install, use **Claude Code on the same computer** instead:
 
 1. In FlowTest QA open **Integrations**, then **Claude and Codex**. Keep the address as `http://localhost` and press **Create token**. Copy the token (it is shown once).
-2. In Git Bash or a terminal, paste this, with your token instead of `ft_...`:
+2. In Git Bash, paste this and press Enter. It asks for the token (nothing shows while you paste, so the token stays off the screen), keeps only the token's own characters, and adds the connector. Paste with a **right-click** in Git Bash:
 
 ```bash
-claude mcp add --transport http flowtest-local http://localhost/api/v1/mcp --header "Authorization: Bearer ft_..."
+read -s -p "Paste token: " T; T=$(echo "$T" | grep -oE 'ft_[A-Za-z0-9_-]+' | head -1); claude mcp add --scope user --transport http flowtest-local http://localhost/api/v1/mcp --header "Authorization: Bearer $T"; claude mcp list
 ```
 
-3. Start `claude` and ask it to write your first test. The same page also has a **Test the connection** button.
+3. `claude mcp list` should show `flowtest-local` as connected. Start `claude` and ask it to write your first test. The same page also has a **Test the connection** button.
+
+If it shows an error, remove the entry and try again: `claude mcp remove flowtest-local -s user`. Do not paste the token alone as the header: it must read `Authorization: Bearer` followed by the token, which the command above does for you.
 
 To use claude.ai itself, FlowTest QA must be installed on a server with a public https address (see the [quick install](QUICK_INSTALL.md)).
 
