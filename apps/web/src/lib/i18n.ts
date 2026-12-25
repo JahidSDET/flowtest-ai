@@ -2159,6 +2159,28 @@ const en = {
   'reports.runs': 'Runs',
   'reports.suiteRuns': 'Recent suite runs',
   'suites.noTests': 'No tests here yet.',
+  'signin.checkbox': 'Start already signed in',
+  'signin.hint':
+    'The test begins signed in, using the saved login of this project. Leave it off for tests that check the sign-in itself.',
+  'signin.needsSetup':
+    'Choose the test that signs in first, or this test will stop with an error.',
+  'signin.isSignInTest': 'This is the test that signs in, so it always starts signed out.',
+  'signin.settingsLink': 'Choose the sign-in test in Project settings.',
+  'signin.on': 'This test now starts already signed in.',
+  'signin.off': 'This test now starts signed out.',
+  'signin.bulkOn': 'Start already signed in',
+  'signin.bulkOff': 'Start signed out',
+  'signin.bulkLabel': 'Signed in or out',
+  'signin.setTitle': 'Sign in once for tests that start signed in',
+  'signin.setHelp':
+    'Choose a test that signs in (for example one that uses your Sign in step group). Tests marked "Start already signed in" then sign in once, reuse that login for 30 minutes, and skip their own sign-in steps when they begin with the same steps. Existing tests stay signed out until you mark them.',
+  'signin.setNone': 'None: every test signs in for itself',
+  'signin.setLabel': 'The test that signs in',
+  'signin.saved': 'Sign-in test saved.',
+  'signin.forget': 'Forget login',
+  'signin.forgetHelp':
+    'Deletes the saved login now, so the next test that starts signed in signs in again. Use it after you change a password.',
+  'signin.forgotten': 'The saved login was deleted.',
   'suites.runSettings': 'How this suite runs',
   'suites.settingsSaved': 'Suite settings saved.',
   'suites.ordered': 'Run the tests one after another, in the order listed below',

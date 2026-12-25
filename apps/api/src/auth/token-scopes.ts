@@ -52,6 +52,7 @@ export function scopesFor(method: string, path: string): TokenScope[] {
   if (m === 'POST' && /^\/pages\/[^/]+\/elements$/.test(path)) return ['write'];
   if (m === 'PATCH' && /^\/(suites|tests|environments)\/[^/]+$/.test(path)) return ['write'];
   if (m === 'PUT' && /^\/environments\/[^/]+\/headers$/.test(path)) return ['write'];
+  if (m === 'PUT' && /^\/projects\/[^/]+\/sign-in$/.test(path)) return ['write'];
   if (m === 'POST' && /^\/tests\/[^/]+\/versions$/.test(path)) return ['write'];
   return [];
 }

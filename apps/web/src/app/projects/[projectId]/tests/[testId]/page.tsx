@@ -26,6 +26,7 @@ import {
   linkOf,
   type TableLink,
 } from '@/components/data-table-picker';
+import { StartSignedIn } from '@/components/start-signed-in';
 import { DeleteTestDialog } from '@/components/delete-test';
 import { LiveRecorder } from '@/components/live-recorder';
 import { useToast } from '@/components/ui/toast';
@@ -368,6 +369,14 @@ export default function Page() {
                   </Link>
                 </p>
               )}
+              <StartSignedIn
+                projectId={projectId}
+                testId={testId}
+                checked={data?.startSignedIn ?? false}
+                signInTestId={project?.signInTestId ?? null}
+                isSignInTest={project?.signInTestId === testId}
+                editable={editable}
+              />
               <div className="mb-4">
                 <DataTablePicker
                   projectId={projectId}

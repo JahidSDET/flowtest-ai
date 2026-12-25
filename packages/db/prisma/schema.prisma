@@ -219,6 +219,9 @@ model Project {
   testIdAttribute      String                @default("data-testid")
   /// Keep API response bodies on the run page. Off keeps only status, headers, size and time (for sensitive data).
   storeApiBodies       Boolean               @default(true)
+  /// The test that signs in. Tests marked "start signed in" reuse its saved login (SavedLogin).
+  signInTestId         String?
+  savedLogins          SavedLogin[]
   defaultBrowser       String                @default("chromium")
   defaultViewport      String                @default("desktop")
   notificationChannels NotificationChannel[]
@@ -234,18 +237,18 @@ model Project {
 }
 
 model Environment {
-  id        String     @id @default(uuid())
+  id        String              @id @default(uuid())
   projectId String
-  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project   Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
   name      String
   baseUrl   String
   /// Login for the site under test, available to steps as {{username}} and {{password}}.
   username  String?
   /// Encrypted like a secret variable ("v<keyVersion>.<iv>.<tag>.<ciphertext>"); never returned by the API.
   password  String?
-  isDefault Boolean    @default(false)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  isDefault Boolean             @default(false)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
   variables Variable[]
   runs      Run[]
   headers   EnvironmentHeader[]
@@ -291,24 +294,24 @@ model Variable {
 }
 
 model TestSuite {
-  id        String      @id @default(uuid())
-  projectId String
-  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  parentId  String?
-  parent    TestSuite?  @relation("SuiteTree", fields: [parentId], references: [id])
-  children  TestSuite[] @relation("SuiteTree")
-  name      String
-  position  Int         @default(0)
-  createdAt DateTime    @default(now())
+  id            String      @id @default(uuid())
+  projectId     String
+  project       Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parentId      String?
+  parent        TestSuite?  @relation("SuiteTree", fields: [parentId], references: [id])
+  children      TestSuite[] @relation("SuiteTree")
+  name          String
+  position      Int         @default(0)
+  createdAt     DateTime    @default(now())
   /// Run the tests one after another in their listed order (otherwise they run side by side).
-  ordered   Boolean     @default(false)
+  ordered       Boolean     @default(false)
   /// With ordered runs: skip the rest once a test did not pass.
-  stopOnFailure Boolean @default(true)
+  stopOnFailure Boolean     @default(true)
   /// The test that signs in. It runs first; the other tests of a suite run start already signed in.
-  loginTestId String?
-  tests     TestCase[]
-  schedules Schedule[]
-  suiteRuns SuiteRun[]
+  loginTestId   String?
+  tests         TestCase[]
+  schedules     Schedule[]
+  suiteRuns     SuiteRun[]
 
   @@index([projectId, parentId, position])
 }
@@ -327,39 +330,41 @@ model AttentionDismissal {
 }
 
 model TestCase {
-  id             String        @id @default(uuid())
-  projectId      String
-  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  suiteId        String?
-  suite          TestSuite?    @relation(fields: [suiteId], references: [id])
-  name           String
-  description    String?
-  status         TestStatus    @default(DRAFT)
-  position       Int           @default(0)
-  archivedAt     DateTime?
-  currentVersion Int           @default(1)
-  createdById    String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  id                 String              @id @default(uuid())
+  projectId          String
+  project            Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  suiteId            String?
+  suite              TestSuite?          @relation(fields: [suiteId], references: [id])
+  name               String
+  description        String?
+  status             TestStatus          @default(DRAFT)
+  position           Int                 @default(0)
+  archivedAt         DateTime?
+  currentVersion     Int                 @default(1)
+  createdById        String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
   /// Set for tests made by an API description import: "openapi:GET /pets/{id}".
-  sourceKey      String?
+  sourceKey          String?
   /// Fingerprint of the operation when it was imported; a re-import compares against it.
-  sourceHash     String?
+  sourceHash         String?
   /// "CLAUDE" when the test was created through the Claude connector; null otherwise.
-  createdVia     String?
+  createdVia         String?
   /// When a person looked at a Claude-made test and approved it.
-  reviewedAt     DateTime?
-  versions       TestVersion[]
-  tags           TestCaseTag[]
-  artifacts      Artifact[]
-  schedules      Schedule[]
-  runs           Run[]
+  reviewedAt         DateTime?
+  /// Start the run already signed in, using the project's sign-in test (see Project.signInTestId).
+  startSignedIn      Boolean             @default(false)
+  versions           TestVersion[]
+  tags               TestCaseTag[]
+  artifacts          Artifact[]
+  schedules          Schedule[]
+  runs               Run[]
+  attentionDismissal AttentionDismissal?
 
   @@index([projectId, status])
   @@index([projectId, archivedAt])
   @@index([suiteId, position])
   @@index([suiteId, sourceKey])
-  attentionDismissal AttentionDismissal?
 }
 
 /// Immutable snapshot. Every save adds a row; restoring an old version adds a new row too.
@@ -701,33 +706,33 @@ model Schedule {
 
 /// Where to tell people when a run ends: a web address (JSON or Slack-style) or email addresses.
 model NotificationChannel {
-  id            String    @id @default(uuid())
-  projectId     String
-  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  name          String
+  id                 String       @id @default(uuid())
+  projectId          String
+  project            Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name               String
   /// WEBHOOK or EMAIL
-  kind          String
+  kind               String
   /// JSON or SLACK (webhooks only)
-  format        String    @default("JSON")
+  format             String       @default("JSON")
   /// Web address, or comma-separated email addresses.
-  target        String
+  target             String
   /// Webhooks: the real web address, encrypted (it often works like a password). `target` then only holds a masked version.
-  targetSecret  String?
+  targetSecret       String?
   /// Signs webhook bodies (HMAC-SHA256); stored encrypted like secret variables.
-  secret        String?
-  onlyFailures  Boolean   @default(true)
+  secret             String?
+  onlyFailures       Boolean      @default(true)
   /// Say so when a failing test or suite passes again.
-  onRecovered   Boolean   @default(true)
+  onRecovered        Boolean      @default(true)
   /// While something keeps failing, repeat the message after this many minutes. Null: once per failure streak.
   remindAfterMinutes Int?
   /// Only these suites and tests. Both empty: the whole project.
-  scopeSuiteIds String[] @default([])
-  scopeTestIds  String[] @default([])
-  enabled       Boolean   @default(true)
-  lastStatus    String?
-  lastAttemptAt DateTime?
-  createdAt     DateTime  @default(now())
-  states        AlertState[]
+  scopeSuiteIds      String[]     @default([])
+  scopeTestIds       String[]     @default([])
+  enabled            Boolean      @default(true)
+  lastStatus         String?
+  lastAttemptAt      DateTime?
+  createdAt          DateTime     @default(now())
+  states             AlertState[]
 
   @@index([projectId])
 }
@@ -738,8 +743,8 @@ model AlertState {
   channel        NotificationChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
   /// "test:<id>" or "suite:<id or name>"
   key            String
-  failing        Boolean   @default(false)
-  failStreak     Int       @default(0)
+  failing        Boolean             @default(false)
+  failStreak     Int                 @default(0)
   failingSince   DateTime?
   lastNotifiedAt DateTime?
 
@@ -1078,4 +1083,19 @@ model CustomItemVersion {
   updatedAt   DateTime   @updatedAt
 
   @@unique([itemId, version])
+}
+
+/// A browser sign-in kept for tests that start signed in: one per project and environment, encrypted,
+/// reused until it is older than SAVED_LOGIN_MINUTES or someone presses "Forget login".
+model SavedLogin {
+  id        String   @id @default(uuid())
+  /// "<projectId>:<environmentId or none>"
+  key       String   @unique
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// Encrypted JSON: the browser's storage state and the page the sign-in ended on.
+  state     String
+  savedAt   DateTime @default(now())
+
+  @@index([projectId])
 }
