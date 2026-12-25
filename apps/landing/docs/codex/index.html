@@ -87,13 +87,33 @@
 </head>
 <body>
 <div class="bgglow" aria-hidden="true"></div>
-{NAV}
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
+  <div class="links"><a href="/docs/">Docs</a><a href="/help/">Help</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
+  <a class="btn sm" href="/#contact">Contact me</a>
+</div></nav>
 <main class="doc wrap">
-<p class="crumbs">{crumb_html}</p>
-<h1>{E(h1)}</h1>
-{body}
-<p class="updated">Last updated {DATE}. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Docs</a> / Connect Codex</p>
+<h1>How do I connect OpenAI Codex to FlowTest QA?</h1>
+<p class="answer">Codex speaks MCP, the same protocol as the Claude connector, so it uses the same FlowTest QA tools, limits and token scopes. Create a connector token, add the FlowTest QA address to Codex with <code>codex mcp add</code>, then ask Codex to list your projects.</p>
+<h2>With a token</h2>
+<ol><li>Sign in as an Owner or Admin, open <strong>Integrations, Claude and Codex integration</strong> and press <strong>Create connector token</strong>.</li>
+<li>In a terminal:
+<pre><code>export FLOWTEST_TOKEN=ft_...
+codex mcp add flowtest --url https://flowtest.example.com/api/v1/mcp --bearer-token-env-var FLOWTEST_TOKEN</code></pre>
+Codex stores only the variable's name, never the token.</li>
+<li>Start Codex and ask: "List my FlowTest projects."</li></ol>
+<h2>By signing in (OAuth)</h2>
+<pre><code>codex mcp add flowtest --url https://flowtest.example.com/api/v1/mcp
+codex mcp login flowtest</code></pre>
+<p>Codex opens FlowTest QA in your browser. Sign in, choose what it may do and which projects, and press Allow.</p>
+<h2>Notes</h2>
+<ul><li>Codex's own MCP commands change between releases. If a flag is rejected, run <code>codex mcp add --help</code>.</li>
+<li>Nothing in FlowTest QA is Claude-only. See the <a href="/docs/claude-connector/">Claude connector guide</a> for the tool list.</li></ul>
+<p>Source: <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/CODEX_CONNECTOR.md">Codex connector guide on GitHub</a>.</p>
+<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
 </main>
-{FOOT}
+<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
+<a href="/docs/">Docs</a><a href="/help/">Help</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
 </body>
 </html>

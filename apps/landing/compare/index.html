@@ -81,13 +81,37 @@
 </head>
 <body>
 <div class="bgglow" aria-hidden="true"></div>
-{NAV}
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
+  <div class="links"><a href="/docs/">Docs</a><a href="/help/">Help</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
+  <a class="btn sm" href="/#contact">Contact me</a>
+</div></nav>
 <main class="doc wrap">
-<p class="crumbs">{crumb_html}</p>
-<h1>{E(h1)}</h1>
-{body}
-<p class="updated">Last updated {DATE}. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+<p class="crumbs"><a href="/">Home</a> / Compare</p>
+<h1>FlowTest QA vs writing Playwright tests by hand</h1>
+<p class="answer">Hand-written Playwright gives full control and lives in your repository. FlowTest QA is a front end for Playwright: Claude or Codex writes readable steps, FlowTest QA runs them, keeps replays and reports, and exports plain Playwright code, so you can start fast and still leave at any time.</p>
+<table>
+<thead><tr><th></th><th>Hand-written Playwright</th><th>FlowTest QA</th></tr></thead>
+<tbody>
+<tr><th>Who can write tests</th><td>People who code in TypeScript or another supported language</td><td>Anyone who can describe a test; Claude or Codex writes the steps</td></tr>
+<tr><th>How a test reads</th><td>Code</td><td>Plain-language steps, with exported Playwright code on demand</td></tr>
+<tr><th>Running tests</th><td>You set up the runner, browsers and CI</td><td>Runs in the app on your own server, or on a schedule</td></tr>
+<tr><th>Failure analysis</th><td>Traces and reports you configure</td><td>Step-by-step replay of each failed step, screenshots and reports built in</td></tr>
+<tr><th>Alerts</th><td>You build them in CI</td><td>Slack and email alerts on first failure and on recovery</td></tr>
+<tr><th>When a page changes</th><td>You fix the locators by hand</td><td>Self-healing locators help find the element again</td></tr>
+<tr><th>Control</th><td>Full control of every line</td><td>Steps cover common actions; custom items extend them; export gives the full code</td></tr>
+<tr><th>Cost</th><td>Free (open source)</td><td>Free (Apache-2.0); optional paid setup and training</td></tr>
+<tr><th>Lock-in</th><td>None</td><td>None: tests export as plain Playwright and can be pushed to Git</td></tr>
+<tr><th>Your data</th><td>Stays where you run it</td><td>Stays on your server</td></tr>
+</tbody></table>
+<h2>When is hand-written Playwright the better choice?</h2>
+<p>When your team already has a mature Playwright suite and wants every detail in code review, or needs behaviour the steps do not cover.</p>
+<h2>When is FlowTest QA the better choice?</h2>
+<p>When manual testers need to automate without learning code, when you want results, replays and alerts without building them, or when you want Claude or Codex to write the first version of each test. You can import existing Playwright files and export them again later.</p>
+<p>Try it: <a href="/docs/install/">install in five minutes</a>.</p>
+<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
 </main>
-{FOOT}
+<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
+<a href="/docs/">Docs</a><a href="/help/">Help</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
 </body>
 </html>
