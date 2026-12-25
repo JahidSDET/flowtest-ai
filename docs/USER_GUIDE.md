@@ -85,7 +85,7 @@ To write, change and run tests by talking to Claude, ask your admin for the conn
 
 ### Prompt templates
 
-Not sure what to type? Open **Get started**, then the **Prompt templates** tab. It has two cards: **One test** and **Test suite**.
+Not sure what to type? Open **Prompt templates** in the left menu (under Testing, after Custom steps & checks). It has two cards: **One test** and **Test suite**.
 
 1. Pick the project and environment, and the suite the tests go in.
 2. Choose how the tests sign in (already signed in, signs in itself, or none), what data to use, and what should happen when Claude is done (create, run and report is the default).

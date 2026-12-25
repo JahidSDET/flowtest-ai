@@ -1961,9 +1961,7 @@ const en = {
   'cwc.intro':
     'Connect Claude or Codex once, then describe a test in plain words. It opens your page, reads the real buttons and fields, and saves the steps here for you to review.',
   'nav.getStarted': 'Get started',
-  'gs.tabSteps': 'Steps',
-  'gs.tabPrompts': 'Prompt templates',
-  'gs.tabsLabel': 'Get started sections',
+  'gs.promptsLink': 'Prompt templates',
   'pt.title': 'Prompt templates',
   'pt.intro':
     'Fill in a card, press Copy, and paste the text into Claude, Codex or Cowork. Your AI then builds the tests in FlowTest QA for you. Nothing is sent from here, and there is no place for a password.',
@@ -2157,6 +2155,7 @@ const en = {
   'nav.group.workspace': 'Workspace',
   'nav.runs': 'Runs',
   'nav.custom': 'Custom steps & checks',
+  'nav.prompts': 'Prompt templates',
   'exec.tab': 'Runs',
   'nav.apiTesting': 'API testing',
   'nav.integrations': 'Integrations',
