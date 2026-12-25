@@ -1,13 +1,13 @@
-# FlowTest
+# FlowTest QA (formerly FlowTest)
 
-> FlowTest is a free, open-source (Apache-2.0) test automation platform. You describe a browser test in plain words to Claude (or Codex), FlowTest builds readable steps, runs them in real browsers (Chromium, Firefox, WebKit, Edge, plus phone and tablet sizes) on your own server, replays every step, and exports plain Playwright TypeScript. It also tests APIs, runs suites and schedules, and sends Slack or email alerts.
+> FlowTest QA is a free, open-source (Apache-2.0) test automation platform. You describe a browser test in plain words to Claude (or Codex), FlowTest QA builds readable steps, runs them in real browsers (Chromium, Firefox, WebKit, Edge, plus phone and tablet sizes) on your own server, replays every step, and exports plain Playwright TypeScript. It also tests APIs, runs suites and schedules, and sends Slack or email alerts.
 
-FlowTest is built by Jahidul Islam, an SDET. Tests, screenshots and secrets stay on the server you install it on. Setup, integration and training are available from the developer; the software is free.
+FlowTest QA is built by Jahidul Islam, an SDET. Tests, screenshots and secrets stay on the server you install it on. Setup, integration and training are available from the developer; the software is free.
 
 ## Key facts
 - License: Apache-2.0, open source
 - Install: one command with Docker (about five minutes)
-- AI tools: Claude through the FlowTest connector (MCP); Codex is supported too
+- AI tools: Claude through the FlowTest QA connector (MCP); Codex is supported too
 - Export: any test as plain Playwright TypeScript, or push to Git
 - Browsers: Chromium, Firefox, WebKit, Edge, phone and tablet emulation
 
