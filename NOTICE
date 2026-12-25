@@ -1,4 +1,4 @@
-FlowTest AI
+FlowTest QA
 Copyright 2026 Jahidul Islam
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -6,3 +6,5 @@ It depends on open source packages under their own licenses, among them
 MIT, ISC, BSD, Apache-2.0, MPL-2.0 (axe-core, lightningcss), EPL-2.0 (elkjs)
 and LGPL-3.0 (sharp's libvips, used as an unmodified shared library).
 Run `pnpm licenses list` for the full list.
+
+The name "FlowTest QA" and its logo are not covered by this license; see TRADEMARK.md.

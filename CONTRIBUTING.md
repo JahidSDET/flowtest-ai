@@ -1,4 +1,4 @@
-# Contributing to FlowTest QA AI
+# Contributing to FlowTest QA
 
 Thanks for helping. FlowTest QA is one reusable platform for every client install, so the question for every change is: can the next install get this by configuration, without a code change?
 
@@ -20,7 +20,7 @@ Follow **Quick start (development)** in the [README](README.md). You need Node 2
 
 ## Pull requests
 
-Describe what changed and why, and how you checked it. Keep them small and focused. By contributing you agree that your work is released under the [Apache License 2.0](LICENSE).
+Describe what changed and why, and how you checked it. Keep them small and focused. By opening a pull request you agree to the [contributor agreement](CLA.md): your work is released under the [Apache License 2.0](LICENSE), and the project owner may also offer it under other terms, for example in a commercial version. The pull request form has a box to tick.
 
 ## Security problems
 
