@@ -111,7 +111,8 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
   }
 
   const url = address.replace(/\/+$/, '');
-  const isLocal = /^https?:\/\/(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(url);
+  const isLocal =
+    /^https?:\/\/(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(url);
   const claudeCode = `claude mcp add flowtest -e FLOWTEST_URL=${url} -e FLOWTEST_TOKEN=${token ?? ''} -- node flowtest-mcp.mjs`;
   const remote = `claude mcp add --transport http flowtest ${url}/api/v1/mcp --header "Authorization: Bearer ${token ?? ''}"`;
   // OpenAI Codex reads the same connector: a token in an environment variable, or a sign-in with no token.
@@ -145,7 +146,11 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
       </Link>
       <ErrorNote>{error}</ErrorNote>
       <div className="space-y-3 text-sm">
-        <div role="tablist" aria-label={t('claude.where')} className="flex gap-1 border-b border-border">
+        <div
+          role="tablist"
+          aria-label={t('claude.where')}
+          className="flex gap-1 border-b border-border"
+        >
           {(['online', 'local'] as const).map((id) => (
             <button
               key={id}

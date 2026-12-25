@@ -18,6 +18,8 @@ import {
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
+import { CircleHelp } from 'lucide-react';
+import { Popover } from '@/components/ui/popover';
 import { TestHeaders, type TestHeaderRow } from '@/components/test-headers';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import {
@@ -358,17 +360,10 @@ export default function Page() {
           )}
           {tab === 'steps' && !recording && (
             <Card>
-              <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
-              {editable && <p className="mb-3 text-xs text-muted">{t('test.recordHint')}</p>}
-              {editable && (
-                <p className="mb-3 text-xs text-muted">
-                  {t('test.recordPluginHint')}{' '}
-                  <Link href="/recorder" className="font-medium underline">
-                    {t('test.recordPlugin')}
-                  </Link>
-                </p>
+              {steps.length === 0 && (
+                <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
               )}
-              <div className="mb-4">
+              <div className="mb-4 rounded-md border border-border bg-soft p-3">
                 <DataTablePicker
                   projectId={projectId}
                   label={t('test.dataTable')}
@@ -414,7 +409,20 @@ export default function Page() {
                 projectKind={project?.kind ?? 'UI'}
                 beforeAdd={
                   editable && project?.kind !== 'API' ? (
-                    <Button onClick={() => setRecording(true)}>{t('test.record')}</Button>
+                    <span className="flex flex-wrap items-center gap-3">
+                      <span className="flex items-center gap-1">
+                        <Button onClick={() => setRecording(true)}>{t('test.record')}</Button>
+                        <Popover
+                          label={t('test.recordHelp')}
+                          trigger={<CircleHelp aria-hidden className="size-4" />}
+                        >
+                          <p className="text-sm">{t('test.recordHint')}</p>
+                        </Popover>
+                      </span>
+                      <Link href="/recorder" className="text-xs font-medium underline">
+                        {t('test.recordPlugin')}
+                      </Link>
+                    </span>
                   ) : undefined
                 }
                 projectId={projectId}

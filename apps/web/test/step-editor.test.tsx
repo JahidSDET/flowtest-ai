@@ -159,3 +159,42 @@ describe('StepEditor: make a test step group from steps', () => {
     expect(saved).toEqual([{ name: 'Login', ids: ['a', 'c'] }]);
   });
 });
+
+describe('StepEditor: delete several steps', () => {
+  const steps: Step[] = [
+    { id: 'a', type: 'navigate', url: '/one' },
+    { id: 'b', type: 'if', condition: { kind: 'variableEquals', name: 'n', text: '1' } },
+    { id: 'c', type: 'navigate', url: '/two' },
+    { id: 'd', type: 'end' },
+    { id: 'e', type: 'navigate', url: '/three' },
+  ];
+
+  it('deletes ticked steps with their If/End partner and can undo', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Harness initial={steps} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByLabelText('Select step 1'));
+    fireEvent.click(screen.getByLabelText('Select step 2'));
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    expect(screen.getByText(/\+ 1 matching/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByTestId('count').textContent).toBe('2');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByTestId('count').textContent).toBe('5');
+  });
+
+  it('selects all and clears', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Harness initial={steps} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByLabelText('Select step 3'));
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    expect(screen.getByText('5 selected')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByText('5 selected')).toBeNull();
+  });
+});

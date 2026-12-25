@@ -15,8 +15,11 @@ export function useSystemHealth(orgId: string | undefined, enabled: boolean) {
     enabled: enabled && !!orgId,
     refetchInterval: 30_000,
     queryFn: async () =>
-      (await api.GET('/api/v1/organizations/{orgId}/run-stats', { params: { path: { orgId: orgId! } } }))
-        .data,
+      (
+        await api.GET('/api/v1/organizations/{orgId}/run-stats', {
+          params: { path: { orgId: orgId! } },
+        })
+      ).data,
   });
   const h = health.data;
   const s = stats.data;

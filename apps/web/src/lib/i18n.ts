@@ -86,7 +86,8 @@ const en = {
   'install.domainHelp':
     'Replace flowtest.example.com with your own address. FlowTest QA gets a free HTTPS certificate by itself.',
   'install.checkTitle': 'Check that it works',
-  'install.check1': 'Open the address the command prints. You should see the FlowTest QA setup page.',
+  'install.check1':
+    'Open the address the command prints. You should see the FlowTest QA setup page.',
   'install.check2':
     'Create the first account. It becomes the Owner. Say yes to the sample project.',
   'install.check3': 'Open Admin and look at the system health. Every line should say OK.',
@@ -100,7 +101,8 @@ const en = {
   'install.set3':
     'Keep keys/encryption-key-v1.txt somewhere safe that is not this server. Backups cannot be read without it.',
   'install.updateTitle': 'Update later',
-  'install.updateHelp': 'This saves a backup, downloads the newest version and restarts FlowTest QA.',
+  'install.updateHelp':
+    'This saves a backup, downloads the newest version and restarts FlowTest QA.',
   'admin.title': 'Admin',
   'admin.queueHelp': 'Waiting and running tests.',
   'admin.statusOk': 'Test worker and database are running.',
@@ -372,7 +374,7 @@ const en = {
   'env.headers': 'Request headers',
   'thdr.title': 'Request headers for this test',
   'thdr.intro':
-    'Added to every request of this test, on top of the environment headers. A header with the same name replaces the environment one; "Remove" takes it off. Use {{variables}} for secret values.',
+    'Added to every request of this test. Same name as an environment header replaces it. Use {{variables}} for secrets.',
   'thdr.valuePlaceholder': '{{token}}',
   'hdr.title': 'Request headers',
   'hdr.intro':
@@ -499,8 +501,7 @@ const en = {
   'recorder.limits':
     'The recorder follows the tab you started in. It does not yet record inside frames, or steps in other tabs.',
   'test.steps': 'Steps',
-  'test.stepsIntro':
-    'Each step is one action or check. Variables like {{email}} are filled in at run time.',
+  'test.stepsIntro': 'Each step is one action or check. Add the first one below.',
   'test.screenshotAlt': 'Screenshot taken when step {n} was recorded',
   'test.openScreenshot': 'Open screenshot',
   'test.noSteps': 'This test has no steps yet. Add the first one below.',
@@ -956,13 +957,22 @@ const en = {
   'test.deleteTableStays': 'The data table "{name}" stays, because other tests use it.',
   'test.deletedTableKept': 'The test was deleted, but its data table was kept. {reason}',
   'test.noDataTable': 'No data table (run the test one time)',
-  'test.dataTableHint':
-    'With a data table the test runs once for every row. Its columns become variables like {{email}}.',
+  'test.dataTableHint': 'Runs once for every row. Columns become variables like {{email}}.',
   'test.variablesMissing':
     'Not defined anywhere: {names}. Add them under Environments, as a data table column, or with a "Set a variable" step.',
   'test.stepsKeys': 'Tip: press Ctrl+S to save.',
   'step.pickForGroup': 'Pick step {n} for a test step group',
   'step.groupNameLabel': 'Name the test step group made from {n} selected steps',
+  'step.pick': 'Select step {n}',
+  'step.selectionBar': 'Selected steps',
+  'step.selectedCount': '{n} selected',
+  'step.blockPartners': '+ {n} matching If, Otherwise, Repeat or End steps',
+  'step.selectAll': 'Select all',
+  'step.selectNone': 'Select none',
+  'step.deleteSelected': 'Delete',
+  'step.clearSelection': 'Clear',
+  'step.deleted': 'Deleted {n} steps. Not final until you save.',
+  'step.undo': 'Undo',
   'step.makeGroup': 'Make test step group',
   'step.groupHint': 'Tick the box next to steps to club them into a reusable test step group.',
   'step.savedElement': 'Use a saved element',
@@ -1384,9 +1394,8 @@ const en = {
   'test.record': 'Record steps',
   'test.recordHint':
     'Opens a browser here and turns your clicks into steps. It runs on the FlowTest QA server, so it cannot reach sites behind your VPN.',
-  'test.recordPlugin': 'Record with the Chrome plugin',
-  'test.recordPluginHint':
-    'Behind a VPN or on your own network? The plugin saves a new draft test in this project.',
+  'test.recordPlugin': 'Site behind a VPN? Use the Chrome plugin',
+  'test.recordHelp': 'About recording steps',
   'int.title': 'Integrations',
   'int.hubHelp': 'Connect FlowTest QA to the tools your team already uses.',
   'int.slack.title': 'Slack integration',
@@ -1521,33 +1530,44 @@ const en = {
     'Every token below shows who made it, what it may do and when Claude last used it. Revoke one and it stops working at once.',
   'claude.connectedLink': 'See connected apps and revoke access',
   'claude.localNote':
-    "This address only works on this computer. In claude.ai, the \"Add custom connector\" box cannot use it, because it connects from Anthropic's servers. Use Claude Code on this same computer with the first command below, or the Claude Desktop file below.",
+    'This address only works on this computer. In claude.ai, the "Add custom connector" box cannot use it, because it connects from Anthropic\'s servers. Use Claude Code on this same computer with the first command below, or the Claude Desktop file below.',
   'claude.where': 'Where FlowTest QA runs',
   'claude.where.online': 'On a server (online)',
   'claude.where.local': 'On this computer',
   'local.step1':
     '1. Create a token. Keep the address below as http://localhost (or the port you installed with), then press the button.',
   'local.why':
-    'A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) cannot reach an address on your own computer: its custom connectors run on Claude\'s servers in the cloud, not on your laptop. Claude Code and Codex are started on your computer, from a terminal such as Git Bash, so they can. Pick one with the tabs below. (Claude Desktop can also read a settings file that runs the downloaded connector file on this computer; that needs Node and is on the Online tab.)',
+    "A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) cannot reach an address on your own computer: its custom connectors run on Claude's servers in the cloud, not on your laptop. Claude Code and Codex are started on your computer, from a terminal such as Git Bash, so they can. Pick one with the tabs below. (Claude Desktop can also read a settings file that runs the downloaded connector file on this computer; that needs Node and is on the Online tab.)",
   'local.shotAlt': 'A Git Bash window showing the Claude Code welcome screen.',
   'local.shot': 'Claude Code started in Git Bash on your computer:',
   'local.step2':
     '2. Paste the command below into a terminal, then paste the token when it asks. The token stays hidden, so it is not shown on screen or saved in your history.',
-  'local.shellClaude': 'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Claude Code installed.',
-  'local.shellCodex': 'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Codex installed. The token is only kept for this window, so run the command again in a new window.',
-  'local.checkClaude': '3. The last line lists your connections. flowtest-local should say Connected.',
-  'local.checkCodex': '3. The last line lists your connections. flowtest-local should be listed and enabled.',
-  'local.step4': '4. Start it and ask for a first test. Name flowtest-local so it does not use an older connection:',
+  'local.shellClaude':
+    'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Claude Code installed.',
+  'local.shellCodex':
+    'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Codex installed. The token is only kept for this window, so run the command again in a new window.',
+  'local.checkClaude':
+    '3. The last line lists your connections. flowtest-local should say Connected.',
+  'local.checkCodex':
+    '3. The last line lists your connections. flowtest-local should be listed and enabled.',
+  'local.step4':
+    '4. Start it and ask for a first test. Name flowtest-local so it does not use an older connection:',
   'local.prompt':
     'Use flowtest-local only. List my projects, then create a test in the sample project that opens https://www.saucedemo.com, logs in with username standard_user and password secret_sauce, and checks that the Products page appears. Run it and tell me the result.',
-  'local.good': 'A good result looks like this (the test is created, run and passed in about 20 seconds):',
+  'local.good':
+    'A good result looks like this (the test is created, run and passed in about 20 seconds):',
   'local.goodAlt': 'Claude Code reporting that a new login test passed.',
   'local.mistakes': 'If it does not connect',
-  'local.m1': 'The header must read "Authorization: Bearer" followed by the token. The command above does this for you.',
-  'local.m2': 'A hidden character can come along when you copy a token. The command keeps only the token itself.',
-  'local.m5': 'If the Claude Code window says "API Usage Billing", type /login and pick your Claude plan (Pro or Max) to use that instead.',
-  'local.m3': 'Type your request in Claude Code or Codex on this computer, not in claude.ai in the browser.',
-  'local.m4': 'Codex reads the token from the window where you ran the command. If it says unauthorized, run the command again in the window where you start Codex.',
+  'local.m1':
+    'The header must read "Authorization: Bearer" followed by the token. The command above does this for you.',
+  'local.m2':
+    'A hidden character can come along when you copy a token. The command keeps only the token itself.',
+  'local.m5':
+    'If the Claude Code window says "API Usage Billing", type /login and pick your Claude plan (Pro or Max) to use that instead.',
+  'local.m3':
+    'Type your request in Claude Code or Codex on this computer, not in claude.ai in the browser.',
+  'local.m4':
+    'Codex reads the token from the window where you ran the command. If it says unauthorized, run the command again in the window where you start Codex.',
   'claude.remote':
     'Easiest, for Claude Code: nothing to download and no Node needed. Paste this into a terminal (Claude on your computer must be able to open the address above):',
   'claude.local':
