@@ -13,6 +13,14 @@ FlowTest QA is built by Jahidul Islam, an SDET. Tests, screenshots and secrets s
 
 ## Links
 - [Home page](https://flowtestqa.flowgenius.tech/): overview, features, install, FAQ
+- [Documentation hub](https://flowtestqa.flowgenius.tech/docs/): install, connect Claude, connect Codex, alerts
+- [Install in five minutes](https://flowtestqa.flowgenius.tech/docs/install/)
+- [Connect Claude](https://flowtestqa.flowgenius.tech/docs/claude-connector/)
+- [Connect OpenAI Codex](https://flowtestqa.flowgenius.tech/docs/codex/)
+- [Slack and email alerts](https://flowtestqa.flowgenius.tech/docs/alerts/)
+- [FAQ](https://flowtestqa.flowgenius.tech/faq/)
+- [Compared with writing Playwright by hand](https://flowtestqa.flowgenius.tech/compare/)
+- [About the developer](https://flowtestqa.flowgenius.tech/about/)
 - [Source code and documentation](https://github.com/jahidsdet/flowtest-ai): README, install and user guides
 - [Quick install guide](https://github.com/jahidsdet/flowtest-ai/blob/main/docs/QUICK_INSTALL.md)
 - [Claude connector guide](https://github.com/jahidsdet/flowtest-ai/blob/main/docs/CLAUDE_CONNECTOR.md)

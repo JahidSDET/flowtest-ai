@@ -107,3 +107,22 @@ nav .links a:hover::after,nav .links a.on::after{width:50%;left:25%}
 
 
 .logo,.logo:hover{text-decoration:none}
+/* documentation pages */
+.doc{max-width:860px;padding:40px 20px 70px}
+.doc h1{font-size:clamp(28px,4.5vw,44px);line-height:1.15;margin:6px 0 18px}
+.doc h2{text-align:left;font-size:clamp(22px,3vw,28px);margin:34px 0 10px;color:var(--gold2)}
+.doc p,.doc li{color:var(--txt);line-height:1.7}
+.doc li{margin:6px 0}
+.doc a{color:var(--em)}
+.doc .crumbs{color:var(--mut);font-size:14px;margin:0}.doc .crumbs a{color:var(--mut)}
+.doc .answer{font-size:18px;padding:18px 20px;border-radius:16px;border:1px solid rgba(34,196,147,.4);background:rgba(34,196,147,.08)}
+.doc pre{max-width:100%;margin:12px 0 20px}
+.doc code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.doc p code,.doc li code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}
+.doc .grid{margin:22px 0}
+.doc a.card{text-decoration:none;color:var(--txt)}.doc a.card h3{color:var(--gold2)}
+.doc table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px}
+.doc th,.doc td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.doc thead th{background:rgba(255,255,255,.08)}.doc tbody th{background:rgba(255,255,255,.04);width:20%}
+.doc .updated{margin-top:40px;color:var(--mut);font-size:14px}
+@media(max-width:640px){.doc table{display:block;overflow-x:auto}}
