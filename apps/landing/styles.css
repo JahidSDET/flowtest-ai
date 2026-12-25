@@ -204,3 +204,10 @@ body{overflow-x:clip}
 .gp .pic img.bot{object-position:bottom}
 .gp .phone img{height:100%;max-height:none;object-fit:contain}
 .gal.js .gp.on{display:block}
+
+/* main buttons get space above the laptop; screen buttons sit right under it */
+.hero .cta{margin-bottom:48px}
+.gal .laptop{margin-top:0}
+.gal .gtabs{margin:26px 0 0}
+.gal .gcaps{margin-top:18px}
+@media(max-width:760px){.hero .cta{margin-bottom:32px}.gal .gtabs{margin-top:22px}}
