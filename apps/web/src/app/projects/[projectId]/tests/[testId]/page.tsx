@@ -371,6 +371,7 @@ export default function Page() {
                 signInTestId={project?.signInTestId ?? null}
                 isSignInTest={project?.signInTestId === testId}
                 editable={editable}
+                steps={steps}
               />
               <div className="mb-4 grid gap-3 xl:grid-cols-2 xl:items-start">
                 <div className="rounded-md border border-border bg-soft p-3">
