@@ -10,6 +10,7 @@ FlowTest QA is built by Jahidul Islam, an SDET. Tests, screenshots and secrets s
 - AI tools: Claude through the FlowTest QA connector (MCP); Codex is supported too
 - Export: any test as plain Playwright TypeScript, or push to Git
 - Browsers: Chromium, Firefox, WebKit, Edge, phone and tablet emulation
+- Built with: TypeScript, React, Next.js, Tailwind CSS, Node.js, NestJS, Prisma, PostgreSQL, Zod, Better Auth, Playwright, Docker, MCP, pnpm, Turborepo, Vitest, ESLint, GitHub Actions, Caddy (all open source)
 
 ## Links
 - [Home page](https://flowtestqa.flowgenius.tech/): overview, features, install, FAQ

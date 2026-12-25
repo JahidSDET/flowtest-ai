@@ -126,3 +126,21 @@ nav .links a:hover::after,nav .links a.on::after{width:50%;left:25%}
 .doc thead th{background:rgba(255,255,255,.08)}.doc tbody th{background:rgba(255,255,255,.04);width:20%}
 .doc .updated{margin-top:40px;color:var(--mut);font-size:14px}
 @media(max-width:640px){.doc table{display:block;overflow-x:auto}}
+
+/* software stack: four cards that slide over each other while scrolling */
+body{overflow-x:clip}
+#stack .sg small{color:var(--gold2);letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+#stack .sg h3{margin:4px 0 6px;font-size:26px}#stack .sg p{margin:0}
+#stack .tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+#stack .tool{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-align:center;text-decoration:none;font-size:13px;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .5s ease-out,transform .5s ease-out,border-color .2s;transition-delay:calc(var(--n)*70ms)}
+#stack .tool b{font-weight:500}#stack .seen .tool{opacity:1;transform:none}
+#stack .seen .tool:hover{transform:translateY(-3px);border-color:rgba(34,196,147,.6);transition-delay:0s}
+#stack .note{text-align:center;color:var(--mut);font-size:13px;margin-top:22px}
+#stack .deck{max-width:880px;margin:0 auto}
+#stack .stk{position:sticky;top:calc(96px + var(--i)*26px);padding-bottom:46vh}
+#stack .stk:last-child{padding-bottom:0}
+#stack .sg{position:relative;display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:center;padding:30px;background:linear-gradient(160deg,#1b2d52,#0e1d3d);transform-origin:50% 0;will-change:transform;box-shadow:0 -14px 40px rgba(0,0,0,.45),0 20px 50px rgba(0,0,0,.4)}
+#stack .sg:hover{transform:none}
+#stack .sg::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#040c20;opacity:var(--dim,0);pointer-events:none}
+@media(max-width:700px){#stack .sg{grid-template-columns:1fr;padding:22px}#stack .stk{padding-bottom:30vh}#stack .tl{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){#stack .stk{position:static;padding-bottom:20px}#stack .sg{transform:none!important}#stack .tool{opacity:1;transform:none;transition:none}}
