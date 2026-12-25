@@ -1,9 +1,15 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
 @import '@flowtest/ui/tokens.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display:
+    'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--ft-background);
   --color-surface: var(--ft-surface);
   --color-border: var(--ft-border);
@@ -46,14 +52,27 @@ body {
 }
 
 body {
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+/* Headings use the display face and wrap evenly; paragraphs avoid a lone last word. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+/* Numbers keep one width so columns and counters line up and never jump. */
+table,
+dd,
+time,
+[data-numeric] {
+  font-variant-numeric: tabular-nums;
 }
 /* Touch-friendly controls on small screens. */
 @media (pointer: coarse) {
@@ -254,4 +273,31 @@ select {
   border-radius: var(--ft-radius-control);
   background-color: color-mix(in srgb, var(--tint) 14%, var(--ft-surface));
   box-shadow: var(--ft-shadow-raised-soft);
+}
+
+/* Calm entrance for page headers, cards and tables: short, ease-out, transform and opacity only.
+   It plays once when the element appears; people who prefer less motion get a fade without movement. */
+:root {
+  --ft-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes ft-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ft-fade {
+  from {
+    opacity: 0;
+  }
+}
+.ft-enter {
+  animation: ft-enter 0.22s var(--ft-ease-out) both;
+  animation-delay: calc(var(--ft-i, 0) * 40ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-enter,
+  .ft-pop {
+    animation-name: ft-fade;
+  }
 }

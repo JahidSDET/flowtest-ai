@@ -17,11 +17,11 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-6 space-y-2">
+    <header className="ft-enter mb-6 space-y-2">
       {crumbs && crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 break-words text-2xl font-semibold tracking-tight">
+          <h1 className="flex items-center gap-2 break-words text-[1.75rem] font-bold leading-tight tracking-tight">
             {icon && (
               <span aria-hidden className="flex items-center gap-1">
                 {icon}
@@ -29,7 +29,11 @@ export function PageHeader({
             )}
             {title}
           </h1>
-          {description && <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>}
+          {description && (
+            <p className="mt-1.5 max-w-2xl text-[0.9375rem] leading-relaxed text-muted">
+              {description}
+            </p>
+          )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

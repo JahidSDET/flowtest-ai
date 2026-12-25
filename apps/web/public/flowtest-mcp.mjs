@@ -63112,6 +63112,18 @@ var UpdateVariableSchema = external_exports.object({
   value: external_exports.string().max(5e3).optional(),
   isSecret: external_exports.boolean().optional()
 });
+var SaveVariablesSchema = external_exports.object({
+  environmentId: external_exports.string().nullable().optional(),
+  variables: external_exports.array(external_exports.object({
+    key: VariableKey,
+    value: external_exports.string().max(5e3),
+    isSecret: external_exports.boolean().default(false)
+  })).min(1, "Enter at least one variable.").max(200, "Save at most 200 variables at a time.")
+});
+var SaveVariablesResultSchema = external_exports.object({
+  created: external_exports.number(),
+  updated: external_exports.number()
+});
 var RevealedVariableSchema = external_exports.object({ id: external_exports.string(), value: external_exports.string() });
 var SuiteSchema = external_exports.object({
   id: external_exports.string(),

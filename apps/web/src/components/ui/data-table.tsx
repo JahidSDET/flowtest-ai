@@ -35,7 +35,7 @@ export function DataTable<T>({
         : '';
   return (
     <>
-      <div className="hidden overflow-x-auto rounded-card border border-border bg-surface shadow-card md:block">
+      <div className="ft-enter hidden overflow-x-auto rounded-card border border-border bg-surface shadow-card md:block">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-soft text-xs uppercase tracking-wide text-muted">
@@ -44,7 +44,7 @@ export function DataTable<T>({
                 <th
                   key={c.key}
                   scope="col"
-                  className={`px-4 py-3 font-medium ${hide(c)} ${c.align === 'right' ? 'text-right' : ''}`}
+                  className={`px-4 py-3 font-semibold ${hide(c)} ${c.align === 'right' ? 'text-right' : ''}`}
                 >
                   {c.header}
                 </th>

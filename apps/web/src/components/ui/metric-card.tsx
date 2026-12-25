@@ -25,11 +25,13 @@ export function MetricCard({
     info: 'bg-info-soft text-info',
   }[tone];
   const card = (
-    <div className="h-full rounded-card border border-border bg-surface p-4 shadow-card transition-shadow hover:shadow-pop motion-reduce:transition-none">
+    <div className="ft-enter h-full rounded-card border border-border bg-surface p-4 shadow-card transition-shadow hover:shadow-pop motion-reduce:transition-none">
       <div className="flex items-start justify-between gap-2">
         <dl className="min-w-0">
           <dt className="text-sm text-muted">{label}</dt>
-          <dd className="mt-2 text-3xl font-semibold tabular-nums tracking-tight">{value}</dd>
+          <dd className="mt-2 font-display text-3xl font-bold tabular-nums tracking-tight">
+            {value}
+          </dd>
         </dl>
         <span className={`grid size-8 shrink-0 place-items-center rounded-control ${chip}`}>
           {icon}
