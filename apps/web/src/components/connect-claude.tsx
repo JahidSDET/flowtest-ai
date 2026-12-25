@@ -217,6 +217,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
               <li>{t('local.m1')}</li>
               <li>{t('local.m2')}</li>
               <li>{t('local.m3')}</li>
+              {assistant === 'claude' && <li>{t('local.m5')}</li>}
               {assistant === 'codex' && <li>{t('local.m4')}</li>}
             </ul>
           </div>

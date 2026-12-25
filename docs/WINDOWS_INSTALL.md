@@ -55,6 +55,8 @@ read -s -p "Paste token: " T; T=$(echo "$T" | grep -oE 'ft_[A-Za-z0-9_-]+' | hea
 
 3. `claude mcp list` should show `flowtest-local` as connected. Start `claude` and ask it to write your first test. The same page also has a **Test the connection** button.
 
+If the Claude Code window says "API Usage Billing", type `/login` and pick your Claude plan (Pro or Max) to use that instead.
+
 If it shows an error, remove the entry and try again: `claude mcp remove flowtest-local -s user`. Do not paste the token alone as the header: it must read `Authorization: Bearer` followed by the token, which the command above does for you.
 
 To use claude.ai itself, FlowTest QA must be installed on a server with a public https address (see the [quick install](QUICK_INSTALL.md)).

@@ -1543,6 +1543,7 @@ const en = {
   'local.mistakes': 'If it does not connect',
   'local.m1': 'The header must read "Authorization: Bearer" followed by the token. The command above does this for you.',
   'local.m2': 'A hidden character can come along when you copy a token. The command keeps only the token itself.',
+  'local.m5': 'If the Claude Code window says "API Usage Billing", type /login and pick your Claude plan (Pro or Max) to use that instead.',
   'local.m3': 'Type your request in Claude Code or Codex on this computer, not in claude.ai in the browser.',
   'local.m4': 'Codex reads the token from the window where you ran the command. If it says unauthorized, run the command again in the window where you start Codex.',
   'claude.remote':
