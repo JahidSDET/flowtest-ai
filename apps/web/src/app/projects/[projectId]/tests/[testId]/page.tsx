@@ -363,18 +363,20 @@ export default function Page() {
               {steps.length === 0 && (
                 <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
               )}
-              <div className="mb-4 rounded-md border border-border bg-soft p-3">
-                <DataTablePicker
-                  projectId={projectId}
-                  label={t('test.dataTable')}
-                  noneLabel={t('test.noDataTable')}
-                  hint={t('test.dataTableHint')}
-                  link={link}
-                  onChange={setLink}
-                  disabled={!editable}
-                />
+              <div className="mb-4 grid gap-3 xl:grid-cols-2 xl:items-start">
+                <div className="rounded-md border border-border bg-soft p-3">
+                  <DataTablePicker
+                    projectId={projectId}
+                    label={t('test.dataTable')}
+                    noneLabel={t('test.noDataTable')}
+                    hint={t('test.dataTableHint')}
+                    link={link}
+                    onChange={setLink}
+                    disabled={!editable}
+                  />
+                </div>
+                <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
               </div>
-              <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
               {hasNoChecks(steps) && (
                 <p
                   role="status"

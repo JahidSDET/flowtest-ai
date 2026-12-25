@@ -25,7 +25,7 @@ export function TestHeaders({
   const change = (i: number, patch: Partial<TestHeaderRow>) =>
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
-    <details className="mb-4 text-sm" open={rows.length > 0}>
+    <details className="rounded-md border border-border p-3 text-sm" open={rows.length > 0}>
       <summary className="cursor-pointer font-medium">
         {t('thdr.title')}
         {rows.length > 0 && ` (${String(rows.length)})`}
