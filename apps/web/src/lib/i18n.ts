@@ -374,7 +374,7 @@ const en = {
   'env.headers': 'Request headers',
   'thdr.title': 'Request headers for this test',
   'thdr.intro':
-    'Added to every request of this test, on top of the environment headers. A header with the same name replaces the environment one; "Remove" takes it off. Use {{variables}} for secret values.',
+    'Added to every request of this test. Same name as an environment header replaces it. Use {{variables}} for secrets.',
   'thdr.valuePlaceholder': '{{token}}',
   'hdr.title': 'Request headers',
   'hdr.intro':
@@ -501,8 +501,7 @@ const en = {
   'recorder.limits':
     'The recorder follows the tab you started in. It does not yet record inside frames, or steps in other tabs.',
   'test.steps': 'Steps',
-  'test.stepsIntro':
-    'Each step is one action or check. Variables like {{email}} are filled in at run time.',
+  'test.stepsIntro': 'Each step is one action or check. Add the first one below.',
   'test.screenshotAlt': 'Screenshot taken when step {n} was recorded',
   'test.openScreenshot': 'Open screenshot',
   'test.noSteps': 'This test has no steps yet. Add the first one below.',
@@ -959,13 +958,22 @@ const en = {
   'test.deleteTableStays': 'The data table "{name}" stays, because other tests use it.',
   'test.deletedTableKept': 'The test was deleted, but its data table was kept. {reason}',
   'test.noDataTable': 'No data table (run the test one time)',
-  'test.dataTableHint':
-    'With a data table the test runs once for every row. Its columns become variables like {{email}}.',
+  'test.dataTableHint': 'Runs once for every row. Columns become variables like {{email}}.',
   'test.variablesMissing':
     'Not defined anywhere: {names}. Add them under Environments, as a data table column, or with a "Set a variable" step.',
   'test.stepsKeys': 'Tip: press Ctrl+S to save.',
   'step.pickForGroup': 'Pick step {n} for a test step group',
   'step.groupNameLabel': 'Name the test step group made from {n} selected steps',
+  'step.pick': 'Select step {n}',
+  'step.selectionBar': 'Selected steps',
+  'step.selectedCount': '{n} selected',
+  'step.blockPartners': '+ {n} matching If, Otherwise, Repeat or End steps',
+  'step.selectAll': 'Select all',
+  'step.selectNone': 'Select none',
+  'step.deleteSelected': 'Delete',
+  'step.clearSelection': 'Clear',
+  'step.deleted': 'Deleted {n} steps. Not final until you save.',
+  'step.undo': 'Undo',
   'step.makeGroup': 'Make test step group',
   'step.groupHint': 'Tick the box next to steps to club them into a reusable test step group.',
   'step.savedElement': 'Use a saved element',
@@ -1001,6 +1009,9 @@ const en = {
   'org.done': '{n} tests organized: {pages} new pages and {elements} new elements.',
   'org.kept': '{name}: {n} steps were edited after the check, so the newer edits were kept.',
   'org.skipped': '{name}: {reason}',
+  'org.latestRun': 'Latest organize run',
+  'org.showOlder': 'Show {n} earlier runs',
+  'org.hideOlder': 'Hide earlier runs',
   'org.history': 'Earlier organize runs',
   'org.runLine': '{date} by {who}: {tests} tests, {elements} new elements',
   'org.undone': 'undone',
@@ -1387,9 +1398,8 @@ const en = {
   'test.record': 'Record steps',
   'test.recordHint':
     'Opens a browser here and turns your clicks into steps. It runs on the FlowTest QA server, so it cannot reach sites behind your VPN.',
-  'test.recordPlugin': 'Record with the Chrome plugin',
-  'test.recordPluginHint':
-    'Behind a VPN or on your own network? The plugin saves a new draft test in this project.',
+  'test.recordPlugin': 'Site behind a VPN? Use the Chrome plugin',
+  'test.recordHelp': 'About recording steps',
   'int.title': 'Integrations',
   'int.hubHelp': 'Connect FlowTest QA to the tools your team already uses.',
   'int.slack.title': 'Slack integration',

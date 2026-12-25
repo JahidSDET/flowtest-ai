@@ -22,6 +22,7 @@ export default function Page() {
   const qc = useQueryClient();
   const project = useProject(projectId).data;
   const canWrite = useCan('tests.write') && !project?.archived;
+  const [organizeWide, setOrganizeWide] = useState(false);
   const [selected, setSelected] = useState<string>();
   const [usageOf, setUsageOf] = useState<string>();
   const [error, setError] = useState<string>();
@@ -184,9 +185,15 @@ export default function Page() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold">{t('pages.title')}</h2>
-      <p className="max-w-3xl text-sm text-muted">{t('pages.intro')}</p>
-      {canWrite && <OrganizeWizard projectId={projectId} />}
+      <div
+        className={`grid gap-4 ${canWrite && !organizeWide ? 'xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start' : ''}`}
+      >
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold">{t('pages.title')}</h2>
+          <p className="max-w-3xl text-sm text-muted">{t('pages.intro')}</p>
+        </div>
+        {canWrite && <OrganizeWizard projectId={projectId} onWideChange={setOrganizeWide} />}
+      </div>
       <ConfirmationDialog
         open={!!deleting}
         danger

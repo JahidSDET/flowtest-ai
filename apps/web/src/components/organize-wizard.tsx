@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
@@ -21,7 +21,14 @@ const input = 'w-full rounded-control border border-border bg-surface px-2 py-1 
  * "Organize my tests" in three steps: check (dry run, writes nothing), review (rename pages and elements, decide
  * near-duplicates), confirm and apply. Every run can be undone from the history below.
  */
-export function OrganizeWizard({ projectId }: { projectId: string }) {
+export function OrganizeWizard({
+  projectId,
+  onWideChange,
+}: {
+  projectId: string;
+  /** Tells the page when the review needs the full width (a preview is showing). */
+  onWideChange?: (wide: boolean) => void;
+}) {
   const qc = useQueryClient();
   const toast = useToast();
   const [plan, setPlan] = useState<Plan>();
@@ -33,6 +40,10 @@ export function OrganizeWizard({ projectId }: { projectId: string }) {
   const [undoing, setUndoing] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [showAllRuns, setShowAllRuns] = useState(false);
+  useEffect(() => {
+    onWideChange?.(!!plan);
+  }, [plan, onWideChange]);
 
   const runs = useQuery({
     queryKey: ['organize-runs', projectId],
@@ -270,9 +281,9 @@ export function OrganizeWizard({ projectId }: { projectId: string }) {
 
       {(runs.data?.length ?? 0) > 0 && (
         <section className="mt-4 space-y-1">
-          <h4 className="font-medium">{t('org.history')}</h4>
+          <h4 className="font-medium">{showAllRuns ? t('org.history') : t('org.latestRun')}</h4>
           <ul className="space-y-1 text-sm">
-            {runs.data!.map((r) => (
+            {(showAllRuns ? runs.data! : runs.data!.slice(0, 1)).map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-2">
                 <span>
                   {t('org.runLine', {
@@ -294,6 +305,17 @@ export function OrganizeWizard({ projectId }: { projectId: string }) {
               </li>
             ))}
           </ul>
+          {runs.data!.length > 1 && (
+            <button
+              type="button"
+              className="text-xs font-medium underline"
+              onClick={() => setShowAllRuns(!showAllRuns)}
+            >
+              {showAllRuns
+                ? t('org.hideOlder')
+                : t('org.showOlder', { n: String(runs.data!.length - 1) })}
+            </button>
+          )}
         </section>
       )}
 
