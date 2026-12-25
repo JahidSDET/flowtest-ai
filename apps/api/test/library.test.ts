@@ -255,6 +255,45 @@ describe.skipIf(!hasDb)('projects and test library (needs DATABASE_URL)', () => 
       await viewer.put(url).send({ headers: [] }).expect(403);
     });
 
+    it('saves many variables at once, updates existing names and encrypts secrets', async () => {
+      const { qa, viewer, projectId } = await world();
+      const url = `/api/v1/projects/${projectId}/variables/bulk`;
+      const first = await qa
+        .post(url)
+        .send({
+          variables: [
+            { key: 'USER_EMAIL', value: 'a@b.test' },
+            { key: 'API_TOKEN', value: 'tok-12345', isSecret: true },
+          ],
+        })
+        .expect(200);
+      expect(first.body).toEqual({ created: 2, updated: 0 });
+      const again = await qa
+        .post(url)
+        .send({ variables: [{ key: 'USER_EMAIL', value: 'c@d.test' }] })
+        .expect(200);
+      expect(again.body).toEqual({ created: 0, updated: 1 });
+      const list = (await qa.get(`/api/v1/projects/${projectId}/variables`).expect(200)).body.items;
+      expect(list.find((v: { key: string }) => v.key === 'USER_EMAIL').value).toBe('c@d.test');
+      expect(JSON.stringify(list)).not.toContain('tok-12345');
+      const row = await prisma.variable.findFirstOrThrow({
+        where: { projectId, key: 'API_TOKEN' },
+      });
+      expect(row.value.startsWith('v1.')).toBe(true);
+      await qa
+        .post(url)
+        .send({ variables: [{ key: 'bad name', value: 'x' }] })
+        .expect(422);
+      await qa
+        .post(url)
+        .send({ environmentId: 'nope', variables: [{ key: 'A', value: 'x' }] })
+        .expect(404);
+      await viewer
+        .post(url)
+        .send({ variables: [{ key: 'A', value: 'x' }] })
+        .expect(403);
+    });
+
     it('encrypts secrets, masks them, and only Admins and Owners can reveal them (audited)', async () => {
       const { owner, admin, qa, viewer, projectId, orgId } = await world();
       const env = (

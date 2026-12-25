@@ -356,6 +356,55 @@ export class EnvironmentsService {
     return varShape(row);
   }
 
+  /** Upsert many variables in one scope. Secrets are encrypted; the audit log gets names only. */
+  async saveVariables(
+    userId: string,
+    projectId: string,
+    input: z.output<typeof C.SaveVariablesSchema>,
+  ) {
+    const { project } = await this.lib.project(userId, projectId, 'environments.manage', true);
+    const environmentId = input.environmentId ?? null;
+    if (environmentId) {
+      const env = await this.prisma.environment.findFirst({
+        where: { id: environmentId, projectId },
+      });
+      if (!env) throw new NotFoundException('That environment was not found in this project.');
+    }
+    // The last line wins when a name appears twice.
+    const byKey = new Map(input.variables.map((v) => [v.key, v]));
+    let created = 0;
+    let updated = 0;
+    await this.prisma.$transaction(async (tx) => {
+      for (const v of byKey.values()) {
+        const value = v.isSecret && v.value !== '' ? this.box.encrypt(v.value) : v.value;
+        const old = await tx.variable.findFirst({
+          where: { projectId, environmentId, key: v.key },
+        });
+        if (old) {
+          await tx.variable.update({
+            where: { id: old.id },
+            data: { value, isSecret: v.isSecret },
+          });
+          updated += 1;
+        } else {
+          await tx.variable.create({
+            data: { projectId, environmentId, key: v.key, value, isSecret: v.isSecret },
+          });
+          created += 1;
+        }
+      }
+    });
+    await this.audit.record({
+      action: 'variable.saved',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'project',
+      resourceId: projectId,
+      metadata: { keys: [...byKey.keys()].join(','), created, updated },
+    });
+    return { created, updated };
+  }
+
   async updateVariable(userId: string, id: string, input: z.output<typeof C.UpdateVariableSchema>) {
     const { variable, project } = await this.lib.variable(userId, id, 'environments.manage');
     const wantsSecret = input.isSecret ?? variable.isSecret;

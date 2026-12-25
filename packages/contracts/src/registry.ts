@@ -376,6 +376,14 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'projectId', body: L.CreateVariableSchema, ok: L.VariableSchema, status: 201 },
   );
   route(
+    'post',
+    '/api/v1/projects/{projectId}/variables/bulk',
+    'saveVariables',
+    'Add or update many variables at once (an existing name gets the new value)',
+    'variables',
+    { params: 'projectId', body: L.SaveVariablesSchema, ok: L.SaveVariablesResultSchema },
+  );
+  route(
     'patch',
     '/api/v1/variables/{variableId}',
     'updateVariable',

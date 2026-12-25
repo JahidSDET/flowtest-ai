@@ -86,7 +86,8 @@ const en = {
   'install.domainHelp':
     'Replace flowtest.example.com with your own address. FlowTest QA gets a free HTTPS certificate by itself.',
   'install.checkTitle': 'Check that it works',
-  'install.check1': 'Open the address the command prints. You should see the FlowTest QA setup page.',
+  'install.check1':
+    'Open the address the command prints. You should see the FlowTest QA setup page.',
   'install.check2':
     'Create the first account. It becomes the Owner. Say yes to the sample project.',
   'install.check3': 'Open Admin and look at the system health. Every line should say OK.',
@@ -100,7 +101,8 @@ const en = {
   'install.set3':
     'Keep keys/encryption-key-v1.txt somewhere safe that is not this server. Backups cannot be read without it.',
   'install.updateTitle': 'Update later',
-  'install.updateHelp': 'This saves a backup, downloads the newest version and restarts FlowTest QA.',
+  'install.updateHelp':
+    'This saves a backup, downloads the newest version and restarts FlowTest QA.',
   'admin.title': 'Admin',
   'admin.queueHelp': 'Waiting and running tests.',
   'admin.statusOk': 'Test worker and database are running.',
@@ -1521,33 +1523,44 @@ const en = {
     'Every token below shows who made it, what it may do and when Claude last used it. Revoke one and it stops working at once.',
   'claude.connectedLink': 'See connected apps and revoke access',
   'claude.localNote':
-    "This address only works on this computer. In claude.ai, the \"Add custom connector\" box cannot use it, because it connects from Anthropic's servers. Use Claude Code on this same computer with the first command below, or the Claude Desktop file below.",
+    'This address only works on this computer. In claude.ai, the "Add custom connector" box cannot use it, because it connects from Anthropic\'s servers. Use Claude Code on this same computer with the first command below, or the Claude Desktop file below.',
   'claude.where': 'Where FlowTest QA runs',
   'claude.where.online': 'On a server (online)',
   'claude.where.local': 'On this computer',
   'local.step1':
     '1. Create a token. Keep the address below as http://localhost (or the port you installed with), then press the button.',
   'local.why':
-    'A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) cannot reach an address on your own computer: its custom connectors run on Claude\'s servers in the cloud, not on your laptop. Claude Code and Codex are started on your computer, from a terminal such as Git Bash, so they can. Pick one with the tabs below. (Claude Desktop can also read a settings file that runs the downloaded connector file on this computer; that needs Node and is on the Online tab.)',
+    "A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) cannot reach an address on your own computer: its custom connectors run on Claude's servers in the cloud, not on your laptop. Claude Code and Codex are started on your computer, from a terminal such as Git Bash, so they can. Pick one with the tabs below. (Claude Desktop can also read a settings file that runs the downloaded connector file on this computer; that needs Node and is on the Online tab.)",
   'local.shotAlt': 'A Git Bash window showing the Claude Code welcome screen.',
   'local.shot': 'Claude Code started in Git Bash on your computer:',
   'local.step2':
     '2. Paste the command below into a terminal, then paste the token when it asks. The token stays hidden, so it is not shown on screen or saved in your history.',
-  'local.shellClaude': 'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Claude Code installed.',
-  'local.shellCodex': 'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Codex installed. The token is only kept for this window, so run the command again in a new window.',
-  'local.checkClaude': '3. The last line lists your connections. flowtest-local should say Connected.',
-  'local.checkCodex': '3. The last line lists your connections. flowtest-local should be listed and enabled.',
-  'local.step4': '4. Start it and ask for a first test. Name flowtest-local so it does not use an older connection:',
+  'local.shellClaude':
+    'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Claude Code installed.',
+  'local.shellCodex':
+    'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Codex installed. The token is only kept for this window, so run the command again in a new window.',
+  'local.checkClaude':
+    '3. The last line lists your connections. flowtest-local should say Connected.',
+  'local.checkCodex':
+    '3. The last line lists your connections. flowtest-local should be listed and enabled.',
+  'local.step4':
+    '4. Start it and ask for a first test. Name flowtest-local so it does not use an older connection:',
   'local.prompt':
     'Use flowtest-local only. List my projects, then create a test in the sample project that opens https://www.saucedemo.com, logs in with username standard_user and password secret_sauce, and checks that the Products page appears. Run it and tell me the result.',
-  'local.good': 'A good result looks like this (the test is created, run and passed in about 20 seconds):',
+  'local.good':
+    'A good result looks like this (the test is created, run and passed in about 20 seconds):',
   'local.goodAlt': 'Claude Code reporting that a new login test passed.',
   'local.mistakes': 'If it does not connect',
-  'local.m1': 'The header must read "Authorization: Bearer" followed by the token. The command above does this for you.',
-  'local.m2': 'A hidden character can come along when you copy a token. The command keeps only the token itself.',
-  'local.m5': 'If the Claude Code window says "API Usage Billing", type /login and pick your Claude plan (Pro or Max) to use that instead.',
-  'local.m3': 'Type your request in Claude Code or Codex on this computer, not in claude.ai in the browser.',
-  'local.m4': 'Codex reads the token from the window where you ran the command. If it says unauthorized, run the command again in the window where you start Codex.',
+  'local.m1':
+    'The header must read "Authorization: Bearer" followed by the token. The command above does this for you.',
+  'local.m2':
+    'A hidden character can come along when you copy a token. The command keeps only the token itself.',
+  'local.m5':
+    'If the Claude Code window says "API Usage Billing", type /login and pick your Claude plan (Pro or Max) to use that instead.',
+  'local.m3':
+    'Type your request in Claude Code or Codex on this computer, not in claude.ai in the browser.',
+  'local.m4':
+    'Codex reads the token from the window where you ran the command. If it says unauthorized, run the command again in the window where you start Codex.',
   'claude.remote':
     'Easiest, for Claude Code: nothing to download and no Node needed. Paste this into a terminal (Claude on your computer must be able to open the address above):',
   'claude.local':
@@ -2294,6 +2307,20 @@ const en = {
   'pwimport.notes': 'Code outside the tests',
   'pwimport.variables':
     'These tests use values that are not in the files: {names}. Add them as variables on the environment before you run the tests.',
+  'pwvars.title': 'Fill in the values',
+  'pwvars.intro':
+    'Type a value for each name, or paste your .env file below. Names with PASSWORD, TOKEN, SECRET or KEY are saved as secrets, which are stored encrypted. You can change all of this later under Environments and variables.',
+  'pwvars.scope': 'Save them for',
+  'pwvars.shared': 'All environments',
+  'pwvars.exists': 'already saved, a new value replaces it',
+  'pwvars.secret': 'Secret',
+  'pwvars.paste': 'Paste a .env file',
+  'pwvars.fill': 'Fill in from the pasted text',
+  'pwvars.pasted':
+    '{used} values filled in, {left} still empty. {other} other names in the pasted text were ignored. The pasted text was not kept.',
+  'pwvars.save': 'Save {n} variables',
+  'pwvars.saving': 'Saving...',
+  'pwvars.saved': '{n} variables saved.',
   'pwimport.baseUrl':
     'The Playwright config uses {url}. Set this as the address of your environment.',
   'pwimport.where': 'Put them in',

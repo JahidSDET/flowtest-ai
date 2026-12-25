@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, CircleAlert, Info } from 'lucide-react';
 import type { PlaywrightPreview, PlaywrightResult } from '@flowtest/contracts';
+import { PlaywrightVariables } from '@/components/playwright-variables';
 import { FilePicker } from '@/components/file-picker';
 import { Button, Card, ErrorNote, buttonClass } from '@/components/form';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -129,9 +130,11 @@ export function PlaywrightImport({ projectId }: { projectId: string }) {
       <ErrorNote>{error}</ErrorNote>
       <div aria-live="polite" className="space-y-4">
         {result && <Done projectId={projectId} result={result} />}
+        {result && <PlaywrightVariables projectId={projectId} names={result.variables} />}
         {preview && (
           <>
             <Remarks preview={preview} />
+            <PlaywrightVariables projectId={projectId} names={preview.variables} />
             {preview.tests.length === 0 ? (
               <p className="text-sm">{t('pwimport.none')}</p>
             ) : (
