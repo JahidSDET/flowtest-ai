@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test failure alerts in Slack and email with FlowTest QA</title>
+<meta name="description" content="Set up Slack and email alerts in FlowTest QA: one message when a test or suite starts failing, one when it passes again, with a link to the report.">
+<link rel="canonical" href="https://flowtestqa.flowgenius.tech/docs/alerts/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="author" content="Jahidul Islam">
+<meta name="theme-color" content="#06122b">
+<link rel="icon" href="/assets/mark.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="FlowTest QA">
+<meta property="og:url" content="https://flowtestqa.flowgenius.tech/docs/alerts/">
+<meta property="og:title" content="Test failure alerts in Slack and email with FlowTest QA">
+<meta property="og:description" content="Set up Slack and email alerts in FlowTest QA: one message when a test or suite starts failing, one when it passes again, with a link to the report.">
+<meta property="og:image" content="https://flowtestqa.flowgenius.tech/assets/og-qa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test failure alerts in Slack and email with FlowTest QA">
+<meta name="twitter:description" content="Set up Slack and email alerts in FlowTest QA: one message when a test or suite starts failing, one when it passes again, with a link to the report.">
+<meta name="twitter:image" content="https://flowtestqa.flowgenius.tech/assets/og-qa.png">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://flowtestqa.flowgenius.tech/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Docs",
+     "item": "https://flowtestqa.flowgenius.tech/docs/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Alerts",
+     "item": "https://flowtestqa.flowgenius.tech/docs/alerts/"
+    }
+   ]
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://flowtestqa.flowgenius.tech/docs/alerts/#page",
+   "url": "https://flowtestqa.flowgenius.tech/docs/alerts/",
+   "headline": "How do I get Slack or email alerts when a test fails?",
+   "name": "Test failure alerts in Slack and email with FlowTest QA",
+   "description": "Set up Slack and email alerts in FlowTest QA: one message when a test or suite starts failing, one when it passes again, with a link to the report.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "author": {
+    "@id": "https://flowtestqa.flowgenius.tech/#jahid"
+   },
+   "publisher": {
+    "@id": "https://flowtestqa.flowgenius.tech/#jahid"
+   },
+   "isPartOf": {
+    "@id": "https://flowtestqa.flowgenius.tech/#website"
+   },
+   "image": "https://flowtestqa.flowgenius.tech/assets/og-qa.png"
+  },
+  {
+   "@type": "Person",
+   "@id": "https://flowtestqa.flowgenius.tech/#jahid",
+   "name": "Jahidul Islam",
+   "jobTitle": "SDET",
+   "url": "https://jahid.flowgenius.tech/",
+   "sameAs": [
+    "https://www.linkedin.com/in/jahid-sdet/",
+    "https://github.com/jahidsdet"
+   ]
+  }
+ ]
+}</script>
+<link rel="stylesheet" href="/styles.css?v=20261225">
+</head>
+<body>
+<div class="bgglow" aria-hidden="true"></div>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
+  <div class="links"><a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
+  <a class="btn sm" href="/#contact">Contact me</a>
+</div></nav>
+<main class="doc wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Docs</a> / Alerts</p>
+<h1>How do I get Slack or email alerts when a test fails?</h1>
+<p class="answer">Open <strong>Integrations</strong> in FlowTest QA, choose Slack or Email, add an alert and press <strong>Send a test</strong>. You get one message when a test or suite starts failing and one when it passes again, each with the first failed step in plain words and an Open report link.</p>
+<h2>What you get</h2>
+<ul><li>One <strong>failed</strong> message when a test or suite starts failing. While it keeps failing you hear nothing more, unless you pick a reminder after 1, 6 or 24 hours.</li>
+<li>One <strong>passing again</strong> message when it recovers.</li>
+<li>Every message shows the project, test or suite, environment, the first failed step, how long it took and an Open report link.</li>
+<li>Cancelled runs say nothing.</li></ul>
+<h2>Slack in five steps</h2>
+<ol><li>In Slack open api.slack.com/apps and choose <strong>Create New App, From scratch</strong>.</li>
+<li>Open <strong>Incoming Webhooks</strong> and switch it on.</li>
+<li>Choose <strong>Add New Webhook to Workspace</strong> and pick the channel.</li>
+<li>Copy the webhook address (it starts with <code>https://hooks.slack.com/services/</code>).</li>
+<li>In FlowTest QA add an alert, choose <strong>Web address (webhook)</strong> with <strong>Slack-style text</strong>, paste the address and press <strong>Send a test</strong>.</li></ol>
+<p>The address works like a password. FlowTest QA stores it encrypted and shows only its last four characters.</p>
+<h2>Email</h2>
+<p>Email needs a mail server for the install (<code>SMTP_URL</code> and <code>SMTP_FROM</code>). Enter one or more addresses separated by commas.</p>
+<h2>Other tools</h2>
+<p>Choose <strong>JSON (for your own tool)</strong> to get the same facts as data. Add a signing secret and check the <code>X-FlowTest-Signature</code> header (HMAC-SHA256 of the body) to know a message is real.</p>
+<h2>Is it safe?</h2>
+<p>A message that cannot be sent never fails a test run. Text from tests and sites is escaped. No secret values or step contents are sent.</p>
+<p>Source: <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/ALERTS.md">alerts guide on GitHub</a>.</p>
+<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+</main>
+<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
+<a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
+</body>
+</html>
