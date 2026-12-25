@@ -40,7 +40,7 @@ export function AboutCard() {
           <dd className="text-muted">{STACK.join(', ')}</dd>
         </div>
         <div>
-          <dt className="font-medium">{t('legal.title')}</dt>
+          <dt className="sr-only">{t('legal.title')}</dt>
           <dd>
             <Link className="underline" href="/legal">
               {t('legal.link')}
