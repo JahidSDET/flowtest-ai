@@ -186,7 +186,7 @@ export default function Page() {
   return (
     <div className="space-y-4">
       <div
-        className={`grid gap-4 ${canWrite && !organizeWide ? 'xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start' : ''}`}
+        className={`grid gap-4 ${canWrite && !organizeWide ? 'xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-start' : ''}`}
       >
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">{t('pages.title')}</h2>

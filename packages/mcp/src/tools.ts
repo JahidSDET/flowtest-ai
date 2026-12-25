@@ -180,7 +180,7 @@ export const TOOLS: ToolDef[] = [
     name: 'list_custom_items',
     title: 'List custom steps and checks',
     description:
-      'The custom steps and checks Owners and Admins published for a project (Runs > Create steps and checks): id, kind (step or check), name, currentVersion and the inputs each asks for. Use one in a test with a "custom" step (see get_test_format_guide). Only published items are usable; code is never shown or changed from here.',
+      'The custom steps and checks Owners and Admins published for a project (Runs > Custom steps & checks): id, kind (step or check), name, currentVersion and the inputs each asks for. Use one in a test with a "custom" step (see get_test_format_guide). Only published items are usable; code is never shown or changed from here.',
     needs: 'read',
     hints: READ,
     input: { projectId: id('the project') },

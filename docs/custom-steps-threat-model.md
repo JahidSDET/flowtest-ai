@@ -1,6 +1,6 @@
 # Custom steps and checks: threat model
 
-Runs > **Create steps and checks** lets a project Owner or Admin write small pieces of JavaScript that
+Runs > **Custom steps & checks** lets a project Owner or Admin write small pieces of JavaScript that
 every test in the project can then use. This is the only place where FlowTest runs code a person wrote,
 so it is written down here.
 

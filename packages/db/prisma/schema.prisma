@@ -1038,7 +1038,7 @@ model OrganizeRun {
   @@index([projectId, createdAt])
 }
 
-/// A custom step or check that an owner or admin wrote for one project (Runs > Create steps and checks).
+/// A custom step or check that an owner or admin wrote for one project (Runs > Custom steps & checks).
 /// The code lives only in versions. A test points at a published version; it never holds code itself.
 model CustomItem {
   id             String              @id @default(uuid())
