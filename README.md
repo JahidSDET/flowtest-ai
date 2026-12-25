@@ -1,8 +1,43 @@
-# FlowTest QA AI
+<p align="center"><img src="docs/images/logo-qa.png" alt="FlowTest QA" width="360"></p>
 
-Self-hostable test automation for web apps. Record a test in Chrome, edit it as plain-language steps, run it on your own server and export it as plain Playwright TypeScript. Tests, screenshots and secrets stay on a server you control.
+# FlowTest QA
 
-One codebase serves every install. Differences between installs (branding, email, storage, license key) come from configuration, never from forks.
+**Test your web app by clicking through it once. Then run the test again whenever you like.**
+
+FlowTest QA is free, open-source test automation you run on your own server. Record a test in Chrome, or ask Claude or Codex to write it. Read and edit it as plain-language steps, run it in real browsers, and export it as ordinary Playwright TypeScript. Your tests, screenshots and secrets stay on a server you control.
+
+[![Watch the tutorial](https://img.youtube.com/vi/ZE4_eUsuA_U/maxresdefault.jpg)](https://www.youtube.com/watch?v=ZE4_eUsuA_U)
+
+_Click the picture to watch the tutorial on YouTube._
+
+![The FlowTest QA dashboard](docs/images/dashboard.webp)
+
+## Start in 10 minutes
+
+You need one computer or server with [Docker](https://docs.docker.com/get-docker/) running (Windows: use WSL2 or Git Bash). Then run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash
+```
+
+Press Enter when it asks for an address, wait about five minutes, then open **http://localhost**. Create your account and say yes to the sample project.
+
+Next, follow **[Your first test in 10 minutes](docs/FIRST_TEST.md)**. It takes you from the setup page to a passing test.
+
+More ways to install (a server with a domain name, no internet, client installs): [docs/QUICK_INSTALL.md](docs/QUICK_INSTALL.md) and [docs/INSTALL.md](docs/INSTALL.md).
+
+## See it work
+
+| Run and read results           | Replay a failed step                            | Run as a phone                       |
+| ------------------------------ | ----------------------------------------------- | ------------------------------------ |
+| ![Runs](docs/images/runs.webp) | ![Step-by-step replay](docs/images/replay.webp) | ![Phone run](docs/images/phone.webp) |
+
+## Help and links
+
+- **Guides:** [first test](docs/FIRST_TEST.md), [user guide](docs/USER_GUIDE.md), [Claude connector](docs/CLAUDE_CONNECTOR.md), [Codex connector](docs/CODEX_CONNECTOR.md).
+- **Found a bug or want a feature?** [Open an issue](https://github.com/jahidsdet/flowtest-ai/issues/new/choose); there is a short form for each.
+- **Need help setting it up for your team?** Write to Jahidul Islam, the developer: jislam.tester@gmail.com.
+- **Website:** https://flowtestqa.flowgenius.tech (the same guides are in this repository, so you never need the website).
 
 ## What it does
 
@@ -22,7 +57,7 @@ One codebase serves every install. Differences between installs (branding, email
 | Recorder  | `apps/extension`     | Chrome Manifest V3 extension                                             |
 | Contracts | `packages/contracts` | Zod schemas, the single source for OpenAPI and the typed client          |
 | Database  | `packages/db`        | Prisma schema, migrations, seed (PostgreSQL)                             |
-| Connector | `packages/mcp`       | MCP server that lets Claude use FlowTest QA                                 |
+| Connector | `packages/mcp`       | MCP server that lets Claude use FlowTest QA                              |
 
 Playwright is imported only by `packages/playwright-adapter`. The browser talks to one origin; Caddy routes `/api/*` to the API. The reasons behind each choice are in [docs/adr](docs/adr).
 
@@ -97,6 +132,6 @@ Define the Zod schema and register the path in `packages/contracts/src/registry.
 
 ## Contributing, security and license
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request (it explains the [contributor agreement](CLA.md)), and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
-FlowTest QA AI is released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for third-party license notes.
+FlowTest QA is released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for third-party license notes. The code is free to use and change; the name and logo have their own rule in [TRADEMARK.md](TRADEMARK.md).

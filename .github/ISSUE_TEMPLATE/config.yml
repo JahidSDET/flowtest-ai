@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem (private)
+    url: https://github.com/jahidsdet/flowtest-ai/security/advisories/new
+    about: Please do not file security problems as public issues.
+  - name: Ask for setup help
+    url: https://github.com/jahidsdet/flowtest-ai#help-and-links
+    about: For help setting FlowTest QA up for your team, see the contact details in the README.
