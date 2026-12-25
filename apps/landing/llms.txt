@@ -20,6 +20,7 @@ FlowTest QA is built by Jahidul Islam, an SDET. Tests, screenshots and secrets s
 - [Slack and email alerts](https://flowtestqa.flowgenius.tech/docs/alerts/)
 - [FAQ](https://flowtestqa.flowgenius.tech/faq/)
 - [Compared with writing Playwright by hand](https://flowtestqa.flowgenius.tech/compare/)
+- [Privacy](https://flowtestqa.flowgenius.tech/privacy/)
 - [About the developer](https://flowtestqa.flowgenius.tech/about/)
 - [Source code and documentation](https://github.com/jahidsdet/flowtest-ai): README, install and user guides
 - [Quick install guide](https://github.com/jahidsdet/flowtest-ai/blob/main/docs/QUICK_INSTALL.md)

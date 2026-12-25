@@ -120,44 +120,18 @@
   }
  ]
 }</script>
+<script defer src="https://stats.flowgenius.tech/script.js" data-website-id="06793d51-45ea-4385-9883-5760b6eb983c" data-do-not-track="true"></script>
 <link rel="stylesheet" href="/styles.css?v=20261225">
 </head>
 <body>
 <div class="bgglow" aria-hidden="true"></div>
-<nav><div class="wrap">
-  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
-  <div class="links"><a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
-  <a class="btn sm" href="/#contact">Contact me</a>
-</div></nav>
+{NAV}
 <main class="doc wrap">
-<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Docs</a> / Install</p>
-<h1>How do I install FlowTest QA?</h1>
-<p class="answer">Run one command on any computer or server with Docker. It downloads ready-made images, creates new secret keys and starts everything. It takes about five minutes and needs about 4 GB of memory and 20 GB of free disk space.</p>
-<h2>What you need</h2>
-<ul><li>A Linux server, or a Windows or Mac computer with Docker Desktop installed and running. On Windows, run the command in WSL2 or Git Bash.</li>
-<li>About 4 GB of memory and 20 GB of free disk space.</li>
-<li>For a real web address: a domain name that points at the server, with ports 80 and 443 open.</li></ul>
-<h2>Try it on this computer</h2>
-<pre><code>curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash</code></pre>
-<p>It asks for the address people will use. Press Enter to use <code>localhost</code>. FlowTest QA is then at http://localhost.</p>
-<h2>Install on a server with a domain name</h2>
-<p>First point the domain's DNS record at the server and open ports 80 and 443. FlowTest QA asks for its free HTTPS certificate while it starts, and that fails if the domain does not reach the server yet.</p>
-<pre><code>curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash -s -- --host flowtest.example.com</code></pre>
-<p>Use your own address. Other options: <code>--dir FOLDER</code>, <code>--version 1.2.0</code>, <code>--backup-dir FOLDER</code>, <code>--no-cron</code>, <code>--all-browsers</code> (adds Firefox, WebKit and Edge; a bigger download) and <code>--block-private-targets</code>.</p>
-<h2>Check that it works</h2>
-<ol><li>Open the address the command prints. You should see the setup page.</li>
-<li>Create the first account. It becomes the Owner. Say yes to the sample project.</li>
-<li>Open <strong>Admin</strong> and look at the system health. Every line should say OK.</li>
-<li>Run <code>docker compose ps</code> in the install folder. Every service should say <code>running</code> or <code>healthy</code>.</li></ol>
-<h2>Back up your key</h2>
-<p>Copy <code>keys/encryption-key-v1.txt</code> somewhere safe that is not this server. Backups cannot be read without it.</p>
-<h2>Update later</h2>
-<pre><code>cd ~/flowtest &amp;&amp; ./backup.sh &amp;&amp; docker compose pull &amp;&amp; docker compose up -d</code></pre>
-<p>More detail (own certificate, no internet, backup and restore, key rotation) is in the <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/INSTALL.md">full install guide</a> and the <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/QUICK_INSTALL.md">quick install page</a> on GitHub.</p>
-<h2>Next</h2><p><a href="/docs/claude-connector/">Connect Claude</a> and ask it to write your first test.</p>
-<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+<p class="crumbs">{crumb_html}</p>
+<h1>{E(h1)}</h1>
+{body}
+<p class="updated">Last updated {DATE}. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
 </main>
-<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
-<a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
+{FOOT}
 </body>
 </html>
