@@ -106,3 +106,4 @@ nav .links a:hover::after,nav .links a.on::after{width:50%;left:25%}
 .logo{display:inline-flex;align-items:center;gap:8px}
 .logo .gen{font-weight:800;font-size:22px;letter-spacing:.02em;background:linear-gradient(var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(max-width:760px){.logo .gen{font-size:17px}}
+.logo,.logo:hover{text-decoration:none}
