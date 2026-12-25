@@ -1522,6 +1522,29 @@ const en = {
   'claude.connectedLink': 'See connected apps and revoke access',
   'claude.localNote':
     "This address only works on this computer. In claude.ai, the \"Add custom connector\" box cannot use it, because it connects from Anthropic's servers. Use Claude Code on this same computer with the first command below, or the Claude Desktop file below.",
+  'claude.where': 'Where FlowTest QA runs',
+  'claude.where.online': 'On a server (online)',
+  'claude.where.local': 'On this computer',
+  'local.step1':
+    '1. Create a token. Keep the address below as http://localhost (or the port you installed with), then press the button.',
+  'local.why':
+    'A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) cannot reach an address on your own computer: its custom connectors run on Claude\'s servers in the cloud, not on your laptop. Claude Code and Codex are started on your computer, from a terminal such as Git Bash, so they can. Pick one with the tabs below. (Claude Desktop can also read a settings file that runs the downloaded connector file on this computer; that needs Node and is on the Online tab.)',
+  'local.shotAlt': 'A Git Bash window showing the Claude Code welcome screen.',
+  'local.shot': 'Claude Code started in Git Bash on your computer:',
+  'local.step2':
+    '2. Paste the command below into a terminal, then paste the token when it asks. The token stays hidden, so it is not shown on screen or saved in your history.',
+  'local.shellClaude': 'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Claude Code installed.',
+  'local.shellCodex': 'Windows: use Git Bash (paste with a right-click). Mac and Linux: use Terminal. It needs Codex installed. The token is only kept for this window, so run the command again in a new window.',
+  'local.checkClaude': '3. The last line lists your connections. flowtest-local should say Connected.',
+  'local.checkCodex': '3. The last line lists your connections. flowtest-local should be listed and enabled.',
+  'local.step4': '4. Start it and ask for a first test. Name flowtest-local so it does not use an older connection:',
+  'local.prompt':
+    'Use flowtest-local only. List my projects, then create a test in the sample project that opens https://www.saucedemo.com, logs in with username standard_user and password secret_sauce, and checks that the Products page appears. Run it and tell me the result.',
+  'local.mistakes': 'If it does not connect',
+  'local.m1': 'The header must read "Authorization: Bearer" followed by the token. The command above does this for you.',
+  'local.m2': 'A hidden character can come along when you copy a token. The command keeps only the token itself.',
+  'local.m3': 'Type your request in Claude Code or Codex on this computer, not in claude.ai in the browser.',
+  'local.m4': 'Codex reads the token from the window where you ran the command. If it says unauthorized, run the command again in the window where you start Codex.',
   'claude.remote':
     'Easiest, for Claude Code: nothing to download and no Node needed. Paste this into a terminal (Claude on your computer must be able to open the address above):',
   'claude.local':

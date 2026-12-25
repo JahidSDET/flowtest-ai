@@ -42,6 +42,10 @@ Then follow the [first-test guide](FIRST_TEST.md).
 
 The **Add custom connector** box in claude.ai cannot use `http://localhost`. It connects from Anthropic's servers, which cannot reach your laptop, so it shows "Enter a public https:// URL". For a local install, use **Claude Code on the same computer** instead:
 
+A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) runs its custom connectors on Claude's servers in the cloud, so it cannot reach your laptop. Claude Code is started on your computer from Git Bash, so it can. In the app, **Integrations > Claude and Codex > On this computer** shows these same steps.
+
+![Claude Code started in Git Bash](images/claude-code-git-bash.png)
+
 1. In FlowTest QA open **Integrations**, then **Claude and Codex**. Keep the address as `http://localhost` and press **Create token**. Copy the token (it is shown once).
 2. In Git Bash, paste this and press Enter. It asks for the token (nothing shows while you paste, so the token stays off the screen), keeps only the token's own characters, and adds the connector. Paste with a **right-click** in Git Bash:
 
