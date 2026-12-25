@@ -2106,6 +2106,8 @@ const en = {
     'Use FlowTest to look at the last failed run of [test name]. Explain why it failed in plain words. Fix the test if the test was wrong, run it again and tell me if the app has a real bug.',
   'guide.say.tag':
     'Use FlowTest to run all tests tagged Smoke in [project name] and summarize what failed.',
+  'guide.say.templates':
+    'Rather have a form write the message for you? Open Prompt templates. It covers browser (UI) projects only, and the text it writes is in English.',
   'guide.login.title': 'Pages behind a sign-in',
   'guide.login.body':
     'Claude can only look at pages that open without signing in. For other pages, tell Claude what the page contains, or record the steps once with the recorder. Claude then runs the test, reads what the run shows and fixes the steps. Save the login in the project environment; tests use it without Claude ever seeing the password.',
