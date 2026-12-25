@@ -3,12 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FlowTest: Claude writes your browser tests, Playwright runs them</title>
-<meta name="description" content="FlowTest is a free, open-source test platform. Describe a test to Claude, FlowTest runs it on your own server, replays every step and exports plain Playwright code.">
+<title>FlowTest: Free AI Test Automation with Claude and Playwright</title>
+<meta name="description" content="FlowTest is a free, open-source test platform. Describe a test to Claude, FlowTest runs it in real browsers on your own server, replays every step and exports plain Playwright code.">
+<link rel="canonical" href="https://flowtest-web.flowgenius.tech/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="author" content="Jahidul Islam">
+<meta name="theme-color" content="#06122b">
 <link rel="icon" href="assets/mark.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowTest">
+<meta property="og:url" content="https://flowtest-web.flowgenius.tech/">
 <meta property="og:title" content="FlowTest: the AI-powered front end for Playwright">
 <meta property="og:description" content="Describe a test. Claude builds it. FlowTest runs it on your own server.">
-<meta property="og:image" content="assets/dashboard.png">
+<meta property="og:image" content="https://flowtest-web.flowgenius.tech/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowTest, the AI-powered front end for Playwright, with a screenshot of a test suite">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FlowTest: the AI-powered front end for Playwright">
+<meta name="twitter:description" content="Describe a test. Claude builds it. FlowTest runs it on your own server.">
+<meta name="twitter:image" content="https://flowtest-web.flowgenius.tech/assets/og.png">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://flowtest-web.flowgenius.tech/#website",
+   "url": "https://flowtest-web.flowgenius.tech/",
+   "name": "FlowTest",
+   "description": "FlowTest is a free, open-source test platform. Describe a test to Claude, FlowTest runs it in real browsers on your own server, replays every step and exports plain Playwright code.",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://flowtest-web.flowgenius.tech/#jahid"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://flowtest-web.flowgenius.tech/#webpage",
+   "url": "https://flowtest-web.flowgenius.tech/",
+   "name": "FlowTest: Free AI Test Automation with Claude and Playwright",
+   "isPartOf": {
+    "@id": "https://flowtest-web.flowgenius.tech/#website"
+   },
+   "about": {
+    "@id": "https://flowtest-web.flowgenius.tech/#software"
+   },
+   "primaryImageOfPage": {
+    "@type": "ImageObject",
+    "url": "https://flowtest-web.flowgenius.tech/assets/og.png",
+    "width": 1200,
+    "height": 630
+   },
+   "inLanguage": "en"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://flowtest-web.flowgenius.tech/#software",
+   "name": "FlowTest",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Linux, macOS, Windows (via Docker)",
+   "description": "FlowTest is a free, open-source test platform. Describe a test to Claude, FlowTest runs it in real browsers on your own server, replays every step and exports plain Playwright code.",
+   "url": "https://flowtest-web.flowgenius.tech/",
+   "image": "https://flowtest-web.flowgenius.tech/assets/og.png",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "author": {
+    "@id": "https://flowtest-web.flowgenius.tech/#jahid"
+   },
+   "codeRepository": "https://github.com/jahidsdet/flowtest-ai",
+   "sameAs": [
+    "https://github.com/jahidsdet/flowtest-ai"
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://flowtest-web.flowgenius.tech/#jahid",
+   "name": "Jahidul Islam",
+   "jobTitle": "SDET",
+   "url": "https://jahid.flowgenius.tech/",
+   "sameAs": [
+    "https://www.linkedin.com/in/jahid-sdet/",
+    "https://github.com/jahidsdet",
+    "https://jahid.flowgenius.tech/"
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://flowtest-web.flowgenius.tech/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is FlowTest really free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. It is open source under the Apache-2.0 license. Paid setup and training are available."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I need to know Playwright or code?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Claude writes the steps and you read them as plain language. If you do know Playwright, you can export or import plain Playwright tests."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where do my tests and data live?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "On the server you install FlowTest on. Nothing is sent to us."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which AI tools work with it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Claude through the FlowTest connector. Codex is supported too, with a guide in the app."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which browsers can it run?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Chromium, Firefox, WebKit and Edge, plus phone and tablet sizes."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I leave at any time?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Tests export as plain Playwright code, so you are never locked in."
+     }
+    }
+   ]
+  }
+ ]
+}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
