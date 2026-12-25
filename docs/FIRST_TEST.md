@@ -55,7 +55,7 @@ It runs without FlowTest QA, so you are never locked in.
 ## 7. Next steps
 
 - **Test your own app.** Create a project, add an environment with your app's address, then press **Record steps** and click through your app once. Passwords you type are never saved.
-- **Let Claude write the tests.** Open **Integrations, Claude and Codex integration**, create a connector token and follow the steps. Then ask Claude: "Create a test that signs in to my app and checks the dashboard." Read every step and run the test once before you rely on it. See [CLAUDE_CONNECTOR.md](CLAUDE_CONNECTOR.md).
+- **Let Claude write the tests.** Open **Integrations, Claude and Codex integration**, create a connector token and follow the steps. Then ask Claude: "Create a test that signs in to my app and checks the dashboard." (Not sure how to word it? Use **Prompt templates** in the left menu: fill in a short form, press **Copy prompt** and paste it.) Read every step and run the test once before you rely on it. See [CLAUDE_CONNECTOR.md](CLAUDE_CONNECTOR.md).
 - **Get told when a test fails.** Add Slack or email alerts under **Integrations** ([ALERTS.md](ALERTS.md)).
 - **Run on other browsers and phones.** Choose the browser or device next to **Run test**.
 - **Learn more.** [USER_GUIDE.md](USER_GUIDE.md) covers every screen, and [EXERCISES.md](EXERCISES.md) has hands-on practice.

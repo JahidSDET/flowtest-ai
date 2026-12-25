@@ -92,7 +92,7 @@ Not sure what to type? Open **Prompt templates** in the left menu (under Testing
 3. Fill in the page or feature and what to check. Open **More options** for browser or phone, tags, "ask me first" and similar choices. Add anything else under Extra notes.
 4. Read the **Preview**, press **Copy prompt**, and paste it into Claude, Codex or Cowork.
 
-The text is made in your browser and never contains a password: signing in uses the project sign-in test or the environment login. If the notes look like a password or key, the page warns you to remove it.
+Prompt templates lists UI (browser) projects only, and the prompt text is written in English. The text is made in your browser and never contains a password: signing in uses the project sign-in test or the environment login. If the notes look like a password or key, the page warns you to remove it.
 
 ## API tests
 

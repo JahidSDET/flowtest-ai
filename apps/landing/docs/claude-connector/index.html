@@ -105,6 +105,8 @@
 <p>You can revoke the token under <strong>API tokens</strong>; the connector stops working at once. A local one-file version (<code>flowtest-mcp.mjs</code>, needs Node 22 or newer) is also available on the same page.</p>
 <h2>Option 2: Claude on the web, desktop and phones (sign in, no token)</h2>
 <p>In Claude open Settings, Connectors, <strong>Add custom connector</strong>, and paste <code>https://&lt;your FlowTest address&gt;/api/v1/mcp</code>. Claude sends you to FlowTest QA: sign in, choose what it may do (look, edit tests, run) and which projects, and press Allow. The connection lasts 90 days. This needs FlowTest QA to be reachable from the internet over https.</p>
+<h2>Not sure what to ask?</h2>
+<p>Open <strong>Prompt templates</strong> in the left menu of the app (under Testing, after Custom steps &amp; checks). Choose <strong>One test</strong> or <strong>Test suite</strong>, pick the project and environment, say what to test and press <strong>Copy prompt</strong>. Paste the text into Claude. It lists browser (UI) projects only, and the prompt is written in English. The text is made in your browser and never contains a password.</p>
 <h2>What can Claude do?</h2>
 <ul><li><strong>Look around:</strong> list projects, suites, tests, runs, environments, data tables and page elements.</li>
 <li><strong>Look at a page:</strong> open one page in a private browser and read its buttons, links and fields with ready locators. It never clicks, types or logs in.</li>
