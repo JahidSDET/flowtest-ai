@@ -458,7 +458,7 @@ export const StepSchema = z.discriminatedUnion('type', [
     testName: z.string().max(200).optional(),
   }),
   /**
-   * Runs a custom step or check a project owner or admin wrote under Runs > Create steps and checks.
+   * Runs a custom step or check a project owner or admin wrote under Runs > Custom steps & checks.
    * The step only points at a published version; the code is never stored in the test.
    */
   z.object({

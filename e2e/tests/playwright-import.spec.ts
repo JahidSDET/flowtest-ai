@@ -64,7 +64,7 @@ test('existing Playwright tests come in as steps, with gaps shown', async ({ pag
   await board.getByText('Show steps').click();
   await expect(
     board.getByText(
-      'This runs its own code inside the page. A custom step (Runs, Create steps and checks) can do it.',
+      'This runs its own code inside the page. A custom step (Runs, Custom steps & checks) can do it.',
       { exact: true },
     ),
   ).toBeVisible();
