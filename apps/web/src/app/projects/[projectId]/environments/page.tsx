@@ -329,14 +329,14 @@ export default function Page() {
         </Card>
         {canManage && (
           <Card>
-            <form onSubmit={addEnv} className="flex flex-wrap items-end gap-3">
-              <Field
-                label={t('env.name')}
-                value={envForm.name}
-                onChange={(e) => setEnvForm({ ...envForm, name: e.target.value })}
-                required
-              />
-              <div className="min-w-64 flex-1">
+            <form onSubmit={addEnv} className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:items-start">
+                <Field
+                  label={t('env.name')}
+                  value={envForm.name}
+                  onChange={(e) => setEnvForm({ ...envForm, name: e.target.value })}
+                  required
+                />
                 <Field
                   label={t('env.baseUrl')}
                   hint={t('env.baseUrlHint')}
@@ -345,22 +345,24 @@ export default function Page() {
                   required
                 />
               </div>
-              <Field
-                id="new-env-username"
-                label={t('env.username')}
-                hint={t('env.loginHint')}
-                value={envForm.username}
-                autoComplete="off"
-                onChange={(e) => setEnvForm({ ...envForm, username: e.target.value })}
-              />
-              <Field
-                id="new-env-password"
-                label={t('env.password')}
-                type="password"
-                autoComplete="new-password"
-                value={envForm.password}
-                onChange={(e) => setEnvForm({ ...envForm, password: e.target.value })}
-              />
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+                <Field
+                  id="new-env-username"
+                  label={t('env.username')}
+                  value={envForm.username}
+                  autoComplete="off"
+                  onChange={(e) => setEnvForm({ ...envForm, username: e.target.value })}
+                />
+                <Field
+                  id="new-env-password"
+                  label={t('env.password')}
+                  type="password"
+                  autoComplete="new-password"
+                  value={envForm.password}
+                  onChange={(e) => setEnvForm({ ...envForm, password: e.target.value })}
+                />
+              </div>
+              <p className="text-xs text-muted">{t('env.loginHint')}</p>
               <Button type="submit">{t('env.add')}</Button>
             </form>
           </Card>
