@@ -238,6 +238,8 @@ async function prepare(deps: Deps, runId: string) {
   const carried = await loadCarried(deps, run.suiteRunId);
   Object.assign(variables, carried.values);
   secretValues.push(...carried.secrets);
+  // The sign-in test of this suite run saved the browser's login: other tests start with it.
+  const savedLogin = await loadLogin(deps, run.suiteRunId, run.testCaseId);
   const headerRows = run.environmentId
     ? await prisma.environmentHeader.findMany({
         where: { environmentId: run.environmentId, enabled: true },
@@ -257,6 +259,8 @@ async function prepare(deps: Deps, runId: string) {
     stepGroups,
     customItems,
     healing: healing ?? 'heal',
+    loginState: savedLogin.state,
+    savesLogin: savedLogin.saves,
     testIdAttribute: run.project.testIdAttribute,
     recordPassedVideo: run.project.recordPassedVideo,
     storeApiBodies: run.project.storeApiBodies,
@@ -264,12 +268,45 @@ async function prepare(deps: Deps, runId: string) {
   };
 }
 
-const finish = async (deps: Deps, runId: string, status: RunOutcome['status'], error?: string) => {
+/** Whether this run is the sign-in test of its suite run, and the saved login it can start with. */
+async function loadLogin(deps: Deps, suiteRunId: string | null, testCaseId: string) {
+  if (!suiteRunId) return { state: undefined, saves: false };
+  const row = await deps.prisma.suiteRun.findUnique({
+    where: { id: suiteRunId },
+    select: { loginTestId: true, loginState: true },
+  });
+  if (!row?.loginTestId) return { state: undefined, saves: false };
+  if (row.loginTestId === testCaseId) return { state: undefined, saves: true };
+  let state: string | undefined;
+  try {
+    state = row.loginState ? deps.secrets.decrypt(row.loginState) : undefined;
+  } catch {
+    state = undefined;
+  }
+  return { state, saves: false };
+}
+
+/** The saved sign-in is a live session: it is removed as soon as the last run of the suite run is over. */
+async function clearLoginWhenDone(deps: Deps, runId: string) {
+  const run = await deps.prisma.run.findUnique({ where: { id: runId }, select: { suiteRunId: true } });
+  if (!run?.suiteRunId) return;
+  const open = await deps.prisma.run.count({
+    where: { suiteRunId: run.suiteRunId, status: { in: ['QUEUED', 'RUNNING'] } },
+  });
+  if (open === 0)
+    await deps.prisma.suiteRun.updateMany({
+      where: { id: run.suiteRunId, loginState: { not: null } },
+      data: { loginState: null },
+    });
+}
+
+export const finish = async (deps: Deps, runId: string, status: RunOutcome['status'], error?: string) => {
   deps.watch?.end(runId, 'The run ended.');
   await deps.prisma.run.update({
     where: { id: runId },
     data: { status, finishedAt: new Date(), error: error ?? null },
   });
+  await clearLoginWhenDone(deps, runId).catch(() => undefined);
   // Telling people must never change how the run ended.
   await notifyFinished(deps, runId).catch((e: unknown) =>
     deps.log.error({ runId, err: e instanceof Error ? e.message : String(e) }, 'notify failed'),
@@ -355,6 +392,14 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
         });
         cancelled = r?.cancelRequested ?? false;
         return cancelled;
+      },
+      async saveLogin(state) {
+        if (!p.run.suiteRunId) return;
+        // Kept encrypted, only for this suite run: it is a signed-in session.
+        await prisma.suiteRun.update({
+          where: { id: p.run.suiteRunId },
+          data: { loginState: deps.secrets.encrypt(state) },
+        });
       },
       async saveGlobalValue({ name, value, secret }) {
         // A value kept for other tests lives in the project's variables; the new value replaces the old one
@@ -501,6 +546,8 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           variables: p.variables,
           secretValues: p.secretValues,
           requestHeaders: p.requestHeaders,
+          ...(p.loginState ? { loginState: p.loginState } : {}),
+          ...(p.savesLogin ? { saveLogin: true } : {}),
           randomSeed: attempt === 1 ? seed : `${seed}:retry${String(attempt - 1)}`,
           stepGroups: p.stepGroups,
           customItems: p.customItems,

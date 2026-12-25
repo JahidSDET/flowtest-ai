@@ -7030,6 +7030,9 @@ export interface operations {
                             name: string;
                             position: number;
                             testCount: number;
+                            ordered: boolean;
+                            stopOnFailure: boolean;
+                            loginTestId: string | null;
                         }[];
                     };
                 };
@@ -7157,6 +7160,9 @@ export interface operations {
                         name: string;
                         position: number;
                         testCount: number;
+                        ordered: boolean;
+                        stopOnFailure: boolean;
+                        loginTestId: string | null;
                     };
                 };
             };
@@ -7493,6 +7499,9 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     parentId?: string | null;
+                    ordered?: boolean;
+                    stopOnFailure?: boolean;
+                    loginTestId?: string | null;
                 };
             };
         };
@@ -7510,6 +7519,9 @@ export interface operations {
                         name: string;
                         position: number;
                         testCount: number;
+                        ordered: boolean;
+                        stopOnFailure: boolean;
+                        loginTestId: string | null;
                     };
                 };
             };
@@ -14485,6 +14497,17 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertTitle";
+                            text: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match?: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "assertValue";
                             target: {
                                 description?: string;
@@ -15558,6 +15581,17 @@ export interface operations {
                             /** @enum {string} */
                             type: "assertUrl";
                             url: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
+                            type: "assertTitle";
+                            text: string;
                             /**
                              * @default contains
                              * @enum {string}
@@ -17543,6 +17577,17 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertTitle";
+                            text: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match?: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "assertValue";
                             target: {
                                 description?: string;
@@ -18290,6 +18335,17 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "assertUrl";
                                 url: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertTitle";
+                                text: string;
                                 /**
                                  * @default contains
                                  * @enum {string}
@@ -19390,6 +19446,17 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "assertUrl";
                                 url: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertTitle";
+                                text: string;
                                 /**
                                  * @default contains
                                  * @enum {string}
@@ -21132,6 +21199,17 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertTitle";
+                            text: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match?: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "assertValue";
                             target: {
                                 description?: string;
@@ -21991,6 +22069,17 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "assertUrl";
                                 url: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertTitle";
+                                text: string;
                                 /**
                                  * @default contains
                                  * @enum {string}
@@ -26723,6 +26812,17 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertTitle";
+                            text: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match?: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "assertValue";
                             target: {
                                 description?: string;
@@ -27436,6 +27536,17 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "assertUrl";
                                 url: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertTitle";
+                                text: string;
                                 /**
                                  * @default contains
                                  * @enum {string}
@@ -28260,6 +28371,17 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "assertUrl";
                                 url: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertTitle";
+                                text: string;
                                 /**
                                  * @default contains
                                  * @enum {string}
@@ -29680,6 +29802,17 @@ export interface operations {
                             id: string;
                             note?: string;
                             /** @enum {string} */
+                            type: "assertTitle";
+                            text: string;
+                            /**
+                             * @default contains
+                             * @enum {string}
+                             */
+                            match?: "contains" | "equals";
+                        } | {
+                            id: string;
+                            note?: string;
+                            /** @enum {string} */
                             type: "assertValue";
                             target: {
                                 description?: string;
@@ -30516,6 +30649,17 @@ export interface operations {
                                 /** @enum {string} */
                                 type: "assertUrl";
                                 url: string;
+                                /**
+                                 * @default contains
+                                 * @enum {string}
+                                 */
+                                match: "contains" | "equals";
+                            } | {
+                                id: string;
+                                note?: string;
+                                /** @enum {string} */
+                                type: "assertTitle";
+                                text: string;
                                 /**
                                  * @default contains
                                  * @enum {string}
@@ -34125,6 +34269,17 @@ export interface operations {
                         /** @enum {string} */
                         type: "assertUrl";
                         url: string;
+                        /**
+                         * @default contains
+                         * @enum {string}
+                         */
+                        match?: "contains" | "equals";
+                    } | {
+                        id: string;
+                        note?: string;
+                        /** @enum {string} */
+                        type: "assertTitle";
+                        text: string;
                         /**
                          * @default contains
                          * @enum {string}

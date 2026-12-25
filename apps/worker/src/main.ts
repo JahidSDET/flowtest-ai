@@ -22,6 +22,7 @@ import { RunWatcher } from './watch.js';
 import { createLiveServer } from './live-server.js';
 import { look } from './look.js';
 import { tryCustom } from './try-custom.js';
+import { gateRun, GATE_RETRY_SECONDS } from './suite-gate.js';
 import { runSchedule } from './scheduled.js';
 import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from './execute.js';
 
@@ -50,7 +51,13 @@ async function main() {
   let concurrency = await readConcurrency();
   const startRunWorker = () =>
     boss.work<RunJob>(RUN_QUEUE, { localConcurrency: concurrency }, async (jobs) => {
-      for (const job of jobs) await executeRun(deps, job.data.runId);
+      for (const job of jobs) {
+        const gate = await gateRun(deps, job.data.runId);
+        if (gate === 'wait') {
+          // Not its turn yet: look again shortly without holding a run slot.
+          await boss.send(RUN_QUEUE, job.data, { startAfter: GATE_RETRY_SECONDS });
+        } else if (gate === 'go') await executeRun(deps, job.data.runId);
+      }
     });
   await startRunWorker();
   // Tell the app which browsers can be chosen. The image decides, so this is checked at every start.

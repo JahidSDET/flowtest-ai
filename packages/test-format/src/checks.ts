@@ -5,6 +5,7 @@ const CHECKS = new Set([
   'assertVisible',
   'assertText',
   'assertUrl',
+  'assertTitle',
   'assertValue',
   'assertHidden',
   'assertCount',

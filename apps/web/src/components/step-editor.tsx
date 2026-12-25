@@ -144,6 +144,8 @@ function newStep(type: StepType): Step {
       return { id, type, target: blankTarget(), text: '', match: 'contains' };
     case 'assertUrl':
       return { id, type, url: '', match: 'contains' };
+    case 'assertTitle':
+      return { id, type, text: '', match: 'contains' };
     case 'assertCount':
       return { id, type, target: blankTarget(), compare: 'equals', count: 1 };
     case 'useStepGroup':
@@ -1044,9 +1046,9 @@ function StepFields({
           </Button>
         </>
       )}
-      {(step.type === 'assertText' || step.type === 'assertUrl') && (
+      {(step.type === 'assertText' || step.type === 'assertUrl' || step.type === 'assertTitle') && (
         <div className="grid gap-2 sm:grid-cols-2">
-          {step.type === 'assertText' && (
+          {(step.type === 'assertText' || step.type === 'assertTitle') && (
             <Field
               label={t('step.expectedText')}
               value={step.text}

@@ -77,6 +77,7 @@ export const STEP_TYPES = [
   'assertVisible',
   'assertText',
   'assertUrl',
+  'assertTitle',
   'assertValue',
   'assertHidden',
   'assertCount',
@@ -322,6 +323,13 @@ export const StepSchema = z.discriminatedUnion('type', [
     ...base,
     type: z.literal('assertUrl'),
     url: text.min(1),
+    match: z.enum(['contains', 'equals']).default('contains'),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('assertTitle'),
+    /** The text the page title (the browser tab's name) must have or contain. */
+    text: text.min(1),
     match: z.enum(['contains', 'equals']).default('contains'),
   }),
   z.object({ ...base, type: z.literal('assertValue'), target: TargetSchema, value: text }),

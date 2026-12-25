@@ -146,6 +146,8 @@ export function describeStep(
       return `Check that ${describeTarget(s.target)} ${s.match === 'equals' ? 'says' : 'contains'} "${s.text}"`;
     case 'assertUrl':
       return `Check that the address ${s.match === 'equals' ? 'is' : 'contains'} ${s.url}`;
+    case 'assertTitle':
+      return `Check that the page title ${s.match === 'equals' ? 'is' : 'contains'} "${s.text}"`;
     case 'assertValue':
       return `Check that ${describeTarget(s.target)} has the value "${s.value}"`;
     case 'assertHidden':

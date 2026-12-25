@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { DeleteSuiteButton } from '@/components/delete-suite';
 import { ErrorNote } from '@/components/form';
-import { AddExistingTests, SuiteTests } from '@/components/suite-tests';
+import { AddExistingTests, SuiteTests, useSuiteTests } from '@/components/suite-tests';
+import { SuiteRunSettings } from '@/components/suite-run-settings';
 import { RenameSuite } from '@/components/rename-suite';
 import { t } from '@/lib/i18n';
 import { useProject, useProjectId, useSuites } from '@/lib/library';
@@ -20,6 +21,7 @@ export default function Page() {
   const canWrite = useCan('tests.write') && !project?.archived;
   const suite = suitesQ.data?.find((s) => s.id === suiteId);
   const unsorted = suiteId === 'none';
+  const tests = useSuiteTests(projectId, suiteId);
   if (suitesQ.data && !suite && !unsorted) return <ErrorNote>{t('suites.missing')}</ErrorNote>;
   if (!suitesQ.data) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   const title = suite?.name ?? t('suites.unsorted');
@@ -49,6 +51,14 @@ export default function Page() {
       <div className="rounded-card border border-border bg-surface px-4 py-2 shadow-card">
         <SuiteTests projectId={projectId} suiteId={suiteId} />
       </div>
+      {suite && (
+        <SuiteRunSettings
+          projectId={projectId}
+          suite={suite}
+          tests={tests.data ?? []}
+          canWrite={canWrite}
+        />
+      )}
       {canWrite && (
         <div className="rounded-card border border-border bg-surface p-4 shadow-card">
           {suite && (

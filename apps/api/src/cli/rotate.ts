@@ -18,12 +18,13 @@ type Db = Pick<
   | 'gitConnection'
   | 'environment'
   | 'environmentHeader'
+  | 'suiteRun'
   | '$transaction'
 >;
 
 type Item = {
   table:
-    'variable' | 'channel' | 'channelTarget' | 'smtp' | 'ai' | 'git' | 'envPassword' | 'envHeader';
+    'variable' | 'channel' | 'channelTarget' | 'smtp' | 'ai' | 'git' | 'envPassword' | 'envHeader' | 'savedLogin';
   id: string;
   value: string;
 };
@@ -34,7 +35,9 @@ const label = (i: Item) =>
       ? 'AI API key'
       : i.table === 'git'
         ? `Git sign-in ${i.id}`
-        : i.table === 'envHeader'
+        : i.table === 'savedLogin'
+          ? `saved login ${i.id}`
+          : i.table === 'envHeader'
           ? `environment header ${i.id}`
           : i.table === 'envPassword'
             ? `environment password ${i.id}`
@@ -44,7 +47,7 @@ const label = (i: Item) =>
 
 /** Every place an encrypted value is stored. Add new encrypted columns here. */
 async function collect(db: Db): Promise<Item[]> {
-  const [variables, channels, targets, install, gits, envs, headers] = await Promise.all([
+  const [variables, channels, targets, install, gits, envs, headers, logins] = await Promise.all([
     db.variable.findMany({
       where: { isSecret: true, value: { not: '' } },
       select: { id: true, value: true },
@@ -73,6 +76,10 @@ async function collect(db: Db): Promise<Item[]> {
       where: { isSecret: true, value: { not: '' } },
       select: { id: true, value: true },
     }),
+    db.suiteRun.findMany({
+      where: { loginState: { not: null } },
+      select: { id: true, loginState: true },
+    }),
   ]);
   return [
     ...variables.map((v): Item => ({ table: 'variable', id: v.id, value: v.value })),
@@ -84,6 +91,7 @@ async function collect(db: Db): Promise<Item[]> {
     })),
     ...envs.map((e): Item => ({ table: 'envPassword', id: e.id, value: e.password as string })),
     ...headers.map((h): Item => ({ table: 'envHeader', id: h.id, value: h.value })),
+    ...logins.map((l): Item => ({ table: 'savedLogin', id: l.id, value: l.loginState as string })),
     ...gits.map((g): Item => ({ table: 'git', id: g.id, value: g.secret as string })),
     ...(install?.smtpConfig
       ? [{ table: 'smtp', id: 'install', value: install.smtpConfig } satisfies Item]
@@ -132,6 +140,8 @@ export async function rotateKeys(db: Db, box: SecretBox, dryRun = false): Promis
         await tx.environment.update({ where: { id: item.id }, data: { password: value } });
       } else if (item.table === 'envHeader') {
         await tx.environmentHeader.update({ where: { id: item.id }, data: { value } });
+      } else if (item.table === 'savedLogin') {
+        await tx.suiteRun.update({ where: { id: item.id }, data: { loginState: value } });
       } else if (item.table === 'git') {
         await tx.gitConnection.update({ where: { id: item.id }, data: { secret: value } });
       } else if (item.table === 'ai') {

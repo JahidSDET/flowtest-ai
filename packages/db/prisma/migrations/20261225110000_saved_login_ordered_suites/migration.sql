@@ -1,0 +1,13 @@
+-- AlterTable
+ALTER TABLE "TestSuite" ADD COLUMN "ordered" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "stopOnFailure" BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN "loginTestId" TEXT;
+
+-- AlterTable
+ALTER TABLE "SuiteRun" ADD COLUMN "ordered" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "stopOnFailure" BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN "loginTestId" TEXT,
+ADD COLUMN "loginState" TEXT;
+
+-- AlterTable
+ALTER TABLE "Run" ADD COLUMN "suiteOrder" INTEGER NOT NULL DEFAULT 0;

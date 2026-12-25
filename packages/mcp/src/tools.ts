@@ -409,6 +409,25 @@ export const TOOLS: ToolDef[] = [
       ),
   }),
   def({
+    name: 'update_suite',
+    title: 'Set how a suite runs',
+    description:
+      'Renames a suite or sets how it runs. ordered=true runs its tests one after another in their listed order (for flows like create, edit, delete); stopOnFailure (default true) skips the rest after a test that did not pass. loginTestId names a test of the suite that signs in: it runs first, and the other tests then start already signed in (null turns that off).',
+    needs: 'write',
+    hints: { ...WRITE, idempotentHint: true },
+    input: {
+      suiteId: id('the suite'),
+      name: z.string().min(1).max(120).optional(),
+      ordered: z.boolean().optional(),
+      stopOnFailure: z.boolean().optional(),
+      loginTestId: z.string().nullable().optional(),
+    },
+    run: async (c, a) => {
+      const { suiteId, ...body } = a;
+      return c.patch(`/suites/${suiteId}`, body, 'update_suite');
+    },
+  }),
+  def({
     name: 'create_page',
     title: 'Create a page or shared component',
     description:

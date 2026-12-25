@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
@@ -14,6 +14,9 @@ type SuiteRow = {
   parentId: string | null;
   name: string;
   position: number;
+  ordered: boolean;
+  stopOnFailure: boolean;
+  loginTestId: string | null;
 };
 
 @Injectable()
@@ -32,6 +35,9 @@ export class SuitesService {
       name: s.name,
       position: s.position,
       testCount,
+      ordered: s.ordered,
+      stopOnFailure: s.stopOnFailure,
+      loginTestId: s.loginTestId,
     };
   }
 
@@ -106,10 +112,23 @@ export class SuitesService {
     if (input.name !== undefined && input.name !== suite.name) {
       await this.assertNameFree(suite.projectId, input.name, id);
     }
+    if (input.loginTestId) {
+      const test = await this.prisma.testCase.findFirst({
+        where: { id: input.loginTestId, suiteId: id, archivedAt: null },
+        select: { id: true },
+      });
+      if (!test)
+        throw new UnprocessableEntityException(
+          'The sign-in test must be a test inside this suite. Move the test into the suite first.',
+        );
+    }
     const updated = await this.prisma.testSuite.update({
       where: { id },
       data: {
         ...(input.name !== undefined && { name: input.name }),
+        ...(input.ordered !== undefined && { ordered: input.ordered }),
+        ...(input.stopOnFailure !== undefined && { stopOnFailure: input.stopOnFailure }),
+        ...(input.loginTestId !== undefined && { loginTestId: input.loginTestId }),
       },
     });
     await this.audit.record({

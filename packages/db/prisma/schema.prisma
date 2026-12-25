@@ -300,6 +300,12 @@ model TestSuite {
   name      String
   position  Int         @default(0)
   createdAt DateTime    @default(now())
+  /// Run the tests one after another in their listed order (otherwise they run side by side).
+  ordered   Boolean     @default(false)
+  /// With ordered runs: skip the rest once a test did not pass.
+  stopOnFailure Boolean @default(true)
+  /// The test that signs in. It runs first; the other tests of a suite run start already signed in.
+  loginTestId String?
   tests     TestCase[]
   schedules Schedule[]
   suiteRuns SuiteRun[]
@@ -561,6 +567,8 @@ model Run {
   artifacts       Artifact[]
   suiteRun        SuiteRun?    @relation(fields: [suiteRunId], references: [id])
   suiteRunId      String?
+  /// Place in the suite run (0 is first). Ordered suite runs and the sign-in test use it.
+  suiteOrder      Int          @default(0)
   /// Random values made during the run, for the report: [{ name, kind, value, secret, source }].
   /// A secret value is stored as null, never in the clear.
   generatedValues Json         @default("[]")
@@ -651,6 +659,12 @@ model SuiteRun {
   /// Named values made by "Generate a value" steps, handed to later tests of this suite run:
   /// { name: { value, secret } }. A secret value is encrypted like a secret variable.
   generatedValues Json       @default("{}")
+  /// Copied from the suite when the run starts, so a later edit does not change a run in progress.
+  ordered         Boolean    @default(false)
+  stopOnFailure   Boolean    @default(true)
+  loginTestId     String?
+  /// The browser's saved sign-in (cookies and local storage), encrypted. Removed when the suite run ends.
+  loginState      String?
   runs            Run[]
 
   @@index([projectId, createdAt])
