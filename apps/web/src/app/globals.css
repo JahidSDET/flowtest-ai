@@ -183,6 +183,57 @@ select {
   background-color: var(--ft-surface-soft);
 }
 
+/* Server / this-computer tabs on the Claude page: two colors, the selected one stronger, so each reads at a glance. */
+[role='tab'][data-tone] {
+  border-width: 2px 2px 0 2px;
+  border-style: solid;
+  border-bottom-width: 3px;
+  font-weight: 500;
+}
+[role='tab'][data-tone='online'] {
+  background-color: #e3effd;
+  border-color: #b9d4f6;
+  color: #12427a;
+}
+[role='tab'][data-tone='local'] {
+  background-color: #fdf0d9;
+  border-color: #f2d6a0;
+  color: #6b4505;
+}
+[role='tab'][data-tone='online'][aria-selected='true'] {
+  background-image: none;
+  background-color: #bcd8fa;
+  border-color: #2b6cb8;
+}
+[role='tab'][data-tone='local'][aria-selected='true'] {
+  background-image: none;
+  background-color: #f8dba0;
+  border-color: #c4820f;
+}
+.dark [role='tab'][data-tone='online'] {
+  background-color: #14263d;
+  border-color: #264a77;
+  color: #a9cdf5;
+}
+.dark [role='tab'][data-tone='local'] {
+  background-color: #3a2a0d;
+  border-color: #6b4b14;
+  color: #f1cf8d;
+}
+.dark [role='tab'][data-tone='online'][aria-selected='true'] {
+  background-color: #1f4577;
+  border-color: #5c9be0;
+  color: #fff;
+}
+.dark [role='tab'][data-tone='local'][aria-selected='true'] {
+  background-color: #6b4708;
+  border-color: #e6a640;
+  color: #fff;
+}
+[role='tab'][data-tone][aria-selected='false']:not(.bg-primary):hover {
+  filter: brightness(0.96);
+}
+
 /* Project and suite cards: one light color for browser (UI) projects, one for API projects. */
 .ft-card-ui {
   background-color: var(--ft-card-ui);
