@@ -41,6 +41,7 @@ gzip -t "$DEST/db.sql.gz"
 echo "Backing up the stored files..."
 docker exec "$API" tar -C /data/storage --exclude=./.backup-status.json --exclude='./.health-*' -czf - . >"$DEST/storage.tar.gz"
 tar -tzf "$DEST/storage.tar.gz" >/dev/null
+# shellcheck disable=SC2034 # read by the EXIT trap above
 OK=1
 
 SIZE="$(du -sk "$DEST" | cut -f1)"
