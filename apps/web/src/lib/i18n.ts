@@ -2263,6 +2263,14 @@ const en = {
   'signin.needsSetup': 'Choose the test that signs in first, or this test will stop with an error.',
   'signin.isSignInTest': 'This is the test that signs in, so it always starts signed out.',
   'signin.settingsLink': 'Choose the sign-in test in Project settings.',
+  'signin.skipsOne':
+    'Step 1 is your sign-in. It is skipped when this test runs, so you can leave it here.',
+  'signin.skipsMany':
+    'Steps 1 to {n} are your sign-in. They are skipped when this test runs, so you can leave them here.',
+  'signin.ownLogin':
+    'This test seems to sign in with its own steps, which do not match the sign-in test. Nothing is skipped, and the test may fail because the sign-in page will not show. Delete those steps, or use the same sign-in steps as the sign-in test.',
+  'signin.skipsNone':
+    'No step matches the sign-in test, so nothing is skipped. The test starts on the page you are signed in on.',
   'signin.on': 'This test now starts already signed in.',
   'signin.off': 'This test now starts signed out.',
   'signin.bulkOn': 'Start already signed in',
