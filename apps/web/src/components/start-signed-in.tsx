@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { loginStepCount, type Step } from '@flowtest/test-format';
 import { ErrorNote } from '@/components/form';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
@@ -16,6 +17,7 @@ export function StartSignedIn({
   signInTestId,
   isSignInTest,
   editable,
+  steps,
 }: {
   projectId: string;
   testId: string;
@@ -23,10 +25,30 @@ export function StartSignedIn({
   signInTestId: string | null;
   isSignInTest: boolean;
   editable: boolean;
+  /** The steps of this test as they are on screen now. */
+  steps: Step[];
 }) {
   const qc = useQueryClient();
   const toast = useToast();
   const [error, setError] = useState<string>();
+  const wantsNote = checked && !isSignInTest && !!signInTestId;
+  const signIn = useQuery({
+    queryKey: ['test', signInTestId],
+    enabled: wantsNote,
+    queryFn: async () => {
+      const res = await api.GET('/api/v1/tests/{testId}', {
+        params: { path: { testId: signInTestId! } },
+      });
+      if (!res.data) throw new Error(errorMessage(res.error));
+      return res.data;
+    },
+    retry: false,
+  });
+  const signInSteps = signIn.data?.definition.steps as Step[] | undefined;
+  const skipped = signInSteps ? loginStepCount(steps, signInSteps) : undefined;
+  // A guess: a step that mentions a password probably signs in. Used only to word the warning.
+  const looksLikeLogin =
+    skipped === 0 && steps.slice(0, 8).some((s) => /password/i.test(JSON.stringify(s)));
   async function change(startSignedIn: boolean) {
     setError(undefined);
     const res = await api.PATCH('/api/v1/tests/{testId}', {
@@ -67,6 +89,16 @@ export function StartSignedIn({
           </span>
         </span>
       </label>
+      {wantsNote && skipped !== undefined && (
+        <p
+          role="status"
+          className={`ml-6 text-xs ${looksLikeLogin ? 'rounded-md border border-warn bg-warn-soft px-3 py-2' : 'text-muted'}`}
+        >
+          {skipped > 0
+            ? t(skipped === 1 ? 'signin.skipsOne' : 'signin.skipsMany', { n: String(skipped) })
+            : t(looksLikeLogin ? 'signin.ownLogin' : 'signin.skipsNone')}
+        </p>
+      )}
     </div>
   );
 }

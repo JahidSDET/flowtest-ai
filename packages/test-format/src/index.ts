@@ -11,3 +11,4 @@ export * from './extract.js';
 export * from './custom.js';
 export * from './random.js';
 export * from './table-link.js';
+export * from './login.js';

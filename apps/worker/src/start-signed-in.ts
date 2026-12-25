@@ -1,5 +1,5 @@
 import { Prisma } from '@flowtest/db';
-import type { Step } from '@flowtest/test-format';
+import { dropLoginSteps } from '@flowtest/test-format';
 import type { Deps } from './execute.js';
 
 /** A saved browser sign-in: Playwright storage state (JSON) and the page the sign-in ended on. */
@@ -12,27 +12,7 @@ export interface SavedLoginState {
 export const loginKey = (projectId: string, environmentId: string | null) =>
   `${projectId}:${environmentId ?? 'none'}`;
 
-const plain = (s: Step) => {
-  const { id: _id, note: _note, ...rest } = s as Step & { note?: string };
-  void _id;
-  void _note;
-  return JSON.stringify(rest);
-};
-
-/**
- * Takes the sign-in off the start of a test that starts signed in. Two cases: the test begins with
- * the same steps as the sign-in test (same step group, or the same steps typed out), or both begin with
- * the same step group. Anything else is left alone, so a test never loses a step it needs.
- */
-export function dropLoginSteps(steps: Step[], signIn: Step[]): Step[] {
-  if (signIn.length === 0) return steps;
-  if (signIn.length <= steps.length && signIn.every((s, i) => plain(s) === plain(steps[i]!)))
-    return steps.slice(signIn.length);
-  const first = signIn[0]!;
-  if (first.type === 'useStepGroup' && steps[0] && plain(steps[0]) === plain(first))
-    return steps.slice(1);
-  return steps;
-}
+export { dropLoginSteps };
 
 type Db = Pick<Deps['prisma'], 'savedLogin'>;
 
