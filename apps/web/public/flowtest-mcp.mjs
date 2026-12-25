@@ -63008,6 +63008,8 @@ var ProjectSchema = external_exports.object({
   testIdAttribute: TestIdAttribute,
   /** False keeps no API response bodies in run results; status, headers, size and time are still kept. */
   storeApiBodies: external_exports.boolean(),
+  /** The test that signs in. Tests that start signed in reuse its saved login. Null: none chosen. */
+  signInTestId: external_exports.string().nullable(),
   createdAt: Iso,
   updatedAt: Iso
 });
@@ -63032,6 +63034,10 @@ var UpdateProjectSchema = external_exports.object({
   defaultViewport: external_exports.enum(VIEWPORTS).optional(),
   name: Name2("project").optional(),
   description: Description.optional()
+});
+var SetSignInSchema = external_exports.object({
+  /** A test of this project that signs in, or null to turn the saved login off. */
+  testId: external_exports.string().nullable()
 });
 var BaseUrl = external_exports.string().trim().max(500).refine((v) => {
   try {
@@ -63112,6 +63118,18 @@ var UpdateVariableSchema = external_exports.object({
   value: external_exports.string().max(5e3).optional(),
   isSecret: external_exports.boolean().optional()
 });
+var SaveVariablesSchema = external_exports.object({
+  environmentId: external_exports.string().nullable().optional(),
+  variables: external_exports.array(external_exports.object({
+    key: VariableKey,
+    value: external_exports.string().max(5e3),
+    isSecret: external_exports.boolean().default(false)
+  })).min(1, "Enter at least one variable.").max(200, "Save at most 200 variables at a time.")
+});
+var SaveVariablesResultSchema = external_exports.object({
+  created: external_exports.number(),
+  updated: external_exports.number()
+});
 var RevealedVariableSchema = external_exports.object({ id: external_exports.string(), value: external_exports.string() });
 var SuiteSchema = external_exports.object({
   id: external_exports.string(),
@@ -63169,6 +63187,8 @@ var TestSummarySchema = external_exports.object({
   createdByClaude: external_exports.boolean(),
   /** Made by Claude and no person has approved it yet. */
   reviewNeeded: external_exports.boolean(),
+  /** Starts already signed in, using the project's sign-in test. */
+  startSignedIn: external_exports.boolean(),
   updatedAt: Iso
 });
 var TestListSchema = external_exports.object({
@@ -63207,6 +63227,7 @@ var CreateTestSchema = external_exports.object({
   status: TestStatusSchema.optional(),
   tagIds: external_exports.array(external_exports.string()).max(50).optional(),
   definition: TestDefinitionSchema.optional(),
+  startSignedIn: external_exports.boolean().optional(),
   /** Shown in the history for version 1. Default: Created. */
   note: external_exports.string().trim().max(300).optional()
 });
@@ -63215,7 +63236,8 @@ var UpdateTestSchema = external_exports.object({
   description: Description.optional(),
   suiteId: external_exports.string().nullable().optional(),
   status: TestStatusSchema.optional(),
-  tagIds: external_exports.array(external_exports.string()).max(50).optional()
+  tagIds: external_exports.array(external_exports.string()).max(50).optional(),
+  startSignedIn: external_exports.boolean().optional()
 });
 var SaveVersionSchema = external_exports.object({
   definition: TestDefinitionSchema,
@@ -63230,7 +63252,17 @@ var SaveVersionResultSchema = external_exports.object({
 });
 var BulkTestsSchema = external_exports.object({
   testIds: external_exports.array(external_exports.string()).min(1, "Select at least one test.").max(200),
-  action: external_exports.enum(["archive", "unarchive", "delete", "move", "setStatus", "addTag", "removeTag"]),
+  action: external_exports.enum([
+    "archive",
+    "unarchive",
+    "delete",
+    "move",
+    "setStatus",
+    "addTag",
+    "removeTag",
+    "setSignedIn"
+  ]),
+  signedIn: external_exports.boolean().optional(),
   suiteId: external_exports.string().nullable().optional(),
   status: TestStatusSchema.optional(),
   tagId: external_exports.string().optional()
@@ -64386,7 +64418,7 @@ Files: an uploadFile step attaches a file to a file field (target the input of t
 
 Drag and drop: dragDrop picks up the element in target and drops it on the element in to (Playwright dragTo; it works for pages that use the HTML drag events and for most mouse-based libraries). Check the result with an assert step after it. New tab or window: after the click that opens it, add switchTab (which newest, or urlContains text from its address; it waits for the tab to open). Every step after that acts on that tab and look_at_page still shows the first one. closeTab closes the current tab and goes back to the one before; switchTab with which first goes back without closing. Tabs closed by the page itself need no step.
 
-Saved login and order: when many tests of a suite begin with the same sign-in, put the sign-in in ONE test (for example "Sign in") and call update_suite with loginTestId set to it. That test runs first and, when it passes, the other tests of the suite run start already signed in, so leave the sign-in steps out of them (they start on the page after login; navigate to the page they test). If the sign-in test fails the others are skipped. This works in suite runs only, not run_test, and keep the sign-in test itself free of steps that assume a login. For flows that build on each other (create, edit, delete) call update_suite with ordered true and put the tests in order; with stopOnFailure true (the default) the rest are skipped after a failure. Ordered tests run one at a time.
+Saved login: do not repeat the sign-in steps in every test. Make ONE test that signs in (for example "Sign in", it can use the Sign in step group), call set_project_sign_in with its id, and then create or update the other tests with startSignedIn true. Those tests start already signed in (the app signs in once, keeps the login for a while, and drops their own leading sign-in steps when they begin with the same steps), in single runs, suites, tags and schedules alike. Start such a test on the page it tests: navigate to it first. Leave startSignedIn off for tests about the sign-in itself (wrong password, sign out, change password). Suite option (older): update_suite with loginTestId does the same for one suite run. Order: for flows that build on each other (create, edit, delete) call update_suite with ordered true and put the tests in order; with stopOnFailure true (the default) the rest are skipped after a failure. Ordered tests run one at a time.
 
 Phones: give run_test, run_suite, run_by_tag or look_at_page "viewport": "iphone-17" or "pixel-10" to act as that phone (its screen, touch and mobile site, in a desktop browser engine, not a real phone or a native app). The same steps run on a phone and on a desktop: a click becomes a tap. Look at the page with the same viewport first, because mobile sites often show a menu button instead of links. Touch steps are swipe (direction up, down, left or right is the way the finger moves, so up scrolls down and left shows the next slide; distance short, normal or long; without a target it swipes the page), longPress (milliseconds 300 to 10000), doubleTap and rotate (portrait or landscape). They fail with a clear message in a run that is not on a phone, so keep them in tests meant for phones. To reach an element further down no swipe is needed: every step scrolls to its element by itself. Firefox cannot act as a phone.
 
@@ -64744,6 +64776,18 @@ var TOOLS = [
     )
   }),
   def({
+    name: "set_project_sign_in",
+    title: "Choose the test that signs in",
+    description: "Sets the project's sign-in test (one test that signs in, for example using the Sign in step group), or null to turn it off. Tests created or updated with startSignedIn true then start already signed in: the app signs in once, keeps the login for a while and skips their own leading sign-in steps when they start with the same steps. Works for single runs, suites, tags and schedules.",
+    needs: "write",
+    hints: { ...WRITE, idempotentHint: true },
+    input: {
+      projectId: id("the project"),
+      testId: external_exports.string().nullable().describe("A test of the project that signs in, or null.")
+    },
+    run: async (c, a) => c.put(`/projects/${a.projectId}/sign-in`, { testId: a.testId }, "set_project_sign_in")
+  }),
+  def({
     name: "update_suite",
     title: "Set how a suite runs",
     description: "Renames a suite or sets how it runs. ordered=true runs its tests one after another in their listed order (for flows like create, edit, delete); stopOnFailure (default true) skips the rest after a test that did not pass. loginTestId names a test of the suite that signs in: it runs first, and the other tests then start already signed in (null turns that off).",
@@ -64915,6 +64959,9 @@ var TOOLS = [
       name: external_exports.string().min(1).max(120).describe('Plain name, for example "Customer can sign in".'),
       description: external_exports.string().max(1e3).optional(),
       suiteId: external_exports.string().nullable().optional(),
+      startSignedIn: external_exports.boolean().optional().describe(
+        "true: the test starts already signed in, using the project sign-in test (set with set_project_sign_in); leave the sign-in steps out of it."
+      ),
       tagIds: external_exports.array(external_exports.string()).max(50).optional().describe("Tag ids from list_tags. For update_test_details this replaces the test's tags."),
       definition: external_exports.unknown().optional().describe("{ schemaVersion, steps: [...], dataTableId?, dataRows? }"),
       note: external_exports.string().max(300).optional().describe(
@@ -64941,6 +64988,9 @@ var TOOLS = [
       name: external_exports.string().min(1).max(120).optional(),
       description: external_exports.string().max(1e3).optional(),
       suiteId: external_exports.string().nullable().optional(),
+      startSignedIn: external_exports.boolean().optional().describe(
+        "true: the test starts already signed in, using the project sign-in test (set with set_project_sign_in); leave the sign-in steps out of it."
+      ),
       status: external_exports.enum(["DRAFT", "READY", "DEPRECATED"]).optional(),
       tagIds: external_exports.array(external_exports.string()).max(50).optional().describe("Tag ids from list_tags. For update_test_details this replaces the test's tags.")
     },
