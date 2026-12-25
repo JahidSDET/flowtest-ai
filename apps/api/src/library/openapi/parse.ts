@@ -334,7 +334,7 @@ export function describeApi(doc: Obj): ApiDescription {
   }
   if (operations.length === 0)
     throw new OpenApiError(
-      'This description has paths but no operations FlowTest Genius can test (GET, POST, PUT, PATCH, DELETE or HEAD).',
+      'This description has paths but no operations FlowTest QA can test (GET, POST, PUT, PATCH, DELETE or HEAD).',
     );
   return {
     title: typeof info.title === 'string' ? info.title : 'API',

@@ -364,7 +364,7 @@ export class OverviewService {
     ]);
     return {
       version: process.env.APP_VERSION ?? '0.1.0',
-      instanceName: install?.instanceName ?? 'FlowTest Genius',
+      instanceName: install?.instanceName ?? 'FlowTest QA',
       uptimeSeconds: Math.round(process.uptime()),
       database: db,
       storage,

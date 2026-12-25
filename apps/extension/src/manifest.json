@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "FlowTest Genius Recorder",
+  "name": "FlowTest QA Recorder",
   "version": "0.1.0",
-  "description": "Record clicks, typing and checks in your web app and save them as a FlowTest Genius test.",
+  "description": "Record clicks, typing and checks in your web app and save them as a FlowTest QA test.",
   "minimum_chrome_version": "116",
-  "action": { "default_title": "FlowTest Genius Recorder", "default_popup": "popup.html" },
+  "action": { "default_title": "FlowTest QA Recorder", "default_popup": "popup.html" },
   "background": { "service_worker": "background.js", "type": "module" },
   "permissions": ["storage", "unlimitedStorage", "tabs", "scripting", "webNavigation", "alarms"],
   "host_permissions": ["<all_urls>"]

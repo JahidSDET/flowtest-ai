@@ -1,12 +1,12 @@
-# Connect Claude to FlowTest Genius
+# Connect Claude to FlowTest QA
 
-Claude Code (or Claude Desktop) can list your projects, write tests, run them and read the results. Everything stays inside your network: the connector runs on your own computer and calls your FlowTest Genius.
+Claude Code (or Claude Desktop) can list your projects, write tests, run them and read the results. Everything stays inside your network: the connector runs on your own computer and calls your FlowTest QA.
 
 ## Set up (5 minutes)
 
 1. Sign in as an Owner or Admin and open **Integrations, Claude and Codex integration**.
 2. Download `flowtest-mcp.mjs` (one file; needs Node 22 or newer on your computer).
-3. Check the address (the one you open FlowTest Genius at) and press **Create connector token**.
+3. Check the address (the one you open FlowTest QA at) and press **Create connector token**.
 4. Copy the command into a terminal, for example:
    `claude mcp add flowtest -e FLOWTEST_URL=https://flowtest.example.com -e FLOWTEST_TOKEN=ft_... -- node flowtest-mcp.mjs`
 5. In Claude, ask: "List my FlowTest projects."
@@ -15,7 +15,7 @@ The token is shown once. You can revoke it under **API tokens**; the connector s
 
 ## Without downloading anything (remote connector)
 
-FlowTest Genius also answers MCP over HTTPS at `https://<your FlowTest Genius>/api/v1/mcp`, so Claude Code needs no Node install and no file:
+FlowTest QA also answers MCP over HTTPS at `https://<your FlowTest QA>/api/v1/mcp`, so Claude Code needs no Node install and no file:
 
 `claude mcp add --transport http flowtest https://flowtest.example.com/api/v1/mcp --header "Authorization: Bearer ft_..."`
 
@@ -23,9 +23,9 @@ It uses the same API token and the same limits as the local file: the endpoint h
 
 ## Claude on the web, desktop and phones (sign in, no token)
 
-In Claude, open Settings, Connectors, **Add custom connector**, and paste `https://<your FlowTest Genius address>/api/v1/mcp`. Claude sends you to FlowTest Genius: sign in, choose what it may do (look, edit tests, run) and which projects, and press Allow. Claude refreshes its access by itself; the connection lasts 90 days (`OAUTH_GRANT_DAYS`). See and disconnect apps under Integrations, Claude and Codex integration, **Connected apps**.
+In Claude, open Settings, Connectors, **Add custom connector**, and paste `https://<your FlowTest QA address>/api/v1/mcp`. Claude sends you to FlowTest QA: sign in, choose what it may do (look, edit tests, run) and which projects, and press Allow. Claude refreshes its access by itself; the connection lasts 90 days (`OAUTH_GRANT_DAYS`). See and disconnect apps under Integrations, Claude and Codex integration, **Connected apps**.
 
-Needs: FlowTest Genius reachable from the internet over https at `APP_URL` (Claude's servers make the calls), and the proxy sending `/.well-known/oauth-*` to the API (the shipped Caddyfiles do). Install settings and the threat model: `docs/oauth-threat-model.md`.
+Needs: FlowTest QA reachable from the internet over https at `APP_URL` (Claude's servers make the calls), and the proxy sending `/.well-known/oauth-*` to the API (the shipped Caddyfiles do). Install settings and the threat model: `docs/oauth-threat-model.md`.
 
 ## What Claude can do
 
@@ -73,13 +73,13 @@ Using OpenAI Codex? See `docs/CODEX_CONNECTOR.md`: the same connector works ther
 
 ## Use with the Playwright browser tool
 
-For a site Claude has not seen, add the Playwright MCP next to FlowTest Genius so Claude can open the page first:
+For a site Claude has not seen, add the Playwright MCP next to FlowTest QA so Claude can open the page first:
 `claude mcp add playwright -- npx @playwright/mcp@latest`
-Claude explores with it, then saves the test with `create_test` and runs it with `run_test`. FlowTest Genius always does the running, so you keep history, screenshots and traces. The browser tool runs on your computer: use a test account and a clean browser profile, and note that offline computers need the browsers installed beforehand.
+Claude explores with it, then saves the test with `create_test` and runs it with `run_test`. FlowTest QA always does the running, so you keep history, screenshots and traces. The browser tool runs on your computer: use a test account and a clean browser profile, and note that offline computers need the browsers installed beforehand.
 
 ## Troubleshooting
 
-- "Could not reach FlowTest Genius": open the address in your browser from the same computer; check `FLOWTEST_URL`.
+- "Could not reach FlowTest QA": open the address in your browser from the same computer; check `FLOWTEST_URL`.
 - "That API token is not valid": the token was revoked or mistyped; create a new one.
 - "Not allowed" or "not found": the token lacks the scope or the project. Create one with the right access.
 

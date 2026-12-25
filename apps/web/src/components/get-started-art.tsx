@@ -109,7 +109,7 @@ export function ConnectArt() {
       </Label>
       <rect x="72" y="102" width="176" height="14" rx="3" className="fill-surface stroke-border" />
       <Label x={78} y={112}>
-        FlowTest Genius
+        FlowTest QA
       </Label>
       <Label x={72} y={128} muted>
         {t('gs.art.connectorAddress')}
