@@ -392,85 +392,87 @@ export default function Page() {
           {shown.length === 0 ? (
             <p className="text-sm text-muted">{t('var.empty')}</p>
           ) : (
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="text-muted">
-                  <th className="py-2">{t('var.key')}</th>
-                  <th>{t('var.value')}</th>
-                  <th>{t('var.where')}</th>
-                  {(canManage || canReveal) && <th>{t('common.actions')}</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((v) => (
-                  <tr key={v.id} className="border-t border-border">
-                    <td className="py-2 font-mono">{v.key}</td>
-                    <td className="font-mono">
-                      {v.isSecret
-                        ? revealed[v.id] !== undefined
-                          ? revealed[v.id]
-                          : '••••••••'
-                        : v.value}
-                      {v.isSecret && (
-                        <span className="ml-2 rounded-full border border-border px-2 py-0.5 font-sans text-xs">
-                          {t('var.secret')}
-                        </span>
-                      )}
-                    </td>
-                    <td>{envName(v.environmentId)}</td>
-                    {(canManage || canReveal) && (
-                      <td className="space-x-2 py-1">
-                        {v.isSecret && canReveal && (
-                          <Button variant="secondary" onClick={() => toggleReveal(v)}>
-                            {revealed[v.id] !== undefined ? t('var.hide') : t('var.reveal')}
-                          </Button>
-                        )}
-                        {canManage && v.isSecret && (
-                          <Button variant="secondary" onClick={() => setNewValue(v)}>
-                            {t('var.newValue')}
-                          </Button>
-                        )}
-                        {canManage && !v.isSecret && (
-                          <Button
-                            variant="secondary"
-                            onClick={() => {
-                              const value = prompt(
-                                t('var.newValuePrompt', { key: v.key }),
-                                v.value ?? '',
-                              );
-                              if (value !== null)
-                                run(() =>
-                                  api.PATCH('/api/v1/variables/{variableId}', {
-                                    params: { path: { variableId: v.id } },
-                                    body: { value },
-                                  }),
-                                );
-                            }}
-                          >
-                            {t('common.edit')}
-                          </Button>
-                        )}
-                        {canManage && (
-                          <Button
-                            variant="destructive"
-                            onClick={() => {
-                              if (confirm(t('var.confirmDelete', { key: v.key })))
-                                run(() =>
-                                  api.DELETE('/api/v1/variables/{variableId}', {
-                                    params: { path: { variableId: v.id } },
-                                  }),
-                                );
-                            }}
-                          >
-                            {t('common.delete')}
-                          </Button>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="text-muted">
+                    <th className="py-2">{t('var.key')}</th>
+                    <th>{t('var.value')}</th>
+                    <th>{t('var.where')}</th>
+                    {(canManage || canReveal) && <th>{t('common.actions')}</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((v) => (
+                    <tr key={v.id} className="border-t border-border">
+                      <td className="py-2 font-mono">{v.key}</td>
+                      <td className="font-mono">
+                        {v.isSecret
+                          ? revealed[v.id] !== undefined
+                            ? revealed[v.id]
+                            : '••••••••'
+                          : v.value}
+                        {v.isSecret && (
+                          <span className="ml-2 rounded-full border border-border px-2 py-0.5 font-sans text-xs">
+                            {t('var.secret')}
+                          </span>
                         )}
                       </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <td>{envName(v.environmentId)}</td>
+                      {(canManage || canReveal) && (
+                        <td className="space-x-2 py-1">
+                          {v.isSecret && canReveal && (
+                            <Button variant="secondary" onClick={() => toggleReveal(v)}>
+                              {revealed[v.id] !== undefined ? t('var.hide') : t('var.reveal')}
+                            </Button>
+                          )}
+                          {canManage && v.isSecret && (
+                            <Button variant="secondary" onClick={() => setNewValue(v)}>
+                              {t('var.newValue')}
+                            </Button>
+                          )}
+                          {canManage && !v.isSecret && (
+                            <Button
+                              variant="secondary"
+                              onClick={() => {
+                                const value = prompt(
+                                  t('var.newValuePrompt', { key: v.key }),
+                                  v.value ?? '',
+                                );
+                                if (value !== null)
+                                  run(() =>
+                                    api.PATCH('/api/v1/variables/{variableId}', {
+                                      params: { path: { variableId: v.id } },
+                                      body: { value },
+                                    }),
+                                  );
+                              }}
+                            >
+                              {t('common.edit')}
+                            </Button>
+                          )}
+                          {canManage && (
+                            <Button
+                              variant="destructive"
+                              onClick={() => {
+                                if (confirm(t('var.confirmDelete', { key: v.key })))
+                                  run(() =>
+                                    api.DELETE('/api/v1/variables/{variableId}', {
+                                      params: { path: { variableId: v.id } },
+                                    }),
+                                  );
+                              }}
+                            >
+                              {t('common.delete')}
+                            </Button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
         {canManage && (

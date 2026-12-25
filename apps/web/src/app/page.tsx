@@ -153,39 +153,10 @@ export default function DashboardPage() {
             </li>
           </ul>
 
-          {d.byKind.some((k) => k.finished > 0) && (
-            <section aria-labelledby="dash-types" className="-mt-3 space-y-2">
-              <h2 id="dash-types" className="text-sm font-semibold">
-                {t('dash2.byType')}
-              </h2>
-              <ul className="grid gap-3 sm:grid-cols-3">
-                {d.byKind
-                  .filter((k) => k.finished > 0)
-                  .map((k) => (
-                    <li
-                      key={k.kind}
-                      className="rounded-card border border-border bg-surface p-3 shadow-card"
-                    >
-                      <RunKindBadge kind={k.kind} />
-                      <p className="mt-2 text-2xl font-semibold">
-                        {Math.round((k.passed / k.finished) * 100)}%
-                      </p>
-                      <p className="text-xs text-muted">
-                        {t('dash2.byTypeRow', {
-                          passed: String(k.passed),
-                          finished: String(k.finished),
-                        })}
-                      </p>
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          )}
-
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('dash.section.activity')}
           </h2>
-          <div className="-mt-3 grid gap-6">
+          <div className="-mt-3 grid gap-6 min-[1360px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <div>
               <ChartCard
                 title={t('dash2.overview')}
@@ -206,6 +177,34 @@ export default function DashboardPage() {
                 />
               </ChartCard>
             </div>
+            {d.byKind.some((k) => k.finished > 0) && (
+              <section aria-labelledby="dash-types" className="space-y-2">
+                <h2 id="dash-types" className="text-sm font-semibold">
+                  {t('dash2.byType')}
+                </h2>
+                <ul className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+                  {d.byKind
+                    .filter((k) => k.finished > 0)
+                    .map((k) => (
+                      <li
+                        key={k.kind}
+                        className="rounded-card border border-border bg-surface p-3 shadow-card"
+                      >
+                        <RunKindBadge kind={k.kind} />
+                        <p className="mt-2 text-2xl font-semibold">
+                          {Math.round((k.passed / k.finished) * 100)}%
+                        </p>
+                        <p className="text-xs text-muted">
+                          {t('dash2.byTypeRow', {
+                            passed: String(k.passed),
+                            finished: String(k.finished),
+                          })}
+                        </p>
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            )}
           </div>
 
           {shown.length > 0 && <DashboardWidgets projects={shown} />}
