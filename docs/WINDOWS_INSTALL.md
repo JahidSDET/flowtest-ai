@@ -53,7 +53,17 @@ A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) run
 read -s -p "Paste token: " T; T=$(echo "$T" | grep -oE 'ft_[A-Za-z0-9_-]+' | head -1); claude mcp add --scope user --transport http flowtest-local http://localhost/api/v1/mcp --header "Authorization: Bearer $T"; claude mcp list
 ```
 
-3. `claude mcp list` should show `flowtest-local` as connected. Start `claude` and ask it to write your first test. The same page also has a **Test the connection** button.
+3. `claude mcp list` should show `flowtest-local` as connected. Start `claude` and paste this to write and run your first test:
+
+```
+Use flowtest-local only. List my projects, then create a test in the sample project that opens https://www.saucedemo.com, logs in with username standard_user and password secret_sauce, and checks that the Products page appears. Run it and tell me the result.
+```
+
+A good result looks like this (created, run and passed in about 20 seconds):
+
+![Claude Code creating and running a test](images/claude-code-test-passed.png)
+
+The same page also has a **Test the connection** button.
 
 If the Claude Code window says "API Usage Billing", type `/login` and pick your Claude plan (Pro or Max) to use that instead.
 

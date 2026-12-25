@@ -212,6 +212,12 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
             <p>{assistant === 'claude' ? t('local.checkClaude') : t('local.checkCodex')}</p>
             <p>{t('local.step4')}</p>
             <Command text={t('local.prompt')} />
+            <p>{t('local.good')}</p>
+            <img
+              src="/help/claude-code-test-passed.png"
+              alt={t('local.goodAlt')}
+              className="max-w-full rounded border border-border"
+            />
             <p className="font-medium">{t('local.mistakes')}</p>
             <ul className="list-disc space-y-1 pl-5 text-muted">
               <li>{t('local.m1')}</li>

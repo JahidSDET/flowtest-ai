@@ -127,11 +127,17 @@
 <p><img src="/assets/win-docker-running.png" alt="Docker Desktop showing the flowtest containers running" width="1244" height="272" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"></p>
 <p>Then follow the <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/FIRST_TEST.md">first-test guide</a>.</p>
 <h2>Connect Claude to your local install</h2>
+<p>A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) runs its custom connectors on Claude's servers in the cloud, so it cannot reach your laptop. Claude Code is started on your computer from Git Bash, so it can.</p>
+<p><img src="/assets/claude-code-git-bash.png" alt="Claude Code started in Git Bash" width="988" height="95" loading="lazy" style="max-width:100%;height:auto"></p>
 <p>The <strong>Add custom connector</strong> box in claude.ai cannot use <code>http://localhost</code>. It connects from Anthropic's servers, which cannot reach your laptop, so it says "Enter a public https:// URL". For a local install, use <strong>Claude Code on the same computer</strong> instead:</p>
 <ol><li>In FlowTest QA open <strong>Integrations</strong>, then <strong>Claude and Codex</strong>. Keep the address as <code>http://localhost</code> and press <strong>Create token</strong>. Copy the token; it is shown once.</li>
 <li>In Git Bash, paste this and press Enter. It asks for the token (nothing shows while you paste, so the token stays off the screen), keeps only the token's own characters and adds the connector. Paste with a <strong>right-click</strong> in Git Bash:
 <pre><code>read -s -p "Paste token: " T; T=$(echo "$T" | grep -oE 'ft_[A-Za-z0-9_-]+' | head -1); claude mcp add --scope user --transport http flowtest-local http://localhost/api/v1/mcp --header "Authorization: Bearer $T"; claude mcp list</code></pre></li>
-<li><code>claude mcp list</code> should show <code>flowtest-local</code> as connected. Start <code>claude</code> and ask it to write your first test.</li></ol>
+<li><code>claude mcp list</code> should show <code>flowtest-local</code> as connected. Start <code>claude</code> and paste this to write and run your first test:
+<pre><code>Use flowtest-local only. List my projects, then create a test in the sample project that opens https://www.saucedemo.com, logs in with username standard_user and password secret_sauce, and checks that the Products page appears. Run it and tell me the result.</code></pre>
+A good result looks like this (created, run and passed in about 20 seconds):
+<p><img src="/assets/claude-code-test-passed.png" alt="Claude Code creating and running a test, which passes" width="1054" height="429" loading="lazy" style="max-width:100%;height:auto"></p></li></ol>
+<p>If the Claude Code window says "API Usage Billing", type <code>/login</code> and pick your Claude plan (Pro or Max) to use that instead.</p>
 <p>If it shows an error, remove the entry and try again: <code>claude mcp remove flowtest-local -s user</code>. Do not paste the token alone as the header; it must read <code>Authorization: Bearer</code> followed by the token, which the command does for you.</p>
 <p>To use claude.ai itself, install FlowTest QA on a server with a public https address (see the <a href="/docs/install/">main install guide</a>).</p>
 <h2>After the install</h2>

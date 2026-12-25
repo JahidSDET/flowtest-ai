@@ -1540,6 +1540,8 @@ const en = {
   'local.step4': '4. Start it and ask for a first test. Name flowtest-local so it does not use an older connection:',
   'local.prompt':
     'Use flowtest-local only. List my projects, then create a test in the sample project that opens https://www.saucedemo.com, logs in with username standard_user and password secret_sauce, and checks that the Products page appears. Run it and tell me the result.',
+  'local.good': 'A good result looks like this (the test is created, run and passed in about 20 seconds):',
+  'local.goodAlt': 'Claude Code reporting that a new login test passed.',
   'local.mistakes': 'If it does not connect',
   'local.m1': 'The header must read "Authorization: Bearer" followed by the token. The command above does this for you.',
   'local.m2': 'A hidden character can come along when you copy a token. The command keeps only the token itself.',
