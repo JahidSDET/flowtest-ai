@@ -83,6 +83,17 @@ Commit it to your own Git repository; it runs in any CI without FlowTest QA.
 
 To write, change and run tests by talking to Claude, ask your admin for the connector (Integrations, then Claude and Codex integration). Claude saves tests as drafts: read every step and run the test once before you rely on it.
 
+### Prompt templates
+
+Not sure what to type? Open **Get started**, then the **Prompt templates** tab. It has two cards: **One test** and **Test suite**.
+
+1. Pick the project and environment, and the suite the tests go in.
+2. Choose how the tests sign in (already signed in, signs in itself, or none), what data to use, and what should happen when Claude is done (create, run and report is the default).
+3. Fill in the page or feature and what to check. Open **More options** for browser or phone, tags, "ask me first" and similar choices. Add anything else under Extra notes.
+4. Read the **Preview**, press **Copy prompt**, and paste it into Claude, Codex or Cowork.
+
+The text is made in your browser and never contains a password: signing in uses the project sign-in test or the environment login. If the notes look like a password or key, the page warns you to remove it.
+
 ## API tests
 
 Besides browser steps, a test can hold "Send an API request" and "Check the API response" steps. A request has a method, an address (a full address, or a path like /users that starts from the environment's address), query values, headers, a body (JSON, form or text) and optional sign-in (bearer token, username and password, or API key). Put tokens in secret variables such as {{API_TOKEN}}: they are hidden in every result. "Keep values from the response" saves, for example, a new id as {{itemId}} for later steps. A check can look at the status, a header, a value in the JSON body (a path like $.data.id) or the response time. "Send now" tries one request once without saving anything. A test made only of API steps runs without opening a browser. The run page shows what was sent and received, with secrets hidden and long bodies cut. Exported Playwright projects send the same requests with Playwright's request support. Cookies from browser steps are not shared with API steps in FlowTest QA runs.

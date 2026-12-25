@@ -381,6 +381,28 @@ test('Integrations: menu item, four folder cards, Slack screen', async () => {
   await page.close();
 });
 
+test('prompt templates build a copy-ready message without a password', async () => {
+  const page = await open(admin, '/get-started');
+  await page.getByRole('link', { name: 'Prompt templates', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/get-started\/prompts$/);
+  await expect(page.getByRole('heading', { name: 'Prompt templates', level: 1 })).toBeVisible();
+  const one = page.locator('#one-test');
+  await one.getByLabel('Page or feature').fill('/cart, press Place order');
+  await one.getByLabel('Extra notes').fill('password: hunter2');
+  await expect(one.getByRole('alert')).toContainText('looks like a password');
+  await one.getByLabel('Extra notes').fill('coupon SAVE10 lowers the total');
+  await expect(one.getByRole('alert')).toHaveCount(0);
+  await expect(one.locator('pre')).toContainText('Page or feature: /cart, press Place order');
+  await expect(one.locator('pre')).toContainText('coupon SAVE10');
+  await expect(one.locator('pre')).not.toContainText('hunter2');
+  const suite = page.locator('#suite');
+  await suite.getByLabel('Feature', { exact: true }).fill('Checkout');
+  await suite.getByLabel('Thorough').check();
+  await expect(suite.locator('pre')).toContainText('about 15 tests for the feature Checkout');
+  await accessible(page, 'prompt templates');
+  await page.close();
+});
+
 test('no page was blocked by the Content-Security-Policy and none crashed', () => {
   expect(cspProblems).toEqual([]);
 });
