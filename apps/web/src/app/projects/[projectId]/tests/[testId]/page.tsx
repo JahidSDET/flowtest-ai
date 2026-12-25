@@ -544,7 +544,7 @@ export default function Page() {
             </div>
           )}
         </div>
-        <Card className={`xl:sticky xl:top-4 ${recording ? 'hidden' : ''}`}>
+        <Card className={`xl:sticky xl:top-4 xl:mt-[3.3rem] ${recording ? 'hidden' : ''}`}>
           <h3 className="mb-3 font-medium">{t('test.details')}</h3>
           <form onSubmit={saveDetails} className="space-y-3">
             <Field
