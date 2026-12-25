@@ -205,7 +205,7 @@ describe('Recorder', () => {
     };
     await t.rec.addStep({ type: 'click', target: target('Go') });
     await t.settle();
-    expect((await t.state())!.error).toContain('Sign in to FlowTest again');
+    expect((await t.state())!.error).toContain('Sign in to FlowTest Genius again');
   });
 
   it('keeps every step when several arrive at the same moment, even from separate Recorder objects', async () => {

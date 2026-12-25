@@ -1,6 +1,6 @@
-# Installing and upgrading FlowTest
+# Installing and upgrading FlowTest Genius
 
-FlowTest runs as a small group of Docker containers on one server you control. Tests, screenshots and secrets stay on that server. This guide is for whoever sets up the server.
+FlowTest Genius runs as a small group of Docker containers on one server you control. Tests, screenshots and secrets stay on that server. This guide is for whoever sets up the server.
 
 Short on time? [QUICK_INSTALL.md](QUICK_INSTALL.md) has one command that does all of this without the install bundle.
 
@@ -8,8 +8,8 @@ Short on time? [QUICK_INSTALL.md](QUICK_INSTALL.md) has one command that does al
 
 - A Linux server (Ubuntu LTS is the tested choice) or a Windows machine with Docker Desktop and WSL2. 2 CPU cores, 4 GB memory and 20 GB disk is enough to start; add memory when several people run tests at the same time.
 - Docker Engine with Docker Compose v2, and `openssl`.
-- For HTTPS: a host name (for example `flowtest.client.com`) whose DNS record points at the server, and ports 80 and 443 open. Without a host name you can still try FlowTest over HTTP on `localhost`.
-- The install bundle `flowtest-install-<version>.tar.gz`. It comes from the consultant who delivers FlowTest, or from `bash deploy/release.sh`.
+- For HTTPS: a host name (for example `flowtest.client.com`) whose DNS record points at the server, and ports 80 and 443 open. Without a host name you can still try FlowTest Genius over HTTP on `localhost`.
+- The install bundle `flowtest-install-<version>.tar.gz`. It comes from the consultant who delivers FlowTest Genius, or from `bash deploy/release.sh`.
 
 ## Install
 
@@ -34,7 +34,7 @@ Useful options: `--yes` (no questions), `--version 1.0.0`, `--http-port` and `--
 | Service  | What it does                                                                                |
 | -------- | ------------------------------------------------------------------------------------------- |
 | `caddy`  | The only service open to the network (ports 80 and 443). Handles HTTPS and routes requests. |
-| `web`    | The FlowTest web app.                                                                       |
+| `web`    | The FlowTest Genius web app.                                                                       |
 | `api`    | The API. Applies database migrations when it starts.                                        |
 | `worker` | Runs tests and the in-app recorder in a real browser. Needs 1 GB of shared memory (set).    |
 | `db`     | PostgreSQL 16. Never published outside Docker's private network. Also holds the job queue.  |
@@ -82,13 +82,13 @@ Before the first upgrade on a new install, do a trial run: restore a backup on a
 
 The install schedules `./backup.sh` every night at 02:00 (skip it with `--no-cron`; add or remove it later with `./backup.sh --schedule` and `./backup.sh --unschedule`). It writes to the folder you chose at install time (`BACKUP_DIR` in `.env`, default `backups/`), keeps 14 days (`BACKUP_KEEP_DAYS` in `.env`), and removes only folders it made. Messages go to `backup.log` in that folder. Admin shows when the last backup finished and turns amber if it was more than a day and a half ago, so a stopped schedule is noticed.
 
-`restore.sh` asks you to type `restore`, makes a safety backup of the current state first, replaces the database and the storage folder, and restarts FlowTest.
+`restore.sh` asks you to type `restore`, makes a safety backup of the current state first, replaces the database and the storage folder, and restarts FlowTest Genius.
 
 **The encryption key is not in the backup.** It protects the secret test variables (passwords and tokens), and it lives in `keys/`. Copy `keys/` to a password manager or another machine, and not into the backup folder. If the key is lost, everything else still restores (projects, tests, runs, files, accounts), but every secret variable must be typed in again.
 
 **To restore on a new or clean server:**
 
-1. Install FlowTest there with `./install.sh` (same version as the backup, see `manifest.txt` in the backup folder).
+1. Install FlowTest Genius there with `./install.sh` (same version as the backup, see `manifest.txt` in the backup folder).
 2. Put the saved key in `.env` as `ENCRYPTION_KEY` and its number as `ENCRYPTION_KEY_VERSION`, then `docker compose up -d --force-recreate api worker`.
 3. Copy the backup folder over and run `./restore.sh <folder>`.
 4. Check: sign in, open a project, and run `./rotate-key.sh --check`. It must say nothing is unreadable.

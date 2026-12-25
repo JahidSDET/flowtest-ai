@@ -1,6 +1,6 @@
 # Run alerts (Slack and email)
 
-FlowTest tells your team when a test or suite starts failing and when it passes again. Set it up under **Integrations > Slack integration** or **Integrations > Email integration** (in the left menu).
+FlowTest Genius tells your team when a test or suite starts failing and when it passes again. Set it up under **Integrations > Slack integration** or **Integrations > Email integration** (in the left menu).
 
 ## What you get
 
@@ -20,13 +20,13 @@ The whole project, or only the suites and tests you pick. A suite alert gets the
 2. Open **Incoming Webhooks** and switch it on.
 3. Choose **Add New Webhook to Workspace** and pick the channel.
 4. Copy the webhook address (it starts with `https://hooks.slack.com/services/`).
-5. In FlowTest add an alert, choose **Web address (webhook)** with **Slack-style text**, paste the address, then press **Send a test**.
+5. In FlowTest Genius add an alert, choose **Web address (webhook)** with **Slack-style text**, paste the address, then press **Send a test**.
 
-The address works like a password. FlowTest stores it encrypted and shows only its last four characters afterwards. To change it, delete the alert and add it again.
+The address works like a password. FlowTest Genius stores it encrypted and shows only its last four characters afterwards. To change it, delete the alert and add it again.
 
 ## Email
 
-Email needs a mail server for the install (`SMTP_URL` and `SMTP_FROM`, see the Admin guide). Enter one or more addresses separated by commas. Without a mail server, FlowTest says so on the page and the test button explains what to set.
+Email needs a mail server for the install (`SMTP_URL` and `SMTP_FROM`, see the Admin guide). Enter one or more addresses separated by commas. Without a mail server, FlowTest Genius says so on the page and the test button explains what to set.
 
 ## Other tools
 

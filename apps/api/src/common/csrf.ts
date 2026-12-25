@@ -58,7 +58,7 @@ export function csrfGuard(trusted: string[]) {
         error: {
           code: 'FORBIDDEN',
           message:
-            'This request came from another website, so it was blocked. Use FlowTest from its own address.',
+            'This request came from another website, so it was blocked. Use FlowTest Genius from its own address.',
         },
       });
       return;

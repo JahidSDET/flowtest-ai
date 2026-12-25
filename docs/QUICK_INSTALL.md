@@ -1,6 +1,6 @@
 # Quick install
 
-Put FlowTest on your own computer or server with one command. It downloads ready-made images, creates new secret keys and starts everything. About five minutes.
+Put FlowTest Genius on your own computer or server with one command. It downloads ready-made images, creates new secret keys and starts everything. About five minutes.
 
 ## What you need
 
@@ -14,23 +14,23 @@ Put FlowTest on your own computer or server with one command. It downloads ready
 curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash
 ```
 
-It asks for the address people will use. Press Enter to use `localhost`. FlowTest is then at http://localhost. On Windows, run it in WSL2 or Git Bash.
+It asks for the address people will use. Press Enter to use `localhost`. FlowTest Genius is then at http://localhost. On Windows, run it in WSL2 or Git Bash.
 
 ## Install on a server with a domain name
 
-First point the domain's DNS record at the server and open ports 80 and 443. FlowTest asks for its free HTTPS certificate while it starts, and that fails if the domain does not reach the server yet.
+First point the domain's DNS record at the server and open ports 80 and 443. FlowTest Genius asks for its free HTTPS certificate while it starts, and that fails if the domain does not reach the server yet.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash -s -- --host flowtest.example.com
 ```
 
-Use your own address. FlowTest gets a free HTTPS certificate by itself.
+Use your own address. FlowTest Genius gets a free HTTPS certificate by itself.
 
 Other options: `--dir FOLDER` (default `~/flowtest`), `--version 1.2.0` (default `latest`), `--http-port`, `--https-port`, `--backup-dir FOLDER` (where backups go), `--no-cron` (no nightly backup; it is on by default), `--with-image-cleanup`, `--all-browsers` (also Firefox, WebKit and Edge; a bigger download), `--block-private-targets` (stop tests reaching localhost and private networks; off by default here).
 
 ## Check that it works
 
-1. Open the address the command prints. You should see the FlowTest setup page.
+1. Open the address the command prints. You should see the FlowTest Genius setup page.
 2. Create the first account. It becomes the Owner. Say yes to the sample project.
 3. Open **Admin** and look at the system health. Every line should say OK.
 4. Run `docker compose ps` in the install folder. Every service should say `running` or `healthy`.
@@ -42,7 +42,7 @@ They live in the `.env` file in the install folder. After a change run `docker c
 | Setting                   | What it is                                                                                                             |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `APP_URL`                 | The address people type in the browser. The install command sets it.                                                   |
-| `SMTP_URL`                | Your mail server (optional), so FlowTest can email alerts and invitations. Without it, invitations are links you copy. |
+| `SMTP_URL`                | Your mail server (optional), so FlowTest Genius can email alerts and invitations. Without it, invitations are links you copy. |
 | `HTTP_PORT`, `HTTPS_PORT` | Change them when ports 80 or 443 are taken.                                                                            |
 
 Also copy `keys/encryption-key-v1.txt` somewhere safe that is not this server. Backups cannot be read without it.

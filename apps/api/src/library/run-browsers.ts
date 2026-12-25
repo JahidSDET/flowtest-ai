@@ -29,7 +29,7 @@ export async function assertBrowser(prisma: PrismaClient, name: string): Promise
   if (all.find((b) => b.name === name)?.available !== false) return;
   const have = all.filter((b) => b.available).map((b) => LABELS[b.name]);
   throw new UnprocessableEntityException(
-    `${LABELS[name as BrowserName]} is not installed on this FlowTest server. Choose ${have.join(' or ')}, or ask an admin to switch to the worker image with all browsers (see "More browsers" in the admin guide).`,
+    `${LABELS[name as BrowserName]} is not installed on this FlowTest Genius server. Choose ${have.join(' or ')}, or ask an admin to switch to the worker image with all browsers (see "More browsers" in the admin guide).`,
   );
 }
 

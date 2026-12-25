@@ -1,15 +1,15 @@
 // Every sentence the extension shows. Plain language; errors say how to fix the problem.
 export const S = {
-  appName: 'FlowTest Recorder',
-  serverLabel: 'FlowTest address',
-  serverHint: 'The address you use to open FlowTest, for example https://flowtest.example.com',
+  appName: 'FlowTest Genius Recorder',
+  serverLabel: 'FlowTest Genius address',
+  serverHint: 'The address you use to open FlowTest Genius, for example https://flowtest.example.com',
   connect: 'Connect',
   connected: (name: string) => `Connected as ${name}.`,
-  notSignedIn: 'You are not signed in. Open FlowTest, sign in, then come back here.',
-  openFlowTest: 'Open FlowTest',
+  notSignedIn: 'You are not signed in. Open FlowTest Genius, sign in, then come back here.',
+  openFlowTest: 'Open FlowTest Genius',
   badAddress: 'Enter the full address, starting with http:// or https://.',
   unreachable:
-    'Cannot reach FlowTest at that address. Check the address and that FlowTest is running.',
+    'Cannot reach FlowTest Genius at that address. Check the address and that FlowTest Genius is running.',
   project: 'Project',
   noProjects: 'This account has no projects it can record into. Ask an Owner or Admin for access.',
   testName: 'Test name (optional)',
@@ -38,9 +38,9 @@ export const S = {
   missingVariables: (names: string[]) =>
     `Create these variables in the project before the test can run: ${names.join(', ')}.`,
   retry: 'Try again',
-  signInAgain: 'Your FlowTest session ended. Sign in to FlowTest again, then press Try again.',
+  signInAgain: 'Your FlowTest Genius session ended. Sign in to FlowTest Genius again, then press Try again.',
   offline:
-    'Cannot reach FlowTest right now. Your steps are kept in the browser and will be sent when it is back.',
+    'Cannot reach FlowTest Genius right now. Your steps are kept in the browser and will be sent when it is back.',
   failed: (why: string) => `Something went wrong: ${why}`,
   pickHint: 'Click the element you want to check. Press Esc to cancel.',
 };

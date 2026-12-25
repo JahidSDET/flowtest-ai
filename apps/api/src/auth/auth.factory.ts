@@ -15,7 +15,7 @@ type AuthHooks = {
 export function createAuth(prisma: PrismaClient, env: Env, hooks: AuthHooks) {
   const origins = trustedOrigins(env);
   return betterAuth({
-    appName: 'FlowTest',
+    appName: 'FlowTest Genius',
     baseURL: env.APP_URL,
     basePath: '/api/v1/auth',
     secret: env.BETTER_AUTH_SECRET ?? 'dev-only-secret-change-me-please-0123456789',

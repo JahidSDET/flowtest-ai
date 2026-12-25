@@ -1,6 +1,6 @@
-# Contributing to FlowTest AI
+# Contributing to FlowTest Genius AI
 
-Thanks for helping. FlowTest is one reusable platform for every client install, so the question for every change is: can the next install get this by configuration, without a code change?
+Thanks for helping. FlowTest Genius is one reusable platform for every client install, so the question for every change is: can the next install get this by configuration, without a code change?
 
 ## Set up
 

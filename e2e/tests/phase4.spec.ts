@@ -67,7 +67,7 @@ test('Claude signs in with OAuth, uses the connector, and is disconnected from S
   await expect(page).toHaveURL(/\/sign-in\?next=/);
   await signIn(page);
   await expect(page).toHaveURL(/\/oauth\/consent\?request=/);
-  await expect(page.getByRole('heading', { name: 'Allow an app to use FlowTest?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Allow an app to use FlowTest Genius?' })).toBeVisible();
   await expect(page.getByText('calls itself "Claude"')).toBeVisible();
   await expect(page.getByText('Known app')).toBeVisible();
   const consent = await page.request.get(page.url());

@@ -10,7 +10,7 @@ You can expect an answer within 5 working days. We will tell you when a fix ship
 
 Fixes go to the latest release and to `main`. Older releases get fixes only for serious problems.
 
-## Running FlowTest safely
+## Running FlowTest Genius safely
 
 - Set `BETTER_AUTH_SECRET` and `ENCRYPTION_KEY` to new random values. `install.sh` does this for you; the values in `.env.example` are placeholders for local trials only.
 - Back up the encryption key separately from database backups. Without it, secret test variables cannot be read.
@@ -18,7 +18,7 @@ Fixes go to the latest release and to `main`. Older releases get fixes only for 
 - Treat connector tokens (`ft_...`) like passwords. Revoke them under **Settings, API tokens**.
 - Never commit `.env` files or client data.
 
-## How FlowTest is hardened
+## How FlowTest Genius is hardened
 
 - **Packages:** every pull request, every push to main and a weekly schedule run `pnpm audit`, CodeQL and a secret scan (`.github/workflows/security.yml`). Renovate opens weekly update pull requests.
 - **No root:** the API, worker (and the browsers it starts) and web containers run as the unprivileged `node` user. The API and worker start as root for one moment to make the storage volume writable (older installs left root-owned files), then give it up. They also drop all Linux capabilities, cannot gain new ones, and have memory and process limits (`WORKER_MEMORY`, `API_MEMORY`, `WEB_MEMORY` in `.env`).

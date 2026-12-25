@@ -364,7 +364,7 @@ export class CustomItemsService {
       });
     } catch {
       throw new BadGatewayException(
-        'The FlowTest worker could not be reached, so the code was not run. Check the system health page.',
+        'The FlowTest Genius worker could not be reached, so the code was not run. Check the system health page.',
       );
     }
     const body = (await res.json().catch(() => ({}))) as {

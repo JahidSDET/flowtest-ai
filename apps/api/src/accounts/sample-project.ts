@@ -35,7 +35,7 @@ export async function createSampleProject(
       organizationId,
       name: 'Sample project',
       description:
-        'A place to try FlowTest on a public practice site. Rename or archive it any time.',
+        'A place to try FlowTest Genius on a public practice site. Rename or archive it any time.',
       createdById: userId,
     },
   });
