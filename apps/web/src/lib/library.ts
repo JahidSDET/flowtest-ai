@@ -111,7 +111,8 @@ export function useEnvironments(projectId: string) {
 
 /** Names of the project's variables (never their values), for the "not defined anywhere" warning. */
 export function useVariableKeys(projectId: string) {
-  return useQuery({
+  const envs = useEnvironments(projectId).data ?? [];
+  const q = useQuery({
     queryKey: ['variable-keys', projectId],
     queryFn: async () => {
       const items =
@@ -123,6 +124,12 @@ export function useVariableKeys(projectId: string) {
       return [...new Set(items.map((v) => v.key))];
     },
   });
+  // An environment's saved login is read as {{username}} and {{password}} when a test runs.
+  const login = [
+    ...(envs.some((e) => e.username) ? ['username'] : []),
+    ...(envs.some((e) => e.hasPassword) ? ['password'] : []),
+  ];
+  return { ...q, data: q.data ? [...new Set([...q.data, ...login])] : q.data };
 }
 
 /** Elements of every page in a project, for the step editor's picker and "used by" counts. */
