@@ -13,3 +13,11 @@ function tick(){if(rm.matches)return;cs.forEach((el,i)=>{const nx=cs[i+1],c=el.f
 const top=parseFloat(getComputedStyle(el).top),nt=nx.getBoundingClientRect().top,r=Math.min(1,Math.max(0,1-(nt-(top+26))/(innerHeight*.5)));
 c.style.transform='scale('+(1-r*.06)+')';c.style.setProperty('--dim',(r*.5).toFixed(3))})}
 addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);tick()})();
+
+const gal=document.getElementById('gal');
+if(gal){const bs=[...gal.querySelectorAll('[role=tab]')],ps=[...gal.querySelectorAll('.gp')];
+const show=i=>{bs.forEach((b,j)=>b.setAttribute('aria-selected',j===i));ps.forEach((p,j)=>p.classList.toggle('on',j===i));ps[i].querySelectorAll('img').forEach(im=>{im.loading='eager'})};
+gal.classList.add('js');show(0);
+bs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+gal.querySelector('.gtabs').addEventListener('keydown',e=>{const i=bs.findIndex(b=>b.getAttribute('aria-selected')==='true');const n=e.key==='ArrowRight'?(i+1)%bs.length:e.key==='ArrowLeft'?(i+bs.length-1)%bs.length:-1;if(n>=0){e.preventDefault();show(n);bs[n].focus()}})}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const txt=b.parentElement.querySelector('.pr').textContent;try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){b.textContent='Select the text and copy'}setTimeout(()=>{b.textContent='Copy request'},2000)}));
