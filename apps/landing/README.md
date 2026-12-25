@@ -1,8 +1,9 @@
 # FlowTest QA landing page
 
-Static site for https://flowtest-web.flowgenius.tech/ (plain HTML, CSS and a little JS; no build step).
+Static site for https://flowtestqa.flowgenius.tech/ (plain HTML, CSS and a little JS; no build step).
 Preview: `npx serve apps/landing`. Deploy: `docker build -t flowtest-landing apps/landing` and serve it on port 80 behind the proxy.
 Contact links, the YouTube id and the install command are at the top of `index.html`'s sections; change them there.
 
 ## Search and AI visibility
-`robots.txt`, `sitemap.xml` and `llms.txt` sit next to `index.html`. The site address appears in them, in the canonical link, the Open Graph tags and the JSON-LD block at the top of `index.html`; if the address or product name changes, search for `flowtest-web.flowgenius.tech` in `apps/landing` and replace it. Social preview image: `assets/og.png` (1200x630). Add new pages to `sitemap.xml`. Plan: `flowtest/seo/seo-geo-aeo-plan.md` in the project files.
+`robots.txt`, `sitemap.xml` and `llms.txt` sit next to `index.html`. The site address appears in them, in the canonical link, the Open Graph tags and the JSON-LD block at the top of `index.html`; if the address or product name changes, search for `flowtestqa.flowgenius.tech` in `apps/landing` and replace it. Social preview image: `assets/og.png` (1200x630). Add new pages to `sitemap.xml`. Plan: `flowtest/seo/seo-geo-aeo-plan.md` in the project files.
+The old address flowtest-web.flowgenius.tech redirects (301) to the new one in the VPS compose project (Traefik redirect router). Never name a Traefik router/service `flowtest-web`: the app owns it.

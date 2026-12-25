@@ -12,7 +12,7 @@ FlowTest QA is built by Jahidul Islam, an SDET. Tests, screenshots and secrets s
 - Browsers: Chromium, Firefox, WebKit, Edge, phone and tablet emulation
 
 ## Links
-- [Home page](https://flowtest-web.flowgenius.tech/): overview, features, install, FAQ
+- [Home page](https://flowtestqa.flowgenius.tech/): overview, features, install, FAQ
 - [Source code and documentation](https://github.com/jahidsdet/flowtest-ai): README, install and user guides
 - [Quick install guide](https://github.com/jahidsdet/flowtest-ai/blob/main/docs/QUICK_INSTALL.md)
 - [Claude connector guide](https://github.com/jahidsdet/flowtest-ai/blob/main/docs/CLAUDE_CONNECTOR.md)
