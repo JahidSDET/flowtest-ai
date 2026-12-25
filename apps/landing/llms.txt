@@ -8,6 +8,7 @@ FlowTest QA is built by Jahidul Islam, an SDET. Tests, screenshots and secrets s
 - License: Apache-2.0, open source
 - Install: one command with Docker (about five minutes)
 - AI tools: Claude through the FlowTest QA connector (MCP); Codex is supported too
+- Prompt templates: a form in the app that writes the request for you to paste into Claude, Codex or Cowork (browser projects, English text)
 - Export: any test as plain Playwright TypeScript, or push to Git
 - Browsers: Chromium, Firefox, WebKit, Edge, phone and tablet emulation
 - Suites: saved login (one test signs in, the others start signed in), ordered runs that stop at the first failure, schedules and tags

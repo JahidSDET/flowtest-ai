@@ -36,5 +36,6 @@ codex mcp add flowtest --env FLOWTEST_URL=https://flowtest.example.com --env FLO
 
 ## Notes
 
+- Not sure what to ask? Open **Prompt templates** in the app, fill in a card, press **Copy prompt** and paste it into Codex. It lists UI projects only and the text is in English.
 - Codex's own MCP commands change between releases; if a flag is rejected, run `codex mcp add --help` or check <https://developers.openai.com/codex/mcp>. The connector side does not change.
 - `look_at_page` (Phase 6) works for Codex too: it opens a page on the FlowTest QA worker and returns the elements with ready locators.

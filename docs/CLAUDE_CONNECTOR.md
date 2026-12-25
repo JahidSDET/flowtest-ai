@@ -27,6 +27,10 @@ In Claude, open Settings, Connectors, **Add custom connector**, and paste `https
 
 Needs: FlowTest QA reachable from the internet over https at `APP_URL` (Claude's servers make the calls), and the proxy sending `/.well-known/oauth-*` to the API (the shipped Caddyfiles do). Install settings and the threat model: `docs/oauth-threat-model.md`.
 
+## Not sure what to ask?
+
+Open **Prompt templates** in the left menu (under Testing, after Custom steps & checks). Choose **One test** or **Test suite**, pick the project and environment, say what to test and press **Copy prompt**, then paste the text into Claude, Codex or Cowork. It lists UI projects only, and the prompt is written in English. The text is made in your browser and never contains a password.
+
 ## What Claude can do
 
 | Tool                                                                                                                                                                                                                                                                                                                                                         | What it does                                                                                                                                                                                                                                   | Token scope |
