@@ -309,7 +309,7 @@ function act(h: Host, name: string, f: Found, args: V[]): V | undefined {
     case 'evaluateAll':
     case 'evaluateHandle':
       return fail(
-        'This runs its own code inside the page. A custom step (Runs, Create steps and checks) can do it.',
+        'This runs its own code inside the page. A custom step (Runs, Custom steps & checks) can do it.',
       );
     case 'focus':
     case 'blur':
@@ -479,7 +479,7 @@ export function onPage(h: Host, name: string, args: V[]): V {
     case 'addStyleTag':
     case 'addScriptTag':
       return fail(
-        'This runs its own code inside the page. A custom step (Runs, Create steps and checks) can do it.',
+        'This runs its own code inside the page. A custom step (Runs, Custom steps & checks) can do it.',
       );
   }
   // The older page.click('#save') form.

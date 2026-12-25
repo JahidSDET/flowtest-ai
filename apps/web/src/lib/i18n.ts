@@ -154,7 +154,7 @@ const en = {
   'tab.reports': 'Reports',
   'tab.metrics': 'Metrics',
   'step.type.custom': 'A custom step',
-  'custom.title': 'Create steps and checks',
+  'custom.title': 'Custom steps & checks',
   'custom.intro':
     'Write a small piece of code once, and every test in this project can use it. A step you add here shows up in "Add a step", a check shows up in "Kind of check". Your code is checked and tried on a sample page before it can be added, and it runs in a locked-down sandbox that only sees the page.',
   'custom.ownersOnly':
@@ -360,6 +360,8 @@ const en = {
   'env.baseUrl': 'Base web address',
   'env.baseUrlHint': 'For example https://staging.example.com',
   'env.add': 'Add environment',
+  'env.listTitle': 'Your environments',
+  'env.newTitle': 'Add a new environment',
   'env.username': 'Login name (optional)',
   'env.password': 'Password (optional)',
   'env.passwordKeep': 'Saved. Leave blank to keep it.',
@@ -2068,7 +2070,7 @@ const en = {
   'nav.group.work': 'Testing',
   'nav.group.workspace': 'Workspace',
   'nav.runs': 'Runs',
-  'nav.custom': 'Steps and checks',
+  'nav.custom': 'Custom steps & checks',
   'exec.tab': 'Runs',
   'nav.apiTesting': 'API testing',
   'nav.integrations': 'Integrations',
