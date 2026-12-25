@@ -51,10 +51,10 @@ export function DeviceSelect<Empty extends string = never>({
       onChange={(e) => onChange(e.target.value as Viewport | Empty)}
     >
       {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
-      <optgroup label={t('runs.devicePhones')}>{options(VIEWPORTS.filter(isPhone))}</optgroup>
       <optgroup label={t('runs.deviceSizes')}>
         {options(VIEWPORTS.filter((v) => !isPhone(v)))}
       </optgroup>
+      <optgroup label={t('runs.devicePhones')}>{options(VIEWPORTS.filter(isPhone))}</optgroup>
     </select>
   );
 }
