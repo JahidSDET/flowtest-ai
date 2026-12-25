@@ -1973,8 +1973,11 @@ const en = {
   'pt.environment': 'Environment',
   'pt.choose': 'Choose…',
   'pt.default': 'Project default',
-  'pt.suite': 'Put it in this suite',
-  'pt.suiteHint': 'Pick an existing suite or type a new name. Leave empty for no suite.',
+  'pt.one.suiteLabel': 'Put it in this suite',
+  'pt.suite.nameLabel': 'Suite name',
+  'pt.one.suiteHint': 'Pick an existing suite or type a new name. Leave empty for no suite.',
+  'pt.suite.nameHint':
+    'Pick an existing suite to add to, or type a new name. Leave empty and the AI picks a name.',
   'pt.signIn': 'Sign-in',
   'pt.signIn.saved': 'Start already signed in',
   'pt.signIn.own': 'The test signs in itself',
