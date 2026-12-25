@@ -1520,6 +1520,8 @@ const en = {
   'claude.connectedHint':
     'Every token below shows who made it, what it may do and when Claude last used it. Revoke one and it stops working at once.',
   'claude.connectedLink': 'See connected apps and revoke access',
+  'claude.localNote':
+    "This address only works on this computer. In claude.ai, the \"Add custom connector\" box cannot use it, because it connects from Anthropic's servers. Use Claude Code on this same computer with the first command below, or the Claude Desktop file below.",
   'claude.remote':
     'Easiest, for Claude Code: nothing to download and no Node needed. Paste this into a terminal (Claude on your computer must be able to open the address above):',
   'claude.local':

@@ -2,7 +2,7 @@
 
 This guide is for someone who has never seen FlowTest QA. You will install it, run a ready-made test, break it on purpose, fix it, and export it. You do not need to write code.
 
-You need a computer with [Docker](https://docs.docker.com/get-docker/) running and a web browser. On Windows, use WSL2 or Git Bash for the install command.
+You need a computer with [Docker](https://docs.docker.com/get-docker/) running and a web browser. On Windows, follow the [Windows install guide](WINDOWS_INSTALL.md).
 
 ## 1. Install (about 5 minutes)
 
