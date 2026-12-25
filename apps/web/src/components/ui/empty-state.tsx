@@ -14,11 +14,11 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-border bg-soft px-6 py-10 text-center">
       {icon && (
-        <span className="mb-1 grid size-11 place-items-center rounded-full bg-neutral-soft text-muted">
+        <span className="ft-glow mb-1 grid size-12 place-items-center rounded-full bg-surface text-primary">
           {icon}
         </span>
       )}
-      <h2 className="font-medium">{title}</h2>
+      <h2 className="text-lg font-semibold">{title}</h2>
       {children && <p className="max-w-md text-sm text-muted">{children}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

@@ -301,3 +301,10 @@ select {
     animation-name: ft-fade;
   }
 }
+
+/* A soft glow in the main color, the same idea as the glow around the logo, on empty-state icons. */
+.ft-glow {
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--ft-primary) 12%, transparent),
+    0 0 22px color-mix(in srgb, var(--ft-primary) 30%, transparent);
+}
