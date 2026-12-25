@@ -382,9 +382,14 @@ test('Integrations: menu item, four folder cards, Slack screen', async () => {
 });
 
 test('prompt templates build a copy-ready message without a password', async () => {
-  const page = await open(admin, '/get-started');
-  await page.getByRole('link', { name: 'Prompt templates', exact: true }).first().click();
-  await expect(page).toHaveURL(/\/get-started\/prompts$/);
+  const page = await open(admin, '/get-started/prompts');
+  // The old address still works and leads to the new page.
+  await expect(page).toHaveURL(/\/prompts$/);
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Prompt templates', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Prompt templates', level: 1 })).toBeVisible();
   const one = page.locator('#one-test');
   await one.getByLabel('Page or feature').fill('/cart, press Place order');
