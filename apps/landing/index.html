@@ -155,7 +155,7 @@
 <div class="bgglow" aria-hidden="true"></div>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="FlowTest QA home"><img src="assets/logo-qa.png" alt=""></a>
-  <div class="links"><a href="#how">How it works</a><a href="#with-ai">With AI</a><a href="#gallery">Screens</a><a href="#features">Features</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="/docs/">Docs</a></div>
+  <div class="links"><a href="#how">How it works</a><a href="#with-ai">With AI</a><a href="#features">Features</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="/docs/">Docs</a></div>
   <a class="btn sm" href="#contact">Contact me</a>
 </div></nav>
 
@@ -165,7 +165,19 @@
   <h1>The AI-powered front end<span>for Playwright</span></h1>
   <p class="sub">Tell Claude what to test. FlowTest QA builds the steps, runs them in real browsers on your own server, shows you a replay of every click and exports plain Playwright code.</p>
   <div class="cta"><a class="btn" href="#demo">▶ Watch the demo</a><a class="btn ghost" href="#contact">Contact me</a></div>
-  <div class="laptop"><div class="screen"><img fetchpriority="high" src="assets/dashboard.webp" alt="A FlowTest QA suite with 35 plain-language test cases" width="1280" height="588"></div><div class="base"></div></div>
+  <div class="gal" id="gal">
+    <div class="gtabs" role="tablist" aria-label="Product screens"><button role="tab" aria-selected="true" data-g="0">Replay</button><button role="tab" aria-selected="false" data-g="1">Tests</button><button role="tab" aria-selected="false" data-g="2">Runs</button><button role="tab" aria-selected="false" data-g="3">Failed step</button><button role="tab" aria-selected="false" data-g="4">Test data</button><button role="tab" aria-selected="false" data-g="5">Get started</button><button role="tab" aria-selected="false" data-g="6">On a phone</button></div>
+    <div class="laptop"><div class="screen">
+    <figure class="gp" role="tabpanel"><div class="pic"><img src="assets/replay.webp" alt="Step-by-step replay of a run on a demo site" width="1280" height="588" fetchpriority="high"></div></figure>
+    <figure class="gp" role="tabpanel"><div class="pic"><img src="assets/dashboard.webp" alt="A suite of 35 plain-language test cases" width="1280" height="588" loading="lazy"></div></figure>
+    <figure class="gp" role="tabpanel"><div class="pic"><img src="assets/runs.webp" alt="The Runs page with suites, tags, browser and device choice, and past runs" width="1280" height="556" loading="lazy"></div></figure>
+    <figure class="gp" role="tabpanel"><div class="pic"><img src="assets/gal-failed.webp" class="bot" alt="Replay of a failed check with a message that says how to fix it" width="1280" height="889" loading="lazy"></div></figure>
+    <figure class="gp" role="tabpanel"><div class="pic"><img src="assets/gal-data.webp" alt="Importing a CSV or Excel file as a data table" width="1280" height="667" loading="lazy"></div></figure>
+    <figure class="gp" role="tabpanel"><div class="pic"><img src="assets/gal-start.webp" alt="The Get started page with three steps to a first passing test" width="1280" height="700" loading="lazy"></div></figure>
+    <figure class="gp" role="tabpanel"><div class="phone"><img src="assets/phone.webp" alt="FlowTest QA on a phone" width="390" height="700" loading="lazy"></div></figure>
+    </div><div class="base"></div></div>
+    <div class="gcaps" aria-live="polite"><p class="gc"><b>Step-by-step replay.</b> Play a run back and see the page as the browser saw it, before and after each step.</p><p class="gc"><b>Tests in plain language.</b> A suite of 35 test cases, each one readable by anyone on the team.</p><p class="gc"><b>Run it your way.</b> Run a suite, run by tag or run one test, in the browser and device size you choose.</p><p class="gc"><b>Failures explain themselves.</b> The failed step is marked, and the message says what was expected and what the page showed.</p><p class="gc"><b>Test data from a file.</b> Import a CSV, Excel or JSON file and run one test once for every row.</p><p class="gc"><b>A guided start.</b> Three steps from an empty workspace to your first passing test.</p><p class="gc"><b>Works on a phone too.</b> Check results and watch a run live from any device.</p></div>
+  </div>
   <div class="strip" role="list">
     <div role="listitem"><b>4</b><small>browsers</small></div>
     <div role="listitem"><b>Open source</b><small>Apache-2.0</small></div>
@@ -179,22 +191,6 @@
 <section id="demo"><div class="wrap reveal">
   <h2>See it in action</h2><p class="lead">A short tour from first test to the replay of a run.</p>
   <div class="video"><button id="play" aria-label="Play the FlowTest QA demo video"><span class="play">▶</span></button></div>
-</div></section>
-
-<section id="gallery"><div class="wrap">
-  <h2>Take a look around</h2><p class="lead">Real screens from FlowTest QA. Pick one to see it large.</p>
-  <div class="gal" id="gal">
-    <div class="gtabs" role="tablist" aria-label="Product screens">
-      <button role="tab" aria-selected="true" data-g="0">Tests</button><button role="tab" aria-selected="false" data-g="1">Runs</button><button role="tab" aria-selected="false" data-g="2">Replay</button><button role="tab" aria-selected="false" data-g="3">Failed step</button><button role="tab" aria-selected="false" data-g="4">Test data</button><button role="tab" aria-selected="false" data-g="5">Get started</button><button role="tab" aria-selected="false" data-g="6">On a phone</button>
-    </div>
-    <figure class="gp" role="tabpanel"><div class="shot"><img src="assets/dashboard.webp" alt="A suite of 35 plain-language test cases" width="1280" height="588" loading="lazy"></div><figcaption><b>Tests in plain language.</b> A suite of 35 test cases, each one readable by anyone on the team.</figcaption></figure>
-    <figure class="gp" role="tabpanel"><div class="shot"><img src="assets/runs.webp" alt="The Runs page with suites, tags, browser and device choice, and past runs" width="1280" height="556" loading="lazy"></div><figcaption><b>Run it your way.</b> Run a suite, run by tag or run one test, in the browser and device size you choose.</figcaption></figure>
-    <figure class="gp" role="tabpanel"><div class="shot"><img src="assets/replay.webp" alt="Step-by-step replay of a run on a demo site" width="1280" height="588" loading="lazy"></div><figcaption><b>Step-by-step replay.</b> Play a run back and see the page as the browser saw it, before and after each step.</figcaption></figure>
-    <figure class="gp" role="tabpanel"><div class="shot"><img src="assets/gal-failed.webp" alt="Replay of a failed check with a message that says how to fix it" width="1280" height="889" loading="lazy"></div><figcaption><b>Failures explain themselves.</b> The failed step is marked, and the message says what was expected and what the page showed.</figcaption></figure>
-    <figure class="gp" role="tabpanel"><div class="shot"><img src="assets/gal-data.webp" alt="Importing a CSV or Excel file as a data table" width="1280" height="667" loading="lazy"></div><figcaption><b>Test data from a file.</b> Import a CSV, Excel or JSON file and run one test once for every row.</figcaption></figure>
-    <figure class="gp" role="tabpanel"><div class="shot"><img src="assets/gal-start.webp" alt="The Get started page with three steps to a first passing test" width="1280" height="700" loading="lazy"></div><figcaption><b>A guided start.</b> Three steps from an empty workspace to your first passing test.</figcaption></figure>
-    <figure class="gp" role="tabpanel"><div class="shot phone"><img src="assets/phone.webp" alt="FlowTest QA on a phone" width="390" height="700" loading="lazy"></div><figcaption><b>Works on a phone too.</b> Check results and watch a run live from any device.</figcaption></figure>
-  </div>
 </div></section>
 
 <section id="how"><div class="wrap">
