@@ -163,6 +163,15 @@ export class LibraryController {
   ) {
     return this.envs.createVariable(u.id, id, b);
   }
+  @Post('projects/:projectId/variables/bulk')
+  @HttpCode(200)
+  saveVariables(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Body(new ZodPipe(C.SaveVariablesSchema)) b: Out<typeof C.SaveVariablesSchema>,
+  ) {
+    return this.envs.saveVariables(u.id, id, b);
+  }
   @Patch('variables/:variableId')
   updateVariable(
     @CurrentUser() u: AuthUser,

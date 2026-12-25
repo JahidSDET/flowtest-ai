@@ -184,6 +184,24 @@ export const UpdateVariableSchema = z.object({
   value: z.string().max(5000).optional(),
   isSecret: z.boolean().optional(),
 });
+/** Many variables at once, for one environment or shared by all (environmentId null). Existing names get the new value. */
+export const SaveVariablesSchema = z.object({
+  environmentId: z.string().nullable().optional(),
+  variables: z
+    .array(
+      z.object({
+        key: VariableKey,
+        value: z.string().max(5000),
+        isSecret: z.boolean().default(false),
+      }),
+    )
+    .min(1, 'Enter at least one variable.')
+    .max(200, 'Save at most 200 variables at a time.'),
+});
+export const SaveVariablesResultSchema = z.object({
+  created: z.number(),
+  updated: z.number(),
+});
 export const RevealedVariableSchema = z.object({ id: z.string(), value: z.string() });
 
 // ---- suites ----
