@@ -156,7 +156,7 @@ export default function DashboardPage() {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
             {t('dash.section.activity')}
           </h2>
-          <div className="-mt-3 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="-mt-3 grid gap-6 min-[1360px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <div>
               <ChartCard
                 title={t('dash2.overview')}
@@ -182,7 +182,7 @@ export default function DashboardPage() {
                 <h2 id="dash-types" className="text-sm font-semibold">
                   {t('dash2.byType')}
                 </h2>
-                <ul className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
+                <ul className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
                   {d.byKind
                     .filter((k) => k.finished > 0)
                     .map((k) => (
