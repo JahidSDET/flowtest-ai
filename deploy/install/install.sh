@@ -38,7 +38,7 @@ while (($#)); do
   esac
 done
 
-[[ -f $ENV_FILE ]] && die "FlowTest is already installed here (.env exists). Use ./upgrade.sh to move to a new version. To start over, move .env and the Docker volumes away on purpose first."
+[[ -f $ENV_FILE ]] && die "FlowTest is already set up here (.env exists), so nothing was changed. If an earlier install stopped halfway, finish it with: docker compose pull && docker compose up -d. Use ./upgrade.sh to move to a new version. To start over, move .env and the Docker volumes away on purpose first."
 command -v openssl >/dev/null 2>&1 || die "openssl is needed to create the secrets. Install it (for example: sudo apt install openssl)."
 need_docker
 

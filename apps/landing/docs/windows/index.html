@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install FlowTest QA on Windows, step by step</title>
+<meta name="description" content="A simple step-by-step guide to install FlowTest QA on a Windows laptop with Docker Desktop and Git Bash.">
+<link rel="canonical" href="https://flowtestqa.flowgenius.tech/docs/windows/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="author" content="Jahidul Islam">
+<meta name="theme-color" content="#06122b">
+<link rel="icon" href="/assets/mark.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="FlowTest QA">
+<meta property="og:url" content="https://flowtestqa.flowgenius.tech/docs/windows/">
+<meta property="og:title" content="Install FlowTest QA on Windows, step by step">
+<meta property="og:description" content="A simple step-by-step guide to install FlowTest QA on a Windows laptop with Docker Desktop and Git Bash.">
+<meta property="og:image" content="https://flowtestqa.flowgenius.tech/assets/og-qa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install FlowTest QA on Windows, step by step">
+<meta name="twitter:description" content="A simple step-by-step guide to install FlowTest QA on a Windows laptop with Docker Desktop and Git Bash.">
+<meta name="twitter:image" content="https://flowtestqa.flowgenius.tech/assets/og-qa.png">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://flowtestqa.flowgenius.tech/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Docs",
+     "item": "https://flowtestqa.flowgenius.tech/docs/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Install on Windows",
+     "item": "https://flowtestqa.flowgenius.tech/docs/windows/"
+    }
+   ]
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://flowtestqa.flowgenius.tech/docs/windows/#page",
+   "url": "https://flowtestqa.flowgenius.tech/docs/windows/",
+   "headline": "How do I install FlowTest QA on Windows?",
+   "name": "Install FlowTest QA on Windows, step by step",
+   "description": "A simple step-by-step guide to install FlowTest QA on a Windows laptop with Docker Desktop and Git Bash.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "author": {
+    "@id": "https://flowtestqa.flowgenius.tech/#jahid"
+   },
+   "publisher": {
+    "@id": "https://flowtestqa.flowgenius.tech/#jahid"
+   },
+   "isPartOf": {
+    "@id": "https://flowtestqa.flowgenius.tech/#website"
+   },
+   "image": "https://flowtestqa.flowgenius.tech/assets/og-qa.png"
+  },
+  {
+   "@type": "Person",
+   "@id": "https://flowtestqa.flowgenius.tech/#jahid",
+   "name": "Jahidul Islam",
+   "jobTitle": "SDET",
+   "url": "https://jahid.flowgenius.tech/",
+   "sameAs": [
+    "https://www.linkedin.com/in/jahid-sdet/",
+    "https://github.com/jahidsdet"
+   ]
+  },
+  {
+   "@type": "HowTo",
+   "name": "Install FlowTest QA with Docker",
+   "description": "Install FlowTest QA on your own computer or server with one command.",
+   "totalTime": "PT15M",
+   "tool": [{"@type": "HowToTool","name": "Docker Desktop"},{"@type": "HowToTool","name": "Git for Windows"}],
+   "step": [
+    {"@type": "HowToStep","position": 1,"name": "Install Docker Desktop","text": "Install Docker Desktop, restart if asked, open it and wait until it says it is running."},
+    {"@type": "HowToStep","position": 2,"name": "Install Git for Windows","text": "Install Git for Windows with the normal options. It includes Git Bash."},
+    {"@type": "HowToStep","position": 3,"name": "Paste the install command","text": "Open Git Bash, paste the install command and wait until it says FlowTest is running."},
+    {"@type": "HowToStep","position": 4,"name": "Open FlowTest QA","text": "Open http://localhost in your browser and create the first account."}
+   ]
+  }
+ ]
+}</script>
+<script defer src="https://stats.flowgenius.tech/script.js" data-website-id="06793d51-45ea-4385-9883-5760b6eb983c" data-do-not-track="true"></script>
+<link rel="stylesheet" href="/styles.css?v=20261225">
+</head>
+<body>
+<div class="bgglow" aria-hidden="true"></div>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
+  <div class="links"><a href="/docs/">Docs</a><a href="/help/">Help</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
+  <a class="btn sm" href="/#contact">Contact me</a>
+</div></nav>
+<main class="doc wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Docs</a> / Install on Windows</p>
+<h1>How do I install FlowTest QA on Windows?</h1>
+<p class="answer">Install Docker Desktop and Git for Windows, paste one command into Git Bash, and open localhost in your browser. It takes about 15 minutes, mostly waiting for downloads. You do not need to download the code from GitHub yourself.</p>
+<p>You need about 4 GB of free memory, 20 GB of free disk space and a good internet connection, because the first download is large.</p>
+<p><em>This is the same install that works on Linux, and it has been run on one Windows laptop with Docker Desktop and Git Bash. It has not yet been run on a brand-new, empty Windows machine. If a step does not match what you see, please <a href="https://github.com/jahidsdet/flowtest-ai/issues">open an issue</a>.</em></p>
+<h2>1. Install Docker Desktop</h2>
+<ol><li>Download <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> and install it with the normal options. It is free for personal use.</li>
+<li>Restart Windows if it asks.</li>
+<li>Open <strong>Docker Desktop</strong> from the Start menu and wait until it says the engine is running. Leave it open.</li></ol>
+<h2>2. Install Git for Windows</h2>
+<p>Download <a href="https://git-scm.com/download/win">Git for Windows</a> and install it with the normal options. It gives you <strong>Git Bash</strong>, the window where you paste the command.</p>
+<h2>3. Paste the install command</h2>
+<p>Open <strong>Git Bash</strong> from the Start menu, paste this line and press Enter:</p>
+<pre><code>curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash -s -- --host localhost --no-cron</code></pre>
+<p><img src="/assets/win-git-bash-command.png" alt="Git Bash window with the install command pasted" width="1232" height="75" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"></p>
+<p>It downloads the install files into a folder named <code>flowtest</code> in your user folder, creates new secret keys and starts everything. Wait until it says <strong>FlowTest is running</strong>. The <code>--no-cron</code> part turns off the nightly backup, which you do not need for a trial.</p>
+<h2>4. Open FlowTest QA</h2>
+<p>Open <a href="http://localhost">http://localhost</a> in your browser and create your first account. It becomes the Owner. Say yes to the sample project. In Docker Desktop, under <strong>Containers</strong>, a group named <code>flowtest</code> is now running:</p>
+<p><img src="/assets/win-docker-running.png" alt="Docker Desktop showing the flowtest containers running" width="1244" height="272" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"></p>
+<p>Then follow the <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/FIRST_TEST.md">first-test guide</a>.</p>
+<h2>After the install</h2>
+<p>Start it again later, for example after restarting the laptop, if it is not already running. Open Docker Desktop and press the play button next to <code>flowtest</code>, or paste this in Git Bash:</p>
+<pre><code>cd ~/flowtest &amp;&amp; docker compose up -d</code></pre>
+<p>Update to the newest version:</p>
+<pre><code>cd ~/flowtest &amp;&amp; docker compose pull &amp;&amp; docker compose up -d</code></pre>
+<p>See what is running, or what went wrong:</p>
+<pre><code>cd ~/flowtest &amp;&amp; docker compose ps
+cd ~/flowtest &amp;&amp; docker compose logs --tail 50</code></pre>
+<h2>If something goes wrong</h2>
+<ul>
+<li><strong>"Docker is not installed" or "not running".</strong> Open Docker Desktop, wait until it says it is running, then paste the command again.</li>
+<li><strong>"FlowTest is already set up ... (its .env file exists)".</strong> Nothing was changed and your secrets are safe. This also happens when an earlier install stopped halfway, for example because the download was interrupted. Finish it with <code>cd ~/flowtest &amp;&amp; docker compose pull &amp;&amp; docker compose up -d &amp;&amp; docker compose ps</code>. When every line says <code>running</code> or <code>healthy</code>, open http://localhost. Do not delete the <code>flowtest</code> folder on an install you want to keep.</li>
+<li><strong>The download stops or is very slow.</strong> Run the same command again after a moment, or the <code>docker compose pull</code> line above. Finished parts are kept.</li>
+<li><strong>Port 80 is taken.</strong> Add <code>--http-port 8080</code> to the install command, then open http://localhost:8080.</li>
+<li><strong>The page does not open.</strong> Wait a minute after the command finishes, then run <code>docker compose ps</code> and check that every line says <code>running</code> or <code>healthy</code>.</li></ul>
+<p>Prefer a Linux-style window? WSL2 works too, with the same command. Installing on a server? See the <a href="/docs/install/">main install guide</a>.</p>
+<h2>Next</h2><p><a href="/docs/claude-connector/">Connect Claude</a> and ask it to write your first test.</p>
+<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+</main>
+<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
+<a href="/docs/">Docs</a><a href="/help/">Help</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
+</body>
+</html>

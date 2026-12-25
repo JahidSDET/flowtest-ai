@@ -14,7 +14,7 @@ Put FlowTest QA on your own computer or server with one command. It downloads re
 curl -fsSL https://raw.githubusercontent.com/jahidsdet/flowtest-ai/main/deploy/install/quick-install.sh | bash
 ```
 
-It asks for the address people will use. Press Enter to use `localhost`. FlowTest QA is then at http://localhost. On Windows, run it in WSL2 or Git Bash.
+It asks for the address people will use. Press Enter to use `localhost`. FlowTest QA is then at http://localhost. On Windows, see the [step-by-step Windows guide](WINDOWS_INSTALL.md).
 
 ## Install on a server with a domain name
 

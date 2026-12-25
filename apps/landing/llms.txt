@@ -15,6 +15,7 @@ FlowTest QA is built by Jahidul Islam, an SDET. Tests, screenshots and secrets s
 - [Home page](https://flowtestqa.flowgenius.tech/): overview, features, install, FAQ
 - [Documentation hub](https://flowtestqa.flowgenius.tech/docs/): install, connect Claude, connect Codex, alerts
 - [Install in five minutes](https://flowtestqa.flowgenius.tech/docs/install/)
+- [Install on Windows, step by step](https://flowtestqa.flowgenius.tech/docs/windows/)
 - [Connect Claude](https://flowtestqa.flowgenius.tech/docs/claude-connector/)
 - [Connect OpenAI Codex](https://flowtestqa.flowgenius.tech/docs/codex/)
 - [Slack and email alerts](https://flowtestqa.flowgenius.tech/docs/alerts/)

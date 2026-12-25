@@ -35,7 +35,7 @@ docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is missing. Upd
 docker info >/dev/null 2>&1 || die "Docker is installed but not running, or your user may not use it. Start Docker (on Linux: add your user to the 'docker' group and sign in again), then run this command again."
 
 if [[ -f $DIR/.env ]]; then
-  die "FlowTest is already installed in $DIR. To update it: cd $DIR && ./backup.sh && docker compose pull && docker compose up -d"
+  die "FlowTest is already set up in $DIR (its .env file exists), so nothing was changed and your secrets are safe. To start it or update it, run: cd $DIR && docker compose pull && docker compose up -d && docker compose ps   (on a real install run ./backup.sh first). If an earlier install stopped halfway, those same commands finish it."
 fi
 
 # With "curl | bash" the keyboard is not the script's input, so ask through the terminal when there is one.
