@@ -67,6 +67,11 @@ describe('suite prompt', () => {
     expect(x).toContain('stop on the first failure');
     expect(x).toContain('run the suite');
   });
+  it('lets the AI name the suite when the name is empty', () => {
+    expect(buildSuitePrompt(suite({ suite: '' }))).toContain(
+      'a suite (choose a clear name for it)',
+    );
+  });
   it('a typed maximum wins', () => {
     expect(buildSuitePrompt(suite({ maxTests: '5' }))).toContain('about 5 tests');
   });

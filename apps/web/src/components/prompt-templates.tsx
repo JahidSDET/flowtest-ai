@@ -102,11 +102,15 @@ function Shared<T extends PromptCommon>({
   form,
   set,
   id,
+  suiteLabel,
+  suiteHint,
   children,
 }: {
   form: T;
   set: (patch: Partial<PromptCommon>) => void;
   id: string;
+  suiteLabel: string;
+  suiteHint: string;
   children?: ReactNode;
 }) {
   const projects = useUiProjects().data ?? [];
@@ -160,8 +164,8 @@ function Shared<T extends PromptCommon>({
       </div>
       <div className="space-y-1">
         <Field
-          label={t('pt.suite')}
-          hint={t('pt.suiteHint')}
+          label={suiteLabel}
+          hint={suiteHint}
           id={`${id}-suite`}
           list={`${id}-suites`}
           value={form.suite}
@@ -354,7 +358,13 @@ function OneTestCard() {
     <Card id="one-test" className="space-y-3">
       <h2 className="text-lg font-semibold">{t('pt.one.title')}</h2>
       <p className="text-sm text-muted">{t('pt.one.help')}</p>
-      <Shared form={f} set={patch} id="one">
+      <Shared
+        form={f}
+        set={patch}
+        id="one"
+        suiteLabel={t('pt.one.suiteLabel')}
+        suiteHint={t('pt.one.suiteHint')}
+      >
         <Field
           label={t('pt.one.name')}
           id="one-name"
@@ -423,7 +433,13 @@ function SuiteCard() {
     <Card id="suite" className="space-y-3">
       <h2 className="text-lg font-semibold">{t('pt.suite.title')}</h2>
       <p className="text-sm text-muted">{t('pt.suite.help')}</p>
-      <Shared form={f} set={patch} id="suite">
+      <Shared
+        form={f}
+        set={patch}
+        id="suite"
+        suiteLabel={t('pt.suite.nameLabel')}
+        suiteHint={t('pt.suite.nameHint')}
+      >
         <Row label={t('pt.suite.basedOn')}>
           <Choice
             name="suite-based"

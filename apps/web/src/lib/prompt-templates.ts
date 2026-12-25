@@ -187,7 +187,7 @@ export function buildSuitePrompt(f: SuiteForm): string {
   const count = Number(f.maxTests) > 0 ? Number(f.maxTests) : DEPTH_COUNT[f.depth];
   const subject = f.subject.trim() || '…';
   parts.push(
-    `Use FlowTest. ${where(f)} create ${f.suite.trim() ? `a suite "${f.suite.trim()}"` : 'a suite'} with about ${count} tests for the ${f.basedOn === 'page' ? `page${subject.includes(',') ? 's' : ''}` : 'feature'} ${subject}: ${DEPTH_TEXT[f.depth]}.`,
+    `Use FlowTest. ${where(f)} create ${f.suite.trim() ? `a suite "${f.suite.trim()}"` : 'a suite (choose a clear name for it)'} with about ${count} tests for the ${f.basedOn === 'page' ? `page${subject.includes(',') ? 's' : ''}` : 'feature'} ${subject}: ${DEPTH_TEXT[f.depth]}.`,
   );
   if (f.ordered)
     parts.push(
