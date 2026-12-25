@@ -177,22 +177,18 @@
   }
  ]
 }</script>
+<script defer src="https://stats.flowgenius.tech/script.js" data-website-id="06793d51-45ea-4385-9883-5760b6eb983c" data-do-not-track="true"></script>
 <link rel="stylesheet" href="/styles.css?v=20261225">
 </head>
 <body>
 <div class="bgglow" aria-hidden="true"></div>
-<nav><div class="wrap">
-  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
-  <div class="links"><a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
-  <a class="btn sm" href="/#contact">Contact me</a>
-</div></nav>
+{NAV}
 <main class="doc wrap">
-<p class="crumbs"><a href="/">Home</a> / FAQ</p>
-<h1>FlowTest QA frequently asked questions</h1>
-<h2>What is FlowTest QA?</h2><p>FlowTest QA is a free, open-source test platform. You describe a browser test to Claude or Codex, FlowTest QA builds readable steps, runs them in real browsers on your own server, replays every step and exports plain Playwright code.</p><h2>Is FlowTest QA free?</h2><p>Yes. It is open source under the Apache-2.0 license. Setup, integration and training are available as paid help from its developer.</p><h2>Do I need to know Playwright or code?</h2><p>No. Claude writes the steps and you read them as plain language. If you do know Playwright, you can export tests as Playwright TypeScript or import plain Playwright test files.</p><h2>How do I install FlowTest QA?</h2><p>Run one command on any computer or server with Docker. It takes about five minutes and needs about 4 GB of memory and 20 GB of free disk space. See the install guide for the command.</p><h2>Where do my tests and data live?</h2><p>On the server you install FlowTest QA on. Tests, screenshots and secrets stay there, and nothing is sent to the developer.</p><h2>Which AI tools work with FlowTest QA?</h2><p>Claude, through the FlowTest QA connector (MCP), and OpenAI Codex. Both use the same tools and limits.</p><h2>Which browsers can FlowTest QA run?</h2><p>Chromium, Firefox, WebKit and Edge, plus iPhone and Android phone and tablet emulation. Chromium is the default; the other browsers are in a larger optional install.</p><h2>Can FlowTest QA test APIs?</h2><p>Yes. API tests run next to browser tests, with saved values, response times and a step that gets an OAuth 2 token.</p><h2>What happens when a test fails?</h2><p>FlowTest QA keeps a step-by-step replay: you see the page as the browser saw it at each step and the element that was clicked. It can also alert you in Slack or by email.</p><h2>Can I leave at any time?</h2><p>Yes. Every test exports as plain Playwright TypeScript, or can be pushed to Git, so there is no lock-in.</p><h2>Can it find an element again when the page changes?</h2><p>Yes. FlowTest QA has self-healing locators that help find an element again instead of failing for no reason.</p><h2>Who builds FlowTest QA?</h2><p>Jahidul Islam, an SDET. See the about page for contact details.</p><p>See also the <a href="/docs/">documentation</a> and the <a href="/compare/">comparison with writing Playwright by hand</a>.</p>
-<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+<p class="crumbs">{crumb_html}</p>
+<h1>{E(h1)}</h1>
+{body}
+<p class="updated">Last updated {DATE}. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
 </main>
-<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
-<a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
+{FOOT}
 </body>
 </html>

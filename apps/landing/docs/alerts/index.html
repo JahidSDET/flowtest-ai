@@ -82,41 +82,18 @@
   }
  ]
 }</script>
+<script defer src="https://stats.flowgenius.tech/script.js" data-website-id="06793d51-45ea-4385-9883-5760b6eb983c" data-do-not-track="true"></script>
 <link rel="stylesheet" href="/styles.css?v=20261225">
 </head>
 <body>
 <div class="bgglow" aria-hidden="true"></div>
-<nav><div class="wrap">
-  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
-  <div class="links"><a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
-  <a class="btn sm" href="/#contact">Contact me</a>
-</div></nav>
+{NAV}
 <main class="doc wrap">
-<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Docs</a> / Alerts</p>
-<h1>How do I get Slack or email alerts when a test fails?</h1>
-<p class="answer">Open <strong>Integrations</strong> in FlowTest QA, choose Slack or Email, add an alert and press <strong>Send a test</strong>. You get one message when a test or suite starts failing and one when it passes again, each with the first failed step in plain words and an Open report link.</p>
-<h2>What you get</h2>
-<ul><li>One <strong>failed</strong> message when a test or suite starts failing. While it keeps failing you hear nothing more, unless you pick a reminder after 1, 6 or 24 hours.</li>
-<li>One <strong>passing again</strong> message when it recovers.</li>
-<li>Every message shows the project, test or suite, environment, the first failed step, how long it took and an Open report link.</li>
-<li>Cancelled runs say nothing.</li></ul>
-<h2>Slack in five steps</h2>
-<ol><li>In Slack open api.slack.com/apps and choose <strong>Create New App, From scratch</strong>.</li>
-<li>Open <strong>Incoming Webhooks</strong> and switch it on.</li>
-<li>Choose <strong>Add New Webhook to Workspace</strong> and pick the channel.</li>
-<li>Copy the webhook address (it starts with <code>https://hooks.slack.com/services/</code>).</li>
-<li>In FlowTest QA add an alert, choose <strong>Web address (webhook)</strong> with <strong>Slack-style text</strong>, paste the address and press <strong>Send a test</strong>.</li></ol>
-<p>The address works like a password. FlowTest QA stores it encrypted and shows only its last four characters.</p>
-<h2>Email</h2>
-<p>Email needs a mail server for the install (<code>SMTP_URL</code> and <code>SMTP_FROM</code>). Enter one or more addresses separated by commas.</p>
-<h2>Other tools</h2>
-<p>Choose <strong>JSON (for your own tool)</strong> to get the same facts as data. Add a signing secret and check the <code>X-FlowTest-Signature</code> header (HMAC-SHA256 of the body) to know a message is real.</p>
-<h2>Is it safe?</h2>
-<p>A message that cannot be sent never fails a test run. Text from tests and sites is escaped. No secret values or step contents are sent.</p>
-<p>Source: <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/ALERTS.md">alerts guide on GitHub</a>.</p>
-<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+<p class="crumbs">{crumb_html}</p>
+<h1>{E(h1)}</h1>
+{body}
+<p class="updated">Last updated {DATE}. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
 </main>
-<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
-<a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
+{FOOT}
 </body>
 </html>

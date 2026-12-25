@@ -82,49 +82,18 @@
   }
  ]
 }</script>
+<script defer src="https://stats.flowgenius.tech/script.js" data-website-id="06793d51-45ea-4385-9883-5760b6eb983c" data-do-not-track="true"></script>
 <link rel="stylesheet" href="/styles.css?v=20261225">
 </head>
 <body>
 <div class="bgglow" aria-hidden="true"></div>
-<nav><div class="wrap">
-  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
-  <div class="links"><a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
-  <a class="btn sm" href="/#contact">Contact me</a>
-</div></nav>
+{NAV}
 <main class="doc wrap">
-<p class="crumbs"><a href="/">Home</a> / <a href="/docs/">Docs</a> / Connect Claude</p>
-<h1>How do I connect Claude to FlowTest QA?</h1>
-<p class="answer">Create a connector token under Integrations in FlowTest QA, then add FlowTest QA to Claude as an MCP connector. Claude can then list your projects, look at pages, write tests, run them and read the results. Everything stays inside your own network.</p>
-<h2>Option 1: Claude Code with a token (5 minutes)</h2>
-<ol><li>Sign in as an Owner or Admin and open <strong>Integrations, Claude and Codex integration</strong>.</li>
-<li>Check the address (the one you open FlowTest QA at) and press <strong>Create connector token</strong>. The token is shown once.</li>
-<li>Run this in a terminal, with your own address and token:
-<pre><code>claude mcp add --transport http flowtest https://flowtest.example.com/api/v1/mcp --header "Authorization: Bearer ft_..."</code></pre></li>
-<li>In Claude, ask: "List my FlowTest projects."</li></ol>
-<p>You can revoke the token under <strong>API tokens</strong>; the connector stops working at once. A local one-file version (<code>flowtest-mcp.mjs</code>, needs Node 22 or newer) is also available on the same page.</p>
-<h2>Option 2: Claude on the web, desktop and phones (sign in, no token)</h2>
-<p>In Claude open Settings, Connectors, <strong>Add custom connector</strong>, and paste <code>https://&lt;your FlowTest address&gt;/api/v1/mcp</code>. Claude sends you to FlowTest QA: sign in, choose what it may do (look, edit tests, run) and which projects, and press Allow. The connection lasts 90 days. This needs FlowTest QA to be reachable from the internet over https.</p>
-<h2>What can Claude do?</h2>
-<ul><li><strong>Look around:</strong> list projects, suites, tests, runs, environments, data tables and page elements.</li>
-<li><strong>Look at a page:</strong> open one page in a private browser and read its buttons, links and fields with ready locators. It never clicks, types or logs in.</li>
-<li><strong>Write tests:</strong> create suites, pages, data tables, environments and tests; every save is a new version and old ones stay.</li>
-<li><strong>Run tests:</strong> run a test, a suite or everything with a tag, then read the report.</li>
-<li><strong>Import:</strong> turn existing Playwright files into FlowTest QA steps, with a preview first.</li></ul>
-<p>There is no tool to delete anything, reveal secrets, or change members and settings. Claude acts with the role of the person who made the token.</p>
-<h2>How does Claude work?</h2>
-<p>Claude follows the same order every time: pick the project, look at each page, write steps that end with a check, validate, save, run, and if the run fails, read the report, explain the cause and fix the test only when the test was wrong. A test made by Claude is marked <strong>Made by Claude</strong> and <strong>Review needed</strong> until a signed-in person reads it and presses <strong>Looks good</strong>.</p>
-<h2>Is it safe?</h2>
-<ul><li>A token can be limited to some projects.</li><li>Limits per token and minute: 120 reads, 30 changes, 10 run starts.</li>
-<li>Runs go through the same blocked-address rules as the app.</li>
-<li>Text from the tested site comes back as data, and Claude is told not to treat it as instructions.</li></ul>
-<h2>Troubleshooting</h2>
-<ul><li><strong>"Could not reach FlowTest":</strong> open the address in your browser from the same computer.</li>
-<li><strong>"That API token is not valid":</strong> the token was revoked or mistyped. Create a new one.</li>
-<li><strong>"Not allowed" or "not found":</strong> the token lacks the scope or the project. Create one with the right access.</li></ul>
-<p>Full tool list and details: <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/CLAUDE_CONNECTOR.md">connector guide on GitHub</a>. Using Codex? See <a href="/docs/codex/">Connect OpenAI Codex</a>.</p>
-<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+<p class="crumbs">{crumb_html}</p>
+<h1>{E(h1)}</h1>
+{body}
+<p class="updated">Last updated {DATE}. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
 </main>
-<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
-<a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
+{FOOT}
 </body>
 </html>

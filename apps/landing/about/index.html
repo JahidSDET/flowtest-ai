@@ -76,30 +76,18 @@
   }
  ]
 }</script>
+<script defer src="https://stats.flowgenius.tech/script.js" data-website-id="06793d51-45ea-4385-9883-5760b6eb983c" data-do-not-track="true"></script>
 <link rel="stylesheet" href="/styles.css?v=20261225">
 </head>
 <body>
 <div class="bgglow" aria-hidden="true"></div>
-<nav><div class="wrap">
-  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
-  <div class="links"><a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
-  <a class="btn sm" href="/#contact">Contact me</a>
-</div></nav>
+{NAV}
 <main class="doc wrap">
-<p class="crumbs"><a href="/">Home</a> / About</p>
-<h1>About FlowTest QA</h1>
-<p class="answer">FlowTest QA is a free, open-source test platform built by Jahidul Islam, an SDET, to make test automation simple for every team. It is licensed under Apache-2.0.</p>
-<h2>Who builds it?</h2>
-<p>Jahidul Islam is a software development engineer in test. His portfolio is at <a href="https://jahid.flowgenius.tech/">jahid.flowgenius.tech</a>, and he is on <a href="https://www.linkedin.com/in/jahid-sdet/">LinkedIn</a> and <a href="https://github.com/jahidsdet">GitHub</a>.</p>
-<h2>Why does it exist?</h2>
-<p>Playwright is powerful, but writing and maintaining tests takes code skills and plumbing. FlowTest QA adds a friendly front end: describe a test to Claude, run it on your own server, replay every step and keep plain Playwright code.</p>
-<h2>How is it licensed?</h2>
-<p>Apache-2.0. You can read the code, run it and change it: <a href="https://github.com/jahidsdet/flowtest-ai">github.com/jahidsdet/flowtest-ai</a>.</p>
-<h2>Can I get help?</h2>
-<p>The software is free. Setup, integration with your pipeline and training for your testers are available from the developer. Email <a href="mailto:jislam.tester@gmail.com">jislam.tester@gmail.com</a> or use the <a href="https://jahid.flowgenius.tech/">contact details on his site</a>.</p>
-<p class="updated">Last updated 2026-12-25. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+<p class="crumbs">{crumb_html}</p>
+<h1>{E(h1)}</h1>
+{body}
+<p class="updated">Last updated {DATE}. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
 </main>
-<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
-<a href="/docs/">Docs</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
+{FOOT}
 </body>
 </html>
