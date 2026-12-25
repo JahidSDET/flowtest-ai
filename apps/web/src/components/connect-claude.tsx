@@ -51,6 +51,12 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
     typeof window === 'undefined' ? '' : window.location.origin,
   );
   const [assistant, setAssistant] = useState<'claude' | 'codex'>('claude');
+  // Opening the page on localhost starts on the "On this computer" tab.
+  const [where, setWhere] = useState<'online' | 'local'>(() =>
+    typeof window !== 'undefined' && /^(localhost|127\.|\[::1\])/.test(window.location.hostname)
+      ? 'local'
+      : 'online',
+  );
   const [token, setToken] = useState<string>();
   const [error, setError] = useState<string>();
   const [test, setTest] = useState<{ ok: boolean; text: string }>();
@@ -112,6 +118,11 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
   const codexRemote = `export FLOWTEST_TOKEN=${token ?? ''}\ncodex mcp add flowtest --url ${url}/api/v1/mcp --bearer-token-env-var FLOWTEST_TOKEN`;
   const codexLocal = `codex mcp add flowtest --env FLOWTEST_URL=${url} --env FLOWTEST_TOKEN=${token ?? ''} -- node flowtest-mcp.mjs`;
   const codexSignIn = `codex mcp add flowtest --url ${url}/api/v1/mcp\ncodex mcp login flowtest`;
+  // "On this computer": the token is pasted into a hidden prompt, so it never shows on screen or in shell history,
+  // and only its own characters are kept (a pasted hidden character is the usual cause of "Unauthorized").
+  const askToken = `read -s -p "Paste token: " T; T=$(echo "$T" | grep -oE 'ft_[A-Za-z0-9_-]+' | head -1); echo`;
+  const localClaude = `${askToken}; claude mcp add --scope user --transport http flowtest-local ${url}/api/v1/mcp --header "Authorization: Bearer $T"; claude mcp list`;
+  const localCodex = `${askToken}; export FLOWTEST_LOCAL_TOKEN=$T; codex mcp add flowtest-local --url ${url}/api/v1/mcp --bearer-token-env-var FLOWTEST_LOCAL_TOKEN; codex mcp list`;
   const desktop = JSON.stringify(
     {
       mcpServers: {
@@ -134,11 +145,29 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
       </Link>
       <ErrorNote>{error}</ErrorNote>
       <div className="space-y-3 text-sm">
-        <p>{t('claude.step1')}</p>
-        <a href="/flowtest-mcp.mjs" download className={buttonClass('secondary')}>
-          {t('claude.download')}
-        </a>
-        <p>{t('claude.step2')}</p>
+        <div role="tablist" aria-label={t('claude.where')} className="flex gap-1 border-b border-border">
+          {(['online', 'local'] as const).map((id) => (
+            <button
+              key={id}
+              role="tab"
+              type="button"
+              aria-selected={where === id}
+              onClick={() => setWhere(id)}
+              className={`-mb-px border-b-2 px-3 py-1.5 ${where === id ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
+            >
+              {t(`claude.where.${id}`)}
+            </button>
+          ))}
+        </div>
+        {where === 'online' && (
+          <>
+            <p>{t('claude.step1')}</p>
+            <a href="/flowtest-mcp.mjs" download className={buttonClass('secondary')}>
+              {t('claude.download')}
+            </a>
+          </>
+        )}
+        <p>{where === 'local' ? t('local.step1') : t('claude.step2')}</p>
         <Field
           label={t('claude.address')}
           hint={t('claude.addressHint')}
@@ -166,7 +195,39 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
             </button>
           ))}
         </div>
-        {assistant === 'claude' ? (
+        {where === 'local' ? (
+          <div role="tabpanel" className="space-y-3">
+            <p className="rounded border border-border bg-soft p-2">{t('local.why')}</p>
+            <p>{t('local.shot')}</p>
+            <img
+              src="/help/claude-code-git-bash.png"
+              alt={t('local.shotAlt')}
+              className="max-w-full rounded border border-border"
+            />
+            <p>{t('local.step2')}</p>
+            <p className="text-muted">
+              {assistant === 'claude' ? t('local.shellClaude') : t('local.shellCodex')}
+            </p>
+            <Command text={assistant === 'claude' ? localClaude : localCodex} />
+            <p>{assistant === 'claude' ? t('local.checkClaude') : t('local.checkCodex')}</p>
+            <p>{t('local.step4')}</p>
+            <Command text={t('local.prompt')} />
+            <p>{t('local.good')}</p>
+            <img
+              src="/help/claude-code-test-passed.png"
+              alt={t('local.goodAlt')}
+              className="max-w-full rounded border border-border"
+            />
+            <p className="font-medium">{t('local.mistakes')}</p>
+            <ul className="list-disc space-y-1 pl-5 text-muted">
+              <li>{t('local.m1')}</li>
+              <li>{t('local.m2')}</li>
+              <li>{t('local.m3')}</li>
+              {assistant === 'claude' && <li>{t('local.m5')}</li>}
+              {assistant === 'codex' && <li>{t('local.m4')}</li>}
+            </ul>
+          </div>
+        ) : assistant === 'claude' ? (
           <div role="tabpanel" className="space-y-3">
             {token ? (
               <>

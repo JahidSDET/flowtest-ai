@@ -42,6 +42,10 @@ Then follow the [first-test guide](FIRST_TEST.md).
 
 The **Add custom connector** box in claude.ai cannot use `http://localhost`. It connects from Anthropic's servers, which cannot reach your laptop, so it shows "Enter a public https:// URL". For a local install, use **Claude Code on the same computer** instead:
 
+A normal Claude chat (claude.ai in a browser, or the chat in Claude Desktop) runs its custom connectors on Claude's servers in the cloud, so it cannot reach your laptop. Claude Code is started on your computer from Git Bash, so it can. In the app, **Integrations > Claude and Codex > On this computer** shows these same steps.
+
+![Claude Code started in Git Bash](images/claude-code-git-bash.png)
+
 1. In FlowTest QA open **Integrations**, then **Claude and Codex**. Keep the address as `http://localhost` and press **Create token**. Copy the token (it is shown once).
 2. In Git Bash, paste this and press Enter. It asks for the token (nothing shows while you paste, so the token stays off the screen), keeps only the token's own characters, and adds the connector. Paste with a **right-click** in Git Bash:
 
@@ -49,7 +53,19 @@ The **Add custom connector** box in claude.ai cannot use `http://localhost`. It 
 read -s -p "Paste token: " T; T=$(echo "$T" | grep -oE 'ft_[A-Za-z0-9_-]+' | head -1); claude mcp add --scope user --transport http flowtest-local http://localhost/api/v1/mcp --header "Authorization: Bearer $T"; claude mcp list
 ```
 
-3. `claude mcp list` should show `flowtest-local` as connected. Start `claude` and ask it to write your first test. The same page also has a **Test the connection** button.
+3. `claude mcp list` should show `flowtest-local` as connected. Start `claude` and paste this to write and run your first test:
+
+```
+Use flowtest-local only. List my projects, then create a test in the sample project that opens https://www.saucedemo.com, logs in with username standard_user and password secret_sauce, and checks that the Products page appears. Run it and tell me the result.
+```
+
+A good result looks like this (created, run and passed in about 20 seconds):
+
+![Claude Code creating and running a test](images/claude-code-test-passed.png)
+
+The same page also has a **Test the connection** button.
+
+If the Claude Code window says "API Usage Billing", type `/login` and pick your Claude plan (Pro or Max) to use that instead.
 
 If it shows an error, remove the entry and try again: `claude mcp remove flowtest-local -s user`. Do not paste the token alone as the header: it must read `Authorization: Bearer` followed by the token, which the command above does for you.
 
