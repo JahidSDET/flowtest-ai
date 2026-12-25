@@ -184,3 +184,23 @@ body{overflow-x:clip}
 #compare .cta{margin-top:24px}
 @media(max-width:760px){.ai{grid-template-columns:1fr}.gtabs button{padding:8px 13px;font-size:13px}.tbl th,.tbl td{padding:10px 11px;font-size:14px}}
 .gal:not(.js) .gtabs{display:none}
+
+/* gallery inside the laptop frame */
+.gal .laptop{margin-top:8px}
+.gal .screen{min-height:0;overflow:hidden;background:#0d1526}
+.gp{max-width:none}
+.gp .pic img,.gp .phone img{width:100%}
+.gp .phone{display:grid;place-items:center;background:#0b1224;padding:0}
+.gp .phone img{width:auto;max-height:520px;margin:0 auto}
+.gcaps{text-align:center;margin-top:22px;min-height:3.2em}
+.gc{margin:0 auto;max-width:720px;color:var(--mut);display:block}.gc b{color:var(--gold2)}
+.gal.js .gc{display:none}.gal.js .gc.on{display:block;animation:gin .4s ease-out}
+.gal:not(.js) .gp{margin-bottom:0}
+.gal .screen{aspect-ratio:1280/588;position:relative}
+.gp{position:absolute;inset:0;margin:0}
+.gal:not(.js) .screen{aspect-ratio:auto}.gal:not(.js) .gp{position:static}
+.gp .pic,.gp .phone{height:100%}
+.gp .pic img{height:100%;object-fit:cover;object-position:top}
+.gp .pic img.bot{object-position:bottom}
+.gp .phone img{height:100%;max-height:none;object-fit:contain}
+.gal.js .gp.on{display:block}
