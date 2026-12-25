@@ -7,6 +7,7 @@ import { Command } from '@/components/connect-claude';
 import { Button, Card, ErrorNote, buttonClass } from '@/components/form';
 import { ClaudeLogo, CodexLogo } from '@/components/ai-logos';
 import { ConnectArt, ProjectArt, PromptArt } from '@/components/get-started-art';
+import { GetStartedTabs } from '@/components/get-started-tabs';
 import { GET_STARTED_KEY, useSetupProgress } from '@/components/get-started-checklist';
 import { PageHeader } from '@/components/ui/page-header';
 import { api } from '@/lib/api';
@@ -133,6 +134,7 @@ export default function GetStartedPage() {
         }
       />
       <div className="space-y-4">
+        <GetStartedTabs />
         <Step n={1} done={done(1)} title={t('gs.s1.title')} art={<ProjectArt />}>
           <p>{t('gs.s1.body')}</p>
           {canWrite && (
@@ -171,6 +173,9 @@ export default function GetStartedPage() {
           </div>
           <p className="text-xs text-muted">{t('gs.tip')}</p>
           <div className="flex flex-wrap gap-2">
+            <Link href="/get-started/prompts" className={linkClass}>
+              {t('gs.tabPrompts')}
+            </Link>
             <Link href={projectId ? `/projects/${projectId}` : '/p/cases'} className={linkClass}>
               {t('gs.s4.button')}
             </Link>

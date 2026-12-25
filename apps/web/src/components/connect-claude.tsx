@@ -12,18 +12,21 @@ export function Command({
   text,
   label,
   inline = false,
+  readable = false,
 }: {
   text: string;
   label?: string;
   /** Put the Copy button on the same line as the text instead of below it. */
   inline?: boolean;
+  /** Wrap at spaces (for sentences) instead of anywhere (for commands and tokens). */
+  readable?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className={inline ? 'flex items-center gap-2' : 'space-y-1.5'}>
       <pre
         tabIndex={0}
-        className={`whitespace-pre-wrap break-all rounded border border-border bg-soft p-2 text-xs ${inline ? 'min-w-0 flex-1' : ''}`}
+        className={`whitespace-pre-wrap ${readable ? 'break-words' : 'break-all'} rounded border border-border bg-soft p-2 text-xs ${inline ? 'min-w-0 flex-1' : ''}`}
       >
         <code>{text}</code>
       </pre>
