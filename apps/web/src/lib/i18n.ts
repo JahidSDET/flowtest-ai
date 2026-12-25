@@ -360,6 +360,8 @@ const en = {
   'env.baseUrl': 'Base web address',
   'env.baseUrlHint': 'For example https://staging.example.com',
   'env.add': 'Add environment',
+  'env.listTitle': 'Your environments',
+  'env.newTitle': 'Add a new environment',
   'env.username': 'Login name (optional)',
   'env.password': 'Password (optional)',
   'env.passwordKeep': 'Saved. Leave blank to keep it.',
