@@ -48,7 +48,7 @@ export function mountMcp(app: INestApplication, express: Express, oauth?: OAuthS
       return rpcError(
         res,
         401,
-        'Sign in to FlowTest when your app asks, or send a FlowTest API token as "Authorization: Bearer ft_...". Create one in FlowTest under Settings, API tokens.',
+        'Sign in to FlowTest QA when your app asks, or send a FlowTest QA API token as "Authorization: Bearer ft_...". Create one in FlowTest QA under Settings, API tokens.',
         { metadata },
       );
     // An expired or revoked token answers 401 here, not a tool error, so the app knows to refresh or sign in again.

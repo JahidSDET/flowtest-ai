@@ -1,4 +1,4 @@
-# FlowTest admin guide
+# FlowTest QA admin guide
 
 For Owners and Admins. Installing and upgrading are in [INSTALL.md](INSTALL.md); everyday use is in [USER_GUIDE.md](USER_GUIDE.md).
 
@@ -59,7 +59,7 @@ Admin > Import and export.
 - **Export** downloads one JSON file with every active project: environments, variables (names only for secrets), suites, step groups, data tables and tests with their latest steps and tags. Run history, recordings and members are not included.
 - **Import** adds the projects in a file to this organization. Nothing existing changes. If a project name is taken, the copy gets "(imported)" added. After importing, enter the secret values again under Environments and variables.
 
-Use it to move a starter kit between installs, to seed a new client, or to keep a copy outside FlowTest.
+Use it to move a starter kit between installs, to seed a new client, or to keep a copy outside FlowTest QA.
 
 ## Backups, upgrades, restores
 
@@ -74,7 +74,7 @@ Set `SMTP_URL` and `SMTP_FROM` in `.env`, then `docker compose up -d`. Used for 
 
 ## AI help
 
-There is no AI section inside FlowTest. Claude connects from outside through the connector (see "Access for CI and Claude"), so the AI account, its key and its usage stay with the client's own Claude plan. Older installs keep their stored AI settings in the database but nothing reads them.
+There is no AI section inside FlowTest QA. Claude connects from outside through the connector (see "Access for CI and Claude"), so the AI account, its key and its usage stay with the client's own Claude plan. Older installs keep their stored AI settings in the database but nothing reads them.
 
 ## Importing API descriptions from an address
 
@@ -116,13 +116,13 @@ Integrations > Claude and Codex integration > API tokens creates tokens for CI j
 
 ## Sending tests to Git
 
-Each project has a Git tab (Owners and Admins connect, QA Engineers push). FlowTest pushes the project's Playwright script to one folder of a repository, one way: nothing is read back. A push either goes straight to the branch or to a new branch with a pull request (GitHub opens it for you; elsewhere you get a link). Files in that folder that someone edited by hand are only replaced after a confirmation. History and audit events record every push.
+Each project has a Git tab (Owners and Admins connect, QA Engineers push). FlowTest QA pushes the project's Playwright script to one folder of a repository, one way: nothing is read back. A push either goes straight to the branch or to a new branch with a pull request (GitHub opens it for you; elsewhere you get a link). Files in that folder that someone edited by hand are only replaced after a confirmation. History and audit events record every push.
 
 - **Token (https address):** create a token with write access to the repository contents, plus pull requests if you use the pull request option. GitHub: fine-grained token, Contents and Pull requests set to read and write. GitLab: user name `oauth2`. Bitbucket repository token: user name `x-token-auth`.
-- **Deploy key (ssh address):** FlowTest makes the key pair; copy the public key from the Git tab into the repository's deploy keys with "Allow write access". The private key is stored encrypted.
+- **Deploy key (ssh address):** FlowTest QA makes the key pair; copy the public key from the Git tab into the repository's deploy keys with "Allow write access". The private key is stored encrypted.
 - **Behind a firewall:** the API container runs the git commands, so it must reach the Git server. Set `HTTPS_PROXY` / `NO_PROXY` in `.env` if your network needs a proxy, and `GIT_SSL_CAINFO` (a path inside the container) for a company certificate. Set `GIT_ALLOW_HOSTS=git.company.com` to allow only your own Git servers. Git hosts also follow `BLOCK_PRIVATE_TARGETS` and `TARGET_ALLOW_HOSTS`.
 - **Keys:** the saved token or private key is covered by `rotate-key`.
 
 ## Privacy and terms page
 
-FlowTest serves a plain-language privacy notice and terms at `/legal`, linked from the sign-in page and Settings > About. It describes what the software stores and sends, so it holds for any install. It names the developer of the software and, separately, who runs your install. Set `OPERATOR_NAME` and `OPERATOR_EMAIL` in `.env` (your company and a privacy contact) and restart; no rebuild is needed. If you leave them empty, the page says the organization that runs the install is responsible and asks people to contact it. The text is a draft in plain language, not legal advice: have a qualified person check it before you rely on it with your own clients.
+FlowTest QA serves a plain-language privacy notice and terms at `/legal`, linked from the sign-in page and Settings > About. It describes what the software stores and sends, so it holds for any install. It names the developer of the software and, separately, who runs your install. Set `OPERATOR_NAME` and `OPERATOR_EMAIL` in `.env` (your company and a privacy contact) and restart; no rebuild is needed. If you leave them empty, the page says the organization that runs the install is responsible and asks people to contact it. The text is a draft in plain language, not legal advice: have a qualified person check it before you rely on it with your own clients.

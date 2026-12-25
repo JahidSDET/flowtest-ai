@@ -10,7 +10,7 @@ import { RecordingsService } from './recordings.service.js';
 import { RunsService } from './runs.service.js';
 
 const UNREACHABLE =
-  'The recorder is not available. Check that the FlowTest worker is running, then try again.';
+  'The recorder is not available. Check that the FlowTest QA worker is running, then try again.';
 
 /** Passes the in-app recorder through to the worker, after checking who may use the recording. */
 @Injectable()

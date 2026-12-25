@@ -62,7 +62,7 @@ export class PageLookService {
       });
     } catch {
       throw new BadGatewayException(
-        'The FlowTest worker could not be reached, so the page was not opened. Check the system health page.',
+        'The FlowTest QA worker could not be reached, so the page was not opened. Check the system health page.',
       );
     }
     const body = (await res.json().catch(() => ({}))) as C.LookAtPageResult & { error?: string };

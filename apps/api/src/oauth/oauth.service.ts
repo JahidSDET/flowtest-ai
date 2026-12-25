@@ -82,7 +82,7 @@ export class OAuthService {
       authorization_servers: [this.issuer],
       scopes_supported: [...TOKEN_SCOPES],
       bearer_methods_supported: ['header'],
-      resource_name: 'FlowTest',
+      resource_name: 'FlowTest QA',
       resource_documentation: `${this.issuer}/settings#sec-claude`,
     };
   }
@@ -124,7 +124,7 @@ export class OAuthService {
     if (this.env.OAUTH_REGISTRATION !== 'open')
       throw new OAuthError(
         'access_denied',
-        'This FlowTest install does not let new apps register. Ask the administrator to set OAUTH_REGISTRATION=open.',
+        'This FlowTest QA install does not let new apps register. Ask the administrator to set OAUTH_REGISTRATION=open.',
         403,
       );
     const uris = body.redirect_uris;
@@ -506,7 +506,7 @@ export class OAuthService {
     const bad = () =>
       new OAuthError(
         'invalid_grant',
-        'This connection has ended. Connect the app to FlowTest again.',
+        'This connection has ended. Connect the app to FlowTest QA again.',
       );
     if (!row || row.grant.clientId !== client.id) throw bad();
     if (row.usedAt) {

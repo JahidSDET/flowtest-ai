@@ -1,6 +1,6 @@
-# FlowTest user guide
+# FlowTest QA user guide
 
-FlowTest turns what you do in a browser into a test you can read, fix, run and export as Playwright code. You do not need to write code. Aim: your first test, recorded, edited and exported, in under 10 minutes.
+FlowTest QA turns what you do in a browser into a test you can read, fix, run and export as Playwright code. You do not need to write code. Aim: your first test, recorded, edited and exported, in under 10 minutes.
 
 ## 1. Sign in and look around
 
@@ -18,8 +18,8 @@ A **project** is one app you test. Open **Projects** and create one (QA Engineer
 
 Two ways:
 
-- **In FlowTest:** open a test, go to **Steps** and press **Record steps**. Enter the start address and use the page that appears: click, type, scroll. Each action becomes a step added to that test. This browser runs on the FlowTest server, so it cannot reach sites behind your VPN.
-- **Chrome plugin:** for sites behind your VPN or on your own network. In the test's Steps tab, open **Record with the Chrome plugin** for the install steps, enter your FlowTest address in the plugin, and press Start on the page you want to test. Press **Stop and save test** and the recording appears in the project as a new draft test.
+- **In FlowTest QA:** open a test, go to **Steps** and press **Record steps**. Enter the start address and use the page that appears: click, type, scroll. Each action becomes a step added to that test. This browser runs on the FlowTest QA server, so it cannot reach sites behind your VPN.
+- **Chrome plugin:** for sites behind your VPN or on your own network. In the test's Steps tab, open **Record with the Chrome plugin** for the install steps, enter your FlowTest QA address in the plugin, and press Start on the page you want to test. Press **Stop and save test** and the recording appears in the project as a new draft test.
 
 Passwords you type are replaced by `{{password}}`, never saved.
 
@@ -33,7 +33,7 @@ Open the test. Steps are sentences: "Click the Sign in button", "Type {{username
 - reuse steps with a **step group** (for example "Sign in") so a change is made once;
 - repeat a test with different values using a **data table**: each row runs once, columns are `{{variables}}`. Build the table by hand, or import a CSV, Excel (.xlsx) or JSON file on the Data tables page (the first row holds the column names; the file is read once and its rows are stored in the table, so runs never depend on the file; up to 1000 rows and 50 columns; column names with spaces are renamed, for example `First name` becomes `First_name`).
   - **Link a test to a table.** Every table of the project is in the **Data table** list when you create a test and in the test's editor. **Rows to use** decides how much of it runs: all rows, only the rows that have a value in a column (for example `Case` is `TC-105`), or one row by its number. The line below it says how many times the test will run.
-  - **See who uses a table.** The table's card and page show the tests that use it. If you delete a table that tests use, FlowTest lists them first; they fail until you choose another table for them.
+  - **See who uses a table.** The table's card and page show the tests that use it. If you delete a table that tests use, FlowTest QA lists them first; they fail until you choose another table for them.
   - **Download a table.** **Download CSV** on the table's page saves it as a file for Excel or Google Sheets. To use an edited file, import it again; that makes a new table.
   - **Deleting a test keeps its table.** If no other test uses that table, the delete box offers to remove it too.
 
@@ -49,7 +49,7 @@ Press **Run** on a test or suite. The run page shows each step live with its scr
 
 **Choose a browser.** Tests run in Chromium unless you pick another: Firefox, WebKit (the engine inside Safari) or Edge. Choose it next to **Run test**, above the suites and tags on the Runs page, on a schedule, or as the project's default in Settings. A browser marked "not installed" needs an admin to add it (Admin guide, "More browsers"). Steps are recorded in Chromium and work in every browser.
 
-**Run on a phone.** Next to the browser, choose **iPhone 17** or **Android (Pixel 10)** as the device. The site then gets that phone's screen, touch and mobile pages, and every click becomes a tap, so the tests you already have work on a phone too. You can choose it for one run, for suites and tags, on a schedule, in the recorder, or as the project's default. FlowTest acts as the phone inside a desktop browser engine: WebKit for the iPhone when this server has it, otherwise Chromium. It is not a real phone, and it does not test native apps. Firefox cannot act as a phone. The window sizes in the same list only change the size.
+**Run on a phone.** Next to the browser, choose **iPhone 17** or **Android (Pixel 10)** as the device. The site then gets that phone's screen, touch and mobile pages, and every click becomes a tap, so the tests you already have work on a phone too. You can choose it for one run, for suites and tags, on a schedule, in the recorder, or as the project's default. FlowTest QA acts as the phone inside a desktop browser engine: WebKit for the iPhone when this server has it, otherwise Chromium. It is not a real phone, and it does not test native apps. Firefox cannot act as a phone. The window sizes in the same list only change the size.
 
 **Touch steps.** "Swipe", "Press and hold", "Double tap" and "Turn the phone" are steps for tests that run on a phone; in any other run they stop with a message that says so. The direction of a swipe is the way the finger moves: up scrolls down, left shows the next picture of a carousel. You do not need a swipe to reach something further down the page, because every step scrolls to its element by itself. In an exported project these steps come with a small helper file, `support/touch.ts`, and the test runs as the phone in Chromium.
 
@@ -64,7 +64,7 @@ cp .env.example .env     # fill in secret values
 npx playwright test
 ```
 
-Commit it to your own Git repository; it runs in any CI without FlowTest.
+Commit it to your own Git repository; it runs in any CI without FlowTest QA.
 
 ## Tips
 
@@ -79,7 +79,7 @@ To write, change and run tests by talking to Claude, ask your admin for the conn
 
 ## API tests
 
-Besides browser steps, a test can hold "Send an API request" and "Check the API response" steps. A request has a method, an address (a full address, or a path like /users that starts from the environment's address), query values, headers, a body (JSON, form or text) and optional sign-in (bearer token, username and password, or API key). Put tokens in secret variables such as {{API_TOKEN}}: they are hidden in every result. "Keep values from the response" saves, for example, a new id as {{itemId}} for later steps. A check can look at the status, a header, a value in the JSON body (a path like $.data.id) or the response time. "Send now" tries one request once without saving anything. A test made only of API steps runs without opening a browser. The run page shows what was sent and received, with secrets hidden and long bodies cut. Exported Playwright projects send the same requests with Playwright's request support. Cookies from browser steps are not shared with API steps in FlowTest runs.
+Besides browser steps, a test can hold "Send an API request" and "Check the API response" steps. A request has a method, an address (a full address, or a path like /users that starts from the environment's address), query values, headers, a body (JSON, form or text) and optional sign-in (bearer token, username and password, or API key). Put tokens in secret variables such as {{API_TOKEN}}: they are hidden in every result. "Keep values from the response" saves, for example, a new id as {{itemId}} for later steps. A check can look at the status, a header, a value in the JSON body (a path like $.data.id) or the response time. "Send now" tries one request once without saving anything. A test made only of API steps runs without opening a browser. The run page shows what was sent and received, with secrets hidden and long bodies cut. Exported Playwright projects send the same requests with Playwright's request support. Cookies from browser steps are not shared with API steps in FlowTest QA runs.
 
 ## API projects
 
@@ -95,17 +95,17 @@ Reports: a run or suite run can be downloaded as JUnit XML (the "JUnit XML" link
 
 ## Import existing Playwright tests
 
-In a UI project, open **Tests** and press **Import Playwright tests**. Choose your `.spec.ts` or `.js` files, or the whole test folder, so that page objects, fixtures, JSON data files and `playwright.config.ts` come along. Press **Show the tests** to see every test, the steps it becomes and what is missing, then choose the tests to import. Nothing is saved before you press Import. FlowTest reads the files as text and never runs them.
+In a UI project, open **Tests** and press **Import Playwright tests**. Choose your `.spec.ts` or `.js` files, or the whole test folder, so that page objects, fixtures, JSON data files and `playwright.config.ts` come along. Press **Show the tests** to see every test, the steps it becomes and what is missing, then choose the tests to import. Nothing is saved before you press Import. FlowTest QA reads the files as text and never runs them.
 
 - **What comes over:** opening pages, clicks, typing, choices, checkboxes, key presses, downloads, most `expect` checks, API requests and their checks, `beforeEach` and `afterEach`, page objects, fixtures, helper functions, loops over fixed lists, simple `if` steps, and tags. Each file becomes a suite.
 - **What does not:** a line without a matching step (double click, a second tab, browser messages, screenshot comparison, code run inside the page and so on) stays in the test as a note that starts with "Not imported", at the place where the step belongs. These tests get the tag `finish import`, so you can find them. Replace the note with a step, or remove it.
-- **Please check:** some lines come over a little differently, for example `selectOption('red')`, because FlowTest chooses by the visible text. The preview lists them.
+- **Please check:** some lines come over a little differently, for example `selectOption('red')`, because FlowTest QA chooses by the visible text. The preview lists them.
 - **Values from `process.env`** become `{{variables}}`. The preview names the ones to add to your environment. Passwords typed in the code are pointed out: move them to the environment too.
 - BDD files (Given, When, Then) cannot be imported. The limits are 200 files, 3 MB and 200 tests at a time.
 
 ## Import an API description
 
-On a project's test library, "Import an API description" reads an OpenAPI 3 or Swagger 2 file (JSON or YAML). Choose a file, paste the text, or (Owners and Admins) enter an address. You see every operation, pick the ones you want, and FlowTest creates a suite with one starter test for each: it sends the request with example data and checks the status and the fields the description marks as required. Import the same file again later, into the same suite, to see what changed: new operations get tests, untouched tests are updated, tests that someone edited are kept as they are, and operations that disappeared from the file are listed but never deleted.
+On a project's test library, "Import an API description" reads an OpenAPI 3 or Swagger 2 file (JSON or YAML). Choose a file, paste the text, or (Owners and Admins) enter an address. You see every operation, pick the ones you want, and FlowTest QA creates a suite with one starter test for each: it sends the request with example data and checks the status and the fields the description marks as required. Import the same file again later, into the same suite, to see what changed: new operations get tests, untouched tests are updated, tests that someone edited are kept as they are, and operations that disappeared from the file are listed but never deleted.
 
 Choose what to make. "Contract tests" also check that the whole answer fits the schema in the description, so a live API that drifts from its description fails with the field named. "Security and negative checks" make tests that send something wrong (no sign-in, a wrong token, a missing required field, a wrong type, broken JSON) and expect the API to refuse it with a 4xx status. Operations that need sign-in send {{token}} as a bearer token: add a secret variable called token to the environment.
 
@@ -121,7 +121,7 @@ Messages say what is blocked and who can change it. "Needs the QA Engineer, Admi
 
 ## Self-healing locators
 
-When a step cannot find its element the usual way (for example a developer renamed a test id), FlowTest tries the step's other locators and carries on with the first one that matches exactly one element. The run page says which step was healed. Healed steps also appear under "Locators that need attention" on the project's test library; press "Use this locator first" to save the working locator as a new version. Set the behaviour per project under project settings, then Self-healing: use and report (default), report only, or off. Exported Playwright tests are not changed by healing.
+When a step cannot find its element the usual way (for example a developer renamed a test id), FlowTest QA tries the step's other locators and carries on with the first one that matches exactly one element. The run page says which step was healed. Healed steps also appear under "Locators that need attention" on the project's test library; press "Use this locator first" to save the working locator as a new version. Set the behaviour per project under project settings, then Self-healing: use and report (default), report only, or off. Exported Playwright tests are not changed by healing.
 
 ## Saving values, notes and parts of text
 

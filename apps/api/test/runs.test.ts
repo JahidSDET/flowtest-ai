@@ -604,7 +604,7 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     ];
     for (const r of refused)
       expect((await r.expect(422)).body.error.message).toContain(
-        'WebKit is not installed on this FlowTest server. Choose Chromium or Firefox',
+        'WebKit is not installed on this FlowTest QA server. Choose Chromium or Firefox',
       );
     expect(await prisma.run.count()).toBe(before);
     await owner.post(`/api/v1/tests/${test.id}/runs`).send({ browser: 'firefox' }).expect(201);

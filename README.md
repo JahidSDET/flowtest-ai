@@ -1,4 +1,4 @@
-# FlowTest AI
+# FlowTest QA AI
 
 Self-hostable test automation for web apps. Record a test in Chrome, edit it as plain-language steps, run it on your own server and export it as plain Playwright TypeScript. Tests, screenshots and secrets stay on a server you control.
 
@@ -22,7 +22,7 @@ One codebase serves every install. Differences between installs (branding, email
 | Recorder  | `apps/extension`     | Chrome Manifest V3 extension                                             |
 | Contracts | `packages/contracts` | Zod schemas, the single source for OpenAPI and the typed client          |
 | Database  | `packages/db`        | Prisma schema, migrations, seed (PostgreSQL)                             |
-| Connector | `packages/mcp`       | MCP server that lets Claude use FlowTest                                 |
+| Connector | `packages/mcp`       | MCP server that lets Claude use FlowTest QA                                 |
 
 Playwright is imported only by `packages/playwright-adapter`. The browser talks to one origin; Caddy routes `/api/*` to the API. The reasons behind each choice are in [docs/adr](docs/adr).
 
@@ -99,4 +99,4 @@ Define the Zod schema and register the path in `packages/contracts/src/registry.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
-FlowTest AI is released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for third-party license notes.
+FlowTest QA AI is released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for third-party license notes.

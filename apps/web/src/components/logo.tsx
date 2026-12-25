@@ -1,7 +1,7 @@
 import { t } from '@/lib/i18n';
 
 /**
- * The FlowTest logo. `full` is the wordmark with the swoosh; `mark` is the "F" with the check, for
+ * The FlowTest QA logo. `full` is the wordmark with the swoosh; `mark` is the "F" with the check, for
  * small spaces. Both are trimmed to the artwork. The full logo has a soft white glow baked into the
  * image, and the mark gets the same glow from CSS, so the dark navy lettering stays readable on dark
  * surfaces without a white box behind it.
@@ -17,10 +17,10 @@ export function Logo({
     <span className={`inline-flex shrink-0 ${className}`}>
       {variant === 'full' ? (
         <img
-          src="/brand/flowtest-logo.png"
+          src="/brand/flowtest-qa-logo.png"
           alt={t('app.name')}
-          width={768}
-          height={250}
+          width={796}
+          height={212}
           className="h-auto w-full"
         />
       ) : (

@@ -230,7 +230,7 @@ export async function sendEmail(
   try {
     const transport = nodemailer.createTransport(env.SMTP_URL!);
     await transport.sendMail({
-      from: env.SMTP_FROM ?? 'FlowTest <noreply@localhost>',
+      from: env.SMTP_FROM ?? 'FlowTest QA <noreply@localhost>',
       to: c.target,
       subject: headline(n),
       text: bodyText(n),

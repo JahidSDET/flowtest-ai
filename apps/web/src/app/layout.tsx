@@ -4,7 +4,7 @@ import { Providers } from '@/components/providers';
 import { Shell } from '@/components/shell';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'FlowTest' };
+export const metadata: Metadata = { title: 'FlowTest QA' };
 
 // Runs before first paint so the saved theme (light unless dark was chosen) is applied with no flash of the wrong one.
 const THEME_INIT = `try{var s=localStorage.getItem('ft-theme');var d=s==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}`;

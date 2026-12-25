@@ -85,7 +85,7 @@ export class ApiTryService {
       });
     } catch {
       throw new BadGatewayException(
-        'The FlowTest worker could not be reached, so the request was not sent. Check the system health page.',
+        'The FlowTest QA worker could not be reached, so the request was not sent. Check the system health page.',
       );
     }
     const body = (await res.json().catch(() => ({}))) as C.SendApiResult & { error?: string };

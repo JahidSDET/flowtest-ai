@@ -335,7 +335,7 @@ export class IntegrationsService implements OnModuleInit {
       environmentName: null,
       url: `${this.env.APP_URL.replace(/\/$/, '')}/projects/${project.id}/runs`,
       durationSeconds: 12.3,
-      detail: 'This is a sample message from FlowTest to check that the channel works.',
+      detail: 'This is a sample message from FlowTest QA to check that the channel works.',
     };
     const channel: Channel = {
       kind: row.kind as Channel['kind'],

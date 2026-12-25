@@ -1,6 +1,6 @@
 // Minimal i18n helper: all UI strings go through t() so translations can be added later.
 const en = {
-  'app.name': 'FlowTest',
+  'app.name': 'FlowTest QA',
   'nav.dashboard': 'Dashboard',
   'nav.projects': 'Projects',
   'nav.tests': 'Tests',
@@ -39,7 +39,7 @@ const en = {
   'role.ADMIN.help': 'Manages members, settings and projects.',
   'role.QA_ENGINEER.help': 'Records, edits and exports tests.',
   'role.VIEWER.help': 'Can look at everything and export, but not change it.',
-  'setup.title': 'Set up FlowTest',
+  'setup.title': 'Set up FlowTest QA',
   'setup.intro':
     'Create the first administrator and name your organization. This only happens once.',
   'setup.adminName': 'Your name',
@@ -47,13 +47,13 @@ const en = {
   'setup.orgName': 'Organization name',
   'setup.sample': 'Create a sample project to look around',
   'setup.submit': 'Finish setup',
-  'signin.title': 'Sign in to FlowTest',
+  'signin.title': 'Sign in to FlowTest QA',
   'signin.submit': 'Sign in',
   'signin.failed': 'That email and password do not match. Check them and try again.',
   'signin.remember': 'Remember me on this device',
   'signin.rememberHelp': 'Stay signed in for up to 30 days. Leave this off on a shared computer.',
   'signin.forgot': 'Forgot your password? Ask an administrator for a reset link.',
-  'invite.title': 'Join your team on FlowTest',
+  'invite.title': 'Join your team on FlowTest QA',
   'invite.intro':
     'You were invited to {org} as {role}. Choose a name and password to create your account.',
   'invite.submit': 'Create account',
@@ -71,9 +71,9 @@ const en = {
   'audit.cardHelp': 'Who did what, newest first.',
   'transfer.cardHelp': 'Move projects and tests between installs.',
   'install.title': 'Install on your own server',
-  'install.cardHelp': 'One command to run FlowTest on another computer or server.',
+  'install.cardHelp': 'One command to run FlowTest QA on another computer or server.',
   'install.intro':
-    'FlowTest runs as ready-made Docker images. The command below downloads them, creates new secret keys and starts everything. It takes about five minutes.',
+    'FlowTest QA runs as ready-made Docker images. The command below downloads them, creates new secret keys and starts everything. It takes about five minutes.',
   'install.needTitle': 'What you need',
   'install.need1':
     'A Linux server, or a Windows or Mac computer with Docker Desktop installed and running.',
@@ -81,12 +81,12 @@ const en = {
   'install.need3':
     'For a real web address: a domain name that points at the server, with ports 80 and 443 open.',
   'install.tryTitle': 'Try it on this computer',
-  'install.tryHelp': 'Paste this into a terminal. It sets up FlowTest at http://localhost.',
+  'install.tryHelp': 'Paste this into a terminal. It sets up FlowTest QA at http://localhost.',
   'install.domainTitle': 'Install on a server with a domain name',
   'install.domainHelp':
-    'Replace flowtest.example.com with your own address. FlowTest gets a free HTTPS certificate by itself.',
+    'Replace flowtest.example.com with your own address. FlowTest QA gets a free HTTPS certificate by itself.',
   'install.checkTitle': 'Check that it works',
-  'install.check1': 'Open the address the command prints. You should see the FlowTest setup page.',
+  'install.check1': 'Open the address the command prints. You should see the FlowTest QA setup page.',
   'install.check2':
     'Create the first account. It becomes the Owner. Say yes to the sample project.',
   'install.check3': 'Open Admin and look at the system health. Every line should say OK.',
@@ -96,11 +96,11 @@ const en = {
   'install.set1':
     'APP_URL: the address people type in the browser. The install command sets it for you.',
   'install.set2':
-    'SMTP_URL: your mail server, so FlowTest can email alerts and invitations. Leave it empty to use copy-a-link invitations.',
+    'SMTP_URL: your mail server, so FlowTest QA can email alerts and invitations. Leave it empty to use copy-a-link invitations.',
   'install.set3':
     'Keep keys/encryption-key-v1.txt somewhere safe that is not this server. Backups cannot be read without it.',
   'install.updateTitle': 'Update later',
-  'install.updateHelp': 'This saves a backup, downloads the newest version and restarts FlowTest.',
+  'install.updateHelp': 'This saves a backup, downloads the newest version and restarts FlowTest QA.',
   'admin.title': 'Admin',
   'admin.queueHelp': 'Waiting and running tests.',
   'admin.statusOk': 'Test worker and database are running.',
@@ -208,7 +208,7 @@ const en = {
   'custom.discard': 'Discard',
   'custom.deleteTitle': 'Delete "{name}"?',
   'custom.deleteWarning':
-    'This removes it for good, with all its versions. If a test or step group uses it, FlowTest will not delete it and will tell you which ones to change first.',
+    'This removes it for good, with all its versions. If a test or step group uses it, FlowTest QA will not delete it and will tell you which ones to change first.',
   'custom.newNotSaved':
     'Nothing is saved yet. It is stored only when you press Add to the editor, after a good test run.',
   'custom.pickMine': 'My steps',
@@ -235,7 +235,7 @@ const en = {
   'metrics.seconds': '{n} s',
   'metrics.minutes': '{n} min',
   'git.intro':
-    'FlowTest pushes the Playwright script of this project to your Git repository, in one folder that FlowTest owns. It is one way: nothing is read back, so edit the tests here in FlowTest.',
+    'FlowTest QA pushes the Playwright script of this project to your Git repository, in one folder that FlowTest QA owns. It is one way: nothing is read back, so edit the tests here in FlowTest QA.',
   'git.connectTitle': 'Repository',
   'git.url': 'Repository address',
   'git.urlHint':
@@ -246,7 +246,7 @@ const en = {
   'git.branch': 'Branch',
   'git.branchHint': 'Pushes go here, or a pull request is opened against it.',
   'git.folder': 'Folder in the repository',
-  'git.folderHint': 'FlowTest replaces everything in this folder on every push.',
+  'git.folderHint': 'FlowTest QA replaces everything in this folder on every push.',
   'git.editPolicy': 'If files were edited in Git since the last push',
   'git.editPolicy.ask': 'Stop and ask me',
   'git.editPolicy.merge': 'Keep both: merge the edits with the new tests',
@@ -258,7 +258,7 @@ const en = {
   'git.previewSkipped':
     'Left alone because you wrote them: {files}. Add the test step to them yourself, or delete them and push again.',
   'git.conflicts':
-    'Changed in the same place in Git and in FlowTest: {files}. Which version should win?',
+    'Changed in the same place in Git and in FlowTest QA: {files}. Which version should win?',
   'git.conflict.keepMine': 'Keep the version in Git (your edit)',
   'git.conflict.useFlowTest': 'Use the version from FlowTest',
   'git.file.new': 'New',
@@ -276,11 +276,11 @@ const en = {
   'git.ci.github': 'Add a GitHub Actions workflow',
   'git.ci.gitlab': 'Add a GitLab CI pipeline',
   'git.ciHint':
-    'Written at the top of the repository (that is the only place it is read) and runs the pushed tests with nothing from FlowTest installed. A file with that name that you wrote yourself is never replaced. Add the variable BASE_URL and one secret per secret variable in your repository settings.',
+    'Written at the top of the repository (that is the only place it is read) and runs the pushed tests with nothing from FlowTest QA installed. A file with that name that you wrote yourself is never replaced. Add the variable BASE_URL and one secret per secret variable in your repository settings.',
   'git.defaultMode': 'When I push, start with',
   'git.mode.direct': 'Push straight to the branch',
   'git.mode.pullRequest': 'Push to a new branch and open a pull request',
-  'git.auth': 'How FlowTest signs in',
+  'git.auth': 'How FlowTest QA signs in',
   'git.auth.token': 'Access token (https address)',
   'git.auth.deployKey': 'Deploy key (ssh address)',
   'git.username': 'User name for the token',
@@ -477,15 +477,15 @@ const en = {
   'test.saveDetails': 'Save details',
   'recorder.title': 'Record with the Chrome plugin',
   'recorder.intro':
-    'The FlowTest Recorder is a small Chrome extension. Use it when the site is behind your VPN or on your own network, where the recorder inside a test cannot reach. Click through your web app and it writes the steps for you, with a screenshot of every step. Each recording is saved as a new draft test in your project, and you can fix up the steps here.',
+    'The FlowTest QA Recorder is a small Chrome extension. Use it when the site is behind your VPN or on your own network, where the recorder inside a test cannot reach. Click through your web app and it writes the steps for you, with a screenshot of every step. Each recording is saved as a new draft test in your project, and you can fix up the steps here.',
   'recorder.installTitle': '1. Add the recorder to Chrome',
   'recorder.install1':
-    'Ask your administrator for the FlowTest Recorder folder, or build it with pnpm build in apps/extension.',
+    'Ask your administrator for the FlowTest QA Recorder folder, or build it with pnpm build in apps/extension.',
   'recorder.install2': 'In Chrome, open chrome://extensions and turn on Developer mode.',
   'recorder.install3': 'Choose Load unpacked, then pick the folder called dist.',
-  'recorder.connectTitle': '2. Connect it to this FlowTest',
+  'recorder.connectTitle': '2. Connect it to this FlowTest QA',
   'recorder.connect1':
-    'Stay signed in to FlowTest in this browser. The recorder uses that sign-in, so it never asks for your password.',
+    'Stay signed in to FlowTest QA in this browser. The recorder uses that sign-in, so it never asks for your password.',
   'recorder.connect2': 'Open the recorder from the puzzle-piece menu, and paste this address:',
   'recorder.addressCopied': 'Address copied',
   'recorder.recordTitle': '3. Record',
@@ -781,7 +781,7 @@ const en = {
   'openapi.open': 'Open the test library',
   'codex.remote': 'Codex, remote (nothing to download; needs Codex with MCP over HTTP):',
   'codex.local': 'Codex, local file (needs Node 22 or newer and the downloaded file):',
-  'codex.signIn': 'Codex with a sign-in instead of a token (it opens FlowTest in your browser):',
+  'codex.signIn': 'Codex with a sign-in instead of a token (it opens FlowTest QA in your browser):',
   'step.type.assertHidden': 'Check something is not visible',
   'step.type.assertCount': 'Check how many there are',
   'step.type.assertDisabled': 'Check something is disabled or enabled',
@@ -798,7 +798,7 @@ const en = {
   'pick.open': 'Pick on page',
   'pick.address': 'Page to look at',
   'pick.hint':
-    'A path such as /login or a full address. The page opens in a private browser on the FlowTest worker. It only looks: it does not sign in or click.',
+    'A path such as /login or a full address. The page opens in a private browser on the FlowTest QA worker. It only looks: it does not sign in or click.',
   'pick.look': 'Look at the page',
   'pick.looking': 'Looking...',
   'pick.close': 'Close',
@@ -888,7 +888,7 @@ const en = {
   'api.send': 'Send now',
   'api.sending': 'Sending…',
   'api.sendHint':
-    'Sends this request once from the FlowTest worker with the default environment. Nothing is saved.',
+    'Sends this request once from the FlowTest QA worker with the default environment. Nothing is saved.',
   'api.savedValues': 'Kept',
   'api.truncated': 'The rest is cut off.',
   'api.check': 'Check',
@@ -973,7 +973,7 @@ const en = {
   'step.savedElementOff': 'Pick an element you added under Pages to reuse it in other tests.',
   'org.title': 'Organize my tests',
   'org.intro':
-    'Moves the locators written inside your tests onto pages and elements, so fixing an element once fixes every test that uses it. First FlowTest shows what would change; nothing changes until you confirm, and you can undo it.',
+    'Moves the locators written inside your tests onto pages and elements, so fixing an element once fixes every test that uses it. First FlowTest QA shows what would change; nothing changes until you confirm, and you can undo it.',
   'org.start': 'Check what would change',
   'org.checking': 'Checking your tests…',
   'org.summary':
@@ -1058,7 +1058,7 @@ const en = {
   'step.openGroup': 'Open this test step group',
   'test.code': 'Code',
   'code.intro':
-    'This is the Playwright TypeScript FlowTest creates from your steps. It runs without FlowTest. To change a test, edit its steps and export again.',
+    'This is the Playwright TypeScript FlowTest QA creates from your steps. It runs without FlowTest QA. To change a test, edit its steps and export again.',
   'code.environment': 'Environment',
   'code.defaultEnvironment': 'Default environment',
   'code.download': 'Download project (.zip)',
@@ -1296,7 +1296,7 @@ const en = {
   'runs.debugPage': 'Page when it failed',
   'runs.debugElement': 'Page element',
   'runs.debugElementVersion': 'version {v} of its locators',
-  'runs.debugLocator': 'How FlowTest looked for the element',
+  'runs.debugLocator': 'How FlowTest QA looked for the element',
   'runs.debugLog': 'Browser messages just before the failure',
   'runs.debugNone': 'The browser reported nothing around that time.',
   'runs.debugTip':
@@ -1351,7 +1351,7 @@ const en = {
   'rec.shotsHelp':
     'Turn this off to record the steps only. Recording is faster and uses less storage; the step editor shows no pictures. Applies to the Chrome extension and the in-app recorder.',
   'rec.intro':
-    'Open a browser here, click through your flow, and FlowTest adds the steps to this test. Nothing to install. A worker must be running.',
+    'Open a browser here, click through your flow, and FlowTest QA adds the steps to this test. Nothing to install. A worker must be running.',
   'rec.startUrl': 'Page to open first',
   'rec.startUrlHint': 'A full web address, like https://shop.example.com/login.',
   'rec.start': 'Start recording',
@@ -1383,12 +1383,12 @@ const en = {
   'data.nameTaken': 'The table already has a column with this name. Pick it from the list instead.',
   'test.record': 'Record steps',
   'test.recordHint':
-    'Opens a browser here and turns your clicks into steps. It runs on the FlowTest server, so it cannot reach sites behind your VPN.',
+    'Opens a browser here and turns your clicks into steps. It runs on the FlowTest QA server, so it cannot reach sites behind your VPN.',
   'test.recordPlugin': 'Record with the Chrome plugin',
   'test.recordPluginHint':
     'Behind a VPN or on your own network? The plugin saves a new draft test in this project.',
   'int.title': 'Integrations',
-  'int.hubHelp': 'Connect FlowTest to the tools your team already uses.',
+  'int.hubHelp': 'Connect FlowTest QA to the tools your team already uses.',
   'int.slack.title': 'Slack integration',
   'int.slack.help': 'Post a message to a Slack channel when tests fail or recover.',
   'int.email.title': 'Email integration',
@@ -1397,7 +1397,7 @@ const en = {
   'int.git.help': 'Push your tests to a Git repository and get a ready-made CI pipeline.',
   'int.claude.title': 'Claude and Codex integration',
   'int.claude.help':
-    'Connect Claude or Codex, and manage the tokens and apps that can reach FlowTest.',
+    'Connect Claude or Codex, and manage the tokens and apps that can reach FlowTest QA.',
   'int.slackTitle': 'Slack alerts',
   'int.emailTitle': 'Email alerts',
   'int.projectLabel': 'Project',
@@ -1480,7 +1480,7 @@ const en = {
   'int.helpSlack5':
     'Below, choose Web address (webhook) with Slack-style text, paste the address, add the alert, then press Send a test.',
   'int.helpSecret':
-    'The address works like a password. FlowTest stores it encrypted and shows only its last four characters afterwards.',
+    'The address works like a password. FlowTest QA stores it encrypted and shows only its last four characters afterwards.',
   'int.helpEmailTitle': 'How to send alerts by email',
   'int.helpEmail':
     'Enter one or more email addresses separated by commas. Emails go out through your mail server, which an admin sets once for the whole install: put SMTP_URL (for example smtp://user:password@mail.example.com:587) and SMTP_FROM in the .env file, then run docker compose up -d.',
@@ -1498,24 +1498,24 @@ const en = {
   'int.ciCopied': 'Copied',
   'claude.title': 'Connect an AI assistant',
   'claude.intro':
-    'Let Claude (Claude Code or Claude Desktop) or OpenAI Codex list your projects, write tests, run them and read the results. It runs on your computer and calls FlowTest with a token you control. It cannot delete anything or change members and settings.',
+    'Let Claude (Claude Code or Claude Desktop) or OpenAI Codex list your projects, write tests, run them and read the results. It runs on your computer and calls FlowTest QA with a token you control. It cannot delete anything or change members and settings.',
   'claude.step1': '1. Download the connector (one file, needs Node 22 or newer on your computer).',
   'claude.download': 'Download flowtest-mcp.mjs',
   'claude.step2': '2. Create a token for it. It can look at projects, write tests and start runs.',
-  'claude.address': 'Address of FlowTest from your computer',
+  'claude.address': 'Address of FlowTest QA from your computer',
   'claude.addressHint':
-    'The address you open FlowTest at in a browser, for example https://flowtest.example.com.',
+    'The address you open FlowTest QA at in a browser, for example https://flowtest.example.com.',
   'claude.create': 'Create connector token',
   'claude.step3': '3. Add it to your assistant. Run this in a terminal (the token is shown once):',
   'claude.test': 'Test connection',
   'claude.testing': 'Testing…',
-  'claude.testOk': 'It works: Claude can reach FlowTest here and sees {n} tools.',
+  'claude.testOk': 'It works: Claude can reach FlowTest QA here and sees {n} tools.',
   'claude.testReachable':
     'The connector address answers. Create a token below to test a full call.',
   'claude.testBadToken':
-    'The address answers, but FlowTest did not accept this token. Create a new one.',
+    'The address answers, but FlowTest QA did not accept this token. Create a new one.',
   'claude.testUnreachable':
-    'The connector did not answer at {url}. If Claude runs on another computer, check that this address opens from there, and that your proxy forwards /api to FlowTest.',
+    'The connector did not answer at {url}. If Claude runs on another computer, check that this address opens from there, and that your proxy forwards /api to FlowTest QA.',
   'claude.connected': 'Connected apps',
   'claude.connectedHint':
     'Every token below shows who made it, what it may do and when Claude last used it. Revoke one and it stops working at once.',
@@ -1529,17 +1529,17 @@ const en = {
     '4. Optional: add the Playwright browser tool so Claude can look at the real site before it writes a test.',
   'claude.try': 'Then ask Claude: "List my FlowTest projects."',
   'claude.safety':
-    'Use a test account and a clean browser profile with the browser tool. FlowTest blocks risky addresses only for its own runs.',
+    'Use a test account and a clean browser profile with the browser tool. FlowTest QA blocks risky addresses only for its own runs.',
   'claude.copy': 'Copy',
   'claude.copied': 'Copied',
   'claude.tokenName': 'Claude connector, {date}',
-  'oauth.title': 'Allow an app to use FlowTest?',
+  'oauth.title': 'Allow an app to use FlowTest QA?',
   'oauth.callsItself': 'An app that calls itself "{name}" wants to connect to {org}.',
   'oauth.returnsTo':
-    'After you decide, FlowTest sends you back to {host}. Only that address can receive access.',
+    'After you decide, FlowTest QA sends you back to {host}. Only that address can receive access.',
   'oauth.known': 'Known app',
   'oauth.unknown':
-    'FlowTest does not know this app. Only allow it if you just started connecting it yourself and you recognise {host}.',
+    'FlowTest QA does not know this app. Only allow it if you just started connecting it yourself and you recognise {host}.',
   'oauth.mayDo': 'It may:',
   'oauth.scope.read': 'Look at projects, tests and results',
   'oauth.scope.write': 'Create and edit tests and suites',
@@ -1558,11 +1558,11 @@ const en = {
   'oauth.redirecting': 'Sending you back to the app…',
   'oauth.loading': 'Loading the request…',
   'oauth.err.unknown_app':
-    'FlowTest does not know this app, so the sign-in stopped. Remove the connector in the app and add it again.',
+    'FlowTest QA does not know this app, so the sign-in stopped. Remove the connector in the app and add it again.',
   'oauth.err.bad_redirect':
-    'The app asked FlowTest to send you to an address it did not register, so the sign-in stopped for your safety. Remove the connector in the app and add it again.',
+    'The app asked FlowTest QA to send you to an address it did not register, so the sign-in stopped for your safety. Remove the connector in the app and add it again.',
   'oauth.err.server_error':
-    'Something went wrong on the FlowTest server. Go back to the app and try again.',
+    'Something went wrong on the FlowTest QA server. Go back to the app and try again.',
   'oauth.err.gone': 'This sign-in request has ended. Go back to the app and connect again.',
   'oauth.apps': 'Connected apps',
   'oauth.appsHint':
@@ -1633,19 +1633,19 @@ const en = {
   'legal.link': 'Privacy and terms',
   'legal.updated': 'Last updated {date}',
   'legal.draft':
-    'This is a plain-language summary of how FlowTest handles data. It is not legal advice.',
+    'This is a plain-language summary of how FlowTest QA handles data. It is not legal advice.',
   'legal.contact': 'Questions about this install or your data: {contact}',
-  'legal.back': 'Back to FlowTest',
+  'legal.back': 'Back to FlowTest QA',
   'legal.who.title': 'Who is responsible',
   'legal.who.p1':
-    'FlowTest is open-source software (Apache License 2.0), developed by {developer}. The developer does not receive or see the data in an install of FlowTest.',
+    'FlowTest QA is open-source software (Apache License 2.0), developed by {developer}. The developer does not receive or see the data in an install of FlowTest QA.',
   'legal.who.operator':
     'This install is run by {operator}. They are responsible for the data stored here, and they decide what is kept and for how long.',
   'legal.who.noOperator':
     'This install is run by the organization that gave you the link. That organization is responsible for the data stored here and decides what is kept and for how long. Ask them for their own privacy policy if you need one; this page describes what the software itself does.',
   'legal.contact.none': 'ask the organization that runs this install.',
   'legal.contact.dev': 'Questions about the software itself: {email}',
-  'legal.data.title': 'What FlowTest stores',
+  'legal.data.title': 'What FlowTest QA stores',
   'legal.data.p1':
     'Everything below is stored in the database and file storage of the install you use.',
   'legal.data.l1':
@@ -1672,9 +1672,9 @@ const en = {
     'Everything else stays until a person with permission deletes it or the install owner removes it. If the install owner makes backups, copies of removed items can remain in a backup until that backup expires.',
   'legal.leaves.title': 'What leaves the server',
   'legal.leaves.p1':
-    'FlowTest has no analytics, advertising, tracking or error-reporting service, and loads no third-party scripts. Data leaves your install only when you set up one of these:',
+    'FlowTest QA has no analytics, advertising, tracking or error-reporting service, and loads no third-party scripts. Data leaves your install only when you set up one of these:',
   'legal.leaves.l1':
-    'Test runs: the browser FlowTest controls visits the addresses your tests name and sends what your steps type there, including test logins.',
+    'Test runs: the browser FlowTest QA controls visits the addresses your tests name and sends what your steps type there, including test logins.',
   'legal.leaves.l2':
     'Alerts: when you add a Slack, web address or email channel, a message with the test name, result and a link goes to that place.',
   'legal.leaves.l3':
@@ -1683,28 +1683,28 @@ const en = {
     'Claude or Codex: if you connect an AI assistant with a token, that assistant can read and change what the token allows. What it sees is handled under the terms of that AI provider, not ours.',
   'legal.cookies.title': 'Cookies and browser storage',
   'legal.cookies.p1':
-    'FlowTest sets one sign-in cookie (not readable by scripts, not sent to other sites) that lasts up to 30 days if you choose "remember me". It also keeps your light or dark choice and your last project in your browser. There are no advertising or tracking cookies.',
+    'FlowTest QA sets one sign-in cookie (not readable by scripts, not sent to other sites) that lasts up to 30 days if you choose "remember me". It also keeps your light or dark choice and your last project in your browser. There are no advertising or tracking cookies.',
   'legal.rights.title': 'Your choices',
   'legal.rights.p1':
-    'You can see, correct and delete your data inside FlowTest where the screens allow it. For anything else, such as removing your account or a copy of your data, ask the organization that runs this install.',
+    'You can see, correct and delete your data inside FlowTest QA where the screens allow it. For anything else, such as removing your account or a copy of your data, ask the organization that runs this install.',
   'legal.terms.title': 'Terms of use',
   'legal.terms.p1':
-    'The FlowTest software is licensed under the Apache License 2.0, which governs your right to use, copy and change the code. These terms do not take away any right that license gives you.',
+    'The FlowTest QA software is licensed under the Apache License 2.0, which governs your right to use, copy and change the code. These terms do not take away any right that license gives you.',
   'legal.terms.p2':
     "The developer's own hosted demo and staging sites are provided as they are, without promises about uptime or data safety, and may be reset at any time. Do not keep anything there you cannot lose.",
   'legal.terms.p3':
     'The software is provided "as is", without warranty of any kind, and to the extent the law allows the developer is not liable for loss or damage from using it. A written agreement between you and the developer or the operator can add to these terms.',
-  'legal.use.title': 'Using FlowTest responsibly',
+  'legal.use.title': 'Using FlowTest QA responsibly',
   'legal.use.p1':
     'Only run tests against sites and systems you own or have permission to test. You are responsible for what your tests do and for the data you put in.',
   'legal.use.p2':
-    'Do not use FlowTest to attack, overload or break into anything, or to break the law. An install can block tests from reaching private network addresses; the install owner decides.',
+    'Do not use FlowTest QA to attack, overload or break into anything, or to break the law. An install can block tests from reaching private network addresses; the install owner decides.',
   'legal.changes.title': 'Changes and contact',
   'legal.changes.p1':
-    'This page can change when FlowTest changes. The date at the top shows the latest change.',
-  'about.title': 'About FlowTest',
+    'This page can change when FlowTest QA changes. The date at the top shows the latest change.',
+  'about.title': 'About FlowTest QA',
   'about.intro':
-    'FlowTest helps you build, run and review browser tests without writing code. Describe a test in plain words, connect an AI assistant to create it for you, and see clear reports of what passed and what failed.',
+    'FlowTest QA helps you build, run and review browser tests without writing code. Describe a test in plain words, connect an AI assistant to create it for you, and see clear reports of what passed and what failed.',
   'about.version': 'Version',
   'about.stack': 'Built with',
   'about.developer': 'Developer',
@@ -1744,9 +1744,9 @@ const en = {
   'health.light.warning': 'Needs attention',
   'health.light.problem': 'Problem',
   'health.light.unknown': 'Unknown',
-  'nav.version': 'FlowTest v{version}',
+  'nav.version': 'FlowTest QA v{version}',
   'health.version': 'Version',
-  'health.versionText': 'FlowTest {version} · {name}',
+  'health.versionText': 'FlowTest QA {version} · {name}',
   'health.database': 'Database',
   'health.migrations': '{n} migrations applied.',
   'health.pending': '{n} are waiting. Run the upgrade script to apply them.',
@@ -1768,7 +1768,7 @@ const en = {
   'health.licenseNone': 'No license key is set.',
   'transfer.title': 'Import and export',
   'transfer.intro':
-    'Move projects, tests, test step groups and data tables between installs, or keep a copy outside FlowTest.',
+    'Move projects, tests, test step groups and data tables between installs, or keep a copy outside FlowTest QA.',
   'transfer.exportTitle': 'Export everything',
   'transfer.exportHint':
     'Downloads one file with all active projects. Secret values are never included, only their names.',
@@ -1777,11 +1777,11 @@ const en = {
   'transfer.importTitle': 'Import a bundle',
   'transfer.importHint':
     'Adds the projects in the file next to your own. Nothing existing is changed; a project with the same name gets "(imported)" added.',
-  'transfer.chooseFile': 'Choose a FlowTest bundle (.json)',
+  'transfer.chooseFile': 'Choose a FlowTest QA bundle (.json)',
   'transfer.notJson':
-    'That file is not readable as JSON. Choose a bundle that was downloaded from FlowTest.',
+    'That file is not readable as JSON. Choose a bundle that was downloaded from FlowTest QA.',
   'transfer.notBundle':
-    'That file is not a FlowTest bundle, or it comes from a newer version. Export it again from the source install.',
+    'That file is not a FlowTest QA bundle, or it comes from a newer version. Export it again from the source install.',
   'transfer.done': 'Imported {projects} projects with {tests} tests.',
   'transfer.renamed': 'Renamed because the name was taken: {names}.',
   'transfer.secrets': 'Enter {n} secret values again under Environments and variables.',
@@ -1799,7 +1799,7 @@ const en = {
     'That color is too light or too dull for readable buttons. Choose a darker or stronger color.',
   'heal.title': 'Locators that need attention',
   'heal.intro':
-    'These steps could not find their element the usual way in a recent run, and FlowTest found it another way. Make the working locator the first choice so runs stay fast and clear.',
+    'These steps could not find their element the usual way in a recent run, and FlowTest QA found it another way. Make the working locator the first choice so runs stay fast and clear.',
   'heal.kind.testId': 'test id',
   'heal.kind.role': 'role',
   'heal.kind.label': 'label',
@@ -1907,7 +1907,7 @@ const en = {
   'cwc.intro':
     'Connect Claude or Codex once, then describe a test in plain words. It opens your page, reads the real buttons and fields, and saves the steps here for you to review.',
   'nav.getStarted': 'Get started',
-  'gs.title': 'Get started with FlowTest',
+  'gs.title': 'Get started with FlowTest QA',
   'gs.subtitle':
     'Three steps from an empty workspace to your first passing test. You do not need to write any code: Claude does the typing, you review the result.',
   'gs.progress': '{done} of {total} done',
@@ -1949,7 +1949,7 @@ const en = {
   'guide.subtitle':
     'Once Claude or Codex is connected, you describe a test in plain words and Claude builds, runs and fixes it. This page shows what to say and what happens.',
   'guide.flow.title': 'The five steps',
-  'guide.flow.1': 'Connect. Add the FlowTest address to Claude or Codex once (see Get started).',
+  'guide.flow.1': 'Connect. Add the FlowTest QA address to Claude or Codex once (see Get started).',
   'guide.flow.2':
     'Look at the page. Claude opens your page and reads the real buttons and fields, so it does not guess.',
   'guide.flow.3':
@@ -1973,7 +1973,7 @@ const en = {
     'Claude can only look at pages that open without signing in. For other pages, tell Claude what the page contains, or record the steps once with the recorder. Claude then runs the test, reads what the run shows and fixes the steps. Save the login in the project environment; tests use it without Claude ever seeing the password.',
   'guide.random.title': 'New data on every run',
   'guide.random.body':
-    'Sign-up forms need a new email each time. Ask Claude to "use random data". It uses tokens that FlowTest fills in when the test runs:',
+    'Sign-up forms need a new email each time. Ask Claude to "use random data". It uses tokens that FlowTest QA fills in when the test runs:',
   'guide.random.tokens':
     '{{random.email}}  {{random.fullName}}  {{random.password}}  {{random.phone}}  {{random.address}}  {{random.number(1,100)}}',
   'guide.random.same':
@@ -2229,7 +2229,7 @@ const en = {
   'pwimport.link': 'Import Playwright tests',
   'pwimport.title': 'Import Playwright tests',
   'pwimport.intro':
-    'Bring in tests you already have. Choose your .spec.ts or .js files, or the whole test folder so page objects, fixtures and data files come along. FlowTest reads the files as text and turns them into steps. It never runs them.',
+    'Bring in tests you already have. Choose your .spec.ts or .js files, or the whole test folder so page objects, fixtures and data files come along. FlowTest QA reads the files as text and turns them into steps. It never runs them.',
   'pwimport.limits':
     'Not every line has a matching step. You see what is missing before you import, and each missing line is marked in the test. Only plain test() files work, not BDD (Given, When, Then).',
   'pwimport.files': 'Test files',
