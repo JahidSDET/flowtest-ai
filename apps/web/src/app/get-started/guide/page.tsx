@@ -58,6 +58,11 @@ export default function ClaudeGuidePage() {
               <Command key={k} inline text={t(k)} />
             ))}
           </div>
+          <p>
+            <Link href="/prompts" className="underline">
+              {t('guide.say.templates')}
+            </Link>
+          </p>
         </Section>
         <Section title={t('guide.login.title')}>
           <p>{t('guide.login.body')}</p>
