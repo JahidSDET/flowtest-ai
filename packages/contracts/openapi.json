@@ -9933,6 +9933,18 @@
                           },
                           "testCount": {
                             "type": "integer"
+                          },
+                          "ordered": {
+                            "type": "boolean"
+                          },
+                          "stopOnFailure": {
+                            "type": "boolean"
+                          },
+                          "loginTestId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -9941,7 +9953,10 @@
                           "parentId",
                           "name",
                           "position",
-                          "testCount"
+                          "testCount",
+                          "ordered",
+                          "stopOnFailure",
+                          "loginTestId"
                         ]
                       }
                     }
@@ -10205,6 +10220,18 @@
                     },
                     "testCount": {
                       "type": "integer"
+                    },
+                    "ordered": {
+                      "type": "boolean"
+                    },
+                    "stopOnFailure": {
+                      "type": "boolean"
+                    },
+                    "loginTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -10213,7 +10240,10 @@
                     "parentId",
                     "name",
                     "position",
-                    "testCount"
+                    "testCount",
+                    "ordered",
+                    "stopOnFailure",
+                    "loginTestId"
                   ]
                 }
               }
@@ -10669,6 +10699,18 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "ordered": {
+                    "type": "boolean"
+                  },
+                  "stopOnFailure": {
+                    "type": "boolean"
+                  },
+                  "loginTestId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 }
               }
@@ -10703,6 +10745,18 @@
                     },
                     "testCount": {
                       "type": "integer"
+                    },
+                    "ordered": {
+                      "type": "boolean"
+                    },
+                    "stopOnFailure": {
+                      "type": "boolean"
+                    },
+                    "loginTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -10711,7 +10765,10 @@
                     "parentId",
                     "name",
                     "position",
-                    "testCount"
+                    "testCount",
+                    "ordered",
+                    "stopOnFailure",
+                    "loginTestId"
                   ]
                 }
               }
@@ -27823,6 +27880,44 @@
                                     "type": {
                                       "type": "string",
                                       "enum": [
+                                        "assertTitle"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 2000
+                                    },
+                                    "match": {
+                                      "type": "string",
+                                      "enum": [
+                                        "contains",
+                                        "equals"
+                                      ],
+                                      "default": "contains"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "type",
+                                    "text"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "note": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
                                         "assertValue"
                                       ]
                                     },
@@ -31674,6 +31769,44 @@
                               "id",
                               "type",
                               "url"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "assertTitle"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000
+                              },
+                              "match": {
+                                "type": "string",
+                                "enum": [
+                                  "contains",
+                                  "equals"
+                                ],
+                                "default": "contains"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "text"
                             ]
                           },
                           {
@@ -37608,6 +37741,44 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "assertTitle"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "match": {
+                                  "type": "string",
+                                  "enum": [
+                                    "contains",
+                                    "equals"
+                                  ],
+                                  "default": "contains"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "assertValue"
                                   ]
                                 },
@@ -40856,6 +41027,44 @@
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "assertTitle"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "match": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
                                 ]
                               },
                               {
@@ -44835,6 +45044,44 @@
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "assertTitle"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "match": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
                                 ]
                               },
                               {
@@ -50260,6 +50507,44 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "assertTitle"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "match": {
+                                  "type": "string",
+                                  "enum": [
+                                    "contains",
+                                    "equals"
+                                  ],
+                                  "default": "contains"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "assertValue"
                                   ]
                                 },
@@ -53738,6 +54023,44 @@
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "assertTitle"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "match": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
                                 ]
                               },
                               {
@@ -66253,6 +66576,44 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "assertTitle"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "match": {
+                                  "type": "string",
+                                  "enum": [
+                                    "contains",
+                                    "equals"
+                                  ],
+                                  "default": "contains"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "assertValue"
                                   ]
                                 },
@@ -69366,6 +69727,44 @@
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "assertTitle"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "match": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
                                 ]
                               },
                               {
@@ -72704,6 +73103,44 @@
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "assertTitle"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "match": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
                                 ]
                               },
                               {
@@ -77262,6 +77699,44 @@
                                 "type": {
                                   "type": "string",
                                   "enum": [
+                                    "assertTitle"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "match": {
+                                  "type": "string",
+                                  "enum": [
+                                    "contains",
+                                    "equals"
+                                  ],
+                                  "default": "contains"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
                                     "assertValue"
                                   ]
                                 },
@@ -80651,6 +81126,44 @@
                                   "id",
                                   "type",
                                   "url"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "assertTitle"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "match": {
+                                    "type": "string",
+                                    "enum": [
+                                      "contains",
+                                      "equals"
+                                    ],
+                                    "default": "contains"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "text"
                                 ]
                               },
                               {
@@ -90357,6 +90870,44 @@
                           "id",
                           "type",
                           "url"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "assertTitle"
+                            ]
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          "match": {
+                            "type": "string",
+                            "enum": [
+                              "contains",
+                              "equals"
+                            ],
+                            "default": "contains"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "text"
                         ]
                       },
                       {

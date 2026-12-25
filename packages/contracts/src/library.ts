@@ -212,6 +212,12 @@ export const SuiteSchema = z.object({
   name: z.string(),
   position: z.number().int(),
   testCount: z.number().int(),
+  /** Run the tests one after another in their listed order. */
+  ordered: z.boolean(),
+  /** With ordered runs: skip the remaining tests once one did not pass. */
+  stopOnFailure: z.boolean(),
+  /** The test that signs in; the other tests of a suite run start already signed in. Null: none. */
+  loginTestId: z.string().nullable(),
 });
 export const SuiteListSchema = z.object({ items: z.array(SuiteSchema) });
 export const CreateSuiteSchema = z.object({
@@ -222,6 +228,10 @@ export const UpdateSuiteSchema = z.object({
   name: Name('suite').optional(),
   /** Moving a suite under another suite; null moves it to the top level. */
   parentId: z.string().nullable().optional(),
+  ordered: z.boolean().optional(),
+  stopOnFailure: z.boolean().optional(),
+  /** A test of this suite that signs in; null turns the saved login off. */
+  loginTestId: z.string().nullable().optional(),
 });
 export const ReorderSchema = z.object({
   /** Parent suite (for suites) or containing suite (for tests); null is the top level. */

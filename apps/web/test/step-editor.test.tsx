@@ -114,7 +114,14 @@ describe('highlight', () => {
 
 describe('suiteOptions', () => {
   it('indents child suites under their parents', () => {
-    const base = { projectId: 'p', position: 0, testCount: 0 };
+    const base = {
+      projectId: 'p',
+      position: 0,
+      testCount: 0,
+      ordered: false,
+      stopOnFailure: true,
+      loginTestId: null,
+    };
     const opts = suiteOptions([
       { ...base, id: 'b', parentId: 'a', name: 'Payments' },
       { ...base, id: 'a', parentId: null, name: 'Checkout' },

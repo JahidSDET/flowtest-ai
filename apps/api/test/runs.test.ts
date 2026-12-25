@@ -405,6 +405,66 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     expect(first).toMatchObject({ id: single.id, status: 'CANCELLED', results: [] });
   });
 
+  it('keeps the run order and sign-in test of a suite on its suite run', async () => {
+    const { owner, viewer, projectId } = await world();
+    await owner
+      .post(`/api/v1/projects/${projectId}/environments`)
+      .send({ name: 'Staging', baseUrl: 'https://staging.shop.test', isDefault: true })
+      .expect(201);
+    const suite = (
+      await owner.post(`/api/v1/projects/${projectId}/suites`).send({ name: 'Flow' }).expect(201)
+    ).body;
+    expect(suite).toMatchObject({ ordered: false, stopOnFailure: true, loginTestId: null });
+    const make = async (name: string) =>
+      (
+        await owner
+          .post(`/api/v1/projects/${projectId}/tests`)
+          .send({ name, suiteId: suite.id, definition: def([goto]) })
+          .expect(201)
+      ).body as { id: string };
+    const create = await make('Create');
+    const edit = await make('Edit');
+    const signIn = await make('Sign in');
+    const outside = (
+      await owner
+        .post(`/api/v1/projects/${projectId}/tests`)
+        .send({ name: 'Elsewhere', definition: def([goto]) })
+        .expect(201)
+    ).body;
+    // The sign-in test must live in the suite, and only writers may change how it runs.
+    await owner.patch(`/api/v1/suites/${suite.id}`).send({ loginTestId: outside.id }).expect(422);
+    await viewer.patch(`/api/v1/suites/${suite.id}`).send({ ordered: true }).expect(403);
+    const saved = (
+      await owner
+        .patch(`/api/v1/suites/${suite.id}`)
+        .send({ ordered: true, stopOnFailure: false, loginTestId: signIn.id })
+        .expect(200)
+    ).body;
+    expect(saved).toMatchObject({ ordered: true, stopOnFailure: false, loginTestId: signIn.id });
+    await owner
+      .post(`/api/v1/projects/${projectId}/tests/reorder`)
+      .send({ parentId: suite.id, orderedIds: [edit.id, create.id, signIn.id] })
+      .expect(204);
+
+    const sr = (await owner.post(`/api/v1/suites/${suite.id}/runs`).send({}).expect(201)).body;
+    const row = await prisma.suiteRun.findUniqueOrThrow({ where: { id: sr.id } });
+    expect(row).toMatchObject({ ordered: true, stopOnFailure: false, loginTestId: signIn.id });
+    const runs = await prisma.run.findMany({
+      where: { suiteRunId: sr.id },
+      orderBy: { suiteOrder: 'asc' },
+    });
+    // The sign-in test goes first, then the listed order.
+    expect(runs.map((r) => r.testCaseId)).toEqual([signIn.id, edit.id, create.id]);
+    expect(runs.map((r) => r.suiteOrder)).toEqual([0, 1, 2]);
+
+    // Turning it off again leaves later runs as before.
+    await owner.patch(`/api/v1/suites/${suite.id}`).send({ loginTestId: null, ordered: false }).expect(200);
+    const again = (await owner.post(`/api/v1/suites/${suite.id}/runs`).send({}).expect(201)).body;
+    expect(
+      await prisma.suiteRun.findUniqueOrThrow({ where: { id: again.id } }),
+    ).toMatchObject({ ordered: false, loginTestId: null });
+  });
+
   it('runs every test that carries a chosen tag', async () => {
     const { owner, projectId } = await world();
     await owner

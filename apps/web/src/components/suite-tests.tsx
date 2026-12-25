@@ -10,11 +10,9 @@ import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { errorMessage, useCan } from '@/lib/session';
 
-/** The tests of one suite (or the ones in no suite), loaded when the group is opened. */
-export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId: string }) {
-  const canWrite = useCan('tests.write');
-  const [target, setTarget] = useState<{ id: string; name: string }>();
-  const q = useQuery({
+/** The tests of one suite (or the ones in no suite), in the order they run. */
+export function useSuiteTests(projectId: string, suiteId: string) {
+  return useQuery({
     queryKey: ['suite-tests', projectId, suiteId],
     queryFn: async () => {
       const res = await api.GET('/api/v1/projects/{projectId}/tests', {
@@ -24,6 +22,28 @@ export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId:
       return res.data.items;
     },
   });
+}
+
+/** The tests of one suite (or the ones in no suite), loaded when the group is opened. */
+export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId: string }) {
+  const canWrite = useCan('tests.write');
+  const [target, setTarget] = useState<{ id: string; name: string }>();
+  const q = useSuiteTests(projectId, suiteId);
+  const qc = useQueryClient();
+  const toast = useToast();
+  async function move(index: number, by: -1 | 1) {
+    const ids = (q.data ?? []).map((x) => x.id);
+    const other = index + by;
+    if (other < 0 || other >= ids.length) return;
+    [ids[index], ids[other]] = [ids[other]!, ids[index]!];
+    const res = await api.POST('/api/v1/projects/{projectId}/tests/reorder', {
+      params: { path: { projectId } },
+      body: { parentId: suiteId, orderedIds: ids },
+    });
+    if (res.error) return toast.error(errorMessage(res.error));
+    toast.success(t('suites.moved'));
+    await qc.invalidateQueries({ queryKey: ['suite-tests', projectId] });
+  }
   if (q.isPending) return <LoadingSkeleton label={t('common.loading')} rows={2} />;
   if (q.isError) return <ErrorNote>{t('common.tryAgain')}</ErrorNote>;
   if (q.data.length === 0) return <p className="py-2 text-sm text-muted">{t('suites.noTests')}</p>;
@@ -35,7 +55,7 @@ export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId:
         onClose={() => setTarget(undefined)}
       />
       <ul className="divide-y divide-border">
-        {q.data.map((x) => (
+        {q.data.map((x, i) => (
           <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
             <Link
               href={`/projects/${projectId}/tests/${x.id}`}
@@ -44,6 +64,26 @@ export function SuiteTests({ projectId, suiteId }: { projectId: string; suiteId:
               {x.name}
             </Link>
             <span className="flex items-center gap-2">
+              {canWrite && suiteId !== 'none' && (
+                <>
+                  <Button
+                    variant="ghost"
+                    aria-label={`${t('suites.moveUp')}: ${x.name}`}
+                    disabled={i === 0}
+                    onClick={() => void move(i, -1)}
+                  >
+                    ↑
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    aria-label={`${t('suites.moveDown')}: ${x.name}`}
+                    disabled={i === q.data.length - 1}
+                    onClick={() => void move(i, 1)}
+                  >
+                    ↓
+                  </Button>
+                </>
+              )}
               {canWrite && (
                 <Button
                   variant="destructive"

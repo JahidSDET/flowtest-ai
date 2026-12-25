@@ -128,6 +128,13 @@ export interface RunTestInput {
    * so the tests of a suite run agree on a name. Default: a new one for every run.
    */
   randomSeed?: string;
+  /**
+   * A saved browser sign-in (Playwright storage state as JSON: cookies and local storage). The browser starts
+   * with it, so the test begins already signed in. It never appears in an error message or the replay.
+   */
+  loginState?: string;
+  /** When the test passes, hand its browser sign-in to `hooks.saveLogin` so other tests can start with it. */
+  saveLogin?: boolean;
   /** The whole run must end by this time (epoch milliseconds). */
   deadline: number;
   /** Keep a Playwright trace and a step-by-step replay: never, only when the pass failed, or always. Default failed. */
@@ -221,6 +228,8 @@ export interface RunHooks {
   isCancelled(): Promise<boolean>;
   /** A "Save value from page" step asked to keep its value for other tests. The new value replaces the old one. */
   saveGlobalValue?(e: { name: string; value: string; secret: boolean }): Promise<void>;
+  /** The test passed and `saveLogin` was set: the browser's sign-in as Playwright storage state JSON. */
+  saveLogin?(state: string): Promise<void>;
   /** A value was made by a "Generate a value" step, a {{random.x}} token or a data table cell. */
   generatedValue?(e: GeneratedValue & { rowIndex: number }): Promise<void>;
   /** The browser page of a pass is open (Chromium and Edge only can be watched). Called once per data row. */
@@ -232,6 +241,16 @@ export interface RunHooks {
 export interface RunOutcome {
   status: RunStatus;
   error?: string;
+}
+
+/** A saved sign-in that cannot be read is ignored: the test then starts signed out and fails where it should. */
+function parseLoginState(raw: string): { cookies: never[]; origins: never[] } | undefined {
+  try {
+    const v: unknown = JSON.parse(raw);
+    return v && typeof v === 'object' ? (v as { cookies: never[]; origins: never[] }) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 class Stop extends Error {
@@ -838,6 +857,10 @@ async function perform(
       if (step.match === 'equals') await expect(page).toHaveURL(url(step.url), { timeout });
       else await expect(page).toHaveURL(new RegExp(escapeRegExp(v(step.url))), { timeout });
       return;
+    case 'assertTitle':
+      if (step.match === 'equals') await expect(page).toHaveTitle(v(step.text), { timeout });
+      else await expect(page).toHaveTitle(new RegExp(escapeRegExp(v(step.text))), { timeout });
+      return;
     case 'assertValue':
       await expect(await loc(step.target)).toHaveValue(v(step.value), { timeout });
       return;
@@ -1112,6 +1135,7 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
             baseURL: input.baseUrl,
             ...(viewport ? { viewport } : {}),
             ...phone,
+            ...(input.loginState ? { storageState: parseLoginState(input.loginState) } : {}),
             ...(videoDir ? { recordVideo: { dir: videoDir, size: videoSize(viewport) } } : {}),
           })
         : undefined;
@@ -1363,6 +1387,11 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           await rm(dir, { recursive: true, force: true });
         }
         if (page) hooks.pageClosed?.(page);
+        if (context && input.saveLogin && rowStatus === 'PASSED' && hooks.saveLogin)
+          await context
+            .storageState()
+            .then((state) => hooks.saveLogin?.(JSON.stringify(state)))
+            .catch(() => undefined);
         await context?.close().catch(() => undefined);
         // The video file is complete only once the context is closed.
         if (videoDir) {

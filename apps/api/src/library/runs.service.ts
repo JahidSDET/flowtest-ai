@@ -287,7 +287,13 @@ export class RunsService {
       userId,
       project,
       tests,
-      { suiteId: suite.id, name: suite.name },
+      {
+        suiteId: suite.id,
+        name: suite.name,
+        ordered: suite.ordered,
+        stopOnFailure: suite.stopOnFailure,
+        loginTestId: suite.loginTestId,
+      },
       input,
       'This suite has no tests with steps to run. Add or record a test, then run again.',
     );
@@ -325,7 +331,13 @@ export class RunsService {
     userId: string,
     project: Awaited<ReturnType<LibraryAccess['project']>>['project'],
     tests: Awaited<ReturnType<PrismaClient['testCase']['findMany']>>,
-    group: { suiteId: string | null; name: string },
+    group: {
+      suiteId: string | null;
+      name: string;
+      ordered?: boolean;
+      stopOnFailure?: boolean;
+      loginTestId?: string | null;
+    },
     input: StartInput,
     emptyMessage: string,
   ) {
@@ -344,6 +356,11 @@ export class RunsService {
       }
     }
     if (prepared.length === 0) throw new UnprocessableEntityException(emptyMessage);
+    // The sign-in test goes first (it is the only one that must finish before the others start).
+    const loginTestId = prepared.some((p) => p.testId === group.loginTestId)
+      ? (group.loginTestId ?? null)
+      : null;
+    if (loginTestId) prepared.sort((a, b) => +(b.testId === loginTestId) - +(a.testId === loginTestId));
     const device = await chooseBrowser(this.prisma, input, project);
     if (prepared.some((p) => p.kind !== 'API')) await assertBrowser(this.prisma, device.browser);
     const suiteRun = await this.prisma.suiteRun.create({
@@ -352,11 +369,14 @@ export class RunsService {
         suiteId: group.suiteId,
         name: group.name,
         environmentId: environment?.id ?? null,
+        ordered: group.ordered ?? false,
+        stopOnFailure: group.stopOnFailure ?? true,
+        loginTestId,
         ...device,
         startedById: userId,
       },
     });
-    for (const p of prepared) {
+    for (const [index, p] of prepared.entries()) {
       const run = await this.prisma.run.create({
         data: {
           projectId: project.id,
@@ -368,6 +388,7 @@ export class RunsService {
           ...this.options(input),
           startedById: userId,
           suiteRunId: suiteRun.id,
+          suiteOrder: index,
         },
       });
       await this.enqueue(run.id);

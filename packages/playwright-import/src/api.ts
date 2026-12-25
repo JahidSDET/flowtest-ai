@@ -681,6 +681,11 @@ function checkTitle(h: Host, v: V | undefined, exact: boolean, not: boolean): V 
     return fail('FlowTest checks if the title is or contains a text, not a pattern.');
   const text = typeof x === 'string' ? x : p!.text;
   const whole = typeof x === 'string' ? exact : p!.start;
+  // A case-insensitive pattern keeps the older check, which can ignore case; the title step cannot.
+  if (!not && !(typeof x !== 'string' && x.flags.includes('i'))) {
+    h.rec().add({ type: 'assertTitle', text, match: whole ? 'equals' : 'contains' });
+    return UNDEF;
+  }
   const words = not ? (whole ? 'is not' : 'does not contain') : whole ? 'is' : 'contains';
   h.rec().add({
     type: 'assertCount',

@@ -28,7 +28,7 @@ Passwords you type are replaced by `{{password}}`, never saved.
 Open the test. Steps are sentences: "Click the Sign in button", "Type {{username}} into Email". You can:
 
 - reorder, edit or delete a step;
-- add a **check** ("the page shows Welcome", "the address contains /dashboard");
+- add a **check** ("the page shows Welcome", "the address contains /dashboard", "the page title is Dashboard");
 - add a **wait** only when the page really needs one;
 - reuse steps with a **step group** (for example "Sign in") so a change is made once;
 - repeat a test with different values using a **data table**: each row runs once, columns are `{{variables}}`. Build the table by hand, or import a CSV, Excel (.xlsx) or JSON file on the Data tables page (the first row holds the column names; the file is read once and its rows are stored in the table, so runs never depend on the file; up to 1000 rows and 50 columns; column names with spaces are renamed, for example `First name` becomes `First_name`).
@@ -44,6 +44,10 @@ Status: **Draft** (still being built), **Ready** (trusted), **Deprecated** (kept
 ## 5. Run it
 
 Press **Run** on a test or suite. The run page shows each step live with its screenshot and logs. Retries and timeouts can be set per run. Compare two runs side by side to see what changed. Schedules (Project > Schedules) run a test or suite at times you choose, in your time zone. Alerts tell your team in Slack or email when a test starts failing and when it passes again (Integrations in the left menu, see [ALERTS.md](ALERTS.md)).
+
+**Sign in once for a whole suite.** Open a suite and, under **How this suite runs**, choose **Saved login: the test that signs in**. That test runs first. When it passes, FlowTest QA keeps the browser's sign-in (cookies and local storage) for the rest of this run, and every other test of the suite starts already signed in, so they skip the login steps. This makes suites faster, leaves less to break, and avoids sites that limit how often you can sign in. If the sign-in test fails, the other tests are skipped (shown as Cancelled, with the reason) because they could not work anyway. The saved sign-in is a live session: it is stored encrypted, used only by that suite run, and deleted when the run ends. It does not carry over to the next run, and it applies to suite runs only, not to a single test. A test that must begin signed out (for example the login test itself) simply stays out of this setting.
+
+**Run tests in order.** By default the tests of a suite run side by side. Turn on **Run the tests one after another, in the order listed** for flows that build on each other, such as create, then edit, then delete. Put the tests in order with the arrows next to each test on the suite page. By default the suite stops at the first test that did not pass: the tests after it are skipped (Cancelled, with the reason) rather than failing for a reason that is not their own. Turn off **Stop at the first test that does not pass** to run them all anyway. Values saved by one test (for example a generated email) reach the next ones as before. Ordered tests run one at a time, so an ordered suite is slower than the same tests side by side.
 
 **Why did it fail?** When a browser test fails, open its run or report and press **Replay step by step**. The replay opens on the step that failed. For every step you see the page before and after it, a red frame around the element it used, the error, the requests the page made and what the browser reported. Use **Play**, **Previous** and **Next**, the slider, or the left and right arrow keys. Steps inside a step group are listed under it. If you know Playwright, **Download trace** on the same run gives you a file for Playwright's own trace viewer.
 

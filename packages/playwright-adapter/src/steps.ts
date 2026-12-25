@@ -227,6 +227,12 @@ function body(s: Step, ctx: StepContext): string[] {
           ? `await expect(page).toHaveURL(${expr(s.url)});`
           : `await expect(page).toHaveURL(containing(${expr(s.url)}));`,
       ];
+    case 'assertTitle':
+      return [
+        s.match === 'equals'
+          ? `await expect(page).toHaveTitle(${expr(s.text)});`
+          : `await expect(page).toHaveTitle(containing(${expr(s.text)}));`,
+      ];
     case 'assertValue':
       return [`await expect(${loc(s.target, ctx)}).toHaveValue(${expr(s.value)});`];
     case 'assertHidden':
