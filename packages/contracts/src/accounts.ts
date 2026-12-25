@@ -121,6 +121,8 @@ export const AUDIT_ACTIONS = [
   'organization.updated',
   'project.created',
   'project.updated',
+  'project.sign_in_set',
+  'project.saved_login_forgotten',
   'project.archived',
   'project.unarchived',
   'project.deleted',

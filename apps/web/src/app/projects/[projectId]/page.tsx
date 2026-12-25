@@ -127,8 +127,9 @@ export default function Page() {
       setNewTag('');
   }
   async function bulk(body: {
-    action: 'delete' | 'unarchive' | 'move' | 'addTag' | 'removeTag';
+    action: 'delete' | 'unarchive' | 'move' | 'addTag' | 'removeTag' | 'setSignedIn';
     suiteId?: string | null;
+    signedIn?: boolean;
     tagId?: string;
   }) {
     if (
@@ -368,6 +369,18 @@ export default function Page() {
                   {o.label}
                 </option>
               ))}
+            </select>
+            <select
+              aria-label={t('signin.bulkLabel')}
+              className={selectClass}
+              value=""
+              onChange={(e) =>
+                e.target.value && bulk({ action: 'setSignedIn', signedIn: e.target.value === 'in' })
+              }
+            >
+              <option value="">{t('signin.bulkLabel')}</option>
+              <option value="in">{t('signin.bulkOn')}</option>
+              <option value="out">{t('signin.bulkOff')}</option>
             </select>
             {tags.length > 0 && (
               <>

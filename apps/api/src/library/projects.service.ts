@@ -1,5 +1,5 @@
 import { healthOf, projectHealth } from './project-health.js';
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
 import type { z } from 'zod';
 import type * as C from '@flowtest/contracts';
 import type { PrismaClient } from '@flowtest/db';
@@ -28,6 +28,7 @@ type ProjectRow = {
   selfHealing: string;
   testIdAttribute: string;
   storeApiBodies: boolean;
+  signInTestId: string | null;
   updatedAt: Date;
 };
 
@@ -89,6 +90,7 @@ export class ProjectsService {
       selfHealing: p.selfHealing as 'off' | 'suggest' | 'heal',
       testIdAttribute: p.testIdAttribute,
       storeApiBodies: p.storeApiBodies,
+      signInTestId: p.signInTestId,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
     };
@@ -254,6 +256,49 @@ export class ProjectsService {
       metadata: { name: project.name },
     });
     return this.one(updated);
+  }
+
+  /** Choose the test that signs in. Any saved login made by the old choice is forgotten. */
+  async setSignIn(userId: string, projectId: string, input: z.output<typeof C.SetSignInSchema>) {
+    const { project } = await this.lib.project(userId, projectId, 'projects.write', true);
+    if (input.testId) {
+      const test = await this.prisma.testCase.findFirst({
+        where: { id: input.testId, projectId, archivedAt: null },
+        select: { id: true },
+      });
+      if (!test)
+        throw new UnprocessableEntityException(
+          'Choose a test of this project that signs in. Create it first if you have none.',
+        );
+    }
+    const updated = await this.prisma.project.update({
+      where: { id: projectId },
+      data: { signInTestId: input.testId },
+    });
+    await this.prisma.savedLogin.deleteMany({ where: { projectId } });
+    await this.audit.record({
+      action: 'project.sign_in_set',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'project',
+      resourceId: projectId,
+      metadata: { testId: input.testId ?? 'none' },
+    });
+    return this.one(updated);
+  }
+
+  /** The next run that starts signed in signs in again. */
+  async forgetLogin(userId: string, projectId: string) {
+    const { project } = await this.lib.project(userId, projectId, 'projects.write', true);
+    await this.prisma.savedLogin.deleteMany({ where: { projectId } });
+    await this.audit.record({
+      action: 'project.saved_login_forgotten',
+      organizationId: project.organizationId,
+      actorUserId: userId,
+      resourceType: 'project',
+      resourceId: projectId,
+      metadata: {},
+    });
   }
 
   /** Delete for good: tests, runs, results, schedules, environments and stored files. Callers confirm first. */

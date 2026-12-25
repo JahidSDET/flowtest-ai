@@ -409,6 +409,20 @@ export const TOOLS: ToolDef[] = [
       ),
   }),
   def({
+    name: 'set_project_sign_in',
+    title: 'Choose the test that signs in',
+    description:
+      'Sets the project\'s sign-in test (one test that signs in, for example using the Sign in step group), or null to turn it off. Tests created or updated with startSignedIn true then start already signed in: the app signs in once, keeps the login for a while and skips their own leading sign-in steps when they start with the same steps. Works for single runs, suites, tags and schedules.',
+    needs: 'write',
+    hints: { ...WRITE, idempotentHint: true },
+    input: {
+      projectId: id('the project'),
+      testId: z.string().nullable().describe('A test of the project that signs in, or null.'),
+    },
+    run: async (c, a) =>
+      c.put(`/projects/${a.projectId}/sign-in`, { testId: a.testId }, 'set_project_sign_in'),
+  }),
+  def({
     name: 'update_suite',
     title: 'Set how a suite runs',
     description:
@@ -607,6 +621,12 @@ export const TOOLS: ToolDef[] = [
       name: z.string().min(1).max(120).describe('Plain name, for example "Customer can sign in".'),
       description: z.string().max(1000).optional(),
       suiteId: z.string().nullable().optional(),
+      startSignedIn: z
+        .boolean()
+        .optional()
+        .describe(
+          'true: the test starts already signed in, using the project sign-in test (set with set_project_sign_in); leave the sign-in steps out of it.',
+        ),
       tagIds: z
         .array(z.string())
         .max(50)
@@ -646,6 +666,12 @@ export const TOOLS: ToolDef[] = [
       name: z.string().min(1).max(120).optional(),
       description: z.string().max(1000).optional(),
       suiteId: z.string().nullable().optional(),
+      startSignedIn: z
+        .boolean()
+        .optional()
+        .describe(
+          'true: the test starts already signed in, using the project sign-in test (set with set_project_sign_in); leave the sign-in steps out of it.',
+        ),
       status: z.enum(['DRAFT', 'READY', 'DEPRECATED']).optional(),
       tagIds: z
         .array(z.string())

@@ -22,6 +22,7 @@ import { RunWatcher } from './watch.js';
 import { createLiveServer } from './live-server.js';
 import { look } from './look.js';
 import { tryCustom } from './try-custom.js';
+import { purgeOldLogins } from './start-signed-in.js';
 import { gateRun, GATE_RETRY_SECONDS } from './suite-gate.js';
 import { runSchedule } from './scheduled.js';
 import { executeRun, failStuckRuns, purgeOldArtifacts, type Deps } from './execute.js';
@@ -119,6 +120,7 @@ async function main() {
     await applyConcurrency();
     const n = await failStuckRuns(deps).catch(() => 0);
     if (n > 0) log.warn({ runs: n }, 'marked stuck runs as failed');
+    await purgeOldLogins(deps).catch(() => 0);
     const purged = await purgeOldArtifacts(deps, env.RETENTION_DAYS).catch(() => 0);
     if (purged > 0) log.info({ files: purged }, 'removed old run files');
   };

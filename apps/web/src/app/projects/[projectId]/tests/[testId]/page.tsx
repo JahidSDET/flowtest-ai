@@ -18,6 +18,8 @@ import {
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { RunHistory } from '@/components/run-panel';
 import { StepEditor } from '@/components/step-editor';
+import { CircleHelp } from 'lucide-react';
+import { Popover } from '@/components/ui/popover';
 import { TestHeaders, type TestHeaderRow } from '@/components/test-headers';
 import { Button, Card, ErrorNote, Field } from '@/components/form';
 import {
@@ -26,6 +28,7 @@ import {
   linkOf,
   type TableLink,
 } from '@/components/data-table-picker';
+import { StartSignedIn } from '@/components/start-signed-in';
 import { DeleteTestDialog } from '@/components/delete-test';
 import { LiveRecorder } from '@/components/live-recorder';
 import { useToast } from '@/components/ui/toast';
@@ -358,28 +361,31 @@ export default function Page() {
           )}
           {tab === 'steps' && !recording && (
             <Card>
-              <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
-              {editable && <p className="mb-3 text-xs text-muted">{t('test.recordHint')}</p>}
-              {editable && (
-                <p className="mb-3 text-xs text-muted">
-                  {t('test.recordPluginHint')}{' '}
-                  <Link href="/recorder" className="font-medium underline">
-                    {t('test.recordPlugin')}
-                  </Link>
-                </p>
+              {steps.length === 0 && (
+                <p className="mb-3 text-sm text-muted">{t('test.stepsIntro')}</p>
               )}
-              <div className="mb-4">
-                <DataTablePicker
-                  projectId={projectId}
-                  label={t('test.dataTable')}
-                  noneLabel={t('test.noDataTable')}
-                  hint={t('test.dataTableHint')}
-                  link={link}
-                  onChange={setLink}
-                  disabled={!editable}
-                />
+              <StartSignedIn
+                projectId={projectId}
+                testId={testId}
+                checked={data?.startSignedIn ?? false}
+                signInTestId={project?.signInTestId ?? null}
+                isSignInTest={project?.signInTestId === testId}
+                editable={editable}
+              />
+              <div className="mb-4 grid gap-3 xl:grid-cols-2 xl:items-start">
+                <div className="rounded-md border border-border bg-soft p-3">
+                  <DataTablePicker
+                    projectId={projectId}
+                    label={t('test.dataTable')}
+                    noneLabel={t('test.noDataTable')}
+                    hint={t('test.dataTableHint')}
+                    link={link}
+                    onChange={setLink}
+                    disabled={!editable}
+                  />
+                </div>
+                <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
               </div>
-              <TestHeaders rows={headers} onChange={setHeaders} editable={editable} />
               {hasNoChecks(steps) && (
                 <p
                   role="status"
@@ -414,7 +420,20 @@ export default function Page() {
                 projectKind={project?.kind ?? 'UI'}
                 beforeAdd={
                   editable && project?.kind !== 'API' ? (
-                    <Button onClick={() => setRecording(true)}>{t('test.record')}</Button>
+                    <span className="flex flex-wrap items-center gap-3">
+                      <span className="flex items-center gap-1">
+                        <Button onClick={() => setRecording(true)}>{t('test.record')}</Button>
+                        <Popover
+                          label={t('test.recordHelp')}
+                          trigger={<CircleHelp aria-hidden className="size-4" />}
+                        >
+                          <p className="text-sm">{t('test.recordHint')}</p>
+                        </Popover>
+                      </span>
+                      <Link href="/recorder" className="text-xs font-medium underline">
+                        {t('test.recordPlugin')}
+                      </Link>
+                    </span>
                   ) : undefined
                 }
                 projectId={projectId}
@@ -536,7 +555,7 @@ export default function Page() {
             </div>
           )}
         </div>
-        <Card className={`xl:sticky xl:top-4 ${recording ? 'hidden' : ''}`}>
+        <Card className={`xl:sticky xl:top-4 xl:mt-[3.3rem] ${recording ? 'hidden' : ''}`}>
           <h3 className="mb-3 font-medium">{t('test.details')}</h3>
           <form onSubmit={saveDetails} className="space-y-3">
             <Field

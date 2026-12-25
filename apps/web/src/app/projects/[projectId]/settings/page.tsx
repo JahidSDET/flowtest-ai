@@ -6,6 +6,7 @@ import { Button, Card, ErrorNote, Field } from '@/components/form';
 import { ConfirmationDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
+import { SignInSettings } from '@/components/sign-in-settings';
 import { BrowserSelect } from '@/components/browser-select';
 import { DeviceSelect, usePhoneBrowser } from '@/components/device-select';
 import { t, type MessageKey } from '@/lib/i18n';
@@ -171,6 +172,11 @@ export default function Page() {
           </span>
         </label>
       </Card>
+      <SignInSettings
+        projectId={projectId}
+        signInTestId={project.signInTestId}
+        canWrite={canWrite && !project.archived}
+      />
       <Card>
         <h2 className="mb-1 font-medium">{t('runs.defaults')}</h2>
         <p className="mb-3 text-sm text-muted">{t('runs.defaultsHelp')}</p>

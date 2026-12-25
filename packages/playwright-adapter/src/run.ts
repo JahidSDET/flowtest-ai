@@ -133,6 +133,8 @@ export interface RunTestInput {
    * with it, so the test begins already signed in. It never appears in an error message or the replay.
    */
   loginState?: string;
+  /** Where to go before the first step when `loginState` is used: the page the sign-in ended on. */
+  startUrl?: string;
   /** When the test passes, hand its browser sign-in to `hooks.saveLogin` so other tests can start with it. */
   saveLogin?: boolean;
   /** The whole run must end by this time (epoch milliseconds). */
@@ -229,7 +231,7 @@ export interface RunHooks {
   /** A "Save value from page" step asked to keep its value for other tests. The new value replaces the old one. */
   saveGlobalValue?(e: { name: string; value: string; secret: boolean }): Promise<void>;
   /** The test passed and `saveLogin` was set: the browser's sign-in as Playwright storage state JSON. */
-  saveLogin?(state: string): Promise<void>;
+  saveLogin?(state: string, info: { url?: string }): Promise<void>;
   /** A value was made by a "Generate a value" step, a {{random.x}} token or a data table cell. */
   generatedValue?(e: GeneratedValue & { rowIndex: number }): Promise<void>;
   /** The browser page of a pass is open (Chromium and Edge only can be watched). Called once per data row. */
@@ -1260,6 +1262,9 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
           reported.add(e.position);
           return hooks.stepFinished(withValues(e));
         };
+        // A test that starts signed in begins on the page the sign-in ended on.
+        if (page && input.startUrl && input.loginState)
+          await page.goto(input.startUrl, { timeout: 30_000 }).catch(() => undefined);
         try {
           await walkSteps(steps, {
             async run(position, round) {
@@ -1390,7 +1395,9 @@ export async function runTest(input: RunTestInput, hooks: RunHooks): Promise<Run
         if (context && input.saveLogin && rowStatus === 'PASSED' && hooks.saveLogin)
           await context
             .storageState()
-            .then((state) => hooks.saveLogin?.(JSON.stringify(state)))
+            .then((state) =>
+              hooks.saveLogin?.(JSON.stringify(state), { url: context.pages().at(-1)?.url() }),
+            )
             .catch(() => undefined);
         await context?.close().catch(() => undefined);
         // The video file is complete only once the context is closed.
