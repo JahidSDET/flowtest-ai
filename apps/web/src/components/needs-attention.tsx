@@ -58,8 +58,8 @@ export function NeedsAttention({ items }: { items: Dashboard['needsAttention'] }
         <ul className="divide-y divide-border">
           {items.map((i) => (
             <li key={i.testId} className="flex flex-wrap items-start gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="font-medium">
+              <div className="min-w-0 flex-[1_1_16rem] space-y-1">
+                <p className="break-words font-medium">
                   <Link
                     href={`/projects/${i.projectId}/reports/${i.runId}`}
                     className="hover:underline"
@@ -75,7 +75,7 @@ export function NeedsAttention({ items }: { items: Dashboard['needsAttention'] }
                   <p className="line-clamp-2 break-words font-mono text-xs text-bad">{i.error}</p>
                 )}
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <RunNowButton testId={i.testId} projectId={i.projectId} label={t('attn.rerun')} />
                 <Link
                   href={`/projects/${i.projectId}/tests/${i.testId}`}
