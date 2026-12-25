@@ -17,7 +17,7 @@ export function Logo({
     <span className={`inline-flex shrink-0 ${className}`}>
       {variant === 'full' ? (
         <img
-          src="/brand/flowtest-logo.png"
+          src="/brand/flowtest-qa-logo.png"
           alt={t('app.name')}
           width={796}
           height={212}
