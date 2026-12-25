@@ -95,6 +95,19 @@ export class LibraryController {
   async deleteProject(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {
     await this.projects.remove(u.id, id);
   }
+  @Put('projects/:projectId/sign-in')
+  setProjectSignIn(
+    @CurrentUser() u: AuthUser,
+    @Param('projectId') id: string,
+    @Body(new ZodPipe(C.SetSignInSchema)) b: Out<typeof C.SetSignInSchema>,
+  ) {
+    return this.projects.setSignIn(u.id, id, b);
+  }
+  @Delete('projects/:projectId/saved-login')
+  @HttpCode(204)
+  async forgetSavedLogin(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {
+    await this.projects.forgetLogin(u.id, id);
+  }
   @Post('projects/:projectId/archive')
   @HttpCode(200)
   archiveProject(@CurrentUser() u: AuthUser, @Param('projectId') id: string) {

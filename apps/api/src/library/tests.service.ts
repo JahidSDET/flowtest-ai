@@ -36,6 +36,7 @@ type TestRow = {
   updatedAt: Date;
   createdVia: string | null;
   reviewedAt: Date | null;
+  startSignedIn: boolean;
   tags: { tag: { id: string; name: string; color: string } }[];
 };
 type VersionRow = {
@@ -81,6 +82,7 @@ export class TestsService {
       tags: t.tags.map((x) => ({ id: x.tag.id, name: x.tag.name, color: x.tag.color })),
       createdByClaude: t.createdVia === 'CLAUDE',
       reviewNeeded: t.createdVia === 'CLAUDE' && t.reviewedAt === null,
+      startSignedIn: t.startSignedIn,
       updatedAt: t.updatedAt.toISOString(),
     };
   }
@@ -278,6 +280,7 @@ export class TestsService {
           currentVersion: 1,
           createdById: userId,
           ...(viaClaude ? { createdVia: 'CLAUDE' } : {}),
+          ...(input.startSignedIn ? { startSignedIn: true } : {}),
           tags: { create: tagIds.map((tagId) => ({ tagId })) },
         },
       });
@@ -323,6 +326,7 @@ export class TestsService {
           ...(input.name !== undefined && { name: input.name }),
           ...(input.description !== undefined && { description: input.description }),
           ...(input.status !== undefined && { status: input.status }),
+          ...(input.startSignedIn !== undefined && { startSignedIn: input.startSignedIn }),
           ...(suiteChanged && { suiteId: input.suiteId ?? null, position }),
         },
       });
@@ -460,6 +464,14 @@ export class TestsService {
       case 'setStatus':
         if (!input.status) throw new UnprocessableEntityException('Choose a status.');
         await this.prisma.testCase.updateMany({ where, data: { status: input.status } });
+        break;
+      case 'setSignedIn':
+        if (input.signedIn === undefined)
+          throw new UnprocessableEntityException('Choose whether the tests start signed in.');
+        await this.prisma.testCase.updateMany({
+          where,
+          data: { startSignedIn: input.signedIn },
+        });
         break;
       case 'move': {
         if (input.suiteId === undefined)

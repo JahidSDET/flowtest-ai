@@ -465,6 +465,49 @@ describe.skipIf(!hasDb)('runs (needs DATABASE_URL)', () => {
     ).toMatchObject({ ordered: false, loginTestId: null });
   });
 
+  it('chooses a sign-in test and marks tests that start signed in', async () => {
+    const { owner, viewer, projectId } = await world();
+    const signIn = await makeTest(owner, projectId, [goto]);
+    const a = await makeTest(owner, projectId, [goto]);
+    const b = await makeTest(owner, projectId, [goto]);
+    expect((await owner.get(`/api/v1/tests/${a.id}`).expect(200)).body.startSignedIn).toBe(false);
+    expect((await owner.get(`/api/v1/projects/${projectId}`).expect(200)).body.signInTestId).toBeNull();
+    // Only a test of this project can sign in, and only people who may change settings choose it.
+    await owner.put(`/api/v1/projects/${projectId}/sign-in`).send({ testId: 'nope' }).expect(422);
+    await viewer.put(`/api/v1/projects/${projectId}/sign-in`).send({ testId: signIn.id }).expect(403);
+    const set = await owner
+      .put(`/api/v1/projects/${projectId}/sign-in`)
+      .send({ testId: signIn.id })
+      .expect(200);
+    expect(set.body.signInTestId).toBe(signIn.id);
+
+    expect(
+      (await owner.patch(`/api/v1/tests/${a.id}`).send({ startSignedIn: true }).expect(200)).body
+        .startSignedIn,
+    ).toBe(true);
+    await owner
+      .post(`/api/v1/projects/${projectId}/tests/bulk`)
+      .send({ testIds: [a.id, b.id], action: 'setSignedIn', signedIn: true })
+      .expect(200);
+    const list = (await owner.get(`/api/v1/projects/${projectId}/tests`).expect(200)).body.items;
+    expect(list.filter((t: { startSignedIn: boolean }) => t.startSignedIn)).toHaveLength(2);
+    await owner
+      .post(`/api/v1/projects/${projectId}/tests/bulk`)
+      .send({ testIds: [a.id], action: 'setSignedIn' })
+      .expect(422);
+
+    // Forget login deletes saved logins; choosing another sign-in test does too.
+    await prisma.savedLogin.create({
+      data: { key: `${projectId}:none`, projectId, state: 'x' },
+    });
+    await owner.delete(`/api/v1/projects/${projectId}/saved-login`).expect(204);
+    expect(await prisma.savedLogin.count()).toBe(0);
+    await prisma.savedLogin.create({ data: { key: `${projectId}:none`, projectId, state: 'x' } });
+    await owner.put(`/api/v1/projects/${projectId}/sign-in`).send({ testId: null }).expect(200);
+    expect(await prisma.savedLogin.count()).toBe(0);
+    await viewer.delete(`/api/v1/projects/${projectId}/saved-login`).expect(403);
+  });
+
   it('runs every test that carries a chosen tag', async () => {
     const { owner, projectId } = await world();
     await owner

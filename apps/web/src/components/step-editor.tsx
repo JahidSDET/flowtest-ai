@@ -1196,6 +1196,32 @@ export function StepEditor({
   // The ready-made API checks show once the test sends a request (any kind of project).
   const showApiChecks = projectKind !== 'API' && steps.some((x) => x.type === 'apiRequest');
   const canPick = !!onMakeGroup && !readOnly;
+  const canSelect = !readOnly;
+  const [undoSteps, setUndoSteps] = useState<{ steps: Step[]; count: number }>();
+  /** Ticked steps, plus the other markers of any If/Repeat block that one of them belongs to, so no block is left half there. */
+  function stepsToDelete(): Set<string> {
+    const ids = new Set(picked);
+    if (!blocks.ok) return ids;
+    const { end, otherwise, opener } = blocks.info;
+    steps.forEach((st, i) => {
+      if (!picked.includes(st.id)) return;
+      const o = BLOCK_TYPES.has(st.type) ? (opener.get(i) ?? i) : undefined;
+      if (o === undefined) return;
+      for (const j of [o, end.get(o), otherwise.get(o)]) {
+        if (j !== undefined) ids.add(steps[j]!.id);
+      }
+    });
+    return ids;
+  }
+  function deletePicked() {
+    const ids = stepsToDelete();
+    if (ids.size === 0) return;
+    setUndoSteps({ steps, count: ids.size });
+    onChange(steps.filter((x) => !ids.has(x.id)));
+    setPicked([]);
+    setGroupName('');
+  }
+  const extraBlockSteps = canSelect && picked.length > 0 ? stepsToDelete().size - picked.length : 0;
   async function makeGroup() {
     if (!onMakeGroup || !groupName.trim()) return;
     const chosen = steps.filter((s) => picked.includes(s.id));
@@ -1219,6 +1245,52 @@ export function StepEditor({
       {steps.length === 0 && <p className="text-sm text-muted">{t('test.noSteps')}</p>}
       {canPick && picked.length === 0 && steps.length > 1 && (
         <p className="text-xs text-muted">{t('step.groupHint')}</p>
+      )}
+      {canSelect && picked.length > 0 && (
+        <div
+          role="toolbar"
+          aria-label={t('step.selectionBar')}
+          className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-soft p-2 text-sm"
+        >
+          <span className="font-medium">
+            {t('step.selectedCount', { n: String(picked.length) })}
+          </span>
+          {extraBlockSteps > 0 && (
+            <span className="text-xs text-muted">
+              {t('step.blockPartners', { n: String(extraBlockSteps) })}
+            </span>
+          )}
+          <span className="flex-1" />
+          <Button
+            variant="secondary"
+            onClick={() => setPicked(picked.length === steps.length ? [] : steps.map((x) => x.id))}
+          >
+            {picked.length === steps.length ? t('step.selectNone') : t('step.selectAll')}
+          </Button>
+          <Button variant="destructive" onClick={deletePicked}>
+            {t('step.deleteSelected')}
+          </Button>
+          <Button variant="secondary" onClick={() => setPicked([])}>
+            {t('step.clearSelection')}
+          </Button>
+        </div>
+      )}
+      {canSelect && undoSteps && picked.length === 0 && (
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-md border border-border bg-soft p-2 text-sm"
+        >
+          <span>{t('step.deleted', { n: String(undoSteps.count) })}</span>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              onChange(undoSteps.steps);
+              setUndoSteps(undefined);
+            }}
+          >
+            {t('step.undo')}
+          </Button>
+        </div>
       )}
       {canPick && picked.length > 0 && (
         <div className="flex flex-wrap items-end gap-2 rounded-md border border-border bg-soft p-3 text-sm">
@@ -1276,10 +1348,10 @@ export function StepEditor({
                   ⠿
                 </span>
               )}
-              {canPick && (
+              {canSelect && (
                 <input
                   type="checkbox"
-                  aria-label={t('step.pickForGroup', { n: String(i + 1) })}
+                  aria-label={t(canPick ? 'step.pickForGroup' : 'step.pick', { n: String(i + 1) })}
                   checked={picked.includes(s.id)}
                   onChange={(e) =>
                     setPicked(

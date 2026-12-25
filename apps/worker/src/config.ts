@@ -29,6 +29,8 @@ const EnvSchema = z.object({
   SMTP_URL: z.string().optional(),
   SMTP_FROM: z.string().optional(),
   /** Delete run screenshots and traces older than this many days. 0 keeps them forever. */
+  /** How long a saved login is reused before the next test that starts signed in signs in again. */
+  SAVED_LOGIN_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
   RETENTION_DAYS: z.coerce.number().int().min(0).default(30),
   /** Screen videos of runs: on keeps failed passes (and passing ones when the project asks); off records nothing. */
   VIDEO_MODE: z.enum(['on', 'off']).default('on'),

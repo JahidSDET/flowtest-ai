@@ -4614,6 +4614,12 @@
                           "storeApiBodies": {
                             "type": "boolean"
                           },
+                          "signInTestId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           },
@@ -4638,6 +4644,7 @@
                           "selfHealing",
                           "testIdAttribute",
                           "storeApiBodies",
+                          "signInTestId",
                           "createdAt",
                           "updatedAt"
                         ]
@@ -4967,6 +4974,12 @@
                     "storeApiBodies": {
                       "type": "boolean"
                     },
+                    "signInTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -4991,6 +5004,7 @@
                     "selfHealing",
                     "testIdAttribute",
                     "storeApiBodies",
+                    "signInTestId",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5291,6 +5305,12 @@
                     "storeApiBodies": {
                       "type": "boolean"
                     },
+                    "signInTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5315,6 +5335,7 @@
                     "selfHealing",
                     "testIdAttribute",
                     "storeApiBodies",
+                    "signInTestId",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -5679,6 +5700,12 @@
                     "storeApiBodies": {
                       "type": "boolean"
                     },
+                    "signInTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -5703,6 +5730,7 @@
                     "selfHealing",
                     "testIdAttribute",
                     "storeApiBodies",
+                    "signInTestId",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -6095,6 +6123,562 @@
         }
       }
     },
+    "/api/v1/projects/{projectId}/sign-in": {
+      "put": {
+        "operationId": "setProjectSignIn",
+        "summary": "Choose the test that signs in, for tests that start signed in",
+        "tags": [
+          "projects"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "testId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "testId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "UI",
+                        "API"
+                      ]
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "testCount": {
+                      "type": "integer"
+                    },
+                    "environmentCount": {
+                      "type": "integer"
+                    },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "PASSING",
+                        "FLAKY",
+                        "FAILING",
+                        "NO_RUNS"
+                      ]
+                    },
+                    "passRate": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "defaultBrowser": {
+                      "type": "string",
+                      "enum": [
+                        "chromium",
+                        "firefox",
+                        "webkit",
+                        "edge"
+                      ]
+                    },
+                    "defaultViewport": {
+                      "type": "string",
+                      "enum": [
+                        "desktop",
+                        "laptop",
+                        "tablet",
+                        "mobile",
+                        "iphone-17",
+                        "pixel-10"
+                      ]
+                    },
+                    "captureScreenshots": {
+                      "type": "boolean"
+                    },
+                    "recordPassedVideo": {
+                      "type": "boolean"
+                    },
+                    "selfHealing": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "suggest",
+                        "heal"
+                      ]
+                    },
+                    "testIdAttribute": {
+                      "type": "string",
+                      "maxLength": 60,
+                      "pattern": "^data-[a-z][a-z0-9-]*$"
+                    },
+                    "storeApiBodies": {
+                      "type": "boolean"
+                    },
+                    "signInTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "description",
+                    "archived",
+                    "testCount",
+                    "environmentCount",
+                    "health",
+                    "passRate",
+                    "defaultBrowser",
+                    "defaultViewport",
+                    "captureScreenshots",
+                    "recordPassedVideo",
+                    "selfHealing",
+                    "testIdAttribute",
+                    "storeApiBodies",
+                    "signInTestId",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/saved-login": {
+      "delete": {
+        "operationId": "forgetSavedLogin",
+        "summary": "Forget the saved login so the next run signs in again",
+        "tags": [
+          "projects"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable machine-readable code, e.g. NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Plain-language message that says how to fix the problem"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{projectId}/archive": {
       "post": {
         "operationId": "archiveProject",
@@ -6205,6 +6789,12 @@
                     "storeApiBodies": {
                       "type": "boolean"
                     },
+                    "signInTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -6229,6 +6819,7 @@
                     "selfHealing",
                     "testIdAttribute",
                     "storeApiBodies",
+                    "signInTestId",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -6529,6 +7120,12 @@
                     "storeApiBodies": {
                       "type": "boolean"
                     },
+                    "signInTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -6553,6 +7150,7 @@
                     "selfHealing",
                     "testIdAttribute",
                     "storeApiBodies",
+                    "signInTestId",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -35852,6 +36450,9 @@
                           "reviewNeeded": {
                             "type": "boolean"
                           },
+                          "startSignedIn": {
+                            "type": "boolean"
+                          },
                           "updatedAt": {
                             "type": "string"
                           }
@@ -35869,6 +36470,7 @@
                           "tags",
                           "createdByClaude",
                           "reviewNeeded",
+                          "startSignedIn",
                           "updatedAt"
                         ]
                       }
@@ -39340,6 +39942,9 @@
                       "steps"
                     ]
                   },
+                  "startSignedIn": {
+                    "type": "boolean"
+                  },
                   "note": {
                     "type": "string",
                     "maxLength": 300
@@ -39424,6 +40029,9 @@
                       "type": "boolean"
                     },
                     "reviewNeeded": {
+                      "type": "boolean"
+                    },
+                    "startSignedIn": {
                       "type": "boolean"
                     },
                     "updatedAt": {
@@ -42657,6 +43265,7 @@
                     "tags",
                     "createdByClaude",
                     "reviewNeeded",
+                    "startSignedIn",
                     "updatedAt",
                     "definition"
                   ]
@@ -43121,8 +43730,12 @@
                       "move",
                       "setStatus",
                       "addTag",
-                      "removeTag"
+                      "removeTag",
+                      "setSignedIn"
                     ]
+                  },
+                  "signedIn": {
+                    "type": "boolean"
                   },
                   "suiteId": {
                     "type": [
@@ -43441,6 +44054,9 @@
                       "type": "boolean"
                     },
                     "reviewNeeded": {
+                      "type": "boolean"
+                    },
+                    "startSignedIn": {
                       "type": "boolean"
                     },
                     "updatedAt": {
@@ -46674,6 +47290,7 @@
                     "tags",
                     "createdByClaude",
                     "reviewNeeded",
+                    "startSignedIn",
                     "updatedAt",
                     "definition"
                   ]
@@ -46918,6 +47535,9 @@
                       "type": "string"
                     },
                     "maxItems": 50
+                  },
+                  "startSignedIn": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -46998,6 +47618,9 @@
                     "reviewNeeded": {
                       "type": "boolean"
                     },
+                    "startSignedIn": {
+                      "type": "boolean"
+                    },
                     "updatedAt": {
                       "type": "string"
                     }
@@ -47015,6 +47638,7 @@
                     "tags",
                     "createdByClaude",
                     "reviewNeeded",
+                    "startSignedIn",
                     "updatedAt"
                   ]
                 }
@@ -47506,6 +48130,12 @@
                     "storeApiBodies": {
                       "type": "boolean"
                     },
+                    "signInTestId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -47530,6 +48160,7 @@
                     "selfHealing",
                     "testIdAttribute",
                     "storeApiBodies",
+                    "signInTestId",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -47811,6 +48442,9 @@
                     "reviewNeeded": {
                       "type": "boolean"
                     },
+                    "startSignedIn": {
+                      "type": "boolean"
+                    },
                     "updatedAt": {
                       "type": "string"
                     }
@@ -47828,6 +48462,7 @@
                     "tags",
                     "createdByClaude",
                     "reviewNeeded",
+                    "startSignedIn",
                     "updatedAt"
                   ]
                 }
@@ -48108,6 +48743,9 @@
                     "reviewNeeded": {
                       "type": "boolean"
                     },
+                    "startSignedIn": {
+                      "type": "boolean"
+                    },
                     "updatedAt": {
                       "type": "string"
                     }
@@ -48125,6 +48763,7 @@
                     "tags",
                     "createdByClaude",
                     "reviewNeeded",
+                    "startSignedIn",
                     "updatedAt"
                   ]
                 }
@@ -48405,6 +49044,9 @@
                     "reviewNeeded": {
                       "type": "boolean"
                     },
+                    "startSignedIn": {
+                      "type": "boolean"
+                    },
                     "updatedAt": {
                       "type": "string"
                     }
@@ -48422,6 +49064,7 @@
                     "tags",
                     "createdByClaude",
                     "reviewNeeded",
+                    "startSignedIn",
                     "updatedAt"
                   ]
                 }

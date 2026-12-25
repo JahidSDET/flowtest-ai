@@ -333,6 +333,40 @@ export interface paths {
         patch: operations["updateProject"];
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the test that signs in, for tests that start signed in */
+        put: operations["setProjectSignIn"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/saved-login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Forget the saved login so the next run signs in again */
+        delete: operations["forgetSavedLogin"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/archive": {
         parameters: {
             query?: never;
@@ -4734,6 +4768,7 @@ export interface operations {
                             selfHealing: "off" | "suggest" | "heal";
                             testIdAttribute: string;
                             storeApiBodies: boolean;
+                            signInTestId: string | null;
                             createdAt: string;
                             updatedAt: string;
                         }[];
@@ -4881,6 +4916,7 @@ export interface operations {
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
                         storeApiBodies: boolean;
+                        signInTestId: string | null;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5017,6 +5053,7 @@ export interface operations {
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
                         storeApiBodies: boolean;
+                        signInTestId: string | null;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5280,10 +5317,264 @@ export interface operations {
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
                         storeApiBodies: boolean;
+                        signInTestId: string | null;
                         createdAt: string;
                         updatedAt: string;
                     };
                 };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    setProjectSignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    testId: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        kind: "UI" | "API";
+                        description: string | null;
+                        archived: boolean;
+                        testCount: number;
+                        environmentCount: number;
+                        /** @enum {string} */
+                        health: "PASSING" | "FLAKY" | "FAILING" | "NO_RUNS";
+                        passRate: number | null;
+                        /** @enum {string} */
+                        defaultBrowser: "chromium" | "firefox" | "webkit" | "edge";
+                        /** @enum {string} */
+                        defaultViewport: "desktop" | "laptop" | "tablet" | "mobile" | "iphone-17" | "pixel-10";
+                        captureScreenshots: boolean;
+                        recordPassedVideo: boolean;
+                        /** @enum {string} */
+                        selfHealing: "off" | "suggest" | "heal";
+                        testIdAttribute: string;
+                        storeApiBodies: boolean;
+                        signInTestId: string | null;
+                        createdAt: string;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed for your role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @description Stable machine-readable code, e.g. NOT_FOUND */
+                            code: string;
+                            /** @description Plain-language message that says how to fix the problem */
+                            message: string;
+                            requestId?: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    forgetSavedLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Invalid request */
             400: {
@@ -5416,6 +5707,7 @@ export interface operations {
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
                         storeApiBodies: boolean;
+                        signInTestId: string | null;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -5552,6 +5844,7 @@ export interface operations {
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
                         storeApiBodies: boolean;
+                        signInTestId: string | null;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -17250,6 +17543,7 @@ export interface operations {
                             }[];
                             createdByClaude: boolean;
                             reviewNeeded: boolean;
+                            startSignedIn: boolean;
                             updatedAt: string;
                         }[];
                         nextCursor: string | null;
@@ -18103,6 +18397,7 @@ export interface operations {
                             value: string;
                         };
                     };
+                    startSignedIn?: boolean;
                     note?: string;
                 };
             };
@@ -18132,6 +18427,7 @@ export interface operations {
                         }[];
                         createdByClaude: boolean;
                         reviewNeeded: boolean;
+                        startSignedIn: boolean;
                         updatedAt: string;
                         definition: {
                             schemaVersion: number;
@@ -19096,7 +19392,8 @@ export interface operations {
                 "application/json": {
                     testIds: string[];
                     /** @enum {string} */
-                    action: "archive" | "unarchive" | "delete" | "move" | "setStatus" | "addTag" | "removeTag";
+                    action: "archive" | "unarchive" | "delete" | "move" | "setStatus" | "addTag" | "removeTag" | "setSignedIn";
+                    signedIn?: boolean;
                     suiteId?: string | null;
                     /** @enum {string} */
                     status?: "DRAFT" | "READY" | "DEPRECATED";
@@ -19243,6 +19540,7 @@ export interface operations {
                         }[];
                         createdByClaude: boolean;
                         reviewNeeded: boolean;
+                        startSignedIn: boolean;
                         updatedAt: string;
                         definition: {
                             schemaVersion: number;
@@ -20204,6 +20502,7 @@ export interface operations {
                     /** @enum {string} */
                     status?: "DRAFT" | "READY" | "DEPRECATED";
                     tagIds?: string[];
+                    startSignedIn?: boolean;
                 };
             };
         };
@@ -20232,6 +20531,7 @@ export interface operations {
                         }[];
                         createdByClaude: boolean;
                         reviewNeeded: boolean;
+                        startSignedIn: boolean;
                         updatedAt: string;
                     };
                 };
@@ -20365,6 +20665,7 @@ export interface operations {
                         selfHealing: "off" | "suggest" | "heal";
                         testIdAttribute: string;
                         storeApiBodies: boolean;
+                        signInTestId: string | null;
                         createdAt: string;
                         updatedAt: string;
                     };
@@ -20497,6 +20798,7 @@ export interface operations {
                         }[];
                         createdByClaude: boolean;
                         reviewNeeded: boolean;
+                        startSignedIn: boolean;
                         updatedAt: string;
                     };
                 };
@@ -20628,6 +20930,7 @@ export interface operations {
                         }[];
                         createdByClaude: boolean;
                         reviewNeeded: boolean;
+                        startSignedIn: boolean;
                         updatedAt: string;
                     };
                 };
@@ -20759,6 +21062,7 @@ export interface operations {
                         }[];
                         createdByClaude: boolean;
                         reviewNeeded: boolean;
+                        startSignedIn: boolean;
                         updatedAt: string;
                     };
                 };

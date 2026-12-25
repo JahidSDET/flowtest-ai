@@ -34,6 +34,7 @@ import {
 import type { WorkerEnv } from './config.js';
 import { loadCalledTests } from './called-tests.js';
 import { notifyFinished } from './notify.js';
+import { dropLoginSteps, ensureLogin, type SavedLoginState } from './start-signed-in.js';
 
 /** One value in Run.generatedValues. */
 interface GeneratedRow {
@@ -117,14 +118,53 @@ async function loadCarried(deps: Deps, suiteRunId: string | null) {
 /** Most values one run keeps for its report. */
 const MAX_REPORTED_VALUES = 200;
 
-async function prepare(deps: Deps, runId: string) {
+/**
+ * Everything a run needs. With `signInTestId`, it prepares that test (the project's sign-in test) in the
+ * place of the run's own test, so a test that starts signed in can sign in first.
+ */
+async function prepare(deps: Deps, runId: string, signInTestId?: string) {
   const { prisma, secrets } = deps;
   const run = await prisma.run.findUniqueOrThrow({
     where: { id: runId },
     include: { testVersion: true, testCase: true, environment: true, project: true },
   });
+  if (signInTestId) {
+    const tc = await prisma.testCase.findFirst({ where: { id: signInTestId, projectId: run.projectId } });
+    if (!tc)
+      throw new Error(
+        'The sign-in test chosen in Project settings no longer exists. Choose another one, then run again.',
+      );
+    run.testCase = tc;
+    run.testVersion = await prisma.testVersion.findUniqueOrThrow({
+      where: { testCaseId_version: { testCaseId: tc.id, version: tc.currentVersion } },
+    });
+  }
   const stored = migrateDefinition(run.testVersion.definition);
+  // The saved login of a suite run (its sign-in test) comes first; otherwise a test that starts signed
+  // in uses the project's.
+  const savedLogin = await loadLogin(deps, run.suiteRunId, run.testCaseId);
+  const wantsOwnLogin =
+    !signInTestId &&
+    run.testCase.startSignedIn &&
+    !!run.project.signInTestId &&
+    run.testCaseId !== run.project.signInTestId &&
+    !savedLogin.saves &&
+    !savedLogin.state;
   let definition = stored;
+  if (wantsOwnLogin) {
+    const signIn = await prisma.testCase.findFirst({
+      where: { id: run.project.signInTestId!, projectId: run.projectId },
+      include: { versions: { orderBy: { version: 'desc' }, take: 1 } },
+    });
+    if (!signIn?.versions[0])
+      throw new Error(
+        'The sign-in test chosen in Project settings no longer exists. Choose another one, then run again.',
+      );
+    definition = {
+      ...stored,
+      steps: dropLoginSteps(stored.steps, migrateDefinition(signIn.versions[0].definition).steps),
+    };
+  }
   const vars = await prisma.variable.findMany({
     where: {
       projectId: run.projectId,
@@ -238,8 +278,6 @@ async function prepare(deps: Deps, runId: string) {
   const carried = await loadCarried(deps, run.suiteRunId);
   Object.assign(variables, carried.values);
   secretValues.push(...carried.secrets);
-  // The sign-in test of this suite run saved the browser's login: other tests start with it.
-  const savedLogin = await loadLogin(deps, run.suiteRunId, run.testCaseId);
   const headerRows = run.environmentId
     ? await prisma.environmentHeader.findMany({
         where: { environmentId: run.environmentId, enabled: true },
@@ -259,6 +297,7 @@ async function prepare(deps: Deps, runId: string) {
     stepGroups,
     customItems,
     healing: healing ?? 'heal',
+    wantsOwnLogin,
     loginState: savedLogin.state,
     savesLogin: savedLogin.saves,
     testIdAttribute: run.project.testIdAttribute,
@@ -531,6 +570,62 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
       const refused = await guard(base);
       if (refused) throw new Error(refused);
     }
+    // A test that starts signed in reuses the project's saved login, signing in first when there is none.
+    let ownLogin: SavedLoginState | undefined;
+    if (p.wantsOwnLogin)
+      ownLogin = await ensureLogin(
+        deps,
+        { projectId: p.run.projectId, environmentId: p.run.environmentId },
+        async () => {
+          const sp = await prepare(deps, runId, p.run.project.signInTestId!);
+          const saved: { state?: string; url?: string } = {};
+          let firstError: string | undefined;
+          const out = await runTest(
+            {
+              test: { name: sp.run.testCase.name, definition: sp.definition, dataTable: null },
+              baseUrl: sp.run.environment?.baseUrl ?? '',
+              checkUrl: guard,
+              variables: sp.variables,
+              secretValues: sp.secretValues,
+              requestHeaders: sp.requestHeaders,
+              saveLogin: true,
+              randomSeed: `${runId}:sign-in`,
+              stepGroups: sp.stepGroups,
+              customItems: sp.customItems,
+              browser: p.run.browser as BrowserName,
+              viewport:
+                VIEWPORT_SIZES[p.run.viewport as keyof typeof VIEWPORT_SIZES] ??
+                VIEWPORT_SIZES.desktop,
+              ...(phoneOf(p.run.viewport) ? { phone: phoneOf(p.run.viewport)!.name } : {}),
+              stepTimeoutMs: p.run.stepTimeoutMs ?? deps.env.STEP_TIMEOUT_MS,
+              healing: sp.healing,
+              testIdAttribute: sp.testIdAttribute,
+              storeApiBodies: sp.storeApiBodies,
+              deadline: Date.now() + 120_000,
+              trace: 'off',
+              video: 'off',
+              headless: deps.env.HEADLESS,
+              ...(deps.env.FLOWTEST_BROWSER_PATH
+                ? { executablePath: deps.env.FLOWTEST_BROWSER_PATH }
+                : {}),
+            },
+            {
+              stepFinished: async (e) => void (firstError ??= e.error),
+              rowFinished: async () => undefined,
+              isCancelled: async () => false,
+              saveLogin: async (state, info) => {
+                saved.state = state;
+                if (info.url) saved.url = info.url;
+              },
+            },
+          );
+          if (out.status !== 'PASSED' || !saved.state)
+            throw new Error(
+              `The sign-in test "${sp.run.testCase.name}" did not pass${firstError ? ` (${firstError})` : ''}, so this test could not start signed in. Fix the sign-in test, then run again.`,
+            );
+          return { state: saved.state, ...(saved.url ? { url: saved.url } : {}) };
+        },
+      );
     // A suite run shares one seed, so tests that use the same name make the same value.
     const seed = p.run.suiteRunId ?? runId;
     const attemptOnce = async () => {
@@ -547,6 +642,9 @@ export async function executeRun(deps: Deps, runId: string): Promise<void> {
           secretValues: p.secretValues,
           requestHeaders: p.requestHeaders,
           ...(p.loginState ? { loginState: p.loginState } : {}),
+          ...(ownLogin
+            ? { loginState: ownLogin.state, ...(ownLogin.url ? { startUrl: ownLogin.url } : {}) }
+            : {}),
           ...(p.savesLogin ? { saveLogin: true } : {}),
           randomSeed: attempt === 1 ? seed : `${seed}:retry${String(attempt - 1)}`,
           stepGroups: p.stepGroups,

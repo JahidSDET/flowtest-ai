@@ -56,6 +56,8 @@ export const ProjectSchema = z.object({
   testIdAttribute: TestIdAttribute,
   /** False keeps no API response bodies in run results; status, headers, size and time are still kept. */
   storeApiBodies: z.boolean(),
+  /** The test that signs in. Tests that start signed in reuse its saved login. Null: none chosen. */
+  signInTestId: z.string().nullable(),
   createdAt: Iso,
   updatedAt: Iso,
 });
@@ -80,6 +82,11 @@ export const UpdateProjectSchema = z.object({
   defaultViewport: z.enum(VIEWPORTS).optional(),
   name: Name('project').optional(),
   description: Description.optional(),
+});
+
+export const SetSignInSchema = z.object({
+  /** A test of this project that signs in, or null to turn the saved login off. */
+  testId: z.string().nullable(),
 });
 
 // ---- environments and variables ----
@@ -268,6 +275,8 @@ export const TestSummarySchema = z.object({
   createdByClaude: z.boolean(),
   /** Made by Claude and no person has approved it yet. */
   reviewNeeded: z.boolean(),
+  /** Starts already signed in, using the project's sign-in test. */
+  startSignedIn: z.boolean(),
   updatedAt: Iso,
 });
 export const TestListSchema = z.object({
@@ -306,6 +315,7 @@ export const CreateTestSchema = z.object({
   status: TestStatusSchema.optional(),
   tagIds: z.array(z.string()).max(50).optional(),
   definition: TestDefinitionSchema.optional(),
+  startSignedIn: z.boolean().optional(),
   /** Shown in the history for version 1. Default: Created. */
   note: z.string().trim().max(300).optional(),
 });
@@ -315,6 +325,7 @@ export const UpdateTestSchema = z.object({
   suiteId: z.string().nullable().optional(),
   status: TestStatusSchema.optional(),
   tagIds: z.array(z.string()).max(50).optional(),
+  startSignedIn: z.boolean().optional(),
 });
 export const SaveVersionSchema = z.object({
   definition: TestDefinitionSchema,
@@ -329,7 +340,17 @@ export const SaveVersionResultSchema = z.object({
 });
 export const BulkTestsSchema = z.object({
   testIds: z.array(z.string()).min(1, 'Select at least one test.').max(200),
-  action: z.enum(['archive', 'unarchive', 'delete', 'move', 'setStatus', 'addTag', 'removeTag']),
+  action: z.enum([
+    'archive',
+    'unarchive',
+    'delete',
+    'move',
+    'setStatus',
+    'addTag',
+    'removeTag',
+    'setSignedIn',
+  ]),
+  signedIn: z.boolean().optional(),
   suiteId: z.string().nullable().optional(),
   status: TestStatusSchema.optional(),
   tagId: z.string().optional(),

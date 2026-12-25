@@ -281,6 +281,22 @@ export function buildRegistry(): OpenAPIRegistry {
     { params: 'projectId', body: L.UpdateProjectSchema, ok: L.ProjectSchema },
   );
   route(
+    'put',
+    '/api/v1/projects/{projectId}/sign-in',
+    'setProjectSignIn',
+    'Choose the test that signs in, for tests that start signed in',
+    'projects',
+    { params: 'projectId', body: L.SetSignInSchema, ok: L.ProjectSchema },
+  );
+  route(
+    'delete',
+    '/api/v1/projects/{projectId}/saved-login',
+    'forgetSavedLogin',
+    'Forget the saved login so the next run signs in again',
+    'projects',
+    { params: 'projectId', status: 204 },
+  );
+  route(
     'post',
     '/api/v1/projects/{projectId}/archive',
     'archiveProject',
