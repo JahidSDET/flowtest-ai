@@ -151,6 +151,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
               key={id}
               role="tab"
               type="button"
+              data-tone={id}
               aria-selected={where === id}
               onClick={() => setWhere(id)}
               className={`-mb-px border-b-2 px-3 py-1.5 ${where === id ? 'border-primary font-medium' : 'border-transparent text-muted'}`}
