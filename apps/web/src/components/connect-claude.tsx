@@ -105,6 +105,7 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
   }
 
   const url = address.replace(/\/+$/, '');
+  const isLocal = /^https?:\/\/(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(url);
   const claudeCode = `claude mcp add flowtest -e FLOWTEST_URL=${url} -e FLOWTEST_TOKEN=${token ?? ''} -- node flowtest-mcp.mjs`;
   const remote = `claude mcp add --transport http flowtest ${url}/api/v1/mcp --header "Authorization: Bearer ${token ?? ''}"`;
   // OpenAI Codex reads the same connector: a token in an environment variable, or a sign-in with no token.
@@ -170,6 +171,11 @@ export function ConnectToClaude({ orgId }: { orgId: string }) {
             {token ? (
               <>
                 <p>{t('claude.step3')}</p>
+                {isLocal && (
+                  <p role="note" className="rounded border border-border bg-soft p-2">
+                    {t('claude.localNote')}
+                  </p>
+                )}
                 <p>{t('claude.remote')}</p>
                 <Command text={remote} />
                 <p>{t('claude.local')}</p>

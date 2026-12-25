@@ -126,6 +126,13 @@
 <p>Open <a href="http://localhost">http://localhost</a> in your browser and create your first account. It becomes the Owner. Say yes to the sample project. In Docker Desktop, under <strong>Containers</strong>, a group named <code>flowtest</code> is now running:</p>
 <p><img src="/assets/win-docker-running.png" alt="Docker Desktop showing the flowtest containers running" width="1244" height="272" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"></p>
 <p>Then follow the <a href="https://github.com/jahidsdet/flowtest-ai/blob/main/docs/FIRST_TEST.md">first-test guide</a>.</p>
+<h2>Connect Claude to your local install</h2>
+<p>The <strong>Add custom connector</strong> box in claude.ai cannot use <code>http://localhost</code>. It connects from Anthropic's servers, which cannot reach your laptop, so it says "Enter a public https:// URL". For a local install, use <strong>Claude Code on the same computer</strong> instead:</p>
+<ol><li>In FlowTest QA open <strong>Integrations</strong>, then <strong>Claude and Codex</strong>. Keep the address as <code>http://localhost</code> and press <strong>Create token</strong>. Copy the token; it is shown once.</li>
+<li>In Git Bash or a terminal, paste this, with your token instead of <code>ft_...</code>:
+<pre><code>claude mcp add --transport http flowtest-local http://localhost/api/v1/mcp --header "Authorization: Bearer ft_..."</code></pre></li>
+<li>Start <code>claude</code> and ask it to write your first test.</li></ol>
+<p>To use claude.ai itself, install FlowTest QA on a server with a public https address (see the <a href="/docs/install/">main install guide</a>).</p>
 <h2>After the install</h2>
 <p>Start it again later, for example after restarting the laptop, if it is not already running. Open Docker Desktop and press the play button next to <code>flowtest</code>, or paste this in Git Bash:</p>
 <pre><code>cd ~/flowtest &amp;&amp; docker compose up -d</code></pre>
