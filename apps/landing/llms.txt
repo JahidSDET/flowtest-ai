@@ -18,6 +18,7 @@ FlowTest QA is built by Jahidul Islam, an SDET. Tests, screenshots and secrets s
 - [Connect Claude](https://flowtestqa.flowgenius.tech/docs/claude-connector/)
 - [Connect OpenAI Codex](https://flowtestqa.flowgenius.tech/docs/codex/)
 - [Slack and email alerts](https://flowtestqa.flowgenius.tech/docs/alerts/)
+- [Help with setup, first tests and training](https://flowtestqa.flowgenius.tech/help/)
 - [FAQ](https://flowtestqa.flowgenius.tech/faq/)
 - [Compared with writing Playwright by hand](https://flowtestqa.flowgenius.tech/compare/)
 - [Privacy](https://flowtestqa.flowgenius.tech/privacy/)

@@ -6,4 +6,5 @@ COPY faq /usr/share/nginx/html/faq
 COPY compare /usr/share/nginx/html/compare
 COPY about /usr/share/nginx/html/about
 COPY privacy /usr/share/nginx/html/privacy
+COPY help /usr/share/nginx/html/help
 COPY assets /usr/share/nginx/html/assets
