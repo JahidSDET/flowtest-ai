@@ -10,8 +10,6 @@ FlowTest QA is free, open-source test automation you run on your own server. Rec
 
 _Click the picture to watch the tutorial on YouTube._
 
-![The FlowTest QA dashboard](docs/images/dashboard.webp)
-
 ## Start in 10 minutes
 
 You need one computer or server with [Docker](https://docs.docker.com/get-docker/) running (Windows: use WSL2 or Git Bash). Then run:
@@ -26,11 +24,19 @@ Next, follow **[Your first test in 10 minutes](docs/FIRST_TEST.md)**. It takes y
 
 More ways to install (a server with a domain name, no internet, client installs): [docs/QUICK_INSTALL.md](docs/QUICK_INSTALL.md) and [docs/INSTALL.md](docs/INSTALL.md).
 
+## Who it is for
+
+- **Manual testers** who want automation without writing code.
+- **SDETs and developers** who want plain Playwright code they own, with a friendly editor and replay on top.
+- **Small teams** that want to keep test data on their own server.
+
+If FlowTest QA is useful to you, a star on this page helps other testers find it.
+
 ## See it work
 
-| Run and read results           | Replay a failed step                            | Run as a phone                       |
-| ------------------------------ | ----------------------------------------------- | ------------------------------------ |
-| ![Runs](docs/images/runs.webp) | ![Step-by-step replay](docs/images/replay.webp) | ![Phone run](docs/images/phone.webp) |
+| Plan and organize your tests                    | Replay a failed step                            |
+| ----------------------------------------------- | ----------------------------------------------- |
+| ![Tests and suites](docs/images/dashboard.webp) | ![Step-by-step replay](docs/images/replay.webp) |
 
 ## Help and links
 
