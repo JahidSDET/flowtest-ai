@@ -14,7 +14,7 @@ nav .links{display:flex;gap:22px;font-size:14px;color:var(--mut)}nav .links a{te
 .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 .sm{padding:8px 16px;font-size:14px}
 .hero{text-align:center;padding:56px 0 24px}
-.eyebrow{font-style:italic;font-size:22px;color:var(--mut)}
+.eyebrow{display:inline-block;font-style:normal;font-weight:800;font-size:20px;color:#1a1400;background:#ffd23f;padding:6px 18px;border-radius:999px;box-shadow:0 4px 20px rgba(255,210,63,.35)}
 h1{font-size:clamp(38px,7vw,76px);line-height:1.05;margin:8px 0 16px;-webkit-background-clip:text;background-clip:text;color:transparent}
 h1 span{display:block;color:#fff;background:none;-webkit-text-fill-color:#fff}
 .sub{max-width:640px;margin:0 auto 28px;color:var(--mut);font-size:19px}
