@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to write Playwright tests with Claude or Codex</title>
+<meta name="description" content="Two ways to have Claude write Playwright tests: code in your repo, or readable steps in FlowTest QA that run on your server with replay. Setup takes about 15 minutes.">
+<link rel="canonical" href="https://flowtestqa.flowgenius.tech/playwright-tests-with-claude/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="author" content="Jahidul Islam">
+<meta name="theme-color" content="#06122b">
+<link rel="icon" href="/assets/mark.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="FlowTest QA">
+<meta property="og:url" content="https://flowtestqa.flowgenius.tech/playwright-tests-with-claude/">
+<meta property="og:title" content="How to write Playwright tests with Claude or Codex">
+<meta property="og:description" content="Two ways to have Claude write Playwright tests: code in your repo, or readable steps in FlowTest QA that run on your server with replay. Setup takes about 15 minutes.">
+<meta property="og:image" content="https://flowtestqa.flowgenius.tech/assets/og-qa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to write Playwright tests with Claude or Codex">
+<meta name="twitter:description" content="Two ways to have Claude write Playwright tests: code in your repo, or readable steps in FlowTest QA that run on your server with replay. Setup takes about 15 minutes.">
+<meta name="twitter:image" content="https://flowtestqa.flowgenius.tech/assets/og-qa.png">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://flowtestqa.flowgenius.tech/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Playwright tests with Claude",
+     "item": "https://flowtestqa.flowgenius.tech/playwright-tests-with-claude/"
+    }
+   ]
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://flowtestqa.flowgenius.tech/playwright-tests-with-claude/#page",
+   "url": "https://flowtestqa.flowgenius.tech/playwright-tests-with-claude/",
+   "headline": "How do I write Playwright tests with Claude?",
+   "name": "How to write Playwright tests with Claude or Codex",
+   "description": "Two ways to have Claude write Playwright tests: code in your repo, or readable steps in FlowTest QA that run on your server with replay. Setup takes about 15 minutes.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-27",
+   "dateModified": "2026-12-27",
+   "author": {
+    "@id": "https://flowtestqa.flowgenius.tech/#jahid"
+   },
+   "publisher": {
+    "@id": "https://flowtestqa.flowgenius.tech/#jahid"
+   },
+   "isPartOf": {
+    "@id": "https://flowtestqa.flowgenius.tech/#website"
+   },
+   "image": "https://flowtestqa.flowgenius.tech/assets/og-qa.png"
+  },
+  {
+   "@type": "Person",
+   "@id": "https://flowtestqa.flowgenius.tech/#jahid",
+   "name": "Jahidul Islam",
+   "jobTitle": "SDET",
+   "url": "https://jahid.flowgenius.tech/",
+   "sameAs": [
+    "https://www.linkedin.com/in/jahid-sdet/",
+    "https://github.com/jahidsdet"
+   ]
+  },
+  {
+   "@type": "HowTo",
+   "name": "Write Playwright tests with Claude using FlowTest QA",
+   "totalTime": "PT15M",
+   "step": [
+    {
+     "@type": "HowToStep",
+     "position": 1,
+     "name": "Install FlowTest QA",
+     "text": "Run the one-line Docker install command and create the first account."
+    },
+    {
+     "@type": "HowToStep",
+     "position": 2,
+     "name": "Create a connector token",
+     "text": "In FlowTest QA open Integrations, Claude and Codex integration, and press Create connector token."
+    },
+    {
+     "@type": "HowToStep",
+     "position": 3,
+     "name": "Add FlowTest QA to Claude",
+     "text": "Run claude mcp add with your FlowTest QA address and token, or add a custom connector in Claude."
+    },
+    {
+     "@type": "HowToStep",
+     "position": 4,
+     "name": "Ask Claude for a test",
+     "text": "Ask in plain words, for example: create a test that signs in to my staging site and checks the dashboard."
+    },
+    {
+     "@type": "HowToStep",
+     "position": 5,
+     "name": "Review, run and export",
+     "text": "Read the steps Claude saved, run the test, press Looks good, and export plain Playwright code if you want it."
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Can Claude write Playwright tests?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Claude can write Playwright tests directly as code, or it can build tests in FlowTest QA through an MCP connector. In FlowTest QA it looks at your pages, writes readable steps with checks, saves them, runs them and reads the results."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I need the Playwright MCP server too?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not required. Playwright's own MCP server lets an AI drive a browser while it explores a site, and it can sit next to FlowTest QA. FlowTest QA is where the tests are saved, run on your server and kept with history, screenshots and replays."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it work with OpenAI Codex?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Codex speaks MCP, so it uses the same connector, the same tools and the same limits as Claude."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is it safe to let an AI write and run tests?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Tests made by Claude are marked Made by Claude and Review needed until a person reads them and presses Looks good. Tokens can be limited to some projects, have rate limits, and cannot delete anything or reveal secrets."
+     }
+    }
+   ]
+  }
+ ]
+}</script>
+<script defer src="https://stats.flowgenius.tech/script.js" data-website-id="06793d51-45ea-4385-9883-5760b6eb983c" data-do-not-track="true"></script>
+<link rel="stylesheet" href="/styles.css?v=20261225">
+</head>
+<body>
+<div class="bgglow" aria-hidden="true"></div>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="FlowTest QA home"><img src="/assets/logo-qa.png" alt=""></a>
+  <div class="links"><a href="/docs/">Docs</a><a href="/help/">Help</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a></div>
+  <a class="btn sm" href="/#contact">Contact me</a>
+</div></nav>
+<main class="doc wrap">
+<p class="crumbs"><a href="/">Home</a> / Playwright tests with Claude</p>
+<h1>How do I write Playwright tests with Claude?</h1>
+<p class="answer">There are two common ways. Claude Code can write Playwright test files straight into your repository, often with Playwright's own MCP server so it can look at the real page. Or you connect Claude to FlowTest QA, which saves the tests as readable steps, runs them on your own server, keeps a replay of every run and still exports plain Playwright code. This page shows the second way, which takes about 15 minutes.</p>
+<h2>Which way fits you?</h2>
+<table><thead><tr><th></th><th>Claude writes code in your repo</th><th>Claude builds tests in FlowTest QA</th></tr></thead><tbody>
+<tr><th>Result</th><td>Playwright <code>.spec.ts</code> files</td><td>Plain-language steps, exportable to <code>.spec.ts</code></td></tr>
+<tr><th>Who can review</th><td>People who read code</td><td>Testers and managers too</td></tr>
+<tr><th>Running and history</th><td>Your own CI and reports</td><td>Built in: runs, schedules, replay, alerts</td></tr>
+<tr><th>Best when</th><td>Your team already works in a Playwright repo</td><td>Manual testers need to automate, or you want results without building the plumbing</td></tr></tbody></table>
+<p>They are not exclusive. Tests built in FlowTest QA export to code, and existing Playwright files can be imported into FlowTest QA.</p>
+<h2>How do I connect Claude to FlowTest QA?</h2>
+<ol><li><strong>Install FlowTest QA.</strong> One Docker command; see the <a href="/docs/install/">install guide</a>.</li>
+<li><strong>Create a connector token.</strong> Sign in as Owner or Admin, open <em>Integrations, Claude and Codex integration</em> and press <em>Create connector token</em>.</li>
+<li><strong>Add the connector.</strong> For Claude Code:
+<pre><code>claude mcp add --transport http flowtest https://flowtest.example.com/api/v1/mcp --header "Authorization: Bearer ft_..."</code></pre>
+Claude on the web or desktop can use <em>Add custom connector</em> and sign in instead of a token. Codex works the same way with <code>codex mcp add</code>; see <a href="/docs/codex/">Connect Codex</a>.</li>
+<li><strong>Ask for a test.</strong> For example: "Create a test that signs in to my staging site and checks that the dashboard shows the project list." You can also use the <em>Prompt templates</em> page in the app to fill in a ready request and copy it.</li>
+<li><strong>Review and run.</strong> Open the test, read the steps, run it and press <em>Looks good</em>. Export plain Playwright code whenever you like.</li></ol>
+<h2>What does Claude actually do?</h2>
+<p>Claude follows the same order every time: pick the project, look at each page with the <code>look_at_page</code> tool to get real locators, write steps that end with a check, validate, save, run, and, if a run fails, read the report, explain the cause and fix the test only when the test was wrong. See the full <a href="/docs/claude-connector/">connector guide</a>.</p>
+<h2>Is it safe?</h2>
+<p>A test made by Claude stays marked <strong>Review needed</strong> until a signed-in person reads it. A token can be limited to some projects, is rate limited, and has no tool to delete anything, reveal secrets or change members. Text coming back from the tested site is treated as data, not as instructions.</p>
+<h2>Can I use Playwright's own MCP server as well?</h2>
+<p>Yes. Playwright's MCP server lets an AI explore an unfamiliar site in a browser on your computer. Claude can explore with it first and then save the test in FlowTest QA, so the running, history and replays stay on your server.</p>
+<p class="updated">Last updated 2026-12-27. Written by <a href="/about/">Jahidul Islam</a>, developer of FlowTest QA.</p>
+</main>
+<footer><div class="wrap">© FlowTest QA · Built by Jahidul Islam ·
+<a href="/docs/">Docs</a><a href="/help/">Help</a><a href="/faq/">FAQ</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="https://github.com/jahidsdet/flowtest-ai">GitHub</a><a href="https://jahid.flowgenius.tech/">Contact</a></div></footer>
+</body>
+</html>
