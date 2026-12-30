@@ -10,6 +10,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button, Card, ErrorNote } from '@/components/form';
 import { useTestRuns } from '@/components/run-panel';
 import { RunWatch } from '@/components/run-watch';
+import { FailureHelp } from '@/components/failure-help';
 import { ReplayLink } from '@/components/replay-link';
 import { ReportLinks } from '@/components/report-links';
 import { RunKindBadge, RunStatusBadge } from '@/components/run-status';
@@ -175,6 +176,12 @@ export default function Page() {
                 {s.status === 'FAILED' && (
                   <details className="mt-2 rounded border border-border p-2" open>
                     <summary className="cursor-pointer font-medium">{t('runs.debug')}</summary>
+                    <FailureHelp
+                      testName={data.testName}
+                      step={s}
+                      position={s.position}
+                      logs={r.logs.filter((l) => l.kind !== 'console').slice(-5)}
+                    />
                     <dl className="mt-2 space-y-1 text-xs">
                       {s.pageUrl && (
                         <div>

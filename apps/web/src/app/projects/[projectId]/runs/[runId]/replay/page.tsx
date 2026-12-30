@@ -2,6 +2,7 @@
 import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ReplaySchema } from '@flowtest/contracts';
+import { FailureHelp } from '@/components/failure-help';
 import { ErrorNote } from '@/components/form';
 import { ReplayViewer } from '@/components/replay-viewer';
 import { RunStatusBadge } from '@/components/run-status';
@@ -54,6 +55,14 @@ export default function Page() {
         ]}
         actions={result && <RunStatusBadge status={result.status} />}
       />
+      {result?.steps.find((s) => s.status === 'FAILED') && (
+        <FailureHelp
+          testName={d.testName}
+          step={result.steps.find((s) => s.status === 'FAILED')!}
+          position={result.steps.find((s) => s.status === 'FAILED')!.position}
+          logs={result.logs.filter((l) => l.kind !== 'console').slice(-5)}
+        />
+      )}
       {!replayId ? (
         <p className="text-sm text-muted">{t('replay.none')}</p>
       ) : replay.isError ? (
