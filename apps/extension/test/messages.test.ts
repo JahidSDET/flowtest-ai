@@ -50,3 +50,15 @@ describe('extension message checks', () => {
     expect(rejectMessage({ type: 'pick', kind: 'script' }, popup, ID)).not.toBeNull();
   });
 });
+
+describe('checkPage message', () => {
+  const popup = { id: 'x', url: 'chrome-extension://x/popup.html' };
+  it('accepts url and title checks from the popup only', () => {
+    expect(rejectMessage({ type: 'checkPage', kind: 'url' }, popup, 'x')).toBeNull();
+    expect(rejectMessage({ type: 'checkPage', kind: 'title' }, popup, 'x')).toBeNull();
+    expect(rejectMessage({ type: 'checkPage', kind: 'html' }, popup, 'x')).toBe('bad check kind');
+    expect(
+      rejectMessage({ type: 'checkPage', kind: 'url' }, { id: 'x', tab: { id: 1 } }, 'x'),
+    ).not.toBeNull();
+  });
+});

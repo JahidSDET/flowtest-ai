@@ -102,6 +102,24 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender) {
     case 'pick':
       if (s) await chrome.tabs.sendMessage(s.tabId, msg).catch(() => undefined);
       return { ok: true };
+    case 'checkPage': {
+      if (!s) return { error: 'No recording is running.' };
+      const tab = await chrome.tabs.get(s.tabId).catch(() => undefined);
+      if (!tab?.url) return { error: 'Open the recorded tab first.' };
+      if (msg.kind === 'url') {
+        const u = new URL(tab.url);
+        await rec.addStep({
+          type: 'assertUrl',
+          url: u.origin + u.pathname,
+          match: 'contains',
+        } as never);
+      } else {
+        if (!tab.title) return { error: 'This page has no title to check.' };
+        await rec.addStep({ type: 'assertTitle', text: tab.title, match: 'equals' } as never);
+      }
+      await tellTab(await store.load());
+      return { ok: true };
+    }
     case 'stop': {
       const ok = await rec.stop(msg.name);
       await tellTab(await store.load());

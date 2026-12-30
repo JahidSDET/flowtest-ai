@@ -16,6 +16,7 @@ const FROM_POPUP = new Set([
   'dismiss',
   'stop',
   'pick',
+  'checkPage',
 ]);
 const MAX_STEP_JSON = 50_000;
 
@@ -68,5 +69,6 @@ export function rejectMessage(msg: unknown, sender: Sender, extensionId: string)
       return 'bad name';
   }
   if (type === 'pick' && msg.kind !== 'visible' && msg.kind !== 'text') return 'bad check kind';
+  if (type === 'checkPage' && msg.kind !== 'url' && msg.kind !== 'title') return 'bad check kind';
   return null;
 }
