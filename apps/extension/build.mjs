@@ -5,6 +5,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 const watch = process.argv.includes('--watch');
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist', { recursive: true });
+await cp('src/icons', 'dist/icons', { recursive: true });
 for (const f of ['popup.html', 'popup.css']) await cp(`src/${f}`, `dist/${f}`);
 // The extension carries the same version as the FlowTest release it was built with.
 const manifest = JSON.parse(await readFile('src/manifest.json', 'utf8'));

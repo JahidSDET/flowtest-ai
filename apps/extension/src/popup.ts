@@ -162,8 +162,9 @@ function recordingView(s: Session) {
       h('span', { class: paused ? 'dot paused' : 'dot', 'aria-hidden': true }),
       busy ? S.stopping : paused ? S.paused : S.recording,
     ),
+    s.steps.length ? h('p', { class: 'count' }, S.stepCount(s.steps.length)) : null,
     s.steps.length
-      ? h('ol', {}, ...s.steps.map((x) => h('li', {}, x.text)))
+      ? h('ol', { id: 'steps' }, ...s.steps.map((x) => h('li', {}, x.text)))
       : h('p', { class: 'hint' }, S.noSteps),
     !s.captureScreenshots &&
       h('p', { class: 'hint' }, s.projectBlocksScreenshots ? S.shotsOffByProject : S.shotsOff),
@@ -180,6 +181,7 @@ function recordingView(s: Session) {
       ),
       h('button', { onclick: act({ type: 'undo' }), disabled: busy || !s.steps.length }, S.undo),
     ),
+    h('p', { class: 'count' }, S.addCheck),
     h(
       'div',
       { class: 'row' },
@@ -192,6 +194,16 @@ function recordingView(s: Session) {
         'button',
         { onclick: act({ type: 'pick', kind: 'text' }, true), disabled: busy },
         S.checkText,
+      ),
+    ),
+    h(
+      'div',
+      { class: 'row' },
+      h('button', { onclick: act({ type: 'checkPage', kind: 'url' }), disabled: busy }, S.checkUrl),
+      h(
+        'button',
+        { onclick: act({ type: 'checkPage', kind: 'title' }), disabled: busy },
+        S.checkTitle,
       ),
     ),
     h('label', {}, S.testName, name),
@@ -238,8 +250,18 @@ async function render() {
   else if (session) body = recordingView(session);
   else if (setup && !setup.error) body = readyView(settings);
   else body = connectView(settings);
-  const title = !session || session.result ? h('h1', {}, S.appName) : null;
+  const title =
+    !session || session.result
+      ? h(
+          'header',
+          { class: 'brand' },
+          h('img', { src: 'icons/icon-48.png', alt: '' }),
+          h('h1', {}, S.appName),
+        )
+      : null;
   app.replaceChildren(...([title, ...body].filter(Boolean) as Node[]));
+  const list = document.getElementById('steps');
+  if (list) list.scrollTop = list.scrollHeight; // newest step stays in view
 }
 
 chrome.storage.onChanged.addListener((_c, area) => {

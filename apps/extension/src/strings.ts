@@ -26,8 +26,12 @@ export const S = {
   pause: 'Pause',
   resume: 'Resume',
   undo: 'Undo last step',
-  checkVisible: 'Check an element is visible',
-  checkText: 'Check an element’s text',
+  checkVisible: 'Element is visible',
+  checkText: 'Element’s text',
+  checkUrl: 'Page address',
+  checkTitle: 'Page title',
+  stepCount: (n: number) => `${n} step${n === 1 ? '' : 's'} recorded`,
+  addCheck: 'Add a check',
   stop: 'Stop and save test',
   discard: 'Discard recording',
   noSteps: 'No steps yet. Click through your flow in the page.',
@@ -38,7 +42,8 @@ export const S = {
   missingVariables: (names: string[]) =>
     `Create these variables in the project before the test can run: ${names.join(', ')}.`,
   retry: 'Try again',
-  signInAgain: 'Your FlowTest QA session ended. Sign in to FlowTest QA again, then press Try again.',
+  signInAgain:
+    'Your FlowTest QA session ended. Sign in to FlowTest QA again, then press Try again.',
   offline:
     'Cannot reach FlowTest QA right now. Your steps are kept in the browser and will be sent when it is back.',
   failed: (why: string) => `Something went wrong: ${why}`,
