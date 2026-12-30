@@ -155,7 +155,7 @@
 <div class="bgglow" aria-hidden="true"></div>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="FlowTest QA home"><img src="assets/logo-qa.png" alt=""></a>
-  <div class="links"><a href="#how">How it works</a><a href="#with-ai">With AI</a><a href="#features">Features</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="/docs/">Docs</a></div>
+  <div class="links"><a href="#how">How it works</a><a href="#recorder">Recorder</a><a href="#with-ai">With AI</a><a href="#features">Features</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="/docs/">Docs</a></div>
   <a class="btn sm" href="#contact">Contact me</a>
 </div></nav>
 
@@ -201,6 +201,21 @@
     <div class="card step"><div class="ico"></div><h3>Claude builds it</h3><p>Claude uses the FlowTest QA connector to write readable steps and checks, then saves them in your project.</p></div>
     <div class="card step"><div class="ico"></div><h3>FlowTest QA runs it</h3><p>Run it now, on a schedule or in a suite. See results, screenshots and a replay of every step.</p></div>
   </div>
+</div></section>
+
+<section id="recorder"><div class="wrap">
+  <h2>Record a test by clicking through it</h2><p class="lead">The FlowTest QA Recorder is a small Chrome extension. Use your web app the way a real person would, and it writes the steps for you.</p>
+  <div class="grid reveal">
+    <div class="card"><div class="ico">●</div><h3>Click, and steps appear</h3><p>Every click, typed value and page change becomes a readable step, with a screenshot of each one.</p></div>
+    <div class="card"><div class="ico">✓</div><h3>Add checks as you go</h3><p>Check that an element is visible or has the right text, or that the page address or title is right, with one button.</p></div>
+    <div class="card"><div class="ico">⚿</div><h3>Passwords stay out</h3><p>Passwords and card numbers are never saved. The step keeps a placeholder such as {{password}}.</p></div>
+    <div class="card"><div class="ico">⌂</div><h3>Works behind your VPN</h3><p>It runs in your own browser, so it can record sites on your company network that the server cannot reach.</p></div>
+  </div>
+  <div class="feat reveal"><div class="shot" style="max-width:340px;margin:auto"><img src="assets/recorder-recording.webp" alt="The FlowTest QA Recorder popup while recording: seven readable steps, Pause and Undo buttons, and checks for element, text, page address and page title" width="720" height="1040" loading="lazy"></div>
+    <div><h3>Readable steps while you work</h3><p>The recorder lists each step in plain words as you go. Passwords show as a placeholder, never the real value. Add a check at any moment, then stop and save.</p></div></div>
+  <ul class="ticks reveal"><li>Pause, resume or undo the last step while you record</li><li>Each recording is saved as a draft test in your project, ready to edit, run or hand to Claude to improve</li><li>It uses your FlowTest QA sign-in, so it never asks for your password</li></ul>
+  <p class="lead"><b>How to get it:</b> download the zip, unzip it into a folder, then in Chrome open <code>chrome://extensions</code>, turn on Developer mode, choose <b>Load unpacked</b> and pick that folder. Open the recorder from the puzzle-piece menu, type the address you use for FlowTest QA and press Connect. It is not in the Chrome Web Store yet. Today it records the tab you start in, not frames or other tabs.</p>
+  <p class="cta"><a class="btn" href="/downloads/flowtest-recorder-0.1.0.zip" download>Download the recorder (zip)</a><a class="btn ghost" href="https://github.com/jahidsdet/flowtest-ai#readme">Open-source code on GitHub</a></p>
 </div></section>
 
 <section id="with-ai"><div class="wrap">
