@@ -1,20 +1,36 @@
 :root {
   color-scheme: light dark;
-  --blue: #2563eb;
-  --navy: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --bg: #fff;
-  --fg: #0f172a;
-  --err: #b91c1c;
+  --bg: #dfeceb;
+  --surface: #fff;
+  --soft: #f3f8f7;
+  --fg: #0f1b1a;
+  --muted: #4f5c56;
+  --line: #bbd2ce;
+  --primary: #a55b06;
+  --primary-fg: #fff;
+  --err: #a3281f;
+  --ok: #1f6b4a;
+  --rec: #dc2626;
+  --raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(15 27 26 / 0.06),
+    0 1px 2px rgb(15 27 26 / 0.1), 0 3px 6px rgb(15 27 26 / 0.06);
+  --raised-primary:
+    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -2px 0 rgb(0 0 0 / 0.14),
+    0 1px 2px rgb(15 27 26 / 0.25), 0 4px 8px rgb(15 27 26 / 0.12);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f172a;
-    --fg: #f1f5f9;
-    --line: #334155;
-    --muted: #94a3b8;
-    --err: #fca5a5;
+    --bg: #0a1312;
+    --surface: #0f1b1a;
+    --soft: #142524;
+    --fg: #e8f1f0;
+    --muted: #9db5b2;
+    --line: #2a3d3a;
+    --primary: #d4a85f;
+    --primary-fg: #0f1b1a;
+    --err: #ff9d94;
+    --ok: #6fd1a0;
+    --raised: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
 * {
@@ -22,7 +38,7 @@
 }
 body {
   margin: 0;
-  width: 340px;
+  width: 360px;
   font:
     14px/1.45 system-ui,
     sans-serif;
@@ -33,6 +49,16 @@ main {
   padding: 14px;
   display: grid;
   gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand img {
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 2px 3px rgb(15 27 26 / 0.25));
 }
 h1 {
   font-size: 15px;
@@ -45,10 +71,25 @@ h1 {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #dc2626;
+  background: var(--rec);
+  animation: pulse 1.4s ease-out infinite;
 }
 .dot.paused {
   background: #d97706;
+  animation: none;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(220 38 38 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(220 38 38 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
 }
 label {
   display: grid;
@@ -63,34 +104,48 @@ label.check {
   font-weight: 500;
 }
 small,
-.hint {
+.hint,
+.count {
   color: var(--muted);
   font-weight: 400;
   font-size: 12px;
+  margin: 0;
+}
+.count {
+  font-weight: 600;
 }
 input,
 select {
   font: inherit;
-  padding: 7px 8px;
+  padding: 7px 9px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--bg);
+  border-radius: 8px;
+  background: var(--surface);
   color: var(--fg);
 }
 button {
   font: inherit;
   font-weight: 600;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--fg);
+  box-shadow: var(--raised);
   cursor: pointer;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
 }
 button.primary {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
+  box-shadow: var(--raised-primary);
 }
 button.danger {
   color: var(--err);
@@ -101,8 +156,9 @@ button:disabled {
 }
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--blue);
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 .row {
@@ -111,27 +167,39 @@ select:focus-visible {
   flex-wrap: wrap;
 }
 .row > button {
-  flex: 1 1 auto;
+  flex: 1 1 40%;
 }
 .error {
   color: var(--err);
   font-size: 13px;
+  margin: 0;
 }
 .ok {
-  color: #15803d;
+  color: var(--ok);
   font-size: 13px;
+  font-weight: 600;
+  margin: 0;
 }
 ol {
   margin: 0;
-  padding-left: 20px;
-  max-height: 170px;
+  padding: 8px 8px 8px 30px;
+  max-height: 180px;
   overflow: auto;
   font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--raised);
 }
 li {
   padding: 2px 0;
   word-break: break-word;
 }
+li::marker {
+  color: var(--muted);
+  font-size: 12px;
+}
 a {
-  color: var(--blue);
+  color: var(--primary);
+  font-weight: 600;
 }
